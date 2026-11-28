@@ -186,10 +186,10 @@ SWIPE_PAGES = {
     "scroller": '<div id="scroller">' + swipe_rows(20) + "</div>",
     "hidden": '<div hidden><ul class="list">' + swipe_rows(1) + "</ul></div>",
     "sheet": (
-        '<c-mvp.bottom_sheet.trigger for="holder" id="holder-open" label="Holder" />'
-        '<c-mvp.bottom_sheet id="holder" title="Holder">'
+        '<c-bottom-sheet.trigger for="holder" id="holder-open" label="Holder" />'
+        '<c-bottom-sheet id="holder" title="Holder">'
         + swipe_rows(1)
-        + "</c-mvp.bottom_sheet>"
+        + "</c-bottom-sheet>"
     ),
 }
 

@@ -377,9 +377,9 @@ c-mvp.text              — styled text element
 c-mvp.data-field        — key-value display field
 c-mvp.messages          — Django messages flash list
 c-modal                 — modal dialog overlay, built from c-modal.header, c-modal.body and c-modal.footer
-c-mvp.bottom_sheet             — a dialog that rises from the foot of a phone's screen and is centred on a wider one
-  c-mvp.bottom_sheet.view      — one step of a sheet, shown while the sheet's view is its name
-  c-mvp.bottom_sheet.trigger   — the button or link that opens a sheet
+c-bottom-sheet          — a dialog that rises from the foot of a phone's screen and is centred on a wider one
+  c-bottom-sheet.view   — one step of a sheet, shown while the sheet's view is its name
+  c-bottom-sheet.trigger — the button or link that opens a sheet
 c-mvp.dropdown          — dropdown menu trigger
 c-mvp.brand.logo        — brand logo image
 c-mvp.brand.icon        — brand icon glyph

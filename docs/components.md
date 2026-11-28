@@ -13,7 +13,7 @@ expose a deliberately small attribute API; when the attributes aren't enough,
 
 The components this package owns live under `mvp/templates/cotton/mvp/`, so their tags
 start with `mvp.`: `<c-mvp.page.list>`, `<c-mvp.page.list.empty>`. The icon, the app shell,
-the card and the dialog are the exceptions. No other component this package keeps shares a name with one from [daisy-cotton](https://github.com/django-mvp/daisy-cotton).
+the card, the dialog and the bottom sheet are the exceptions. No other component this package keeps shares a name with one from [daisy-cotton](https://github.com/django-mvp/daisy-cotton).
 
 - **The card and the dialog override daisy-cotton's.** `<c-card>` and `<c-modal>` are
   this package's, built from header, body and footer parts (`<c-card.header>`,
@@ -22,6 +22,11 @@ the card and the dialog are the exceptions. No other component this package keep
   package, ahead of daisy-cotton's in `INSTALLED_APPS`, so every caller, daisy-cotton's own
   templates included, gets them. See
   [ADR 0047](adr/0047-the-card-and-the-modal-override-daisy-cottons.md).
+
+- **The bottom sheet is `<c-bottom-sheet>`.** It and its parts, `<c-bottom-sheet.view>` and
+  `<c-bottom-sheet.trigger>`, carry no `mvp.` prefix. Cotton snake-cases the name, so they
+  live under `mvp/templates/cotton/bottom_sheet/`, and a project overrides one at
+  `templates/cotton/bottom_sheet/…`.
 
 - **The app shell's components are `<c-app.…>`.** `<c-app>`, `<c-app.sidebar>`,
   `<c-app.header>`, `<c-app.navbar>`, `<c-app.main>`, `<c-app.footer>` and `<c-app.dock>`
@@ -316,9 +321,9 @@ root element.
 | `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (heading markup), `actions` |
 | `c-modal.body` | `class` |
 | `c-modal.footer` | `class`; slots: default (the start group), `end` |
-| `c-mvp.bottom_sheet` | `id` and `title` (required; the title is the dialog's accessible name), `lead` (the line under the title; always drawn, in an element with the id `{id}-lead`, hidden while empty), `icon` (before the title), `full` (open at the full height), `fixed` (keep the resting height), `wide` (the wide size for the centred dialog), `class`; slots `art`, `description` and `actions` — a dialog that rises from the foot of a phone's screen and is centred from the `sm` breakpoint up. See [Sheets](developer/sheets.md) |
-| `c-mvp.bottom_sheet.view` | `name` (required) — a panel of a sheet that shows while the sheet's view is its name; an element inside the sheet switches to it with `@click="show('name')"` |
-| `c-mvp.bottom_sheet.trigger` | `for` (the sheet's id, required), `href` (the page that offers the same actions), `label` (what the item is called), `view`, `returns` (the id of the element focus returns to), `icon` (default `more`), `id`, `class` — opens a sheet; see [Sheets](developer/sheets.md) |
+| `c-bottom-sheet` | `id` and `title` (required; the title is the dialog's accessible name), `lead` (the line under the title; always drawn, in an element with the id `{id}-lead`, hidden while empty), `icon` (before the title), `full` (open at the full height), `fixed` (keep the resting height), `wide` (the wide size for the centred dialog), `class`; slots `art`, `description` and `actions` — a dialog that rises from the foot of a phone's screen and is centred from the `sm` breakpoint up. See [Sheets](developer/sheets.md) |
+| `c-bottom-sheet.view` | `name` (required) — a panel of a sheet that shows while the sheet's view is its name; an element inside the sheet switches to it with `@click="show('name')"` |
+| `c-bottom-sheet.trigger` | `for` (the sheet's id, required), `href` (the page that offers the same actions), `label` (what the item is called), `view`, `returns` (the id of the element focus returns to), `icon` (default `more`), `id`, `class` — opens a sheet; see [Sheets](developer/sheets.md) |
 | `c-mvp.list.row` | `id` (required with actions; names the sheet `{id}-sheet`), `label` (the sheet's title and the control's name), `lead`, `face_class`, `class`; slots: default (the content), `art` (drawn in the head of the row's sheet) and `actions` — a list row that offers its actions once, as a dropdown menu and as a sheet. With no actions it is a plain `c-list.row`. See [List rows with actions](developer/list-rows.md) |
 | `c-mvp.list.row.action` | `text` (required), `icon`, `href` (a link; without it a button), `danger` (draws it in the error colour), `main` (the action a long swipe runs; at most one per row), `leaves` (the row leaves the list), `label` (the accessible name), `type`, `class`; other attributes land on the link or button — one action of a list row, built on daisy-cotton's `c-menu.item`. See [List rows with actions](developer/list-rows.md) |
 | `c-mvp.dropdown` | `valign` (`top/bottom/left/right`), `halign` (`start/center/end`), `full` (panel matches the trigger's width), `hover` (open on hover), `class`, `content_class`; slot `button` = trigger — see the placement note below |
