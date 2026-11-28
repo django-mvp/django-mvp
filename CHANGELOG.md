@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.41.0] - 2026-11-28
+
 ### Changed
 
 - **Breaking:** the card, the dialog and the sheet are built from header, body and footer parts, stacked by django-mvp-layout. Add `django-mvp-layout` 0.3 (`"mvp_layout"` in `INSTALLED_APPS`, below `daisy_cotton`) and the stacking classes come with it.
