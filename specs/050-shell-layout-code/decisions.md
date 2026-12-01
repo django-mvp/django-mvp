@@ -195,3 +195,15 @@ demo pages (issue 752) are outside it. It serves G1 and G7.
     (the layout store) is superseded by it, ADR 0021 (responsive visibility) is partly superseded,
     since `never` becomes the `overlay` behaviour, and ADR 0023 (the sidebar's footer) is amended,
     since the theme and language controls move to the header.
+
+31. **Every repair the drawer's removal forces lands with it.** Removing the drawer breaks browser
+    tests and styles across the shell: the dock's toggle, the icon rail's fixture and scroll target,
+    the full-page measurement, the nested-drawers and stored-state tests, and the dock's padding.
+    They are all repaired in the same dispatch as the removal, so the tree is green before the
+    page-level and visitor-level work starts. The dock's toggle (T020) moves into US-1 for this
+    reason, and the `navbar` settings change with the header templates that read them (T005).
+
+32. **The rail keeps each item's name as an attribute.** Hiding a label with the layout's rail class
+    hides it from a screen reader too, so each top-level sidebar link carries `aria-label`, and a
+    group's `<summary>` carries one set on the element itself. The mounted app's back link hides its
+    label in the rail like every other item.

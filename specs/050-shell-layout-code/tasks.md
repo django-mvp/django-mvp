@@ -36,30 +36,33 @@ No foundational phase is needed: US-1 builds the shell the other two stories wor
 - [ ] T017 [US3] The sidebar's footer: account button or log in
 - [ ] T018 [US3] Rail labels by the layout's rail classes
 - [ ] T019 [US3] The header's toggle and brand give way to the open sidebar
-- [ ] T020 [US3] Dock items open the left sidebar
+- [ ] T020 [US1] Dock items open the left sidebar
 - [ ] T021 [US3] Without script, and responsive visibility
 
 ## Order
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014
-→ T015 → T016 → T017 → T018 → T019 → T020 → T021.
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T020 → T010 → T011 → T012 → T013
+→ T014 → T015 → T016 → T017 → T018 → T019 → T021.
 
 ## Dispatch groups
 
 | Story | Group | Tasks | Concern |
 |---|---|---|---|
 | US-1 | Group 1 | T001–T002 | The settings and the system check that reads them |
-| US-1 | Group 2 | T003–T006 | The shell's templates on the layout, and the Python resolver removed |
-| US-1 | Group 3 | T007–T009 | The store removed, the styles ported, the docs and changelog |
+| US-1 | Group 2 | T003–T009, T020 | The old shell replaced by the layout, with every test and style that named it |
 | US-2 | Group 1 | T010–T015 | One page's part of the shell |
-| US-3 | Group 1 | T016–T021 | A user moving around the shell |
+| US-3 | Group 1 | T016–T019, T021 | A user moving around the shell |
+
+US-1 Group 2 is one dispatch because removing the drawer breaks tests and styles across the shell,
+and the tree is green only once all of them are repaired. Every repair the drawer's removal forces
+is in this group, so US-2 and US-3 start from a green tree.
 
 ---
 
 ## Phase 1 — User Story 1: A developer arranges and configures the shell from settings (P1)
 
 Delivers FR-001, FR-002, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-016, FR-017, FR-018,
-FR-027, FR-028, and SC-001, SC-002, SC-006, SC-007.
+FR-023, FR-027, FR-028, and SC-001, SC-002, SC-006, SC-007.
 
 ### Group 1
 
@@ -71,14 +74,11 @@ FR-027, FR-028, and SC-001, SC-002, SC-006, SC-007.
 `navbar.actions` default of the theme control alone becomes the theme and language controls
 (FR-018, decision 23).
 
-Tests first in `tests/test_config.py`: the defaults are `view` `lHh LpR lff`, `sidebar.behavior`
-`auto`, `sidebar.width` `16.25rem`, the `secondary_sidebar` block (`xl`, `auto`, `offcanvas`,
-`18rem`, `Page details`), `navbar.end` empty and `navbar.actions` the theme and language
-controls. `navbar.sticky` and `navbar.mobile.site_name` are absent from the defaults,
-`navbar.mobile.sidebar_toggle` stays (decision 5), and neither removed setting has an alias
-(FR-009). `tests/settings.py` moves the theme and language controls from
-`navbar.end` to `navbar.actions`. `demo/settings.py`: `end` `["mvp.actions.search"]`, `actions`
-the theme and language controls, `mobile.site_name` removed.
+Only the additive keys land here, so every template that still reads the `navbar` settings keeps
+working until T005 changes it. Tests first in `tests/test_config.py`: the defaults are `view`
+`lHh LpR lff`, `sidebar.behavior` `auto`, `sidebar.width` `16.25rem`, and the `secondary_sidebar`
+block (`xl`, `auto`, `offcanvas`, `18rem`, `Page details`). The `navbar` defaults, and the
+`navbar` hunks of `tests/settings.py` and `demo/settings.py`, are changed in T005.
 
 #### T002 — System check on the code and the sidebar options
 
@@ -88,8 +88,10 @@ Tests first in `tests/test_checks.py`, a class per message pair as the module do
 `layout_messages` returns nothing for the defaults and for each code the package accepts, an
 `mvp.E010` naming `MVP_CONFIG["layout"]["view"]` for a code `LayoutView.parse` refuses, and an
 `mvp.E011` naming the setting's path for each refused `behavior`, `breakpoint` (including `never`)
-or `collapse` of either sidebar. One test runs `call_command("check")` with a bad code under
-`override_settings` and expects `SystemCheckError`. Then `check_layout`, registered in `ready()`,
+or `collapse` of either sidebar. One test runs `call_command("check")` with a bad code set by
+`monkeypatch.setitem(MVP_CONFIG["layout"], "view", …)`, as `tests/test_checks.py` already sets
+configuration (`override_settings` does not reach the merged configuration the check reads), and
+expects `SystemCheckError`. Then `check_layout`, registered in `ready()`,
 calling `LayoutView.parse` and `Sidebar.choose` with the package's tuples, no copy of either
 (FR-004, SC-002).
 
@@ -124,6 +126,15 @@ and T020. Rewrite `TestDrawerRendersLayoutAttributes`,
 lists for this change, including `test_layout_sidebar_merges_caller_class`,
 `TestBoostedNavigationClosesTheDrawer` and the `never` parameter in `test_account.py`.
 
+The browser tests the drawer's removal breaks are repaired in this group, not in a later story:
+- remove `tests/test_components/test_nested_drawers_e2e.py` and
+  `tests/test_components/test_sidebar_persisted_state.py`, and the drawer, stored-state and
+  `never` cases of `tests/test_components/test_responsive_visibility.py`
+- move the `icon_rail` fixture from local storage to the `mvpl-mvp-sidebar` cookie, port
+  `assets/js/rail.js`'s scroll target from the prototype, and point `TestTheRail`'s setup at the new
+  sidebar (`invoke build-js`)
+- the full-page and dock repairs are in T008, the dock's toggle in T020
+
 #### T004 — Remove `mvp/layout.py` and the drawer's template tags
 
 **Files**: `mvp/layout.py` (removed), `mvp/templatetags/mvp.py`, `tests/test_layout.py`,
@@ -139,7 +150,8 @@ removed the drawer templates that called the tags (FR-027).
 #### T005 — The header: toggles, brand mark, `navbar.end` and `navbar.actions`
 
 **Files**: `mvp/templates/cotton/app/header.html`, `mvp/templates/cotton/app/navbar.html`,
-`mvp/templates/cotton/mvp/brand/mark.html` (new), `tests/test_components/test_app_header.py`,
+`mvp/templates/cotton/mvp/brand/mark.html` (new), `mvp/config.py`, `tests/test_config.py`,
+`tests/settings.py`, `demo/settings.py`, `tests/test_components/test_app_header.py`,
 `tests/test_components/test_layout_config.py`, `tests/test_templates.py`,
 `tests/test_components/test_theme_controller.py`, `tests/test_components/test_theme_cycle.py`
 
@@ -148,7 +160,16 @@ removed the drawer templates that called the tags (FR-027).
 - `brand/mark.html`'s name uses `mvpl-rail-hide` in place of `mvp-rail-hide` (decision 19)
 - `main`'s `mobile.site_name` hunk in `navbar.html` is removed, not kept (FR-009)
 
-Tests first: the header holds `button[data-mvpl-toggle="left"][data-mvpl-when="closed"]` and the
+The `navbar` settings change here, with the templates that read them. Tests first in
+`tests/test_config.py`: `navbar.end` defaults to empty and `navbar.actions` to the theme and
+language controls (the prototype's theme-only default is a dropped hunk, decision 23).
+`navbar.sticky` and `navbar.mobile.site_name` are absent from the defaults,
+`navbar.mobile.sidebar_toggle` stays (decision 5), and neither removed setting has an alias
+(FR-009). `tests/settings.py` moves the theme and language controls from `navbar.end` to
+`navbar.actions`. `demo/settings.py`: `end` `["mvp.actions.search"]`, `actions` the theme and
+language controls, `mobile.site_name` removed.
+
+Then tests first on the markup: the header holds `button[data-mvpl-toggle="left"][data-mvpl-when="closed"]` and the
 brand link with `data-mvpl-when="left-closed"`. The brand mark draws the icon and
 `layout.sidebar.title`, else `site_name`, else the site's name, and a project template at
 `cotton/mvp/brand/mark.html` replaces it (FR-016). `navbar.end` components are drawn in
@@ -171,14 +192,11 @@ Tests first: the sidebar's header is a `.mvpl-header.mvp-sidebar-header` holding
 `navbar.actions` components as the header (FR-018) A project's override of `cotton/mvp/brand/mark.html` is drawn in the
 header and in this row (FR-016). Rewrite `TestSidebarTitle` for the brand mark.
 
-### Group 3
-
 #### T007 — The layout store and its demo page removed
 
 **Files**: `assets/js/layout.js` (removed), `assets/js/index.js`, `mvp/static/js/django-mvp.js`
 (rebuilt), `demo/templates/demo/layout_store.html` (removed), `demo/views.py`, `demo/urls.py`,
-`tests/test_components/test_layout_store.py` (removed),
-`tests/test_components/test_nested_drawers_e2e.py` (removed), `tests/test_layout.py`,
+`tests/test_components/test_layout_store.py` (removed), `tests/test_layout.py`,
 `tests/test_demo/test_full_page_footer.py`, `tests/test_components/test_header_height_e2e.py`,
 `tests/test_frontend_runtime.py`
 
@@ -193,19 +211,24 @@ stays), `LayoutStoreDemoView`, the URL and the template, and `invoke build-js` (
 #### T008 — The shell's styles ported, the drawer's rules removed
 
 **Files**: `mvp/tailwind/base.css`, `mvp/static/css/django-mvp.css` (rebuilt),
-`tests/test_components/test_responsive_safelist.py`, `tests/test_components/test_surfaces.py`
+`tests/test_components/test_responsive_safelist.py`, `tests/test_components/test_surfaces.py`,
+`tests/test_full_page_fill_e2e.py`, `tests/test_table_layout_e2e.py`
 
 **Ported**: the shell's hunks of the prototype's `base.css` (plan.md lists them). Dropped hunks:
 - the rail's `> span`, `.badge` and `.menu-title` hide and restore rules (decision 19, done in T018)
 - the box and sheet hunks, already on `main`
-- the page-fill hunk, ported in T014
+
+The prototype's page-fill hunk is ported here, and `main`'s dock padding rules are kept and
+re-keyed to the new shell (decision 25), because both break when the drawer goes.
 
 Tests first: the stylesheet source no longer holds the `drawer-open` safelist line or a
 `.drawer[data-mvp-breakpoint` selector, and the `is-drawer-open` and `is-drawer-close` variants are
 keyed to `.mvpl-sidebar` (assertions on `mvp/tailwind/base.css`, the way
 `test_responsive_safelist.py` reads it). Then port, remove `--mvp-sidebar-width` (keeping
 `--mvp-sidebar-text` and `--mvp-sidebar-target`, decision 24), and `invoke build-stylesheet`
-(FR-022, FR-027, SC-006).
+(FR-022, FR-027, SC-006). `test_full_page_fill_e2e.py`'s `ORDINARY_PAGE` measures the layout's
+page area in place of `.drawer-content`, and a `<c-mvp.page fill>` page fills it with the dock
+shown and hidden (FR-025).
 
 #### T009 — Docs, changelog and ADRs for the shell and its settings
 
@@ -227,6 +250,23 @@ store and its local storage key, the `breakpoint` and `collapse` context variabl
 `--mvp-sidebar-width`, `mvp-rail-hide` and `mvp-rail-only`, and the brand title's new fallback.
 ADR 0048 as plan.md describes, and the status lines of ADRs 0021, 0022 and 0023 (decision 30). The
 demo's sidebar page stops naming the checkbox in its code sample (FR-028, SC-007).
+
+#### T020 — Dock items open the left sidebar
+
+**Files**: `mvp/templates/cotton/mvp/dock/item.html`, `mvp/templates/menus/dock/item.html`,
+`mvp/menus.py`, `mvp/renderers.py` (docstring), `demo/templates/cotton/app/dock.html`,
+`tests/test_components/test_dock_item.py`, `tests/test_renderers.py`, `tests/test_menus.py`,
+`docs/navigation.md`
+
+**Ported whole**: `menus/dock/item.html`. Dropped hunk: its toggle branch's inline `<button>` is
+replaced by a call to `c-mvp.dock.item toggle` so the button is written once (decision 21).
+
+Tests first: `<c-mvp.dock.item toggle>` and `toggle="mvp-app-toggle"` both draw
+`button[data-mvpl-toggle="left"][data-mvpl-layout="mvp-app"]` with its label. The menu-driven
+dock's sidebar item draws the same. `TestMobileDockSidebarToggle` opens the left sidebar from the
+dock below the breakpoint (FR-023). No template in `mvp/` or `demo/` names `mvp-app-toggle` any
+more (FR-027). Then the templates, `"toggle": True` in `mvp/menus.py`, the
+docstring, the demo's dock and `docs/navigation.md`.
 
 ---
 
@@ -291,20 +331,14 @@ page area (decision 20). The account pages draw inside `.mvpl-page`. Rewrite
 `TestShellBreadcrumbsBlock` and the remaining block tests for the new markers. Document which
 blocks hold their area.
 
-#### T014 — Full page, the dock's room, and the layout's state attributes
+#### T014 — Full page and the layout's state attributes
 
-**Files**: `mvp/tailwind/base.css`, `mvp/static/css/django-mvp.css` (rebuilt),
-`tests/test_full_page_fill_e2e.py`, `tests/test_table_layout_e2e.py`, `docs/layout.md`,
-`docs/styling.md`
+**Files**: `tests/test_templates.py`, `docs/layout.md`, `docs/styling.md`
 
-**Ported**: the prototype's page-fill hunk. Kept from `main` and re-keyed: the dock padding rules
-(decision 25).
-
-Tests first: `test_full_page_fill_e2e.py`'s `ORDINARY_PAGE` measures the layout's page area in
-place of `.drawer-content`, and a `<c-mvp.page fill>` page fills it with the dock shown and hidden
-(FR-025). Rendered HTML asserts the left sidebar's panel carries `HbF` (FR-022). The docs name
-`data-mvpl-state`, `data-mvpl-mode` and `mvpl:change` as the way a project's markup follows the
-shell. `invoke build-stylesheet`.
+The page-fill and dock styles land in T008. Tests first: a `<c-mvp.page fill>` page draws
+`mvp-page-fill` inside `.mvpl-page` (FR-025), and rendered HTML asserts the left sidebar's panel
+carries `HbF` (FR-022). The docs name `data-mvpl-state`, `data-mvpl-mode` and `mvpl:change` as the
+way a project's markup follows the shell, and describe `<c-mvp.page fill>` in the new shell.
 
 #### T015 — Breadcrumbs in the header's box
 
@@ -319,20 +353,18 @@ No new script: the trail's folding is `main`'s.
 
 ## Phase 3 — User Story 3: A user moves around the site in the shell (P1)
 
-Delivers FR-010, FR-011, FR-012, FR-014, FR-015, FR-023, FR-024, and SC-004, SC-005.
+Delivers FR-010, FR-011, FR-012, FR-014, FR-015, FR-024, and SC-004, SC-005.
 
 ### Group 1
 
 #### T016 — Each sidebar remembered from the first paint
 
-**Files**: `tests/test_components/test_app_sidebar.py`,
-`tests/test_components/test_sidebar_persisted_state.py` (removed),
-`tests/test_components/test_app_sidebar_e2e.py`
+**Files**: `tests/test_components/test_app_sidebar.py`
 
 Tests first: with `mvpl-mvp-sidebar=closed` the left sidebar is drawn `data-mvpl-state="closed"`,
 with `mvpl-mvp-secondary-sidebar=closed` only the right one is, and with neither both are drawn by
 their defaults (FR-010, SC-004). The same holds for a boosted request (`HX-Request` header), so the
-swapped body agrees with the screen. Move the `icon_rail` fixture from local storage to the cookie. No
+swapped body agrees with the screen. No
 production change is expected: the `persist` names come from T003 and T011.
 
 #### T017 — The sidebar's footer: account button or log in
@@ -355,20 +387,24 @@ header's actions and the long user name case to the account button.
 
 **Files**: `mvp/renderers.py`, `mvp/templates/menus/sidebar/item.html`,
 `mvp/templates/menus/sidebar/parent.html`, `mvp/templates/cotton/mvp/user/display/compact.html`,
-`mvp/tailwind/base.css`, `assets/js/rail.js`, `mvp/static/css/django-mvp.css` (rebuilt),
-`mvp/static/js/django-mvp.js` (rebuilt), `tests/test_renderers.py`,
+`mvp/templates/cotton/app/sidebar/back.html`, `mvp/tailwind/base.css`,
+`mvp/static/css/django-mvp.css` (rebuilt), `tests/test_renderers.py`,
 `tests/test_components/test_sidebar_user_menu.py`, `tests/test_components/test_surfaces_e2e.py`,
 `tests/test_components/test_app_sidebar_e2e.py`, `docs/layout.md`, `docs/utility-classes.md`
 
-**Ported**: `rail.js`'s scroll target.
+`rail.js`'s scroll target and the rail's test fixture moved in T003.
 
 Tests first: in a sidebar with `collapse: "icons"`, each top-level item's label, badge and section
-title carry `mvpl-rail-hide`, no label inside a collapsible group does, and every item keeps its
-accessible name and its tooltip text (FR-012). No template in `mvp/` uses `mvp-rail-hide` or
+title carry `mvpl-rail-hide`, no label inside a collapsible group does, and the mounted app's back
+link (`cotton/app/sidebar/back.html`) carries it on its label. The accessible name is asserted as an
+attribute, not as label text: each top-level link carries `aria-label="{{ label }}"`, which
+`menus/sidebar/item.html` passes to daisy-cotton's `menu.item`, and a group's `<summary>` carries
+`aria-label` set directly on the element in `menus/sidebar/parent.html`, since daisy-cotton's
+submenu takes no such prop. Each keeps its tooltip text (FR-012). No template in `mvp/` uses `mvp-rail-hide` or
 `mvp-rail-only`. `TestTheRail` and the rail cases of `test_app_sidebar_e2e.py` show the rail's
-tooltip and a group's fly-out with its labels, with the rail set by the cookie. Then the
-`in_group` flag in `SidebarRenderer.get_context_data`, the classes in the templates, the label
-rules removed from `base.css`, `invoke build-stylesheet` and `invoke build-js`. Document the rail
+tooltip and a group's fly-out with its labels. Then the
+`in_group` flag in `SidebarRenderer.get_context_data`, the classes and names in the templates, the
+label rules removed from `base.css`, and `invoke build-stylesheet`. Document the rail
 classes in place of django-mvp's.
 
 #### T019 — The header's toggle and brand give way to the open sidebar
@@ -382,23 +418,6 @@ it (FR-015), and the sidebar's panel holds its header, body and footer as the `H
 from T003, T005 and T006. The prototype's screens at 390 and 1280 pixels are compared side by side at
 the browser pass (SC-005).
 
-#### T020 — Dock items open the left sidebar
-
-**Files**: `mvp/templates/cotton/mvp/dock/item.html`, `mvp/templates/menus/dock/item.html`,
-`mvp/menus.py`, `mvp/renderers.py` (docstring), `demo/templates/cotton/app/dock.html`,
-`tests/test_components/test_dock_item.py`, `tests/test_renderers.py`, `tests/test_menus.py`,
-`docs/navigation.md`
-
-**Ported whole**: `menus/dock/item.html`. Dropped hunk: its toggle branch's inline `<button>` is
-replaced by a call to `c-mvp.dock.item toggle` so the button is written once (decision 21).
-
-Tests first: `<c-mvp.dock.item toggle>` and `toggle="mvp-app-toggle"` both draw
-`button[data-mvpl-toggle="left"][data-mvpl-layout="mvp-app"]` with its label. The menu-driven
-dock's sidebar item draws the same. `TestMobileDockSidebarToggle` opens the left sidebar from the
-dock below the breakpoint (FR-023). No template in `mvp/` or `demo/` names `mvp-app-toggle` any
-more (FR-027). Then the templates, `"toggle": True` in `mvp/menus.py`, the
-docstring, the demo's dock and `docs/navigation.md`.
-
 #### T021 — Without script, and responsive visibility
 
 **Files**: `mvp/tailwind/base.css`, `mvp/static/css/django-mvp.css` (rebuilt),
@@ -410,7 +429,7 @@ Tests first: every page is drawn with each sidebar's `data-mvpl-state` as the se
 every menu entry is a link, and the actions are drawn in both rows with the sidebar's row hidden
 while no `data-mvpl-mode` is set (FR-024, FR-018). `mvp-desktop-only`, `mvp-mobile-only` and
 `mvp-dock-only` stay keyed to the wrapper's `data-mvp-breakpoint`, and the header's toggle is found
-as `button[data-mvpl-toggle]`. Remove the `never`, stored-state and drawer cases. Rewrite the
+as `button[data-mvpl-toggle]` (its drawer, stored-state and `never` cases went in T003). Rewrite the
 override template so it keeps the wrapper (decision 16).
 
 ---
@@ -443,7 +462,7 @@ override template so it keeps the wrapper (decision 16).
 | FR-022 | T008, T014 |
 | FR-023 | T020 |
 | FR-024 | T021 |
-| FR-025 | T014 |
+| FR-025 | T008, T014 |
 | FR-026 | T015 |
 | FR-027 | T003, T004, T007, T008, T020 |
 | FR-028 | T009, T010, T011, T012, T013, T014, T018, T020 |

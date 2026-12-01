@@ -197,13 +197,17 @@ HTML drawn with each cookie. `tests/test_components/test_sidebar_persisted_state
 - `mvp/renderers.py`: `SidebarRenderer.get_context_data` adds `in_group`, true when any ancestor
   is a collapsible group.
 - `mvp/templates/menus/sidebar/item.html`, `parent.html`: `mvpl-rail-hide` on the label, the badge
-  and the section title where `in_group` is false. Each item keeps its `aria-label` and tooltip.
+  and the section title where `in_group` is false. `item.html` passes `aria-label="{{ label }}"` to
+  daisy-cotton's `menu.item`, and `parent.html` sets `aria-label` directly on the group's
+  `<summary>`, since the submenu takes no such prop, so every item keeps its name in the rail. Each
+  keeps its tooltip.
+- `mvp/templates/cotton/app/sidebar/back.html`: `mvpl-rail-hide` on the mounted app's back label.
 - `mvp/templates/cotton/mvp/user/sidebar_menu.html` (ported whole) and
   `cotton/mvp/user/display/compact.html`: `mvpl-rail-hide` in place of `mvp-rail-hide`.
 - `mvp/tailwind/base.css`: the `mvp-rail-hide`, `mvp-rail-only` and `mvp-sidebar--icons` label
   rules go, with their fly-out and dropdown restore rules.
-- `assets/js/rail.js`: the scroll target `${RAIL} > .mvpl-panel`. Then `invoke build-js` and
-  `invoke build-stylesheet`.
+- `assets/js/rail.js`: the scroll target `${RAIL} > .mvpl-panel`, ported in US-1 with the drawer's
+  removal (it breaks the rail's browser tests). Then `invoke build-stylesheet`.
 
 **The dock (FR-023).**
 - `mvp/templates/cotton/mvp/dock/item.html`: `toggle` becomes a flag. Any value draws
