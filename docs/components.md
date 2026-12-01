@@ -28,7 +28,7 @@ the card, the dialog and the bottom sheet are the exceptions. No other component
   live under `mvp/templates/cotton/bottom_sheet/`, and a project overrides one at
   `templates/cotton/bottom_sheet/…`.
 
-- **The app shell's components are `<c-app.…>`.** `<c-app>`, `<c-app.sidebar>`,
+- **The app shell's components are `<c-app.…>`.** `<c-app.sidebar>`,
   `<c-app.header>`, `<c-app.navbar>`, `<c-app.main>`, `<c-app.footer>` and `<c-app.dock>`
   live under `mvp/templates/cotton/app/` and carry no `mvp.` prefix. A project overrides
   one at `templates/cotton/app/…`.
@@ -201,11 +201,10 @@ no attributes by design. The shell places them; a page never writes them by hand
 
 | Component | Notes |
 | --- | --- |
-| `c-app` | drawer wrapper; attr: `breakpoint` |
-| `c-mvp.layout.sidebar` | the drawer mechanism `c-app` is built on: toggle, overlay, desktop open-state persistence, and the resolved layout it publishes to the browser; attrs: `id`, `breakpoint`, `collapse`, `sticky`, `boost` (all from config), `class` |
-| `c-app.header` / `c-app.navbar` | sticky header — site icon and [breadcrumb trail](layout.md#breadcrumbs) leading, actions trailing; `c-app.header` takes `sticky` and `class`, its background (both from config), and `page`, which it hands to the navbar it draws; slots: default (the navbar row; left empty, the header draws `c-app.navbar` itself), `above`, `tray`, `below`. `c-app.navbar` takes `page`, the view's page metadata, and draws the trail from `page.breadcrumbs` (read from the page when not passed); slots: `start` (replaces the sidebar toggle, site icon and trail), `center`, `end` (added before the widgets in `layout.navbar.end`). Each slot is filled from a [shell block](layout.md#template-blocks) |
-| `c-app.sidebar` | brand header + `AppMenu` + fixed footer; slots: `header`, `body`, `footer`, each replacing that region when filled; attrs: `collapse`, `bg`, `brand-url`, `menu`, `title`, `boost`. `boost` sets `hx-boost` on the sidebar root, so every link inside it — menu items, the brand link, the footer actions — navigates with htmx instead of a full page load; off by default, because it changes how the page's own scripts see navigation |
-| `c-app.sidebar.header` | the sidebar's top strip: brand icon, optional title, collapse toggle; attrs: `link` (`/`), `bg`, `title` (from config) |
+| `c-layout` | django-mvp-layout's layout, which `mvp/base.html` draws once with the id `mvp-app`, arranged by [`layout.view`](layout.md#the-layout-code); its parts (`c-layout.header`, `c-layout.sidebar`, `c-layout.page`, `c-layout.footer`) hold the components below |
+| `c-app.header` / `c-app.navbar` | header — site icon and [breadcrumb trail](layout.md#breadcrumbs) leading, actions trailing; `c-app.header` takes `class`, its background (from config), and `page`, which it hands to the navbar it draws; slots: default (the navbar row; left empty, the header draws `c-app.navbar` itself), `above`, `tray`, `below`. `c-app.navbar` takes `page`, the view's page metadata, and draws the trail from `page.breadcrumbs` (read from the page when not passed); slots: `start` (replaces the sidebar toggle, brand mark and trail), `center`, `end` (added before the widgets in `layout.navbar.end` and the buttons in `layout.navbar.actions`). Each slot is filled from a [shell block](layout.md#template-blocks) |
+| `c-app.sidebar` | the layout's left sidebar: brand row + `AppMenu` + fixed footer; slots: `header`, `body`, `footer`, each replacing that region when filled; attrs: `collapse`, `bg`, `brand-url`, `menu`, `title`, `boost`. `boost` sets `hx-boost` on the sidebar root, so every link inside it — menu items, the brand link, the footer actions — navigates with htmx instead of a full page load; off by default, because it changes how the page's own scripts see navigation |
+| `c-app.sidebar.header` | the sidebar's top strip: the brand mark (`c-mvp.brand.mark`), the collapse toggle and, while the sidebar is a drawer, the header's actions; attrs: `link` (`/`), `bg`, `title` (from config) |
 | `c-app.sidebar.footer` | the pinned strip at the sidebar's foot: user menu (or log-in button), theme control, language control; attr: `bg` (from the sidebar). Override the template to change it |
 | `c-app.main`, `c-app.footer`, `c-app.dock` | content area, and the containing block for [absolutely positioned page content](layout.md#positioning-inside-the-main-area); footer (`class`), mobile bottom nav rendered from `MobileFooterMenu` |
 
@@ -224,7 +223,6 @@ Empty, unopinionated building blocks — you provide the content.
 | `c-mvp.toolbar` | `row` (True or breakpoint), `gap`; slots: default (left), `actions` (right) |
 | `c-mvp.rule` | `class` — a hairline between items in one list, where a divider would be too loud |
 | `c-mvp.backdrop` | `opacity` — absolute overlay (e.g. over hero images) |
-| `c-mvp.layout.sidebar` | `id`, `breakpoint`, `collapse`, `sticky`, `boost` — reusable drawer shell (what `c-app` uses). The last four default to their `MVP_CONFIG` values and are the resolved layout it publishes to the browser |
 
 `row` on `c-mvp.group` is a boolean (always a row); `collapse` turns into a row only at the
 `lg` breakpoint. `row` on `c-mvp.toolbar` takes either `True` or a breakpoint name and

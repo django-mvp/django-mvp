@@ -219,11 +219,9 @@ The generated entry file:
 - imports Tailwind with `source(none)` and lists sources explicitly, so builds
   are deterministic;
 - imports the **django-mvp preset** (`mvp/tailwind/base.css` inside the
-  installed package) — the drawer-state variants (`is-drawer-open:`,
-  `is-drawer-close:`, which style a `.drawer-side` and its contents by the
-  toggle beside it, so in a drawer of your own they follow that drawer and not
-  the shell's), the safelisted `{sm..2xl}:drawer-open` breakpoint
-  classes, the classes daisy-cotton's components build at render time (a
+  installed package) — the sidebar-state variants (`is-drawer-open:`,
+  `is-drawer-close:`, which style a layout sidebar and its contents by whether
+  it is open or a rail), the classes daisy-cotton's components build at render time (a
   button's size, for example), and the icon-rail CSS;
 - adds a `@source` for django-mvp's packaged templates (absolute path resolved
   from your environment);
@@ -250,7 +248,7 @@ templates weren't there. Rebuilding with every `@source` line closes the gap.
 ### What the generated entry doesn't restore
 
 The entry file `mvp_tailwind` writes is not a superset of the packaged
-build. It carries the drawer-state variants, the component-attribute
+build. It carries the sidebar-state variants, the component-attribute
 safelist and the icon-rail CSS, and it registers every daisyUI theme
 (`themes: all`) — but it omits the Tailwind typography plugin, the blanket
 `@source` scan of daisyUI's own component and utility files, and the

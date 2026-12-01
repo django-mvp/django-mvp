@@ -256,8 +256,8 @@ MVP_CONFIG = {
 }
 ```
 
-Per-page overrides use component attributes (`<c-app breakpoint="xl">`,
-`<c-app.sidebar collapse="icons">`). Details: [Layout](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md).
+A page arranges the shell differently with a `layout_view` in its context (`hHh lpr fFf`, say).
+Details: [Layout](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md).
 
 ## Views in one line each
 

@@ -20,9 +20,10 @@
 {% block app.sidebar.header %}
   &lt;div class="flex w-full items-center justify-between px-4 py-2"&gt;
     &lt;span class="font-semibold"&gt;Acme Projects&lt;/span&gt;
-    &lt;label for="mvp-app-toggle" class="btn btn-ghost btn-square" aria-label="Toggle sidebar"&gt;
+    &lt;button type="button" class="btn btn-ghost btn-square" aria-label="Toggle sidebar"
+            data-mvpl-toggle="left" data-mvpl-layout="mvp-app"&gt;
       &lt;c-icon name="sidebar-left" /&gt;
-    &lt;/label&gt;
+    &lt;/button&gt;
   &lt;/div&gt;
 {% endblock app.sidebar.header %}
 

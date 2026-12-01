@@ -23,7 +23,7 @@ name in the template.
 These ship at four breakpoint variants each: unprefixed, `md:`, `lg:`, `xl:`. `sm:` and
 `2xl:` are not part of this pack — a handful of classes ship at those prefixes because a
 packaged component builds them from its own attributes (a responsive `grid-cols-*` on a
-menu, `drawer-open` on the sidebar breakpoint classes), not because they're available
+menu, `drawer-open` on the side panel's breakpoint classes), not because they're available
 generally. Reach for `md:`, `lg:` or `xl:`.
 
 | Group | Classes |

@@ -1,6 +1,6 @@
 # 0023 — The sidebar footer is a fixed composition
 
-**Status:** accepted
+**Status:** accepted. The footer is drawn inside the layout's left sidebar since [0048](0048-the-shell-is-a-layout-arranged-by-a-layout-code.md); it is still a fixed composition.
 
 **Date:** 2026-09-15
 
