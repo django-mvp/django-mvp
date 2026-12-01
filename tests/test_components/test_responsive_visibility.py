@@ -89,7 +89,7 @@ def _display(locator):
 
 
 def _toggle(page):
-    return page.locator('.navbar-start button[data-mvpl-toggle="left"]')
+    return page.locator(".navbar-start button[data-mvpl-toggle]")
 
 
 def _site_icon(page):
@@ -270,3 +270,22 @@ class TestAlwaysOpenSidebar:
         _toggle(page).click()
 
         expect(_sidebar(page)).to_have_attribute("data-mvpl-overlay", "open")
+
+
+class TestPageWithoutScript:
+    """With script off the page is as the server drew it (FR-024)."""
+
+    def test_the_header_draws_its_actions_and_the_sidebars_row_stays_hidden(
+        self, browser, regions_server
+    ):
+        context = browser.new_context(
+            java_script_enabled=False, viewport={"width": 1280, "height": 900}
+        )
+        page = context.new_page()
+        page.goto(f"{regions_server.url}/responsive-visibility-regions/")
+
+        expect(page.locator(".mvp-header .mvp-header-actions")).to_be_visible()
+        expect(page.locator(".mvp-sidebar-actions")).to_be_hidden()
+        expect(_sidebar(page)).to_have_attribute("data-mvpl-state", "open")
+        expect(_sidebar(page)).not_to_have_attribute("data-mvpl-mode", "overlay")
+        context.close()

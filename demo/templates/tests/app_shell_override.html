@@ -1,0 +1,10 @@
+{% extends "mvp/base.html" %}
+{% comment %}
+  A project that overrides the app block and keeps the shell's wrapper: the
+  shipped shell is drawn by block.super, with the project's own element after
+  it, so the wrapper's responsive attributes survive the override.
+{% endcomment %}
+{% block app %}
+  {{ block.super }}
+  <p id="project-after-the-shell">Drawn by the project</p>
+{% endblock app %}

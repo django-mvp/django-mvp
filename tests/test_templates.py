@@ -1412,6 +1412,7 @@ def secondary_page(template="tests/secondary_sidebar.html"):
 
 
 RIGHT_ASIDE = "aside.mvpl-sidebar.mvp-secondary-sidebar"
+LEFT_ASIDE = "aside.mvpl-sidebar.mvp-sidebar"
 
 
 @pytest.mark.django_db
@@ -1567,3 +1568,84 @@ class TestShellFullPageAndStackingClass:
         panel = shell_soup().select_one("aside[data-mvpl-side='left'] .mvpl-panel")
 
         assert "HbF" in panel["class"]
+
+
+STYLESHEET = Path(__file__).resolve().parent.parent / "mvp/static/css/django-mvp.css"
+
+
+@pytest.mark.django_db
+class TestShellWithoutScript:
+    """The page is complete as the server draws it, before any script runs (FR-024)."""
+
+    def test_each_sidebar_is_drawn_in_the_state_the_server_resolved(self):
+        soup = secondary_page()
+
+        for aside in (soup.select_one(LEFT_ASIDE), soup.select_one(RIGHT_ASIDE)):
+            assert aside["data-mvpl-state"] in {"open", "closed"}
+            assert not aside.has_attr("data-mvpl-mode")
+
+    def test_every_menu_entry_is_a_link(self):
+        nav = shell_soup().select_one("aside[data-mvpl-side='left'] nav")
+
+        leaves = [
+            li
+            for li in nav.select("li:not(.menu-title)")
+            if li.find("details") is None and li.find("ul") is None and li.get_text()
+        ]
+
+        assert leaves
+        assert [li for li in leaves if li.select_one("a[href]") is None] == []
+
+    def test_the_actions_are_drawn_in_the_header_and_in_the_sidebar(self):
+        soup = shell_soup()
+
+        in_header = soup.select_one(".mvp-header .mvp-header-actions")
+        in_sidebar = soup.select_one("aside.mvp-sidebar .mvp-sidebar-actions")
+
+        assert in_header is not None
+        assert in_sidebar is not None
+
+    def test_the_sidebars_row_is_hidden_until_the_sidebar_is_an_overlay(self):
+        css = STYLESHEET.read_text()
+
+        rule = ".mvp-sidebar:not([data-mvpl-mode=overlay]) .mvp-sidebar-actions"
+
+        assert rule in css
+
+    def test_the_responsive_classes_stay_keyed_to_the_wrappers_breakpoint(self):
+        css = STYLESHEET.read_text()
+        missing = [
+            f"{name} {cls}"
+            for name in ("sm", "md", "lg", "xl", "2xl")
+            for cls in ("mvp-desktop-only", "mvp-mobile-only", "mvp-dock-only")
+            if not re.search(
+                rf"\[data-mvp-breakpoint=\"?{name}\"?\][^{{}}]*\.{cls}\b", css
+            )
+        ]
+
+        assert missing == []
+
+
+@pytest.mark.django_db
+class TestShellOverrideKeepsTheWrapper:
+    """A template that overrides the ``app`` block and keeps the wrapper (ADR 0048)."""
+
+    def page(self):
+        return secondary_page("tests/app_shell_override.html")
+
+    def test_the_wrapper_still_carries_the_breakpoint_and_collapse(self):
+        wrapper = self.page().select_one("[data-mvp-breakpoint]")
+
+        assert (
+            wrapper["data-mvp-breakpoint"]
+            == MVP_CONFIG["layout"]["sidebar"]["breakpoint"]
+        )
+        assert (
+            wrapper["data-mvp-collapse"] == MVP_CONFIG["layout"]["sidebar"]["collapse"]
+        )
+
+    def test_the_layout_is_inside_the_wrapper_and_the_projects_element_follows(self):
+        soup = self.page()
+
+        assert soup.select_one("[data-mvp-breakpoint] #mvp-app") is not None
+        assert soup.select_one("#project-after-the-shell") is not None

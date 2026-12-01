@@ -795,9 +795,9 @@
    assembled per-render (T015 — replaces navbar_wide_only_class,
    navbar_narrow_only_class and sidebar_navbar_toggle_class in
    mvp/templatetags/mvp.py). data-mvp-breakpoint/data-mvp-collapse are
-   rendered on the drawer element by <c-app>/<c-mvp.layout.sidebar> (T014); every
-   governed region is one of its descendants (D4), so the attribute selectors
-   below reach all of them without repeating the values a page resolved.
+   rendered on the shell's wrapper in mvp/base.html; every governed region is
+   one of its descendants, so the attribute selectors below reach all of them
+   without repeating the values a page resolved.
    mvp-desktop-only is shown by default, including
    under `never` — which has no width to key off and matches none of the
    selectors below, so they simply keep their default (D1/D7). mvp-mobile-only
