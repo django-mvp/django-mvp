@@ -28,3 +28,10 @@ class TestCompactUserDisplay:
         html = _render(user)
 
         assert "dave@example.com" not in html
+
+    @pytest.mark.django_db
+    def test_the_name_is_hidden_by_the_layouts_rail_class(self, make_user):
+        html = _render(make_user(username="erin"))
+
+        assert "mvpl-rail-hide" in html
+        assert "mvp-rail-hide" not in html

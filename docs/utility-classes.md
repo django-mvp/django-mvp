@@ -101,6 +101,22 @@ on all three base colours. Use them for an edge in place of `border-base-300`, w
 (`hover:bg-primary`, `focus-visible:border-error`, ...), plus `opacity-75`, `opacity-100`
 and `underline` under both prefixes.
 
+## Classes of the sidebar's icon rail
+
+django-mvp-layout provides the classes that decide what the icon rail shows, and
+django-mvp has none of its own:
+
+| Class | Effect |
+| --- | --- |
+| `mvpl-rail-hide` | Hides the element while the sidebar is collapsed to an icon rail |
+| `mvpl-rail-only` | Shows the element only while the sidebar is collapsed to an icon rail |
+
+The sidebar menu puts `mvpl-rail-hide` on the label, badge and section title of every
+top-level entry, and on a collapsible group's own label. It leaves the labels of the
+entries inside a group alone, because the group's fly-out needs them. Hiding a label
+hides it from a screen reader too, so each top-level link and each group's `<summary>`
+carries the same text as an `aria-label`.
+
 ## The daisyUI component set
 
 The packaged stylesheet ships daisyUI 5's **complete component set** — every component,

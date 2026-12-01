@@ -73,6 +73,29 @@ class SidebarRenderer(BaseRenderer):
         },
     }
 
+    def get_context_data(self, item: Any, **kwargs: Any) -> dict[str, Any]:
+        """Add ``in_group``, true when an ancestor is a collapsible group.
+
+        The icon rail hides a label with ``mvpl-rail-hide``, but a group's
+        fly-out needs the labels of what is inside it, so the templates leave
+        the class off whenever ``in_group`` is true.
+
+        Args:
+            item: The menu item being drawn.
+            **kwargs: Extra context for the template.
+
+        Returns:
+            The base context with ``in_group`` added.
+        """
+        context = super().get_context_data(item, **kwargs)
+        ancestor = item.parent
+        in_group = False
+        while ancestor is not None and not in_group:
+            in_group = bool(ancestor.extra_context.get("collapsible"))
+            ancestor = ancestor.parent
+        context["in_group"] = in_group
+        return context
+
 
 class LocalNavigationRenderer(BaseRenderer):
     """Renderer for a record's local navigation: one row of links under the header.

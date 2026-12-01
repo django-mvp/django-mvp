@@ -176,6 +176,11 @@ class TestSidebarBackLink:
     def test_link_goes_to_the_site_root_by_default(self):
         assert back_link(self.render())["href"] == "/"
 
+    def test_the_label_is_hidden_in_the_rail(self):
+        label = back_link(self.render()).select_one("span")
+
+        assert "mvpl-rail-hide" in label["class"]
+
     def test_link_is_named_by_its_label_when_the_rail_hides_the_text(self):
         link = back_link(self.render())
 

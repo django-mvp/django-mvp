@@ -158,7 +158,11 @@ At or above the breakpoint, the navbar toggle collapses the sidebar.
   the sidebar is persistent.
 
 In your own sidebar content, hide an element while the rail is collapsed with the class
-`mvpl-rail-hide`, which django-mvp-layout provides.
+`mvpl-rail-hide`, which django-mvp-layout provides, or show one only there with
+`mvpl-rail-only`. The sidebar menu hides the label, badge and section title of each
+top-level entry this way and keeps an `aria-label` on each link and each group's
+`<summary>`, so the rail's icons still have names. Entries inside a collapsible group keep
+their labels for the group's fly-out. See [the rail's classes](utility-classes.md).
 
 Per-page override — see [Overriding the layout per page](#overriding-the-layout-per-page).
 

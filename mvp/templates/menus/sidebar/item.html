@@ -3,7 +3,13 @@
              icon="{{ icon }}"
              class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
              data-tip="{{ label }}"
+             aria-label="{{ label }}"
              only>
-  <span>{{ label }}</span>
-  {% if badge %}<c-badge size="sm" :text="badge" only />{% endif %}
+  <span{% if not in_group %} class="mvpl-rail-hide"{% endif %}>{{ label }}</span>
+  {% if badge %}
+    <c-badge size="sm"
+             :text="badge"
+             class="{% if not in_group %}mvpl-rail-hide{% endif %}"
+             only />
+  {% endif %}
 </c-menu.item>

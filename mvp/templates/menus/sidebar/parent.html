@@ -1,16 +1,24 @@
 {% load flex_menu %}
 {% if collapsible %}
-  <c-menu.submenu icon="{{ icon }}" :open="selected" only>
-    <c-slot name="text">
-      <span>{{ label }}</span>
-    </c-slot>
-    {% for child in children %}
-      {% render_item child renderer=renderer %}
-    {% endfor %}
-  </c-menu.submenu>
+  {# daisy-cotton's submenu takes no aria-label, so the group is drawn here. #}
+  <li>
+    <details{% if selected %} open{% endif %}>
+      <summary aria-label="{{ label }}">
+        {% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" only />{% endif %}
+        <span{% if not in_group %} class="mvpl-rail-hide"{% endif %}>{{ label }}</span>
+      </summary>
+      <ul>
+        {% for child in children %}
+          {% render_item child renderer=renderer %}
+        {% endfor %}
+      </ul>
+    </details>
+  </li>
 {% else %}
   {% if divider is not False %}<li></li>{% endif %}
-  <c-menu.title text="{{ label }}" class="uppercase" only />
+  <c-menu.title text="{{ label }}"
+                class="uppercase{% if not in_group %} mvpl-rail-hide{% endif %}"
+                only />
   {% for child in children %}
     {% render_item child renderer=renderer %}
   {% endfor %}
