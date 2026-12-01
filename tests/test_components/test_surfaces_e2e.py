@@ -222,8 +222,10 @@ class TestAStockThemeWithNoExtraCss:
 class TestTheRail:
     def test_a_group_fly_out_is_raised(self, page, live_server, settings, monkeypatch):
         monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+        page.context.add_cookies(
+            [{"name": "mvpl-mvp-sidebar", "value": "closed", "url": live_server.url}]
+        )
         _open(page, live_server, PREVIEW_PAGE, WIDE, "light")
-        page.evaluate("document.querySelector('.drawer-toggle').checked = false")
 
         colour = page.evaluate(
             """() => {
@@ -306,7 +308,9 @@ class TestAThemesLine:
         )
         assert (
             page.evaluate(
-                "painted(getComputedStyle(document.querySelector('.mvp-sidebar')).borderInlineEndColor)"
+                "painted(getComputedStyle("
+                "document.querySelector('.mvp-sidebar > .mvpl-panel')"
+                ").borderInlineEndColor)"
             )
             == LINE
         )

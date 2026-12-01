@@ -9,9 +9,9 @@ browser can settle that.
 
 Both viewports run, and that is the point rather than a detail, following
 tests/test_full_page_fill_e2e.py: at desktop widths the shell's height
-comes from `.drawer-side` sharing the sidebar's grid row, and below the
-sidebar breakpoint it comes from the `100dvh` floor instead, since
-`.drawer-side` is `position: fixed` there and contributes nothing
+comes from the sidebar beside the page, and below the sidebar breakpoint it
+comes from the `100dvh` floor instead, since the sidebar is a drawer there and
+contributes nothing
 (specs/027-table-layout-and-column-styling/research.md R5). A regression
 in either mechanism only shows up at the viewport that depends on it.
 """

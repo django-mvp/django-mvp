@@ -1,6 +1,6 @@
 # 0023 — The sidebar footer is a fixed composition
 
-**Status:** accepted
+**Status:** accepted, amended by [0048](0048-the-shell-is-a-layout-arranged-by-a-layout-code.md). The footer is drawn inside the layout's left sidebar and holds only the account button or the log-in button. The theme and language controls it describes below moved to the header's actions. It is still a fixed composition.
 
 **Date:** 2026-09-15
 

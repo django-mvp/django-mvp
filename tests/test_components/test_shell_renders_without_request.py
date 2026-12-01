@@ -29,7 +29,9 @@ class TestShellRendersWithoutARequest:
     def test_no_request_draws_no_sidebar_menu(self):
         html = loader.get_template("mvp/base.html").render()
 
-        assert f'aria-label="{AppMenu.extra_context["label"]}"' not in html
+        soup = BeautifulSoup(html, "html.parser")
+        label = str(AppMenu.extra_context["label"])
+        assert not soup.find("nav", attrs={"aria-label": label})
 
     def test_a_request_still_draws_the_sidebar_menu(self):
         request = RequestFactory().get("/")

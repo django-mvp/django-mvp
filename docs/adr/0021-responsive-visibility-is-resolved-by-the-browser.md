@@ -1,6 +1,6 @@
 # 0021 — Responsive visibility is resolved by the browser, not by the page's scripts
 
-**Status:** accepted
+**Status:** accepted. The sidebar-state rules it describes now read django-mvp-layout's attributes instead of a drawer's checkbox: see [0048](0048-the-shell-is-a-layout-arranged-by-a-layout-code.md).
 
 **Date:** 2026-09-15
 

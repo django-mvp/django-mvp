@@ -1,16 +1,16 @@
 # Layout
 
-django-mvp renders a complete application shell around your content:
+django-mvp renders a complete application shell around your content. The shell is one
+[django-mvp-layout](https://pypi.org/project/django-mvp-layout/) layout, with the id `mvp-app`:
 
 ```
 {% block announcement %}      empty by default, outside the shell (scrolls away)
-<c-app>                        DaisyUI drawer (sidebar + content)
-├── <c-app.sidebar>            brand header, AppMenu, fixed footer
-├── <c-app.header>             sticky header
-│   └── <c-app.navbar>         sidebar toggle (not on mobile), site icon, breadcrumbs, widgets
-├── <c-app.main>               your {% block content %} + flash messages
-├── <c-app.footer>
-└── <c-app.dock>               mobile bottom navigation
+<c-layout id="mvp-app">        arranged by the layout code
+├── <c-layout.header>          the header: <c-app.header> and <c-app.navbar>
+├── <c-app.sidebar>            the left sidebar: brand row, AppMenu, footer
+├── <c-layout.page>            your {% block content %} + flash messages (<c-app.main>)
+└── <c-layout.footer>          <c-app.footer>
+<c-app.dock>                   mobile bottom navigation, beside the layout
 ```
 
 The shell is driven by `settings.MVP_CONFIG["layout"]` — similar in spirit to
@@ -18,12 +18,114 @@ pydata-sphinx-theme's layout options. See [Configuration](configuration.md) for
 every key, its default, and how a value resolves. This page covers what each
 setting changes on screen and how to override the shell for one page.
 
+## The layout code
+
+`layout.view` arranges the shell. It is three groups of three letters: the top row, the
+middle row and the bottom row, each read left, centre and right. The letters name the
+areas: `h` the header, `l` the left sidebar, `p` the page, `r` the right sidebar and
+`f` the footer. An upper-case letter keeps that area in place while the page scrolls, and a
+lower-case letter lets it scroll away.
+
+```python
+MVP_CONFIG = {
+    "layout": {
+        "view": "lHh LpR lff",
+    },
+}
+```
+
+The default, `lHh LpR lff`, keeps the header, the left sidebar and the right sidebar in place,
+and draws the left sidebar the full height of the window, beside the header. `hHh` in the first group
+would draw the header across the top instead, over both sidebars.
+
+The shell's wrapper, a `<div class="contents">` in `mvp/base.html`, carries `data-mvp-breakpoint`
+and `data-mvp-collapse`, the left sidebar's settings, so the package's own responsive classes
+follow them (see [Responsive visibility](#responsive-visibility)). Keep the wrapper if you
+override the `app` block.
+
+## The sidebars' settings
+
+`layout.sidebar` configures the left sidebar and `layout.secondary_sidebar` the right one. Both
+take the same four options:
+
+| Key | Values | Meaning |
+| --- | --- | --- |
+| `behavior` | `auto` (default), `docked`, `overlay` | `auto` and `docked` put the sidebar beside the page from the breakpoint up. `overlay` keeps it a drawer at every width |
+| `breakpoint` | `sm`, `md`, `lg`, `xl`, `2xl` | The width from which the sidebar sits beside the page. Below it the sidebar is a drawer |
+| `collapse` | `offcanvas`, `icons`, `none` | What the sidebar does when it is closed from the breakpoint up |
+| `width` | a CSS length | The width of the open sidebar |
+
+The left sidebar defaults to `lg`, `offcanvas` and `16.25rem`. The right sidebar defaults to `xl`,
+`offcanvas` and `18rem`, with `label` naming it for assistive technology. Each is also remembered
+between visits, with a cookie that the server reads, so a page is drawn open or closed from its
+first paint.
+
+Django tells you at start-up when a value is refused, so it never fails on a page. `mvp.E010` is
+an error for a `layout.view` that is not a layout code, and `mvp.E011` is an error for a
+`behavior`, `breakpoint` or `collapse` of either sidebar that is not one of the values above. A
+project upgrading with `breakpoint: "never"` meets `mvp.E011`: set `behavior` to `"overlay"`
+instead.
+
+## The right sidebar
+
+A page gets a right sidebar by filling the `app.secondary_sidebar` block. The shell draws the
+sidebar from `layout.secondary_sidebar` and remembers its state under `mvp-secondary-sidebar`:
+
+```html
+{% extends "mvp/base.html" %}
+{% block app.secondary_sidebar %}
+  <h2 class="font-semibold">Related records</h2>
+  <p>Anything the page wants beside its content.</p>
+{% endblock app.secondary_sidebar %}
+```
+
+A page that leaves the block empty draws no right sidebar at all. The header carries a button for
+it, labelled by `layout.secondary_sidebar.label`. It is drawn hidden, and django-mvp-layout's
+script shows it only on a page that has a right sidebar, so a page without one never shows a
+button that does nothing.
+
+The right sidebar is separate from the page's [side panel](#side-panel): `<c-mvp.page.side>` sits
+inside the page's content, while the right sidebar is part of the shell and takes the full height
+beside it. A page can use either or both.
+
+## Local navigation
+
+A page whose view puts `local_menu` in its context draws that menu as one row of tabs in the
+header's tray, under the navbar. Without it the header draws no tray. To fill the tray with
+something else, such as a search field, override `{% block app.header.tray %}`. Declaring the
+menu and registering its renderer are covered in
+[Local navigation](navigation.md#local-navigation).
+
+## Following the shell's state
+
+django-mvp-layout keeps its state on the markup, so a project's own CSS and script follow the
+shell without a store of their own:
+
+- `data-mvpl-state` on a sidebar is `open` or `closed`, the state it holds beside the page.
+- `data-mvpl-mode` on a sidebar is `docked` while it sits beside the page and `overlay` while it
+  is a drawer over it.
+- `mvpl:change` is an event on the layout's root, `#mvp-app`. It bubbles, and its `detail` holds
+  `left` and `right`, each `{ present: false }` or the sidebar's `mode`, `state`, `collapse`,
+  `rail` and `visible`. It fires on open, close and resize, and only when something changed.
+
+```js
+document.getElementById("mvp-app").addEventListener("mvpl:change", (event) => {
+  const { left } = event.detail;
+  document.body.classList.toggle("left-sidebar-visible", left.present && left.visible);
+});
+```
+
+To style by state, select on the attribute, such as
+`.mvp-sidebar[data-mvpl-state="closed"]`. The left sidebar's panel carries `HbF`, the layout's
+stacking class that keeps the sidebar's footer in view while its menu scrolls.
+
 ## Sidebar breakpoint
 
 `layout.sidebar.breakpoint` sets the viewport width at which the sidebar becomes a
-persistent panel. Below the breakpoint it is a mobile overlay drawer, opened by the
+persistent panel. Below the breakpoint it is a drawer over the page, opened by the
 dock's sidebar item (or the navbar hamburger, if [you turn it on](#the-navbar-toggle-on-mobile))
-and closed by tapping the overlay.
+and closed by tapping outside it. `layout.sidebar.behavior = "overlay"` keeps it a drawer at every
+width.
 
 | Value | Persistent from |
 | --- | --- |
@@ -33,11 +135,10 @@ and closed by tapping the overlay.
 | `xl` | 1280px |
 | `2xl` | 1536px |
 
-Per-page override — see [Overriding the layout per page](#overriding-the-layout-per-page).
-
 ## Sidebar collapse mode
 
-At or above the breakpoint, the navbar toggle collapses the sidebar.
+At or above the breakpoint, the toggle in the sidebar's brand row collapses the sidebar, and
+the header's toggle opens it again.
 `layout.sidebar.collapse` picks the behavior:
 
 - **`"offcanvas"`** (default) — the sidebar slides fully away and content takes the
@@ -55,19 +156,19 @@ At or above the breakpoint, the navbar toggle collapses the sidebar.
   the sidebar header and the navbar's toggle are not drawn there, and the saved
   open/closed state is not consulted, so a visitor who collapsed the sidebar under
   another mode still finds it open. Widening the window past the breakpoint opens it.
-  Below the breakpoint it is the same overlay drawer as in the other modes, with the same
-  toggles. Under `breakpoint="never"` the value has no effect: there is no width at which
+  Below the breakpoint it is the same drawer as in the other modes, with the same
+  toggles. Under `behavior="overlay"` the value has no effect: there is no width at which
   the sidebar is persistent.
 
-In your own sidebar content, control rail visibility with two utility classes:
+In your own sidebar content, hide an element while the rail is collapsed with the class
+`mvpl-rail-hide`, which django-mvp-layout provides, or show one only there with
+`mvpl-rail-only`. The sidebar menu hides the label, badge and section title of each
+top-level entry this way and keeps an `aria-label` on each link and each group's
+`<summary>`, so the rail's icons still have names. Entries inside a collapsible group keep
+their labels for the group's fly-out. See [the rail's classes](utility-classes.md).
 
-- `.mvp-rail-hide` — hidden while the rail is collapsed
-- `.mvp-rail-only` — shown *only* while the rail is collapsed
-
-Per-page override — see [Overriding the layout per page](#overriding-the-layout-per-page).
-
-The open/closed state persists across page loads (localStorage, key
-`mvp-app-drawer-open`), except under `"none"`, which neither reads nor writes it. On first visit it defaults to open at/above the breakpoint and
+The open/closed state persists across page loads in the `mvpl-mvp-sidebar` cookie, except under
+`"none"`, which is always open. On first visit it defaults to open at/above the breakpoint and
 closed below it.
 
 ## Sidebar size below the breakpoint
@@ -75,22 +176,20 @@ closed below it.
 Below the breakpoint the sidebar is an overlay drawer, which is how a phone or tablet
 meets it. There it is sized for touch:
 
-- it is `20rem` wide, narrowing on a small screen so a `3.5rem` strip of the page stays
-  visible beside it to tap the drawer shut;
+- its width is django-mvp-layout's `--mvpl-drawer-w`;
 - menu items, section titles, the sidebar title and the footer controls use `1rem` text;
 - every menu row and button is at least `2.75rem` tall.
 
 At and above the breakpoint the sidebar keeps its usual `16.25rem` width and compact
-rows. Under a breakpoint of `"never"` there is no breakpoint to follow, so the touch
+rows. Under `behavior="overlay"` there is no breakpoint to follow, so the touch
 sizing applies below 640px.
 
-The three values are custom properties set on the drawer. Restate them in your own
+The two values are custom properties on the shell's wrapper. Restate them in your own
 stylesheet to change the sizing, at whatever width suits your project:
 
 ```css
 @media (max-width: 1023px) {
-  #mvp-app {
-    --mvp-sidebar-width: 18rem;
+  [data-mvp-breakpoint] {
     --mvp-sidebar-text: 1.125rem;
     --mvp-sidebar-target: 3rem;
   }
@@ -99,14 +198,14 @@ stylesheet to change the sizing, at whatever width suits your project:
 
 | Property | Sets | Value below the breakpoint |
 |---|---|---|
-| `--mvp-sidebar-width` | Width of the open sidebar | `min(20rem, 100vw - 3.5rem)` |
 | `--mvp-sidebar-text` | Text size of menu items, section titles, the sidebar title and small footer buttons | `1rem` |
 | `--mvp-sidebar-target` | Minimum height of menu rows, and the size of buttons | `2.75rem` |
 
 ## Sidebar title
 
 `layout.sidebar.title` renders a short text label beside the brand icon in the sidebar
-header. Falsey (the default `None`) renders no title. In the `"icons"` collapse mode the
+header. Falsey (the default `None`) falls back to the project's `site_name`, then the current
+site's name. In the `"icons"` collapse mode the
 title hides along with the rail's other labels, leaving just the icon.
 
 ```python
@@ -129,19 +228,20 @@ Per-page override:
 
 ## Sidebar footer
 
-The sidebar footer is a fixed composition, not a configured widget list: it always
-renders the signed-in user's menu (or a log-in button for a visitor), a theme control
-and a language control, in a single row that fills the sidebar's width.
+The sidebar footer is a fixed composition, not a configured widget list: it holds
+one control that fills the sidebar's width. A signed-in visitor sees the account button,
+labelled "Account menu", with their avatar, name and email, and it opens the user menu. Anyone
+else sees a medium-sized log-in button. The theme and language controls are in the header's
+actions, not here.
 
 To change what the footer shows on your pages, fill the `app.sidebar.footer` block in
 your base template. Its content replaces the packaged footer:
 
 ```html
 {% block app.sidebar.footer %}
-  <div class="mvp-sidebar-bg mvp-sidebar-footer w-full sticky bottom-0 mt-auto z-20 flex items-center gap-2 px-4 py-2">
+  <div class="mvpl-footer mvp-sidebar-footer w-full border-t border-line p-2">
     <c-mvp.user.sidebar-menu />
-    <c-mvp.actions.login />
-    <c-mvp.actions.theme-controller valign="top" compact />
+    <c-mvp.actions.login size="md" full />
     <myapp.support-link />
   </div>
 {% endblock app.sidebar.footer %}
@@ -282,16 +382,19 @@ The same `items` list works in a card, a sidebar or any other box:
 </c-card>
 ```
 
-The site icon beside it stands down wherever the sidebar's own header is on screen
-showing the same mark — at or above the breakpoint with the drawer open, or at any
-width from the breakpoint up when `collapse` is `"icons"` (the rail keeps the icon) or
-`"none"` (the sidebar is always open).
-Where the header does draw the icon, `MVP_CONFIG["layout"]["navbar"]["mobile"]["site_name"] = True`
-draws the site's name beside it, the same name the sidebar header shows
-(`layout.sidebar.title`).
-So the brand appears once, and on a desktop page with the sidebar open the header's
-leading edge is the trail alone. The sidebar toggle follows the same rule and always
-has.
+The site icon beside it, and the sidebar toggle, show whenever the left sidebar is closed,
+an icon rail included, and give way while it is open beside the page. So the brand appears
+once, and on a desktop page with the sidebar open the header's leading edge is the trail
+alone. With `collapse` set to `"none"` the sidebar is always open from the breakpoint up, so
+there the header draws neither.
+
+### The brand mark
+
+The sidebar's brand row and the header both draw `<c-mvp.brand.mark>`: the site's icon beside
+its name. The name is `layout.sidebar.title`, or the project's `site_name` when that is not
+set, or the current site's name when neither is. Override the component at
+`templates/cotton/mvp/brand/mark.html` to draw your own mark everywhere it appears. The name
+carries `mvpl-rail-hide`, so a collapsed rail keeps the icon alone.
 
 ### The navbar toggle on mobile
 
@@ -307,7 +410,7 @@ MVP_CONFIG = {
 ```
 
 At and above the breakpoint the toggle behaves as before, so an off-canvas sidebar that
-has been collapsed can always be reopened. Under `breakpoint="never"` there is no narrow
+has been collapsed can always be reopened. Under `behavior="overlay"` there is no wide
 layout, and the toggle is always drawn.
 
 Putting the trail in the header rather than above the page body gives every page back
@@ -343,17 +446,21 @@ place and with the same folding behaviour as a trail from a view.
 
 ## Navbar widgets
 
-`layout.navbar.end` is a list of **Cotton component names** rendered in order at the
-right end of the navbar via `<c-component :is="...">`:
+The header draws two lists of **Cotton component names** at its right end, both in order and
+both through `<c-component :is="...">`:
+
+- `layout.navbar.end` — the widgets that need room, such as a search field. Empty by default.
+- `layout.navbar.actions` — a row of small square buttons after them. The default is the
+  theme control and the language switcher.
 
 ```python
 MVP_CONFIG = {
     "layout": {
         "navbar": {
-            "end": [
+            "end": ["mvp.actions.search", "myapp.notifications-bell"],
+            "actions": [
                 "mvp.actions.theme-controller",     # light/dark toggle
                 "mvp.actions.language-switcher",    # i18n language menu
-                "myapp.notifications-bell",     # your own component
             ],
         },
     },
@@ -367,14 +474,16 @@ Your own component is listed by its own name: `"myapp.notifications-bell"` →
 `templates/cotton/myapp/notifications_bell.html`. Any component in your project's
 cotton directory works, so app-specific widgets need no configuration beyond the name.
 
-**The list is drawn once, at every width.** The navbar does not keep a separate list
-for narrow windows, and it hides nothing on your behalf. Below the
-[sidebar breakpoint](#sidebar-breakpoint) the row also holds the site icon and the
+While the left sidebar is a drawer, which is how a phone meets it, the header has no room for
+the actions, so they are drawn in a row under the sidebar's brand instead. Only one of the two
+rows shows at a time. A log-in button listed in `end` is always the header's last item.
+
+**Each list is drawn once, at every width.** The navbar hides nothing else on your behalf.
+Below the [sidebar breakpoint](#sidebar-breakpoint) the row also holds the site icon and the
 [breadcrumb trail](#breadcrumbs), so what gives way on a phone is your project's
 decision:
 
-- List fewer widgets. The [sidebar footer](#sidebar-footer) already carries the theme
-  and language controls at every width.
+- List fewer widgets.
 - Write a widget that hides itself. A component whose root carries
   [`mvp-desktop-only`](#responsive-visibility) is shown from the sidebar
   breakpoint up and hidden below it.
@@ -388,15 +497,15 @@ Two i18n language pickers ship as widgets — use whichever fits the slot:
 - **`mvp.actions.language-switcher-modal`** — a globe button that opens a centered modal with
   a responsive, tappable grid of languages (one column on phones, two from `sm` up), the
   active language highlighted. Better for touch and for narrow slots like the
-  [sidebar footer](#sidebar-footer), where a dropdown would be cramped. It's the variant
-  the sidebar footer ships with by default, for that reason.
+  narrow slots such as a toolbar, where a dropdown would be cramped. It's the variant the
+  header's actions ship with by default, for that reason.
 
 Both post to Django's `set_language` view and preserve the current path, so they are
 interchangeable. For a signed-in person they post to django-mvp's `mvp-set-language` view
 instead (`/account/preferences/language/`), which stores the language they pick as their
 [preference](account-center.md#the-preferences-page) and then hands the request to
 Django's `set_language`, so the cookie and the `next` redirect behave the same. A visitor's
-switcher is unchanged and stores nothing. Placing either in the navbar is a `MVP_CONFIG` setting (above); placing
+switcher is unchanged and stores nothing. Placing either in the header is a `MVP_CONFIG` setting (above); placing
 one in the sidebar footer instead of the packaged one means filling the
 `app.sidebar.footer` block — see [Sidebar footer](#sidebar-footer).
 
@@ -418,43 +527,22 @@ the configured list:
 {% endblock %}
 ```
 
-## Navbar position
+## Header position
 
-`layout.navbar.sticky` controls whether the header pins to the top of the viewport:
-
-- **`True`** (default) — the header stays fixed at the top on scroll (app-style), gaining a
-  subtle shadow once the page scrolls.
-- **`False`** — the header scrolls away with the page (traditional-site behaviour). The
-  scroll shadow is dropped along with the pinning.
-
-```python
-MVP_CONFIG = {
-    "layout": {
-        "navbar": {
-            "sticky": False,
-        },
-    },
-}
-```
-
-Per-page override (use the `:` expression form so the value stays a real boolean):
-
-```html
-{% block app.header %}
-  <c-app.header :sticky="False" />
-{% endblock %}
-```
+The layout code decides whether the header stays in view. An upper-case `H` in the code, as in
+the default `lHh LpR lff`, pins the header while the page scrolls, and a lower-case `h` lets it
+scroll away with the page. Set it in `layout.view`.
 
 ## Header height
 
 The header's height is not a constant: a tray, a wrapped breadcrumb trail or your own `above`
 and `below` content change it. django-mvp measures the header and publishes the result as the
 custom property `--mvp-header-height` on `:root`, updating it whenever the header's size changes.
-A header that does not stick, and a page with no `.mvp-header`, publish `0px`. Until the script
-has run the property is `4rem`.
+A header that scrolls away (a lower-case `h` in the layout code) and a page with no `.mvp-header`
+publish `0px`. Until the script has run the property is `4rem`.
 
 The stylesheet already uses it to pad the document's scroll, so a link to an anchor and a field
-focused by keyboard land below the sticky header instead of under it.
+focused by keyboard land below a pinned header instead of under it.
 
 To keep an element of your own clear of the header, read the property. A sticky sidebar of your
 own sits just under the header like this:
@@ -496,12 +584,16 @@ The packaged stylesheet only has the classes it was built with. `bg-base-100` th
 `bg-base-300`, `bg-transparent` and `backdrop-blur` are in it. For anything else, build your own
 stylesheet with `python manage.py mvp_tailwind`.
 
-`<c-app.header>` also takes a `class` attribute, which wins over the setting wherever
-you render it yourself, for example to change one page's header:
+The setting's classes go on the layout's header area, `<c-layout.header>`. To change one
+page's header, restate the `app.header` block with your own classes there. The block holds the
+whole area, so write `<c-layout.header>` with the `mvp-header` class yourself (see [Header slots
+versus header blocks](#header-slots-versus-header-blocks) for the blocks to carry along):
 
 ```html
 {% block app.header %}
-  <c-app.header class="bg-base-100" />
+  <c-layout.header class="mvp-header bg-base-100">
+    <c-app.header :page="page" />
+  </c-layout.header>
 {% endblock %}
 ```
 
@@ -512,9 +604,9 @@ you give it. [The mobile dock](navigation.md#the-mobile-dock) shows how to decla
 ## Announcement banner
 
 `{% block announcement %}` sits outside the app shell entirely — before the
-sidebar/header/content grid, not inside it. Content placed there renders in
+layout, not inside it. Content placed there renders in
 normal document flow above the shell, so it scrolls away with the page while
-the header inside `app.header` keeps its own sticky behavior unaffected. It
+the header inside `app.header` keeps its own position unaffected. It
 ships empty: declaring the slot is the whole feature, and what goes in it —
 a promotion, a release note, a one-time offer — is entirely your call, the
 same way `app.header.tray` decides nothing on your behalf.
@@ -565,23 +657,24 @@ Put `fill` on `<c-mvp.page>`. That is the whole opt-in:
 ```
 
 There is nothing to configure above the page, and no setting for it. `fill` marks
-the page, and the shell responds to the mark: its own `drawer-content` becomes a
-flex column with a viewport-height floor, `<c-app.main>` is already `flex-1`, and
+the page, and the shell responds to the mark: its wrapper becomes a flex column with a viewport-height
+floor and the layout's page area stretches to fill it, `<c-app.main>` is already `flex-1`, and
 `<c-mvp.page.content>` is already `flex-1 min-h-0`. Your content can then take
 `h-full` and scroll internally.
 
 The demo runs a Leaflet map this way at `/layout/full-page/`.
 
+In the layout, the marked page is drawn inside the page area (`.mvpl-page`), and the
+styles key off the mark there.
+
 Pages without `fill` are untouched. The shell's markup is identical either way —
 the rule is scoped to pages carrying the mark, so on every other page it does not
-apply at all. A daisyUI drawer of your own around the filled page keeps its own
-height: only the shell's content area responds to the mark.
+apply at all.
 
 The floor is stated rather than inherited because the sidebar only supplies a
-height at some widths. At or above `layout.sidebar.breakpoint` the sidebar is a
-persistent `100dvh` column in the same grid row, and the content area stretches
-to match it. Below the breakpoint the sidebar is an overlay drawer, positioned
-out of the document flow, and contributes no height at all. A page that relied on
+height at some widths. At or above `layout.sidebar.breakpoint` the sidebar sits beside the page
+and the page area stretches to match it. Below the breakpoint the sidebar is a drawer,
+positioned out of the document flow, and contributes no height at all. A page that relied on
 inheriting one worked on a desktop and rendered into nothing on a phone.
 
 The mobile dock moves into the flow on a filled page, so it sits below your
@@ -765,145 +858,28 @@ class ProductTable(tables.Table):
     )
 ```
 
-## Overriding the layout per page
-
-`layout.sidebar.breakpoint` and `layout.sidebar.collapse` drive three regions that
-have to agree: the sidebar drawer, the collapsed sidebar itself, and the **navbar
-toggle** that shows/hides against them. `mvp/base.html` therefore resolves both knobs
-*once* at the top of the `app` block and threads them to every region. To override them
-for a single page, set `breakpoint` and/or `collapse` in the template context — the
-whole shell, navbar toggle included, follows.
-
-The tidiest way is to wrap `{{ block.super }}` so you reuse the shipped shell:
-
-```html
-{% block app %}
-  {% with breakpoint="xl" collapse="icons" %}{{ block.super }}{% endwith %}
-{% endblock %}
-```
-
-Either knob may be set on its own; the other keeps its `MVP_CONFIG` default. The same
-variables can instead be supplied from the view context (e.g. `{"breakpoint": "xl"}`)
-when the choice is view- rather than template-driven.
-
-> Setting them on `<c-app>` works: it renders the resolved values onto the shell's
-> drawer, and the navbar toggle reads them from there. Setting them on
-> `<c-app.sidebar>` styles only that component and reaches nothing else. Resolving
-> them in the `app` block as above is still the clearest form, because it is the one
-> place every region reads.
-
-## Reading the resolved layout in Python
-
-By the time a page renders, the layout settings above have been through a resolution
-step: a page-level override has replaced the project default where there is one, a
-breakpoint name has become a pixel width, and `never` has become a flag rather than a
-width. `LayoutConfig` is where that happens, and it is the only place it happens.
-
-```python
-from mvp.layout import LayoutConfig
-
-config = LayoutConfig("xl", collapse="icons")
-config.breakpoint      # "xl"
-config.breakpoint_px   # 1280
-config.persistent      # True
-config.as_dict()       # every value above, as plain data
-```
-
-It normalises two cases you would otherwise have to handle yourself. `never` and `none`
-in any capitalisation mean the sidebar is an overlay at every width, so `persistent` is
-`False` and `breakpoint_px` is `None` — there is no width to report. A breakpoint name
-the package does not recognise falls back to `lg` rather than raising, so a typo in
-`MVP_CONFIG` costs you the default rather than the page.
-
-`as_dict()` is what the shell hands to the browser: grouped by component and camelCase —
-the same document [the layout store](#the-layout-store) reads, so the payload and the store
-never have two shapes to keep in agreement.
-
 ## Responsive visibility
 
-The drawer element — the one wrapping the sidebar, header and page content — carries
-the resolved layout as two attributes: `data-mvp-breakpoint` (`sm`, `md`, `lg`, `xl`,
-`2xl` or `never`, already normalised the same way `LayoutConfig.breakpoint` is above)
-and `data-mvp-collapse` (`offcanvas`, `icons` or `none`). `mvp/tailwind/base.css` selects on
-both to decide what shows at which width, and four classes are available for your own
+The shell's wrapper carries the left sidebar's settings as two attributes: `data-mvp-breakpoint`
+(`sm`, `md`, `lg`, `xl`, `2xl`, or `never` when the sidebar's behavior is `overlay`) and
+`data-mvp-collapse` (`offcanvas`, `icons` or `none`). `mvp/tailwind/base.css` selects on
+both to decide what shows at which width, and three classes are available for your own
 markup to reuse the same rules instead of writing new media queries:
 
 "Desktop" and "mobile" here mean what they mean everywhere else in this package: mobile is
-where the sidebar is an off-canvas overlay, desktop is where it sits in the page's flow.
+where the sidebar is a drawer over the page, desktop is where it sits beside it.
 The configured breakpoint is the line between them.
 
 | Class | Shown | Hidden |
 | --- | --- | --- |
-| `mvp-desktop-only` | desktop — at and above the configured breakpoint | on mobile. Under `breakpoint="never"` there is no desktop, so it is shown at every width rather than hidden at every width |
-| `mvp-mobile-only` | mobile — below the configured breakpoint | on desktop, and at every width under `breakpoint="never"`, so it never doubles up with the unconditionally shown `mvp-desktop-only` region |
-| `mvp-dock-only` | mobile — below the configured breakpoint | on desktop. Under `breakpoint="never"` it keeps showing at every width, unlike `mvp-mobile-only`: it has no unconditionally-shown desktop counterpart to avoid doubling up with, and the sidebar is an overlay at every width in that mode |
-| `mvp-sidebar-hidden-only` | while the sidebar is not on screen | while it is: always in `icons` and `none` modes from the breakpoint up, since the rail or the open sidebar is always there, and in `offcanvas` mode only while the drawer is open |
+| `mvp-desktop-only` | desktop — at and above the configured breakpoint | on mobile. With `behavior="overlay"` there is no desktop, so it is shown at every width rather than hidden at every width |
+| `mvp-mobile-only` | mobile — below the configured breakpoint | on desktop, and at every width with `behavior="overlay"`, so it never doubles up with the unconditionally shown `mvp-desktop-only` region |
+| `mvp-dock-only` | mobile — below the configured breakpoint | on desktop. With `behavior="overlay"` it keeps showing at every width, unlike `mvp-mobile-only`: it has no unconditionally-shown desktop counterpart to avoid doubling up with, and the sidebar is a drawer at every width in that mode |
 
-`mvp-sidebar-hidden-only` exists because the shell draws two controls twice. The sidebar's
-own header carries the brand icon and a toggle button, and the navbar carries its own copy
-of both — so that a page still has them when the sidebar is not on screen to provide them.
-Put this class on a duplicate of something the sidebar already shows, and it will stand
-down whenever the original is visible. The packaged navbar uses it for exactly those two.
+**They set `display: flex` when shown.** An element that needs a different display box should wrap one of them rather than combine it with a display utility: the package's rules sit outside Tailwind's utility layer and win against it whatever the specificity, so `class="mvp-mobile-only hidden"` resolves to `flex`.
 
-**The first three set `display: flex` when shown.** An element that needs a different display box should wrap one of them rather than combine it with a display utility: the package's rules sit outside Tailwind's utility layer and win against it whatever the specificity, so `class="mvp-mobile-only hidden"` resolves to `flex`.
-
-Any descendant of the drawer element can carry one — the navbar's widget lists, the
-navbar's own copy of the sidebar-toggle button and site icon, and the mobile dock are all
-built from these four.
-
-## The layout store
-
-Every shell page registers an Alpine store named `mvp`, so any element inside the shell can read
-or react to the sidebar, header and viewport state through `$store.mvp`. Its shape, with
-representative values:
-
-```json
-{
-  "sidebar": {
-    "open": true,
-    "desktopOpen": true,
-    "breakpoint": "lg",
-    "breakpointPx": 1024,
-    "persistent": true,
-    "collapse": "offcanvas",
-    "boost": false
-  },
-  "header": {
-    "stuck": false,
-    "sticky": true
-  },
-  "isWide": true
-}
-```
-
-- `sidebar.open` — whether the sidebar is open right now: the mobile overlay below the breakpoint, the persistent panel at/above it. Bound to the drawer's own checkbox; reading it never lags what is on screen.
-- `sidebar.desktopOpen` — the remembered desktop-width open state (what `sidebar.open` is restored to on a later visit, at/above the breakpoint). Persisted to `localStorage`. Not consulted or written when `sidebar.collapse` is `"none"`.
-- `sidebar.breakpoint` — the normalised sidebar breakpoint for this page: `sm`, `md`, `lg`, `xl`, `2xl`, or `never`. An unrecognised name already fell back to `lg` server-side.
-- `sidebar.breakpointPx` — the breakpoint's width in pixels (see the [breakpoint table](#sidebar-breakpoint)) — `null` when `breakpoint` is `never`, since there is no width to report. This is what `isWide`'s `matchMedia` listener watches.
-- `sidebar.persistent` — whether the sidebar ever becomes a persistent panel at some width. `false` only when `breakpoint` is `never`; `isWide` then stays permanently `false` too, because no listener is attached.
-- `sidebar.collapse` — `"offcanvas"`, `"icons"` or `"none"`, see [Sidebar collapse mode](#sidebar-collapse-mode).
-- `sidebar.boost` — whether sidebar links use `hx-boost`, see [Boosted sidebar navigation](#boosted-sidebar-navigation).
-- `header.stuck` — whether the sticky header has scrolled off its resting position (the same state that draws its shadow). Always `false` when `header.sticky` is `false`.
-- `header.sticky` — whether the header pins to the top of the viewport, see [Navbar position](#navbar-position). Sourced from `MVP_CONFIG["layout"]["navbar"]["sticky"]`, unchanged by the store's own grouping.
-- `isWide` — whether the viewport is currently at or above `sidebar.breakpointPx`. Permanently `false` when the sidebar is `never`/`none`. Reported at the top level rather than under `sidebar` because it describes the viewport, not the sidebar — the things that read it have nothing to do with the sidebar itself.
-
-A page that renders no shell — the entrance page, the error pages — still gets a store reporting
-the values above (`sidebar.open` and `header.stuck` both `false`), and nothing throws.
-
-```html
-<div x-data class="badge" :class="$store.mvp.sidebar.open ? 'badge-success' : 'badge-ghost'"
-     x-text="$store.mvp.sidebar.open ? 'open' : 'closed'"></div>
-```
-
-The demo runs this, alongside the collapse mode and the header's stuck state, at
-`/layout/store/` — pass `?breakpoint=` to exercise a per-page override or the `never` case,
-e.g. `/layout/store/?breakpoint=xl` and `/layout/store/?breakpoint=never`.
-
-The sidebar checkbox is the source of truth for whether it is open — the store mirrors it, rather
-than the other way around — so write to `sidebar.open` only by driving that checkbox (the shipped
-controls all do). Writing `sidebar.desktopOpen` directly works the same way `$persist` always has,
-but the shell already keeps it in sync with `sidebar.open` above the breakpoint; there is normally
-nothing to write yourself.
+Any descendant of the wrapper can carry one — the header's widget lists, its own copy of the
+sidebar-toggle button and site icon, and the mobile dock are all built from these.
 
 ## Template blocks
 
@@ -931,7 +907,7 @@ the sidebar carries the area's menu.
 | --- | --- |
 | `head`, `title`, `extra_js` | document head / scripts |
 | `announcement` | a banner slot outside the app shell (empty by default) |
-| `app` | the entire app shell |
+| `app` | the entire app shell, the layout and its wrapper |
 | `app.sidebar` | the sidebar (default: `<c-app.sidebar />`; it reads the current [mounted app](mounted-apps.md) from the context on its own) |
 | `app.sidebar.header` | the sidebar's top strip: brand icon, title, collapse toggle |
 | `app.sidebar.body` | the sidebar's menu, and the back link inside a mounted app |
@@ -942,11 +918,18 @@ the sidebar carries the area's menu.
 | `app.breadcrumbs` | the steps of the [breadcrumb trail](#a-trail-from-a-template). Left empty, the trail the view declared |
 | `app.navbar.center` | nothing by default. Its content sits in the middle of the row |
 | `app.navbar.end` | nothing by default. Its content is added before the [configured widgets](#navbar-widgets) |
-| `app.header.tray` | nothing by default. A full-width row below the navbar |
+| `app.header.tray` | the header's tray: the [local navigation](#local-navigation) of a view that sets `local_menu`, otherwise nothing. A full-width row below the navbar |
 | `app.main` / `content` | the main area / page content |
+| `app.secondary_sidebar` | the content of the [right sidebar](#the-right-sidebar). Empty by default, which draws no right sidebar |
 | `app.messages` | the message toasts, drawn after `content` |
 | `app.footer` | the footer |
 | `app.dock` | the mobile dock |
+
+**Which blocks hold their area.** The layout draws its header, page and footer areas around
+the blocks that fill them, and a left sidebar around `app.sidebar`. `app.main` sits inside the
+page area, so a page that fills it, such as the account pages, is still drawn in the page area.
+`app.header`, `app.sidebar` and `app.footer` hold their own area: empty one of them and no such
+area is drawn at all, which is how a page drops the footer.
 
 **A region block left empty draws the packaged default.** `app.sidebar.header`,
 `app.sidebar.body`, `app.sidebar.footer` and `app.navbar.start` each replace their
@@ -1231,25 +1214,31 @@ the `app.breadcrumbs` block.
 So `app.header.tray` feeds the `tray` slot specifically, not `below`. The two
 render in the same region and differ only in order. To reach `above` or
 `below`, override `app.header` and write the component out with the slots you
-want. `sticky` is the header's own attribute — use the dynamic form so it
-stays a real boolean — and restating `app.header` replaces the whole block,
-so carry the navbar and tray blocks along with it or anything a page put in
-them stops being reachable:
+want. Restating `app.header` replaces the whole block, including the layout's
+header area, so write `<c-layout.header>` around the header yourself, and carry
+the navbar and tray blocks along with it or anything a page put in them stops
+being reachable:
 
 ```html
 {% block app.header %}
-  <c-app.header :sticky="False">
-    {% block app.navbar %}
-      <c-app.navbar>
-        <c-slot name="start">{% block app.navbar.start %}{% endblock app.navbar.start %}</c-slot>
-        <c-slot name="breadcrumbs">{% block app.breadcrumbs %}{% endblock app.breadcrumbs %}</c-slot>
-        <c-slot name="center">{% block app.navbar.center %}{% endblock app.navbar.center %}</c-slot>
-        <c-slot name="end">{% block app.navbar.end %}{% endblock app.navbar.end %}</c-slot>
-      </c-app.navbar>
-    {% endblock app.navbar %}
-    <c-slot name="tray">
-      {% block app.header.tray %}{% endblock app.header.tray %}
-    </c-slot>
-  </c-app.header>
+  <c-layout.header class="mvp-header {{ mvp_config.layout.navbar.class }}">
+    <c-app.header :page="page">
+      {% block app.navbar %}
+        <c-app.navbar :page="page">
+          <c-slot name="start">{% block app.navbar.start %}{% endblock app.navbar.start %}</c-slot>
+          <c-slot name="breadcrumbs">{% block app.breadcrumbs %}{% endblock app.breadcrumbs %}</c-slot>
+          <c-slot name="center">{% block app.navbar.center %}{% endblock app.navbar.center %}</c-slot>
+          <c-slot name="end">{% block app.navbar.end %}{% endblock app.navbar.end %}</c-slot>
+        </c-app.navbar>
+      {% endblock app.navbar %}
+      <c-slot name="tray">
+        {% block app.header.tray %}{% endblock app.header.tray %}
+      </c-slot>
+    </c-app.header>
+  </c-layout.header>
 {% endblock app.header %}
 ```
+
+Without `<c-layout.header>` the header is drawn outside the layout: it no longer stays in place
+as the layout code says, and `--mvp-header-height` reads 0. Keep the `mvp-header` class on it
+too, since the header's height script and the shell's styles find the header by it.

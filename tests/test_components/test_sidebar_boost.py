@@ -89,8 +89,12 @@ class TestBoostedSidebarNavigation:
 @pytest.mark.django_db
 class TestBoostedNavigationClosesTheDrawer:
     def _open_the_drawer(self, page):
-        page.locator("label[for='mvp-app-toggle'][aria-label='Open sidebar']").click()
-        expect(page.locator("#mvp-app-toggle")).to_be_checked()
+        page.locator(
+            "button[data-mvpl-toggle='left'][aria-label='Open sidebar']"
+        ).click()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-overlay", "open"
+        )
 
     @pytest.mark.usefixtures("mobile_navbar_toggle")
     def test_the_overlay_drawer_closes_after_a_boosted_click(
@@ -105,21 +109,27 @@ class TestBoostedNavigationClosesTheDrawer:
         page.wait_for_url(f"{live_server.url}/theme/")
 
         assert _document_survived(page), "precondition: the click was boosted"
-        expect(page.locator("#mvp-app-toggle")).not_to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).not_to_have_attribute(
+            "data-mvpl-overlay", "open"
+        )
 
     def test_the_desktop_sidebar_stays_open_after_a_boosted_click(
         self, page, live_server, boosted
     ):
         page.set_viewport_size(DESKTOP)
         page.goto(f"{live_server.url}/")
-        expect(page.locator("#mvp-app-toggle")).to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "open"
+        )
         _mark_document(page)
 
         _layout_link(page).click()
         page.wait_for_url(f"{live_server.url}/theme/")
 
         assert _document_survived(page), "precondition: the click was boosted"
-        expect(page.locator("#mvp-app-toggle")).to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "open"
+        )
 
 
 @pytest.mark.django_db
@@ -179,17 +189,18 @@ class TestBoostedSidebarForms:
     def test_the_language_switcher_still_switches_when_boosted(
         self, page, live_server, boosted
     ):
-        page.set_viewport_size(DESKTOP)
+        page.set_viewport_size(MOBILE)
         page.goto(f"{live_server.url}/")
         _mark_document(page)
 
-        sidebar = page.locator("aside.mvp-sidebar")
-        # The switcher's fixed sidebar-footer form (docs/adr/0023) sits
-        # behind a modal dialog; open it before the language buttons are
-        # reachable.
-        # The trigger is a button; the dialog it opens carries the same name.
-        sidebar.get_by_role("button", name="Select a language").click()
-        page.locator("#languageModal button[name='language'][value='de']").click()
+        # Below the breakpoint the header's actions are drawn in the sidebar's
+        # own row, inside the boosted root, behind a dropdown: open the drawer
+        # and the dropdown before the language buttons are reachable.
+        page.evaluate("MvpLayout.open('mvp-app', 'left')")
+        switcher = page.locator("aside.mvp-sidebar .mvp-sidebar-actions .dropdown")
+        switcher = switcher.filter(has=page.locator("button[name='language']"))
+        switcher.locator("> [role='button'], > .btn").first.click()
+        switcher.locator("button[name='language'][value='de']").click()
         page.wait_for_function("() => document.cookie.includes('django_language=de')")
 
         assert _document_survived(page), (

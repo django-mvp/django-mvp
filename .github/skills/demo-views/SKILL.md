@@ -141,7 +141,6 @@ The shell's own blocks (`app.navbar.end`, `app.sidebar`, `app.footer`, `extra_js
 | `page.footer` | Page needs content in the bottom toolbar |
 | `page.title` | Page needs to replace the title row (rare) |
 | `content` | Page needs to replace the entire `<c-mvp.page>` structure (rare) |
-| `app` (from mvp/base.html) | Page needs to reconfigure the shell, such as its breakpoint (rare). Wrap `{{ block.super }}` in `{% with %}` rather than writing `<c-app>` by hand |
 | `extra_js` | Page needs additional JavaScript |
 | `app.navbar.end` | Page needs extra navbar widgets (rare — the defaults come from `MVP_CONFIG["layout"]["navbar"]["end"]`) |
 

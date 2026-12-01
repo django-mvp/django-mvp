@@ -6,7 +6,6 @@ Covers the three configurable layout concerns:
 3. Navbar end widgets rendered from the component-name registry
 """
 
-import json
 import re
 import runpy
 from pathlib import Path
@@ -19,13 +18,6 @@ from django.urls import reverse
 
 import mvp.config
 from mvp.config import MVP_CONFIG
-from mvp.layout import LayoutConfig
-from mvp.templatetags.mvp import (
-    breakpoint_px,
-    resolve_layout_config,
-    sidebar_breakpoint_class,
-    sidebar_has_breakpoint,
-)
 
 
 def _render(template_name):
@@ -37,49 +29,46 @@ def _render(template_name):
     return render_to_string(template_name, request=request)
 
 
-class TestLayoutConfigResolution:
-    def test_settings_override_replaces_navbar_list(self):
+class TestLayoutSettingsMerge:
+    def test_settings_override_replaces_the_actions_list(self):
         expected = [
             "mvp.actions.theme-controller",
             "mvp.actions.language-switcher",
         ]
-        assert MVP_CONFIG["layout"]["navbar"]["end"] == expected
+        assert MVP_CONFIG["layout"]["navbar"]["actions"] == expected
         # sibling keys not mentioned in the override keep package defaults
         assert MVP_CONFIG["layout"]["sidebar"]["breakpoint"] == "lg"
 
 
-def navbar_end(client):
-    """The navbar's trailing region on the home page."""
+def header_region(client, selector):
+    """One region of the header on the home page."""
     soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
-    end = soup.select_one(".mvp-header .navbar-end")
-    assert end is not None, "the navbar's end region must render"
-    return end
+    region = soup.select_one(f".mvp-header {selector}")
+    assert region is not None, f"the header's {selector} must render"
+    return region
 
 
 class TestNavbarWidgetNames:
-    """A widget is listed by the name it would follow ``c-`` with, used as written.
-
-    A packaged widget by its prefixed name is also proved by
-    ``TestShellRendersConfig.test_navbar_widgets_render_from_config``, which
-    renders the list ``tests/settings.py`` names.
-    """
+    """A widget is listed by the name it would follow ``c-`` with, used as written."""
 
     @pytest.fixture
-    def packaged_list(self, settings):
+    def packaged_navbar(self, settings):
         settings.MVP_CONFIG = {}
         fresh = runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
-        return fresh["layout"]["navbar"]["end"]
+        return fresh["layout"]["navbar"]
 
     @pytest.mark.django_db
-    def test_the_default_list_renders_the_theme_controller_and_login(
-        self, client, monkeypatch, packaged_list
+    def test_the_default_end_region_draws_no_log_in_button(
+        self, client, monkeypatch, packaged_navbar
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "end", packaged_list)
+        monkeypatch.setitem(
+            MVP_CONFIG["layout"]["navbar"], "end", packaged_navbar["end"]
+        )
         login = f'a[href^="{reverse("account_login")}"]'
 
-        found = navbar_end(client).select(f"[data-toggle-theme], {login}")
+        end = header_region(client, ".navbar-end")
 
-        assert len(found) == 2
+        assert end.select(login) == []
 
     @pytest.mark.django_db
     def test_a_name_for_the_projects_own_component_is_used_as_written(
@@ -89,13 +78,32 @@ class TestNavbarWidgetNames:
             MVP_CONFIG["layout"]["navbar"], "end", ["navbar.test-widget"]
         )
 
-        found = navbar_end(client).select("li.nav-item")
+        found = header_region(client, ".navbar-end").select("li.nav-item")
 
         assert len(found) == 1
 
     @pytest.mark.django_db
+    def test_the_actions_are_drawn_in_the_header_actions_in_order(self, client):
+        actions = header_region(client, ".navbar-end .mvp-header-actions")
+
+        theme = actions.select_one("[data-toggle-theme]")
+        language = actions.select_one('[name="language"]')
+
+        assert theme is not None
+        assert language is not None
+        assert language in theme.find_all_next(attrs={"name": "language"})
+
+    @pytest.mark.django_db
+    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+
+        assert soup.select(".mvp-header .mvp-header-actions") == []
+
+    @pytest.mark.django_db
     def test_the_widgets_are_drawn_once_at_every_width(self, client):
-        end = navbar_end(client)
+        end = header_region(client, ".navbar-end")
 
         assert len(end.select("[data-toggle-theme]")) == 1
         for element in [end, *end.find_all(True)]:
@@ -141,10 +149,12 @@ class TestHeaderAndDockBackground:
         assert set(expected) <= set(soup.select_one("nav.dock")["class"])
 
     @pytest.mark.django_db
-    def test_a_header_class_attribute_beats_the_setting(self):
-        header = _class_list(_render("tests/header_class_override.html"), "mvp-header")
-        assert "bg-base-200" in header
-        assert MVP_CONFIG["layout"]["navbar"]["class"] not in header
+    def test_a_header_class_attribute_replaces_the_setting_on_the_component(self):
+        soup = BeautifulSoup(_render("tests/header_class_override.html"), "html.parser")
+        classes = soup.select_one("div")["class"]
+
+        assert "bg-base-200" in classes
+        assert MVP_CONFIG["layout"]["navbar"]["class"] not in classes
 
 
 class TestRegionsCarryAClassAThemeCanTarget:
@@ -172,49 +182,7 @@ class TestRegionsCarryAClassAThemeCanTarget:
         assert passed - default == {"bg-primary"}
 
 
-class TestBreakpointTags:
-    @pytest.mark.parametrize(
-        ("bp", "klass", "px"),
-        [
-            ("sm", "sm:drawer-open", 640),
-            ("2xl", "2xl:drawer-open", 1536),
-        ],
-    )
-    def test_breakpoint_tags(self, bp, klass, px):
-        assert sidebar_breakpoint_class(bp) == klass
-        assert breakpoint_px(bp) == px
-
-    def test_breakpoint_tags_fall_back_to_lg(self):
-        assert sidebar_breakpoint_class("bogus") == "lg:drawer-open"
-        assert breakpoint_px(None) == 1024
-
-    @pytest.mark.parametrize("bp", ["never", "none", "NEVER"])
-    def test_breakpoint_never_disables_persistent_sidebar(self, bp):
-        assert sidebar_breakpoint_class(bp) == ""
-        assert sidebar_has_breakpoint(bp) is False
-
-
-class TestTagsReadLayoutConfig:
-    def test_breakpoint_px_keeps_returning_the_lg_width_for_never(self):
-        assert breakpoint_px("never") == 1024
-        assert LayoutConfig("never").breakpoint_px is None
-
-    def test_resolve_layout_config_tag_returns_a_layout_config(self):
-        config = resolve_layout_config("xl", "icons", False, True)
-        assert isinstance(config, LayoutConfig)
-        assert config.breakpoint == "xl"
-        assert config.collapse == "icons"
-        assert config.sticky is False
-        assert config.boost is True
-
-
 class TestShellRendersConfig:
-    @pytest.mark.django_db
-    def test_default_breakpoint_renders_lg_drawer(self, client):
-        response = client.get("/")
-        content = response.content.decode()
-        assert "lg:drawer-open" in content
-
     @pytest.mark.django_db
     def test_default_collapse_is_offcanvas(self, client):
         content = client.get("/").content.decode()
@@ -231,49 +199,8 @@ class TestShellRendersConfig:
         assert lang_pos != -1, "language switcher widget must render in navbar"
         assert theme_pos < lang_pos, "widgets must render in configured order"
 
-    @pytest.mark.django_db
-    def test_drawer_state_persisted_with_breakpoint_default(self, client):
-        content = client.get("/").content.decode()
-        assert 'data-mvp-persist-key="mvp-app-drawer-open"' in content
-        assert "min-width: 1024px" in content
-
-    @pytest.mark.django_db
-    def test_persisted_state_applied_before_alpine_hydrates(self, client):
-        content = client.get("/").content.decode()
-        toggle_pos = content.find('id="mvp-app-toggle"')
-        script_pos = content.find("localStorage.getItem(key)")
-        drawer_side_pos = content.find('class="drawer-side')
-        assert toggle_pos != -1
-        assert script_pos != -1, (
-            "a synchronous pre-hydration script must resolve the persisted "
-            "open state before first paint"
-        )
-        assert toggle_pos < script_pos < drawer_side_pos, (
-            "the correction script must sit between the checkbox and the "
-            "sidebar markup, so it runs before that markup is painted"
-        )
-        assert "min-width: 1024px" in content[script_pos : drawer_side_pos + 1]
-
 
 class TestComponentOverrides:
-    @pytest.mark.django_db
-    def test_breakpoint_component_override(self):
-        html = _render("tests/app_breakpoint_override.html")
-        assert "xl:drawer-open" in html
-        assert "lg:drawer-open" not in html
-        assert "min-width: 1280px" in html
-
-    @pytest.mark.django_db
-    def test_breakpoint_never_component_override(self):
-        from mvp.templatetags.mvp import SIDEBAR_BREAKPOINTS
-
-        html = _render("tests/app_breakpoint_never.html")
-        assert "data-mvp-persist-key" not in html
-        assert "localStorage" not in html
-        assert "matchMedia" not in html
-        for klass, _px in SIDEBAR_BREAKPOINTS.values():
-            assert klass not in html
-
     @pytest.mark.django_db
     def test_collapse_icons_component_override(self):
         html = _render("tests/sidebar_icons_override.html")
@@ -282,31 +209,24 @@ class TestComponentOverrides:
 
 class TestSidebarTitle:
     @pytest.mark.django_db
-    def test_default_title_renders_nothing(self, client):
-        content = client.get("/").content.decode()
-        assert "mvp-sidebar-title" not in content
+    def test_default_name_is_the_site_name(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured Name")
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+
+        name = soup.select_one(".mvp-sidebar-header .mvp-brand-name")
+
+        assert name.get_text(strip=True) == "Configured Name"
 
     @pytest.mark.django_db
     def test_title_component_override(self):
-        html = _render("tests/sidebar_title_override.html")
-        match = re.search(r'<span class="mvp-sidebar-title[^"]*">([^<]*)</span>', html)
-        assert match is not None, "title span must render when title is set"
-        assert match.group(1).strip() == "Acme Admin"
-        assert "mvp-rail-hide" in match.group(0)
+        soup = BeautifulSoup(
+            _render("tests/sidebar_title_override.html"), "html.parser"
+        )
 
+        name = soup.select_one(".mvp-sidebar-header .mvp-brand-name")
 
-class TestHeaderStickiness:
-    @pytest.mark.django_db
-    def test_default_header_is_sticky(self, client):
-        content = client.get("/").content.decode()
-        assert "$store.mvp.header.stuck = window.scrollY > 0" in content
-
-    @pytest.mark.django_db
-    def test_static_header_component_override(self):
-        html = _render("tests/header_static_override.html")
-        assert "scrollY" not in html
-        # the header still renders, just without the pinning behaviour
-        assert "mvp-header" in html
+        assert name.get_text(strip=True) == "Acme Admin"
+        assert "mvpl-rail-hide" in name["class"]
 
 
 class TestAnnouncementBlock:
@@ -314,7 +234,7 @@ class TestAnnouncementBlock:
     def test_default_renders_nothing(self, client):
         content = client.get("/").content.decode()
         body_start = content.index("<body>") + len("<body>")
-        shell_start = content.index('<div id="mvp-app"')
+        shell_start = content.index('<div class="contents"')
         assert content[body_start:shell_start].strip() == ""
 
     @pytest.mark.django_db
@@ -341,91 +261,138 @@ class TestFullPageFill:
         assert "mvp-page-fill" not in content
 
 
-def _layout_config_payload(html, script_id="mvp-app-layout-config"):
-    """Extract and parse the JSON layout-config payload from rendered HTML."""
-    match = re.search(
-        rf'<script id="{re.escape(script_id)}" type="application/json">(.*?)</script>',
-        html,
-        re.S,
-    )
-    return json.loads(match.group(1)) if match else None
+def _soup(html):
+    return BeautifulSoup(html, "html.parser")
 
 
-class TestLayoutConfigPayload:
+class TestTheShellIsOneLayout:
+    """The shell is one django-mvp-layout layout arranged by the layout code.
+
+    FR-001, FR-002.
+    """
+
     @pytest.mark.django_db
-    def test_default_page_emits_the_payload(self, client):
+    def test_the_page_draws_one_layout_root_with_the_configured_code(self, client):
+        roots = _soup(client.get("/").content.decode()).select(".mvpl")
+
+        assert [root.get("id") for root in roots] == ["mvp-app"]
+        assert roots[0]["data-mvpl-view"] == MVP_CONFIG["layout"]["view"]
+
+    @pytest.mark.django_db
+    def test_the_default_code_holds_the_left_sidebar_full_height(self, client):
+        root = _soup(client.get("/").content.decode()).select_one("#mvp-app")
+
+        assert root["data-mvpl-view"] == "lHh LpR lff"
+        assert root.has_attr("data-mvpl-header-fixed")
+        assert root.has_attr("data-mvpl-left-fixed")
+        assert root.has_attr("data-mvpl-right-fixed")
+
+    @pytest.mark.django_db
+    def test_another_configured_code_is_what_renders(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "hhh lpr fFf")
+
+        root = _soup(client.get("/").content.decode()).select_one("#mvp-app")
+
+        assert root["data-mvpl-view"] == "hhh lpr fFf"
+        assert root.has_attr("data-mvpl-footer-fixed")
+        assert not root.has_attr("data-mvpl-header-fixed")
+
+    @pytest.mark.django_db
+    def test_no_page_draws_the_old_drawer_shell(self, client):
         content = client.get("/").content.decode()
-        assert _layout_config_payload(content) is not None, (
-            "the layout config payload must render"
+        soup = _soup(content)
+
+        assert not soup.select(".drawer, .drawer-side, .drawer-content")
+        assert "mvp-app-layout-config" not in content
+
+    @pytest.mark.django_db
+    def test_the_page_area_holds_the_content(self, client):
+        soup = _soup(client.get("/").content.decode())
+
+        assert soup.select_one("#mvp-app .mvpl-page") is not None
+
+
+class TestTheLeftSidebarCarriesItsSettings:
+    """Each ``layout.sidebar`` option is on the left ``aside`` (FR-006)."""
+
+    @pytest.mark.django_db
+    def test_the_defaults_are_drawn(self, client):
+        aside = _soup(client.get("/").content.decode()).select_one(
+            "aside.mvpl-sidebar.mvp-sidebar"
         )
 
-    @pytest.mark.django_db
-    def test_payload_carries_every_documented_key(self, client):
-        content = client.get("/").content.decode()
-        payload = _layout_config_payload(content)
-        assert set(payload) == {"sidebar", "header"}
-        assert set(payload["sidebar"]) == {
-            "breakpoint",
-            "persistent",
-            "breakpointPx",
-            "collapse",
-            "boost",
-        }
-        assert set(payload["header"]) == {"sticky"}
+        assert aside["data-mvpl-side"] == "left"
+        assert aside["data-mvpl-collapse"] == "offcanvas"
+        assert aside["data-mvpl-breakpoint"] == "lg"
+        assert aside["data-mvpl-behavior"] == "auto"
+        assert "--mvpl-w: 16.25rem" in aside["style"]
+        assert aside["data-mvpl-persist"] == "mvp-sidebar"
 
     @pytest.mark.django_db
-    def test_payload_reflects_the_project_default(self, client):
-        content = client.get("/").content.decode()
-        payload = _layout_config_payload(content)
-        assert payload["sidebar"]["breakpoint"] == "lg"
-        assert payload["sidebar"]["breakpointPx"] == 1024
-        assert payload["sidebar"]["collapse"] == "offcanvas"
+    def test_each_option_is_what_the_setting_says(self, client, monkeypatch):
+        sidebar = MVP_CONFIG["layout"]["sidebar"]
+        monkeypatch.setitem(sidebar, "collapse", "icons")
+        monkeypatch.setitem(sidebar, "breakpoint", "xl")
+        monkeypatch.setitem(sidebar, "behavior", "docked")
+        monkeypatch.setitem(sidebar, "width", "20rem")
+
+        aside = _soup(client.get("/").content.decode()).select_one(
+            "aside.mvpl-sidebar.mvp-sidebar"
+        )
+
+        assert aside["data-mvpl-collapse"] == "icons"
+        assert aside["data-mvpl-breakpoint"] == "xl"
+        assert aside["data-mvpl-behavior"] == "docked"
+        assert "--mvpl-w: 20rem" in aside["style"]
+        assert "mvp-sidebar--icons" in aside["class"]
 
     @pytest.mark.django_db
-    def test_payload_reflects_a_per_page_breakpoint_override(self):
-        html = _render("tests/app_breakpoint_override.html")
-        payload = _layout_config_payload(html)
-        assert payload is not None, "the layout config payload must render"
-        assert payload["sidebar"]["breakpoint"] == "xl"
-        assert payload["sidebar"]["breakpointPx"] == 1280
+    def test_collapse_none_draws_it_open_despite_a_closed_cookie(
+        self, client, monkeypatch
+    ):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "none")
+        client.cookies["mvpl-mvp-sidebar"] = "closed"
+
+        aside = _soup(client.get("/").content.decode()).select_one(
+            "aside.mvpl-sidebar.mvp-sidebar"
+        )
+
+        assert aside["data-mvpl-state"] == "open"
 
 
-def _drawer_attrs(html):
-    """The ``id="mvp-app"`` drawer element's opening tag, so its attributes
-    can be asserted on directly rather than searched for anywhere in the
-    page."""
-    match = re.search(r'<div id="mvp-app"[^>]*>', html, re.S)
-    return match.group(0) if match else None
+class TestTheWrapperKeepsTheShellsResponsiveClasses:
+    """``data-mvp-breakpoint`` and ``data-mvp-collapse`` sit on a wrapper (ADR 0048)."""
 
+    @staticmethod
+    def wrapper(client):
+        soup = _soup(client.get("/").content.decode())
+        return soup.select_one("[data-mvp-breakpoint]")
 
-class TestDrawerRendersLayoutAttributes:
     @pytest.mark.django_db
-    def test_default_page_renders_both_attributes(self, client):
-        tag = _drawer_attrs(client.get("/").content.decode())
-        assert tag is not None, "the drawer element must render"
-        assert 'data-mvp-breakpoint="lg"' in tag
-        assert 'data-mvp-collapse="offcanvas"' in tag
+    def test_the_defaults_name_the_sidebars_breakpoint_and_collapse(self, client):
+        wrapper = self.wrapper(client)
 
-    def test_a_per_page_override_of_both_knobs_is_what_renders(self):
-        tag = _drawer_attrs(_render("tests/app_shell_override.html"))
-        assert tag is not None
-        assert 'data-mvp-breakpoint="xl"' in tag
-        assert 'data-mvp-collapse="icons"' in tag
+        assert wrapper["data-mvp-breakpoint"] == "lg"
+        assert wrapper["data-mvp-collapse"] == "offcanvas"
+        assert wrapper.select_one("#mvp-app") is not None
+        assert wrapper.select_one("nav.dock") is not None
 
-    def test_an_unrecognised_breakpoint_is_rendered_already_normalised(self):
-        tag = _drawer_attrs(_render("tests/app_breakpoint_bogus.html"))
-        assert tag is not None
-        assert 'data-mvp-breakpoint="lg"' in tag
+    @pytest.mark.django_db
+    def test_the_wrapper_is_the_scope_of_the_shells_alpine_directives(self, client):
+        assert self.wrapper(client).has_attr("x-data")
 
-    def test_the_never_breakpoint_is_rendered_literally(self):
-        tag = _drawer_attrs(_render("tests/app_breakpoint_never.html"))
-        assert tag is not None
-        assert 'data-mvp-breakpoint="never"' in tag
+    @pytest.mark.django_db
+    def test_an_overlay_sidebar_has_no_breakpoint(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "behavior", "overlay")
+
+        assert self.wrapper(client)["data-mvp-breakpoint"] == "never"
 
 
 def _sidebar_aside_tag(html):
     """Extract the opening ``<aside>`` tag of the app sidebar."""
-    match = re.search(r"<aside[^>]*class=\"mvp-sidebar[^\"]*\"[^>]*>", html, re.S)
+    match = re.search(
+        r"<aside[^>]*class=\"mvpl-sidebar[^\"]*mvp-sidebar[^>]*>", html, re.S
+    )
     return match.group(0) if match else None
 
 
@@ -434,7 +401,7 @@ class TestSidebarHtmxBoost:
     def test_no_boost_attribute_by_default(self, client):
         aside = _sidebar_aside_tag(client.get("/").content.decode())
         assert aside is not None, "the app sidebar must render"
-        assert "hx-boost" not in aside
+        assert 'hx-boost="true"' not in aside
 
     @pytest.mark.django_db
     def test_config_enables_the_boost_attribute(self, client, monkeypatch):

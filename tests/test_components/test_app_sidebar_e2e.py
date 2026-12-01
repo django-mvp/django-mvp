@@ -24,7 +24,9 @@ def icon_rail(page, live_server, monkeypatch):
 
     monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
     page.set_viewport_size({"width": 1440, "height": 300})
-    page.add_init_script("localStorage.setItem('mvp-app-drawer-open', 'false')")
+    page.context.add_cookies(
+        [{"name": "mvpl-mvp-sidebar", "value": "closed", "url": live_server.url}]
+    )
     page.goto(f"{live_server.url}{PAGE}")
     # Let the rail's width transition finish before anything is measured.
     page.wait_for_function(

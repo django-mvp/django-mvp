@@ -51,14 +51,17 @@ site overrides the project setting for that one tag only.
 | `theme.default` | theme name | `"light"` | Theme applied when the visitor has expressed no preference |
 | `theme.dark` | theme name | `"dark"` | The other half of the two-theme toggle |
 | `theme.choices` | list of theme names | `[]` | Non-empty turns the theme control into a menu of these |
-| `layout.sidebar.breakpoint` | `sm` \| `md` \| `lg` \| `xl` \| `2xl` \| `never` \| `none` | `"lg"` | Viewport width at which the sidebar becomes persistent |
+| `layout.view` | layout code | `"lHh LpR lff"` | Arranges the shell: where the header, both sidebars, the page and the footer sit, and which stay in place; see [The layout code](layout.md#the-layout-code) |
+| `layout.sidebar.behavior` | `"auto"` \| `"docked"` \| `"overlay"` | `"auto"` | Whether the left sidebar sits beside the page from its breakpoint up, or is a drawer at every width |
+| `layout.sidebar.breakpoint` | `sm` \| `md` \| `lg` \| `xl` \| `2xl` | `"lg"` | Viewport width at which the left sidebar becomes persistent |
 | `layout.sidebar.collapse` | `"offcanvas"` \| `"icons"` \| `"none"` | `"offcanvas"` | How the sidebar collapses when toggled at or above that width, or `"none"` to keep it open there |
+| `layout.sidebar.width` | CSS length | `"16.25rem"` | The width of the open left sidebar |
 | `layout.sidebar.title` | string or falsey | `None` | Text beside the brand mark in the sidebar header |
 | `layout.sidebar.boost` | bool | `False` | Navigate sidebar links without a full page load |
-| `layout.navbar.end` | list of component names | `["mvp.actions.theme-controller", "mvp.actions.login"]` | Widgets at the trailing edge of the navbar, at every width |
-| `layout.navbar.mobile.site_name` | bool | `False` | Whether the header shows the site's name (`layout.sidebar.title`) beside its icon, wherever it shows the icon. |
-| `layout.navbar.mobile.sidebar_toggle` | bool | `False` | Whether the navbar draws its own sidebar toggle below the sidebar breakpoint; the mobile dock carries one already |
-| `layout.navbar.sticky` | bool | `True` | Whether the header stays pinned as the page scrolls |
+| `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
+| `layout.navbar.end` | list of component names | `[]` | Widgets at the trailing edge of the header, at every width |
+| `layout.navbar.actions` | list of component names | `["mvp.actions.theme-controller", "mvp.actions.language-switcher"]` | A row of square buttons after them; drawn under the sidebar's brand while the sidebar is a drawer |
+| `layout.navbar.mobile.sidebar_toggle` | bool | `False` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; the mobile dock carries one already |
 | `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header and dock background](layout.md#header-and-dock-background) |
 | `layout.dock.class` | CSS classes | `"mvp-dock-bg"` | The mobile dock's background |
 | `search.kinds` | list of kind names | `[]` | The registered search kinds to search, in the order their groups are shown. Empty searches every registered kind, in registration order; see [Search](developer/search.md#choose-which-kinds-are-searched) |
@@ -231,19 +234,22 @@ Bundled widgets:
 
 ```python
 "navbar": {
-    "end": [...],               # widgets, drawn at every width
+    "end": [],                  # widgets, drawn at every width
+    "actions": [                # square buttons after them
+        "mvp.actions.theme-controller",
+        "mvp.actions.language-switcher",
+    ],
     "mobile": {
         "sidebar_toggle": False,  # the header's own sidebar toggle, below the breakpoint
-        "site_name": False,       # the site's name beside the header's icon, below the breakpoint
     },
-    "sticky": True,
     "class": "mvp-header-bg",   # the header's background
 }
 ```
 
-**`end` is one list, drawn once.** The navbar keeps no separate list for narrow
-windows and hides no widget on your behalf. A widget that should give way on a phone
-hides itself, or the project lists fewer. See
+**`end` and `actions` are lists, each drawn once.** The header keeps no separate list for
+narrow windows and hides no widget on your behalf. A widget that should give way on a phone
+hides itself, or the project lists fewer. While the left sidebar is a drawer the actions are
+drawn under the sidebar's brand instead of in the header. See
 [Navbar widgets](layout.md#navbar-widgets).
 
 **`mobile.sidebar_toggle`** is whether the header draws its own sidebar toggle
@@ -251,17 +257,12 @@ below the breakpoint. It defaults to `False`: header space is scarce on a
 phone, and [the mobile dock](navigation.md#the-mobile-dock) ships a sidebar
 toggle of its own. A project that empties the dock or has no use for it sets
 `"sidebar_toggle": True` to keep the toggle in the header. At and above the
-breakpoint the header's toggle is unaffected, and under a breakpoint of `never`
+breakpoint the header's toggle is unaffected, and under `behavior="overlay"`
 it is always drawn.
 
-**`mobile.site_name`** is whether the header draws the site's name beside its icon,
-wherever the header draws the icon: below the breakpoint, and at every width under a
-breakpoint of `never`. It defaults to `False`. The name is the one the sidebar header
-shows, `layout.sidebar.title`, so with no title there is nothing to draw. At and above
-the breakpoint the sidebar header already shows the icon and the name, and nothing changes.
-
-`sticky` applies at every width. `True` pins the header to the top of the
-viewport as the page scrolls. `False` lets it scroll away with the page.
+Whether the header stays in view as the page scrolls is the layout code's:
+an upper-case `H` in `layout.view` pins it. See
+[Header position](layout.md#header-position).
 
 `class` is the header's background, and `layout.dock.class` is the mobile
 dock's. Both default to a class that paints the page background and lets a theme
@@ -269,7 +270,7 @@ change it; see [Header and dock background](layout.md#header-and-dock-background
 
 ## `layout.sidebar.breakpoint`
 
-The width at which the sidebar stops being an overlay drawer and becomes a
+The width at which the sidebar stops being a drawer and becomes a
 persistent column.
 
 | Value | Persistent from |
@@ -279,16 +280,13 @@ persistent column.
 | `lg` | 1024px (default) |
 | `xl` | 1280px |
 | `2xl` | 1536px |
-| `never` or `none` | never — an overlay at every width |
 
-`never` and `none` are equivalent and matching is case-insensitive, so
-`"Never"` and `"NONE"` both work. Any other unrecognised value falls back to
-`lg` silently rather than raising, so a typo shows up as a sidebar that
-behaves normally at the wrong width.
+A value outside this list is refused by a system check. To keep the sidebar a drawer at every
+width, set `layout.sidebar.behavior` to `"overlay"`.
 
-With the sidebar an overlay at every width, the navbar's sidebar toggle is
-always visible, because an open overlay covers the navbar behind it. That holds
-whatever `layout.navbar.mobile.sidebar_toggle` says: there is no narrow layout
+With the sidebar a drawer at every width, the header's sidebar toggle is
+always visible, because an open drawer covers the header behind it. That holds
+whatever `layout.navbar.mobile.sidebar_toggle` says: there is no wide layout
 for it to apply to.
 
 ## `layout.sidebar.collapse`
@@ -298,14 +296,14 @@ for it to apply to.
 - `"icons"` — the sidebar narrows to a rail that keeps item icons and hides
   labels, badges and section headings. Collapsible groups become hover
   fly-outs instead of inline lists. In your own sidebar content, mark an
-  element `mvp-rail-hide` to hide it in the rail and `mvp-rail-only` to show
-  it only there. `sidebar.title` is hidden in the rail.
+  element `mvpl-rail-hide` to hide it in the rail. `sidebar.title` is hidden
+  in the rail.
 - `"none"` — the sidebar never collapses at or above the breakpoint. Neither
-  the sidebar header nor the navbar draws a toggle there, and a collapsed
+  the sidebar header nor the header draws a toggle there, and a collapsed
   state the visitor saved on an earlier visit is ignored, so the sidebar is
   always open. Below the breakpoint nothing changes: the sidebar is still an
-  overlay drawer, opened from the dock or the navbar toggle and closed from
-  its header. Under a breakpoint of `"never"` the value has no effect.
+  drawer, opened from the dock or the header's toggle and closed from
+  its header. Under `behavior="overlay"` the value has no effect.
 
 See [Sidebar collapse mode](layout.md#sidebar-collapse-mode) for how this
 looks and how the open/closed state persists.

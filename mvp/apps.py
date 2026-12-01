@@ -16,6 +16,7 @@ class MvpConfig(AppConfig):
         from .checks import (
             check_daisy_cotton_app,
             check_email_brand,
+            check_layout,
             check_object_preferences_app,
             check_page_title_layout,
             check_preferences_middleware,
@@ -26,6 +27,7 @@ class MvpConfig(AppConfig):
         checks.register(check_mounted_apps, checks.Tags.urls)
         checks.register(check_daisy_cotton_app)
         checks.register(check_page_title_layout)
+        checks.register(check_layout)
         checks.register(check_email_brand)
         checks.register(check_search, checks.Tags.urls)
         checks.register(check_object_preferences_app)

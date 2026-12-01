@@ -1,6 +1,6 @@
 # 0022 — The layout store mirrors state it does not own
 
-**Status:** accepted
+**Status:** superseded by [0048](0048-the-shell-is-a-layout-arranged-by-a-layout-code.md). The layout store is removed: django-mvp-layout owns the sidebars' state and exposes it as attributes and events.
 
 **Date:** 2026-09-15
 

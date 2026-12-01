@@ -5,8 +5,6 @@ computation (`.dropdown-content`'s `min-w-52` floor against a ~48px icon-rail
 trigger) that only a live layout render exposes.
 """
 
-import re
-
 import pytest
 from django.conf import settings
 from django.test import Client
@@ -36,14 +34,24 @@ def _login_in_browser(page, live_server, user):
     )
 
 
+def _user_menu_panel(trigger):
+    """The user menu's own panel, the trigger's sibling.
+
+    The sidebar also holds the header's actions in a row of their own, whose
+    dropdowns carry panels of the same class.
+    """
+    return trigger.locator(
+        "xpath=following-sibling::*[contains(@class, 'dropdown-content')]"
+    )
+
+
 def _user_menu_trigger(sidebar, username):
     """The footer's user-menu trigger, scoped by the signed-in user's name.
 
-    The fixed footer (docs/adr/0023) always renders a theme control
-    alongside the user menu, and the theme control's own trigger can also
-    carry ``role="button"`` — a bare ``[role="button"]`` locator is
-    ambiguous. The compact user display always shows the username, so
-    filtering on it identifies the user-menu trigger specifically.
+    The sidebar's header also holds the header's actions, whose triggers can
+    carry ``role="button"``, so a bare ``[role="button"]`` locator is
+    ambiguous. The account button always shows the username, so filtering on
+    it identifies the user-menu trigger specifically.
     """
     return sidebar.locator('[role="button"]').filter(has_text=username)
 
@@ -61,13 +69,15 @@ class TestSidebarUserMenuIconRail:
 
         # Collapse the persistent sidebar to its icon rail.
         page.get_by_label("Toggle sidebar").click()
-        expect(page.locator("#mvp-app-toggle")).not_to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "closed"
+        )
 
         sidebar = page.locator("aside.mvp-sidebar")
         trigger = _user_menu_trigger(sidebar, user.username)
         trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
         box = panel.bounding_box()
         assert box is not None
@@ -85,12 +95,15 @@ class TestSidebarUserMenuIconRail:
         page.goto(live_server.url)
 
         page.get_by_label("Toggle sidebar").click()
-        expect(page.locator("#mvp-app-toggle")).not_to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "closed"
+        )
 
         sidebar = page.locator("aside.mvp-sidebar")
-        _user_menu_trigger(sidebar, user.username).click()
+        trigger = _user_menu_trigger(sidebar, user.username)
+        trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
 
         # "Log out" is the one row that renders whatever else a project
@@ -116,7 +129,7 @@ class TestSidebarUserMenuIconRail:
         trigger = _user_menu_trigger(sidebar, user.username)
         trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
         panel_box = panel.bounding_box()
         trigger_box = trigger.bounding_box()
@@ -129,7 +142,7 @@ class TestSidebarUserMenuIconRail:
 
 @pytest.mark.django_db
 class TestSidebarUserMenuLongUsername:
-    def test_theme_and_language_controls_stay_clickable_with_a_long_username(
+    def test_the_account_button_stays_inside_the_sidebar_with_a_long_username(
         self, page, live_server, make_user
     ):
         user = make_user(
@@ -141,9 +154,12 @@ class TestSidebarUserMenuLongUsername:
         page.goto(live_server.url)
 
         sidebar = page.locator("aside.mvp-sidebar")
-        theme_toggle = sidebar.get_by_role("button", name="Toggle dark mode")
-        theme_toggle.click()
-        expect(theme_toggle).to_have_class(re.compile(r"\bswap-active\b"))
-
-        sidebar.get_by_role("button", name="Select a language").click()
-        expect(page.locator("#languageModal")).to_be_visible()
+        button = sidebar.get_by_role("button", name="Account menu")
+        button_box = button.bounding_box()
+        sidebar_box = sidebar.bounding_box()
+        assert button_box is not None and sidebar_box is not None
+        assert button_box["x"] >= sidebar_box["x"]
+        right_edge = button_box["x"] + button_box["width"]
+        assert right_edge <= sidebar_box["x"] + sidebar_box["width"] + 1
+        button.click()
+        expect(_user_menu_panel(button)).to_be_visible()

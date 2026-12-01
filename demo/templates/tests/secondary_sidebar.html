@@ -1,0 +1,15 @@
+{% extends "mvp/base.html" %}
+{% comment %}
+  A page that fills the right sidebar, exactly as a project writes it: the
+  block holds the content, and the shell draws the aside and its header button.
+{% endcomment %}
+{% block content %}
+  <c-mvp.page>
+    <c-mvp.page.content>
+      <p>Page body</p>
+    </c-mvp.page.content>
+  </c-mvp.page>
+{% endblock content %}
+{% block app.secondary_sidebar %}
+  <div data-filled="secondary">Related records</div>
+{% endblock app.secondary_sidebar %}

@@ -14,7 +14,7 @@ configuration through Django settings, customization through template overrides.
 | --- | --- |
 | [Getting Started](getting-started.md) | Installation, settings, your first page |
 | [Configuration](configuration.md) | Every `MVP_CONFIG` key, its default, and how a value resolves |
-| [Layout](layout.md) | The app shell — template blocks, breadcrumbs, per-page overrides, full-height pages |
+| [Layout](layout.md) | The app shell — template blocks, breadcrumbs, full-height pages |
 | [Components](components.md) | The Cotton component library reference |
 | [Navigation](navigation.md) | Sidebar and mobile-dock menus via django-flex-menus |
 | [Search](developer/search.md) | One search across the kinds of result a site has: registering a kind, choosing which are searched, running a search from Python |

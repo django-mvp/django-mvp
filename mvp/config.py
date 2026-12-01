@@ -11,6 +11,7 @@ Consumers import it directly::
 import warnings
 
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 from mergedeep import merge  # type: ignore[import-untyped]
 
 from mvp.warnings import MVPDeprecationWarning
@@ -51,18 +52,30 @@ MVP_CONFIG = {
         "choices": [],
     },
     "layout": {
+        # The layout code: three groups of three letters, the top, middle and
+        # bottom rows, each read left, centre and right (h header, l left
+        # sidebar, p page, r right sidebar, f footer). An upper-case letter keeps
+        # that area in place while the layout scrolls.
+        "view": "lHh LpR lff",
         "sidebar": {
+            # auto | docked | overlay: whether the sidebar sits beside the page
+            # at or above its breakpoint, or always overlays it.
+            "behavior": "auto",
+            # The sidebar's width when open, as a CSS length.
+            "width": "16.25rem",
             # Tailwind breakpoint at which the sidebar becomes persistent
             # (below it, the sidebar is a mobile drawer):
-            # sm | md | lg | xl | 2xl | never
-            # "never" keeps the sidebar an off-canvas overlay at every width.
+            # sm | md | lg | xl | 2xl
+            # "behavior": "overlay" keeps the sidebar a drawer at every width.
             "breakpoint": "lg",
             # How the sidebar collapses when toggled at or above the breakpoint:
             # "offcanvas" (slides fully away), "icons" (collapses to an icon rail)
-            # or "none" (always open there, with no toggle). No effect under "never".
+            # or "none" (always open there, with no toggle). No effect under the
+            # "overlay" behavior.
             "collapse": "offcanvas",
             # Text shown beside the brand icon in the sidebar header. Falsey
-            # (the default) renders no title. Hidden while collapsed to an icon rail.
+            # (the default) falls back to the project's site_name, then the
+            # current site's name. Hidden while collapsed to an icon rail.
             "title": None,
             # Whether sidebar links navigate with htmx instead of a full page
             # load (hx-boost). Off by default: boosting swaps the body in
@@ -71,27 +84,36 @@ MVP_CONFIG = {
             # project's pages are happy being swapped rather than reloaded.
             "boost": False,
         },
+        # The right sidebar's options, with the same choices as the left's.
+        # "label" names it for assistive technology and its toggle.
+        "secondary_sidebar": {
+            "breakpoint": "xl",
+            "behavior": "auto",
+            "collapse": "offcanvas",
+            "width": "18rem",
+            "label": _("Page details"),
+        },
         "navbar": {
-            # Cotton component names rendered at the end (right side) of the navbar,
-            # in order, e.g. "mvp.actions.theme-controller" ->
-            # <c-mvp.actions.theme-controller />. A name is used as written.
-            # One list, drawn at every width. A widget that should give way
-            # on a narrow window hides itself, or the project lists fewer.
-            "end": ["mvp.actions.theme-controller", "mvp.actions.login"],
-            # "sidebar_toggle" is whether the navbar draws its own sidebar
+            # Cotton component names drawn at the end (right side) of the header,
+            # before the actions, in order, e.g. "mvp.actions.search" ->
+            # <c-mvp.actions.search />. A name is used as written. One list,
+            # drawn at every width. Empty by default: the sidebar's footer holds
+            # the account and log-in buttons.
+            "end": [],
+            # Cotton component names drawn as a row of square buttons at the
+            # header's end, and again under the sidebar's brand while the sidebar
+            # is a drawer, since the header's copy gives way to it there.
+            "actions": [
+                "mvp.actions.theme-controller",
+                "mvp.actions.language-switcher",
+            ],
+            # "sidebar_toggle" is whether the header draws its own sidebar
             # toggle below the breakpoint. Off by default: header space is
             # scarce on a phone and the mobile dock ships a sidebar toggle of
             # its own. Turn it on for a project that has no dock. It changes
-            # nothing at or above the breakpoint, and under a breakpoint of
-            # "never" the toggle is always drawn.
-            # "site_name" is whether the header draws the site's name beside its
-            # icon wherever it draws the icon: the name the sidebar header
-            # shows, layout.sidebar.title. Off by default.
-            "mobile": {"sidebar_toggle": False, "site_name": False},
-            # Whether the header sticks to the top of the viewport on scroll.
-            # True (default) pins it (app-style); False lets it scroll away with
-            # the page (traditional-site behaviour). Applies at every screen size.
-            "sticky": True,
+            # nothing at or above the breakpoint, and under the "overlay"
+            # behavior the toggle is always drawn.
+            "mobile": {"sidebar_toggle": False},
             # Classes for the header's background, at every screen size. The
             # default matches the page, so the header stays solid where an
             # installed app on a phone draws the status bar over it. The

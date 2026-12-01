@@ -18,8 +18,8 @@ class MobileFooterNavRenderer(BaseRenderer):
     Rendering with it warns.
 
     Renders each registered MenuItem as a dock item (see c-dock.item):
-    - items with a ``toggle`` in extra_context become a <label for="..."> that
-      flips a drawer checkbox (e.g. "mvp-app-toggle" opens the sidebar);
+    - items with a ``toggle`` in extra_context become a <button> that opens and
+      closes the shell's left sidebar;
     - items with a URL become an <a href> navigation link;
     - items with neither render as an inert <button> placeholder.
 
@@ -70,5 +70,54 @@ class SidebarRenderer(BaseRenderer):
         "default": {
             "parent": "menus/sidebar/parent.html",
             "leaf": "menus/sidebar/item.html",
+        },
+    }
+
+    def get_context_data(self, item: Any, **kwargs: Any) -> dict[str, Any]:
+        """Add ``in_group``, true when an ancestor is a collapsible group.
+
+        The icon rail hides a label with ``mvpl-rail-hide``, but a group's
+        fly-out needs the labels of what is inside it, so the templates leave
+        the class off whenever ``in_group`` is true.
+
+        Args:
+            item: The menu item being drawn.
+            **kwargs: Extra context for the template.
+
+        Returns:
+            The base context with ``in_group`` added.
+        """
+        context = super().get_context_data(item, **kwargs)
+        ancestor = item.parent
+        in_group = False
+        while ancestor is not None and not in_group:
+            in_group = bool(ancestor.extra_context.get("collapsible"))
+            ancestor = ancestor.parent
+        context["in_group"] = in_group
+        return context
+
+
+class LocalNavigationRenderer(BaseRenderer):
+    """Renderer for a record's local navigation: one row of links under the header.
+
+    A record with several pages of its own (an overview, its parts, its
+    settings) lists them as a row of underlined tabs, the current page marked.
+    The row never wraps: on a narrow screen it scrolls sideways, with no
+    scrollbar drawn. Put it in ``{% block app.header.tray %}``, or give a view
+    ``local_menu`` in its context and the shell puts it there.
+
+    Templates:
+    - Depth 0: ``menus/local/container.html``
+    - Items: ``menus/local/item.html``
+
+    Config:
+        FLEX_MENUS["renderers"]["local"] = "mvp.renderers.LocalNavigationRenderer"
+    """
+
+    templates: dict[Any, Any] = {
+        0: {"default": "menus/local/container.html"},
+        "default": {
+            "parent": "menus/local/item.html",
+            "leaf": "menus/local/item.html",
         },
     }

@@ -29,6 +29,7 @@ from django.test import RequestFactory, override_settings
 from django.utils import translation
 
 from demo import urls as demo_urls
+from mvp.config import MVP_CONFIG
 from tests.conftest import urlconf_of
 from tests.factories import CategoryFactory, ProductFactory
 
@@ -467,7 +468,7 @@ class TestShellSidebarBlocks:
         )
 
         assert sidebar.select_one("[data-filled='footer']") is not None
-        assert sidebar.select_one("[data-toggle-theme]") is None
+        assert sidebar.select_one(".mvp-sidebar-footer") is None
 
     def test_the_regions_keep_their_order(self):
         blocks = "".join(
@@ -488,7 +489,10 @@ class TestShellNavbarBlocks:
 
         assert navbar.select_one(".navbar-start .mvp-navbar-brand") is not None
         assert navbar.select_one(".navbar-center") is None
-        assert navbar.select_one(".navbar-end [data-toggle-theme]") is not None
+        assert (
+            navbar.select_one(".navbar-end .mvp-header-actions [data-toggle-theme]")
+            is not None
+        )
 
     def test_a_filled_start_replaces_the_toggle_and_site_icon(self):
         start = shell_soup(fill("app.navbar.start", "start")).select_one(
@@ -534,7 +538,7 @@ class TestShellNavbarBlocks:
     def test_the_header_draws_a_navbar_when_called_with_nothing_inside(self):
         soup = render_component("<c-app.header />")
 
-        assert soup.select_one(".mvp-header .navbar") is not None
+        assert soup.select_one(".navbar") is not None
 
 
 #: The trail an MVP view puts in the page context.
@@ -1339,3 +1343,314 @@ class TestPageLanguageDeclaration:
 
         assert root["lang"] == "ar"
         assert root["dir"] == "rtl"
+
+
+@pytest.mark.django_db
+class TestShellLayoutView:
+    """A page changes its layout code with ``layout_view``, and nothing else."""
+
+    def root(self, source="", **context):
+        """The ``c-layout`` root of a shell page rendered with ``context``."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver")
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        page = (
+            engines["django"]
+            .from_string('{% extends "mvp/base.html" %}' + source)
+            .render(context, request)
+        )
+        return BeautifulSoup(page, "html.parser").select_one("#mvp-app")
+
+    def wrapper(self, **context):
+        """The wrapper carrying the shell's breakpoint and collapse mode."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver")
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        page = (
+            engines["django"]
+            .from_string('{% extends "mvp/base.html" %}')
+            .render(context, request)
+        )
+        return BeautifulSoup(page, "html.parser").select_one("[data-mvp-breakpoint]")
+
+    def test_a_page_keeps_the_project_layout_code_by_default(self):
+        assert self.root()["data-mvpl-view"] == "lHh LpR lff"
+
+    def test_a_page_whose_context_sets_layout_view_is_drawn_by_it(self):
+        root = self.root(layout_view="hHh lpr fFf")
+
+        assert root["data-mvpl-view"] == "hHh lpr fFf"
+
+    def test_a_template_that_wraps_the_shell_in_with_is_drawn_by_it(self):
+        html = render_to_string("tests/layout_view_override.html")
+        root = BeautifulSoup(html, "html.parser").select_one("#mvp-app")
+
+        assert root["data-mvpl-view"] == "hHh lpr fFf"
+
+    def test_the_next_page_keeps_the_project_layout_code(self):
+        render_to_string("tests/layout_view_override.html")
+
+        assert self.root()["data-mvpl-view"] == "lHh LpR lff"
+
+    def test_a_breakpoint_in_the_context_is_ignored(self):
+        before = self.wrapper()["data-mvp-breakpoint"]
+
+        assert self.wrapper(breakpoint="sm")["data-mvp-breakpoint"] == before
+
+    def test_a_collapse_in_the_context_is_ignored(self):
+        before = self.wrapper()["data-mvp-collapse"]
+
+        assert self.wrapper(collapse="icons")["data-mvp-collapse"] == before
+
+
+def secondary_page(template="tests/secondary_sidebar.html"):
+    """A page rendered for an anonymous visitor, parsed."""
+    request = RequestFactory().get("/", HTTP_HOST="testserver")
+    request.user = AnonymousUser()
+    request.site = get_current_site(request)
+    return BeautifulSoup(render_to_string(template, request=request), "html.parser")
+
+
+RIGHT_ASIDE = "aside.mvpl-sidebar.mvp-secondary-sidebar"
+LEFT_ASIDE = "aside.mvpl-sidebar.mvp-sidebar"
+
+
+@pytest.mark.django_db
+class TestShellSecondarySidebar:
+    """The right sidebar is drawn from ``app.secondary_sidebar`` alone (FR-013)."""
+
+    def test_a_page_that_fills_the_block_draws_the_right_sidebar(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        assert aside is not None
+        assert aside.select_one("[data-filled='secondary']") is not None
+
+    def test_the_sidebar_is_on_the_right_and_remembers_its_state(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        assert aside["data-mvpl-side"] == "right"
+        assert aside["data-mvpl-persist"] == "mvp-secondary-sidebar"
+
+    @pytest.mark.parametrize(
+        ("option", "attribute", "value"),
+        [
+            ("breakpoint", "data-mvpl-breakpoint", "sm"),
+            ("behavior", "data-mvpl-behavior", "overlay"),
+            ("collapse", "data-mvpl-collapse", "icons"),
+        ],
+    )
+    def test_each_configured_option_is_drawn(
+        self, monkeypatch, option, attribute, value
+    ):
+        # A value that differs from the component's own default, so dropping
+        # the option from the markup cannot go unnoticed.
+        monkeypatch.setitem(MVP_CONFIG["layout"]["secondary_sidebar"], option, value)
+
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        assert aside[attribute] == value
+
+    def test_the_sidebar_is_named_by_the_configured_label(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        label = str(MVP_CONFIG["layout"]["secondary_sidebar"]["label"])
+        assert aside["aria-label"] == label
+
+    def test_the_configured_width_is_drawn(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        width = MVP_CONFIG["layout"]["secondary_sidebar"]["width"]
+        assert width in aside["style"]
+
+    def test_a_page_that_leaves_the_block_empty_draws_no_right_sidebar(self):
+        soup = shell_soup()
+
+        assert soup.select_one(RIGHT_ASIDE) is None
+        assert soup.select_one("aside[data-mvpl-side='right']") is None
+
+    def test_the_header_button_is_drawn_hidden_on_a_page_with_a_sidebar(self):
+        toggle = secondary_page().select_one(".mvp-header [data-mvpl-toggle='right']")
+
+        assert toggle.name == "button"
+        assert toggle.has_attr("hidden")
+
+    def test_the_header_button_stays_hidden_on_a_page_without_one(self):
+        toggle = shell_soup().select_one(".mvp-header [data-mvpl-toggle='right']")
+
+        assert toggle.has_attr("hidden")
+
+    def test_the_header_button_is_labelled_by_the_configured_label(self):
+        toggle = secondary_page().select_one("[data-mvpl-toggle='right']")
+
+        label = str(MVP_CONFIG["layout"]["secondary_sidebar"]["label"])
+        assert label in (toggle.get("aria-label") or toggle.get_text())
+
+    def test_the_pages_side_panel_is_drawn_as_before(self):
+        blocks = (
+            "{% block content %}<c-mvp.page><c-mvp.page.content>x"
+            "</c-mvp.page.content><c-mvp.page.side>panel"
+            "</c-mvp.page.side></c-mvp.page>{% endblock %}"
+        )
+
+        soup = shell_soup(blocks)
+
+        assert "panel" in soup.select_one(".mvpl-page").get_text()
+        assert soup.select_one(RIGHT_ASIDE) is None
+
+
+@pytest.mark.django_db
+class TestShellRegionBlocksHoldTheirAreas:
+    """Each region block replaces its region outright (FR-021)."""
+
+    def test_a_filled_header_replaces_the_packaged_header(self):
+        soup = shell_soup(fill("app.header", "header"))
+
+        assert soup.select_one("[data-filled='header']") is not None
+        assert soup.select_one(".mvp-header .navbar") is None
+        assert soup.select_one("nav.mvp-crumbs") is None
+
+    def test_an_emptied_header_draws_no_header_area(self):
+        soup = shell_soup("{% block app.header %}{% endblock %}")
+
+        assert soup.select_one(".mvpl-header.mvp-header") is None
+
+    def test_a_filled_sidebar_replaces_the_packaged_sidebar(self):
+        soup = shell_soup(fill("app.sidebar", "sidebar"))
+
+        assert soup.select_one("[data-filled='sidebar']") is not None
+        assert soup.select_one("aside.mvp-sidebar") is None
+
+    def test_an_emptied_sidebar_draws_no_left_sidebar(self):
+        soup = shell_soup("{% block app.sidebar %}{% endblock %}")
+
+        assert soup.select_one("aside[data-mvpl-side='left']") is None
+
+    def test_a_filled_main_replaces_main_and_keeps_the_page_area(self):
+        soup = shell_soup(fill("app.main", "main"))
+
+        assert soup.select_one(".mvpl-page [data-filled='main']") is not None
+        assert soup.select_one("main") is None
+
+    def test_a_filled_content_is_drawn_inside_main_in_the_page_area(self):
+        soup = shell_soup(fill("content", "content"))
+
+        assert soup.select_one(".mvpl-page main [data-filled='content']") is not None
+
+    def test_a_filled_footer_replaces_the_footer_inside_its_area(self):
+        soup = shell_soup(fill("app.footer", "footer"))
+
+        assert soup.select_one("[data-filled='footer']") is not None
+        assert soup.select_one("footer.mvpl-footer .mvp-footer") is None
+
+    def test_an_emptied_footer_draws_no_footer_area(self):
+        soup = shell_soup("{% block app.footer %}{% endblock %}")
+
+        assert soup.select_one("footer.mvpl-footer") is None
+
+    def test_an_ordinary_page_draws_every_area(self):
+        soup = shell_soup()
+
+        for area in (".mvpl-header.mvp-header", ".mvpl-page", "footer.mvpl-footer"):
+            assert soup.select_one(area) is not None
+        assert soup.select_one("aside[data-mvpl-side='left']") is not None
+
+
+@pytest.mark.django_db
+class TestShellFullPageAndStackingClass:
+    """``<c-mvp.page fill>`` is drawn in the page area (FR-025); the sidebar stacks."""
+
+    def test_a_filled_page_draws_its_mark_inside_the_page_area(self):
+        soup = secondary_page("tests/page_fill.html")
+
+        assert soup.select_one(".mvpl-page .mvp-page-fill #fill-probe") is not None
+
+    def test_an_ordinary_page_draws_no_fill_mark(self):
+        soup = secondary_page("tests/secondary_sidebar.html")
+
+        assert soup.select_one(".mvp-page-fill") is None
+
+    def test_the_left_sidebars_panel_stacks_its_header_body_and_footer(self):
+        panel = shell_soup().select_one("aside[data-mvpl-side='left'] .mvpl-panel")
+
+        assert "HbF" in panel["class"]
+
+
+STYLESHEET = Path(__file__).resolve().parent.parent / "mvp/static/css/django-mvp.css"
+
+
+@pytest.mark.django_db
+class TestShellWithoutScript:
+    """The page is complete as the server draws it, before any script runs (FR-024)."""
+
+    def test_each_sidebar_is_drawn_in_the_state_the_server_resolved(self):
+        soup = secondary_page()
+
+        for aside in (soup.select_one(LEFT_ASIDE), soup.select_one(RIGHT_ASIDE)):
+            assert aside["data-mvpl-state"] in {"open", "closed"}
+            assert not aside.has_attr("data-mvpl-mode")
+
+    def test_every_menu_entry_is_a_link(self):
+        nav = shell_soup().select_one("aside[data-mvpl-side='left'] nav")
+
+        leaves = [
+            li
+            for li in nav.select("li:not(.menu-title)")
+            if li.find("details") is None and li.find("ul") is None and li.get_text()
+        ]
+
+        assert leaves
+        assert [li for li in leaves if li.select_one("a[href]") is None] == []
+
+    def test_the_actions_are_drawn_in_the_header_and_in_the_sidebar(self):
+        soup = shell_soup()
+
+        in_header = soup.select_one(".mvp-header .mvp-header-actions")
+        in_sidebar = soup.select_one("aside.mvp-sidebar .mvp-sidebar-actions")
+
+        assert in_header is not None
+        assert in_sidebar is not None
+
+    def test_the_sidebars_row_is_hidden_until_the_sidebar_is_an_overlay(self):
+        css = STYLESHEET.read_text()
+
+        rule = ".mvp-sidebar:not([data-mvpl-mode=overlay]) .mvp-sidebar-actions"
+
+        assert rule in css
+
+    def test_the_responsive_classes_stay_keyed_to_the_wrappers_breakpoint(self):
+        css = STYLESHEET.read_text()
+        missing = [
+            f"{name} {cls}"
+            for name in ("sm", "md", "lg", "xl", "2xl")
+            for cls in ("mvp-desktop-only", "mvp-mobile-only", "mvp-dock-only")
+            if not re.search(
+                rf"\[data-mvp-breakpoint=\"?{name}\"?\][^{{}}]*\.{cls}\b", css
+            )
+        ]
+
+        assert missing == []
+
+
+@pytest.mark.django_db
+class TestShellOverrideKeepsTheWrapper:
+    """A template that overrides the ``app`` block and keeps the wrapper (ADR 0048)."""
+
+    def page(self):
+        return secondary_page("tests/app_shell_override.html")
+
+    def test_the_wrapper_still_carries_the_breakpoint_and_collapse(self):
+        wrapper = self.page().select_one("[data-mvp-breakpoint]")
+
+        assert (
+            wrapper["data-mvp-breakpoint"]
+            == MVP_CONFIG["layout"]["sidebar"]["breakpoint"]
+        )
+        assert (
+            wrapper["data-mvp-collapse"] == MVP_CONFIG["layout"]["sidebar"]["collapse"]
+        )
+
+    def test_the_layout_is_inside_the_wrapper_and_the_projects_element_follows(self):
+        soup = self.page()
+
+        assert soup.select_one("[data-mvp-breakpoint] #mvp-app") is not None
+        assert soup.select_one("#project-after-the-shell") is not None

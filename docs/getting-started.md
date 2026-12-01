@@ -194,12 +194,15 @@ FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
         "dock": "mvp.renderers.MobileFooterNavRenderer",
+        "local": "mvp.renderers.LocalNavigationRenderer",
     },
 }
 ```
 
-Neither key is checked at startup — `manage.py check` passes without them, and a page
-fails only when it tries to render a menu through an unregistered renderer name.
+None of these keys is checked at startup — `manage.py check` passes without them, and a page
+fails only when it tries to render a menu through an unregistered renderer name. The `"local"`
+renderer draws a page's [local navigation](navigation.md#local-navigation), so a project whose
+pages never set `local_menu` can leave it out.
 
 ## Configure form rendering
 
@@ -236,7 +239,7 @@ content area, footer, mobile dock):
 {% endblock %}
 ```
 
-Fill `block content`; don't recompose `<c-app>` in your own template. The sidebar,
+Fill `block content`. Don't recompose the shell's `<c-layout>` in your own template. The sidebar,
 header, main region, footer and dock are assembled by the shell, and hand-composing them
 means every layout setting stops reaching the page.
 

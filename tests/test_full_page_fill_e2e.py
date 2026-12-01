@@ -7,12 +7,11 @@ can settle that.
 
 Every case runs at both viewports, and that is the point rather than a detail.
 The two sizes fail for different reasons and an earlier version of this feature
-worked at one and silently broke at the other: at desktop widths
-``.drawer-side`` is ``100dvh`` and shares grid row 1, so ``.drawer-content``
-stretches to match it and inherits a height for free. Below the sidebar
-breakpoint ``.drawer-side`` is ``position: fixed``, out of flow, and
-contributes nothing — so the same page rendered its content into zero height.
-Anything asserted at one size here is asserted at the other.
+worked at one and silently broke at the other: at desktop widths a sidebar
+beside the page stretches the shell's row to the window's height and the page
+area inherits it for free. Below the sidebar breakpoint the sidebar is a drawer,
+out of flow, and contributes nothing — so the same page rendered its content
+into zero height. Anything asserted at one size here is asserted at the other.
 """
 
 import pytest
@@ -22,7 +21,7 @@ from tests.conftest import requires_browser
 pytestmark = [pytest.mark.e2e, requires_browser]
 
 FILL_PAGE = "/layout/full-page/"
-ORDINARY_PAGE = "/layout/store/"
+ORDINARY_PAGE = "/theme/"
 
 VIEWPORTS = {
     "desktop": {"width": 1440, "height": 900},
@@ -52,7 +51,7 @@ def _layout(page, url, viewport):
             };
           };
           const height = sel => (box(sel) || {}).height ?? null;
-          const style = getComputedStyle(document.querySelector('.drawer-content'));
+          const style = getComputedStyle(document.querySelector('.mvpl-page'));
           const dock = document.querySelector('.dock');
           return {
             viewport: window.innerHeight,
@@ -60,7 +59,7 @@ def _layout(page, url, viewport):
             display: style.display,
             flexDirection: style.flexDirection,
             minHeight: style.minHeight,
-            drawerContentHeight: height('.drawer-content'),
+            pageHeight: height('.mvpl-page'),
             mainHeight: height('main'),
             mapHeight: height('#map'),
             map: box('#map'),
@@ -97,6 +96,33 @@ class TestFullPageContentFillsTheShell:
         assert layout["documentHeight"] == layout["viewport"]
 
 
+class TestThePageAreaHoldsTheContent:
+    @at_every_viewport
+    def test_the_page_area_is_a_column_that_holds_main(
+        self, page, live_server, viewport
+    ):
+        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", viewport)
+
+        assert layout["display"] == "flex"
+        assert layout["flexDirection"] == "column"
+        assert 0 < layout["mainHeight"] <= layout["pageHeight"]
+
+    def test_the_page_area_ends_where_the_dock_begins(self, page, live_server):
+        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
+
+        assert layout["dockIsVisible"], "no dock rendered — this proves nothing"
+        assert layout["map"]["bottom"] <= layout["dock"]["top"]
+
+    def test_the_page_area_reaches_the_window_bottom_without_the_dock(
+        self, page, live_server
+    ):
+        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["desktop"])
+
+        assert not layout["dockIsVisible"]
+        assert layout["documentHeight"] == layout["viewport"]
+        assert layout["mapHeight"] > layout["viewport"] * 0.8
+
+
 class TestTheDockJoinsTheColumn:
     def test_the_dock_is_in_the_flow(self, page, live_server):
         layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
@@ -127,7 +153,10 @@ class TestTheDockJoinsTheColumn:
 
 class TestOrdinaryPagesAreUntouched:
     @at_every_viewport
-    def test_no_scrollbar_is_introduced(self, page, live_server, viewport):
+    def test_the_page_area_is_not_pinned_to_the_window(
+        self, page, live_server, viewport
+    ):
         layout = _layout(page, f"{live_server.url}{ORDINARY_PAGE}", viewport)
 
-        assert layout["documentHeight"] <= layout["viewport"]
+        assert layout["display"] != "flex"
+        assert layout["pageHeight"] >= layout["mainHeight"]

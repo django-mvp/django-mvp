@@ -1,0 +1,8 @@
+{% extends "mvp/base.html" %}
+{% comment %}
+  One page drawn by its own layout code, exactly as a project writes it:
+  the shipped shell wrapped in a {% with %} that sets layout_view.
+{% endcomment %}
+{% block app %}
+  {% with layout_view="hHh lpr fFf" %}{{ block.super }}{% endwith %}
+{% endblock app %}

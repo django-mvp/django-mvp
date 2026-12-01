@@ -37,19 +37,15 @@ reaches a template. Use `settings.MVP_CONFIG` and register the context processor
 also needs `django.template.context_processors.request`. See [Configuration](configuration.md).
 
 **Widgets set under `layout.navbar.desktop.end` or `layout.navbar.mobile.end` never show up.**
-Those keys are no longer read, and setting one raises an `MVPDeprecationWarning`. The navbar has one list, `layout.navbar.end`, drawn at every
+Those keys are no longer read, and setting one raises an `MVPDeprecationWarning`. The header has two lists, `layout.navbar.end` and `layout.navbar.actions`, each drawn once at every
 width. See [Navbar widgets](layout.md#navbar-widgets).
 
 **The navbar is crowded on a phone.** The navbar hides none of its widgets on a narrow window.
-List fewer in `layout.navbar.end`, or give a widget's root the `mvp-desktop-only` class so it
+List fewer in `layout.navbar.end` or `layout.navbar.actions`, or give a widget's root the `mvp-desktop-only` class so it
 shows from the sidebar breakpoint up. See [Navbar widgets](layout.md#navbar-widgets).
 
-**A per-page `breakpoint` or `collapse` override doesn't move the navbar toggle.** The
-sidebar drawer, the collapsed rail, and the toggle all read values resolved once at the top
-of `{% block app %}`. Setting the attributes on `<c-app>` or `<c-app.sidebar>` styles those
-components alone and leaves the toggle on the project default. Resolve them in the block
-instead: `{% block app %}{% with breakpoint="xl" collapse="icons" %}{{ block.super }}{% endwith %}{% endblock %}`,
-or supply them from view context. See [Overriding the layout per page](layout.md#overriding-the-layout-per-page).
+**A per-page `breakpoint` or `collapse` has no effect.** The sidebars' breakpoint, behavior and
+collapse come from `MVP_CONFIG["layout"]` alone.
 
 ## Start-up checks
 
@@ -96,7 +92,7 @@ when a page rendered it.
 
 ## Templates and styling
 
-**Rewriting `<c-app>…</c-app>` inside a page template.** That composition is the shell's
+**Rewriting the shell's layout inside a page template.** That composition is the shell's
 own job. Extend `mvp/base.html` and fill `{% block content %}` — the sidebar, header,
 footer and mobile dock render themselves. See [Your first page](getting-started.md#your-first-page).
 

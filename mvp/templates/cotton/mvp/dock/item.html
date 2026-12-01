@@ -5,19 +5,32 @@
 {# @prop current-icon:text | description:"Icon drawn in place of icon while the item is current, such as a filled version of it." #}
 {# @prop label:text | description:"Text shown under the icon." #}
 {# @prop href:text | description:"Link address. Ignored when toggle is given." #}
-{# @prop toggle:text | description:"Id of a drawer checkbox this item flips, such as the sidebar toggle." #}
+{# @prop toggle:boolean | description:"Draw a button that opens and closes the shell's left sidebar, in place of a link." #}
 {# @prop class:text | description:"Extra classes added to the item." #}
 {% load mvp %}
 <c-vars active="" section="" icon current-icon="" label href="" toggle="" class />
 {% in_section section as in_section %}
 {% with current=active|default:in_section %}
   {% if current %}{% firstof current_icon icon as shown_icon %}{% else %}{% firstof icon as shown_icon %}{% endif %}
-  <c-dock.item :active="current"
-               :icon="shown_icon"
-               :label="label"
-               :href="href"
-               :toggle="toggle"
-               :class="class"
-               :attrs="attrs"
-               only />
+  {% if toggle %}
+    {# The dock sits outside the shell's layout, so its sidebar item names the layout it toggles. #}
+    <button type="button"
+            data-mvpl-toggle="left"
+            data-mvpl-layout="mvp-app"
+            {% if label %}aria-label="{{ label }}"{% endif %}
+            aria-expanded="false"
+            class="{% if current %}dock-active{% endif %} {{ class }}"
+            {{ attrs }}>
+      {% if shown_icon %}<c-icon :name="shown_icon" aria-hidden="true" only />{% endif %}
+      {% if label %}<span class="dock-label">{{ label }}</span>{% endif %}
+    </button>
+  {% else %}
+    <c-dock.item :active="current"
+                 :icon="shown_icon"
+                 :label="label"
+                 :href="href"
+                 :class="class"
+                 :attrs="attrs"
+                 only />
+  {% endif %}
 {% endwith %}

@@ -42,7 +42,7 @@ that markup already written against it keeps resolving.
 
 Mounting the URLconf puts the area at an address, and the sidebar footer's fixed
 composition already puts a link to it on screen: it renders the log-in button for a
-visitor, or the user menu for a signed-in person — and the user menu is what draws the
+visitor, or the account button for a signed-in person — and the account button's menu is what draws the
 Account Center row. Nothing further to configure; the two are complements the shell
 already wires together, one per authentication state.
 

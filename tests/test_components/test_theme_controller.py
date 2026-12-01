@@ -79,8 +79,8 @@ def _controller(cotton_render_string_soup):
 
 def _theme_toggle_html(content):
     """The unconfigured switcher's ``<label>...</label>`` — the checkbox
-    toggle, isolated from the rest of the page (it renders twice per page,
-    once in the navbar and once in the sidebar footer, per
+    toggle, isolated from the rest of the page (it renders in the header's
+    actions and again in the sidebar header's actions, per
     ``tests/settings.py``)."""
     match = re.search(
         r"<label[^>]*>(?:(?!</label>).)*?data-toggle-theme(?:(?!</label>).)*</label>",
@@ -146,8 +146,8 @@ class TestThemeControllerOfferedSetShape:
         assert renders >= 1, "the configured theme must render at least once"
         assert content.count("data-set-theme=") == len(self.CHOICES) * renders, (
             "no theme outside the configured set may be offered, on any of "
-            "the controller's render sites on the page (navbar mobile/"
-            "desktop + sidebar footer, per tests/settings.py)"
+            "the controller's render sites on the page (the header's actions "
+            "and the sidebar header's actions, per tests/settings.py)"
         )
 
     @pytest.mark.django_db

@@ -123,3 +123,31 @@ class TestResponsiveClassesAreSafelisted:
             "Tailwind's scanner cannot see a class built at render time, so it "
             "will be missing from the shipped stylesheet"
         )
+
+
+class TestTheStylesheetHoldsNoDrawerShell:
+    @staticmethod
+    def _css():
+        return BASE_CSS.read_text(encoding="utf-8")
+
+    def test_no_line_safelists_the_shells_drawer_open_class(self):
+        lines = self._css().splitlines()
+
+        assert '@source inline("{sm,md,lg,xl,2xl}:drawer-open");' not in lines
+
+    def test_no_rule_selects_a_drawer_by_the_shells_breakpoint(self):
+        assert ".drawer[data-mvp-breakpoint" not in self._css()
+
+    def test_the_drawer_state_variants_follow_the_layouts_sidebar(self):
+        variants = [
+            line
+            for line in self._css().splitlines()
+            if line.startswith(
+                ("@custom-variant is-drawer-open", "@custom-variant is-drawer-close")
+            )
+        ]
+
+        assert len(variants) == 2
+        assert all(
+            ".mvpl-sidebar" in line and ".drawer-" not in line for line in variants
+        )

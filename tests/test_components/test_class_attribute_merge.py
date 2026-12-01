@@ -15,7 +15,8 @@ own template file directly, as ``test_render_all.py`` does, never triggers
 Cotton's c-vars / ``attrs`` extraction and would not reproduce this bug.
 
 Covers every component this package ships that the audit for #121 found with
-this exact shape: c-mvp.text, c-mvp.page.list.empty and c-mvp.layout.sidebar.
+this exact shape: c-mvp.text and c-mvp.page.list.empty (and c-mvp.layout.sidebar,
+since removed).
 The divider, menu, menu entry and dock item it also found are daisy-cotton's
 now.
 
@@ -87,13 +88,3 @@ class TestClassAttributeMerge:
         attrs = class_attrs_on(html, "div")
         assert len(attrs) == 1, f"expected one class attribute, found {attrs}"
         assert "my-empty-state" in attrs[0]
-
-    def test_layout_sidebar_merges_caller_class(self):
-        html = render(
-            '<c-mvp.layout.sidebar id="test-sidebar" '
-            'class="my-sidebar">body</c-mvp.layout.sidebar>'
-        )
-        attrs = class_attrs_on(html, "div")
-        assert len(attrs) == 1, f"expected one class attribute, found {attrs}"
-        assert "my-sidebar" in attrs[0]
-        assert "drawer" in attrs[0]

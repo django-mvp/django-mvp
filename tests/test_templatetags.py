@@ -20,6 +20,7 @@ from django.urls import path
 from django.utils.safestring import SafeData, mark_safe
 from django.views.generic import TemplateView
 
+from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px
 from tests.conftest import urlconf_of
 
 
@@ -68,6 +69,19 @@ def _patch_icon(monkeypatch, resolver):
     from mvp.config import MVP_CONFIG
 
     monkeypatch.setitem(MVP_CONFIG["brand"], "icon_resolver", resolver)
+
+
+class TestBreakpointPx:
+    """``breakpoint_px`` turns a sidebar breakpoint name into its Tailwind width."""
+
+    @pytest.mark.parametrize(("name", "px"), [("sm", 640), ("2xl", 1536)])
+    def test_a_breakpoint_resolves_its_own_width(self, name, px):
+        assert BREAKPOINT_WIDTHS[name] == px
+        assert breakpoint_px(name) == px
+
+    @pytest.mark.parametrize("name", ["bogus", None, "never"])
+    def test_anything_else_takes_the_lg_width(self, name):
+        assert breakpoint_px(name) == BREAKPOINT_WIDTHS["lg"] == 1024
 
 
 class TestLogoUrlDefaultResolver:

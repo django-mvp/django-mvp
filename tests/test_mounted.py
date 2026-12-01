@@ -86,7 +86,7 @@ class TestPageBelongingToNoApp:
         links = sidebar_links(response)
 
         brand, *rest = links
-        assert brand == ("", "/")
+        assert brand == ("example.com", "/")
         menu_links = [link for link in rest if link in app_menu_links(rf)]
         assert menu_links == app_menu_links(rf)
 

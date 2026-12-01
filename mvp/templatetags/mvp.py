@@ -19,64 +19,33 @@ from django_cotton.compiler_regex import CottonCompiler
 
 from .. import utils
 from ..config import MVP_CONFIG
-from ..layout import BREAKPOINT_WIDTHS, LayoutConfig
 
 register = template.Library()
 
 compiler = CottonCompiler()
 
-# Tailwind breakpoints supported for sidebar expansion. Maps breakpoint name to
-# (drawer-open variant class, min-width in px). The widths come from
-# mvp.layout, which is where a breakpoint name becomes anything else — writing
-# them again here is how the two drift. The class strings must stay in sync
-# with the @source inline() safelist in mvp/tailwind/base.css.
-SIDEBAR_BREAKPOINTS = {
-    name: (f"{name}:drawer-open", width) for name, width in BREAKPOINT_WIDTHS.items()
+#: Supported sidebar breakpoints, mapped to their Tailwind min-width in px.
+BREAKPOINT_WIDTHS = {
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280,
+    "2xl": 1536,
 }
-
-
-@register.simple_tag
-def sidebar_has_breakpoint(bp):
-    """Return whether the sidebar becomes persistent at some viewport width.
-
-    False when the breakpoint is set to "never" (or "none"), meaning the
-    sidebar stays an off-canvas overlay at every width.
-    """
-    return LayoutConfig(bp).persistent
-
-
-@register.simple_tag
-def sidebar_breakpoint_class(bp):
-    """Return the drawer-open variant class for a configured sidebar breakpoint.
-
-    Returns "" for the "never"/"none" breakpoint (the sidebar never becomes
-    persistent). Falls back to the ``lg`` breakpoint for unknown values.
-    """
-    config = LayoutConfig(bp)
-    if not config.persistent:
-        return ""
-    return SIDEBAR_BREAKPOINTS[config.breakpoint][0]
 
 
 @register.simple_tag
 def breakpoint_px(bp):
     """Return the min-width in pixels for a configured sidebar breakpoint.
 
-    Returns the ``lg`` width (1024) for the "never"/"none" breakpoint: it is
-    not a recognised breakpoint name, so it takes the same fallback an
-    unrecognised name does. This is a deliberate, pre-existing behaviour of
-    the tag, distinct from ``LayoutConfig.breakpoint_px``, which reports
-    ``None`` for "never" — the honest value the client payload needs.
+    Args:
+        bp: The breakpoint name, such as ``xl``.
+
+    Returns:
+        The breakpoint's width, or the ``lg`` width (1024) for a name that is
+        not one of the breakpoints.
     """
-    return SIDEBAR_BREAKPOINTS.get(
-        LayoutConfig(bp).breakpoint, SIDEBAR_BREAKPOINTS["lg"]
-    )[1]
-
-
-@register.simple_tag
-def resolve_layout_config(bp, collapse, sticky, boost):
-    """Resolve one LayoutConfig for a template's layout facts and client payload."""
-    return LayoutConfig(bp, collapse, sticky, boost)
+    return BREAKPOINT_WIDTHS.get(bp, BREAKPOINT_WIDTHS["lg"])
 
 
 #: The alignment classes the inference emits, and the ones an author declares

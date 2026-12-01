@@ -455,7 +455,7 @@ class TestAccountLayout:
         assert reverse("home") not in menu
         assert reverse("layout") not in menu
 
-    @pytest.mark.parametrize("sidebar_breakpoint", ["sm", "never"])
+    @pytest.mark.parametrize("sidebar_breakpoint", ["sm"])
     def test_no_second_navigation_is_drawn_in_the_main_content(
         self, signed_in, monkeypatch, sidebar_breakpoint
     ):
@@ -486,6 +486,21 @@ class TestAccountLayout:
 
         assert plain_wrapper.name == "div"
         assert content_wrapper.get("class") == plain_wrapper.get("class")
+
+    def test_the_landing_page_is_drawn_inside_the_layouts_page_area(self, signed_in):
+        main = main_content(signed_in.get(reverse("account-center")))
+
+        assert main.find_parent(class_="mvpl-page") is not None
+
+    def test_a_page_filling_the_content_block_is_drawn_inside_the_page_area(
+        self, signed_in, testapp_account_entries
+    ):
+        response = signed_in.get(reverse("testapp_account:content"))
+        soup = BeautifulSoup(response.content, "html.parser")
+
+        marker = soup.select_one("#testapp-account-content-block")
+
+        assert marker.find_parent(class_="mvpl-page") is not None
 
     def test_that_pages_entry_is_current_in_the_sidebar(
         self, signed_in, testapp_account_entries

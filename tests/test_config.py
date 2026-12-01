@@ -6,10 +6,14 @@ merged config.
 """
 
 import copy
+import runpy
 import warnings
+from pathlib import Path
 
 import pytest
+from django.utils.functional import Promise
 
+import mvp.config
 from mvp.config import (
     MVP_CONFIG,
     _warn_on_removed_navbar_lists,
@@ -77,3 +81,56 @@ class TestRemovedNavbarWidthLists:
         with warnings.catch_warnings():
             warnings.simplefilter("error", MVPDeprecationWarning)
             _warn_on_removed_navbar_lists(config)
+
+
+class TestLayoutDefaults:
+    def test_the_layout_code_defaults_to_a_fixed_header_and_left_sidebar(self):
+        assert MVP_CONFIG["layout"]["view"] == "lHh LpR lff"
+
+    def test_the_left_sidebar_settles_its_own_behavior_and_width(self):
+        sidebar = MVP_CONFIG["layout"]["sidebar"]
+
+        assert (sidebar["behavior"], sidebar["width"]) == ("auto", "16.25rem")
+
+    def test_the_secondary_sidebar_has_its_own_options(self):
+        assert MVP_CONFIG["layout"]["secondary_sidebar"] == {
+            "breakpoint": "xl",
+            "behavior": "auto",
+            "collapse": "offcanvas",
+            "width": "18rem",
+            "label": "Page details",
+        }
+
+    def test_the_secondary_sidebars_label_is_translated(self):
+        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+
+        assert isinstance(label, Promise), (
+            "the right sidebar's label is its accessible name, so it must be"
+            " translated in the page's language"
+        )
+
+
+class TestNavbarDefaults:
+    @staticmethod
+    @pytest.fixture
+    def packaged(settings):
+        settings.MVP_CONFIG = {}
+        return runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]["layout"][
+            "navbar"
+        ]
+
+    def test_the_end_region_is_empty_and_the_actions_are_theme_then_language(
+        self, packaged
+    ):
+        assert packaged["end"] == []
+        assert packaged["actions"] == [
+            "mvp.actions.theme-controller",
+            "mvp.actions.language-switcher",
+        ]
+
+    def test_the_header_no_longer_has_a_sticky_or_site_name_setting(self, packaged):
+        assert "sticky" not in packaged
+        assert "site_name" not in packaged["mobile"]
+
+    def test_the_mobile_sidebar_toggle_stays(self, packaged):
+        assert packaged["mobile"] == {"sidebar_toggle": False}

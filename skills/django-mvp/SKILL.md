@@ -23,7 +23,8 @@ links are relative to this file. If you have this file on its own, every page is
 
 > **Version note.** The package migrated from AdminLTE 4 / Bootstrap 5 to DaisyUI 5 /
 > Tailwind v4. If you see `settings.MVP`, `cotton_bs5`, an `adminlte` renderer, or a
-> `<c-app>` composed by hand in a base template, that is the old API and it is gone.
+> `<c-app>` composed by hand in a base template, that is the old API and it is gone. The shell is one
+> `c-layout` that `mvp/base.html` draws, arranged by `layout.view`.
 
 ## Critical decisions
 
@@ -31,7 +32,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 
 | Concern | Correct | Wrong, removed, or a trap |
 |---|---|---|
-| Layout configuration | `settings.MVP_CONFIG` plus the `mvp.context_processors.mvp_config` processor | `settings.MVP`; layout attributes on a hand-built `<c-app>` |
+| Layout configuration | `settings.MVP_CONFIG` plus the `mvp.context_processors.mvp_config` processor | `settings.MVP`; layout attributes on a hand-built shell |
 | Navbar widgets | `layout.navbar.end`: one list, drawn at every width. Nothing is hidden on a narrow window for you; a widget that should give way hides itself (`mvp-desktop-only` on its root) or is left off the list. Page-specific extras go in the `app.navbar.end` block | `layout.navbar.mobile.end` and `layout.navbar.desktop.end` — removed, and no longer read; the `app.header.widgets` block — renamed `app.navbar.end` |
 | Component names | `<c-mvp.card>`, `<c-mvp.page.list>`: the package's own components sit under `mvp/templates/cotton/mvp/`; `<c-icon>` keeps its bare name, and the app shell's components are `<c-app.…>` (`<c-app.sidebar>`, `<c-app.header>`, `<c-app.navbar>`) under `mvp/templates/cotton/app/`. The sixteen basic components (`<c-button>`, `<c-alert>`, `<c-badge>`, `<c-menu>`, `<c-divider>`, `<c-link>`, the dock, daisy-cotton's own breadcrumbs, the mockups and `<c-avatar.group>`) are daisy-cotton's, not this package's | dropping the `mvp.` prefix from a component the package owns — the bare name resolves to nothing from this package; `<c-mvp.app.…>` — the shell's old names, removed |
 | Basic component attributes | look each attribute up in [daisy-cotton's documentation](https://github.com/django-mvp/daisy-cotton) or in the description at the top of its template; add `only` to a call when the page context may hold a variable named after one of its attributes ([`components.md`](../../docs/components.md#isolating-a-call-with-only)), or switch on `COTTON_ISOLATE_BY_DEFAULT`, which the packaged pages support ([`components.md`](../../docs/components.md#switching-on-cottons-context-isolation)) | guessing an attribute from another library; an unknown attribute is not an error, it is written onto the element as an HTML attribute |
@@ -56,7 +57,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 |---|---|
 | [`../../docs/getting-started.md`](../../docs/getting-started.md) | Installing the package: apps, context processors, form settings, error handlers, first page |
 | [`../../docs/configuration.md`](../../docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar, tables |
-| [`../../docs/layout.md`](../../docs/layout.md) | Changing the shell: which block wraps what, per-page overrides, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](../../docs/layout.md#page-title)) |
+| [`../../docs/layout.md`](../../docs/layout.md) | Changing the shell: which block wraps what, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](../../docs/layout.md#page-title)) |
 | [`../../docs/navigation.md`](../../docs/navigation.md) | Declaring the sidebar or dock menu, choosing renderers, or asking why an item is not highlighted |
 | [`../../docs/icons.md`](../../docs/icons.md) | Registering icon names, changing icon set, or an icon is not drawing |
 | [`../../docs/views.md`](../../docs/views.md) | Building template, home, list, detail, create, update or delete views — attributes, hooks, context keys |

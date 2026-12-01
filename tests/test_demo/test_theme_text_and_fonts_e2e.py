@@ -91,7 +91,7 @@ HEADINGS = (
     '<li class="menu-title">',
     '<div class="stat-title">',
     '<legend class="fieldset-legend">',
-    '<span class="mvp-sidebar-title">',
+    '<span class="mvp-brand-name">',
 )
 
 
@@ -347,7 +347,7 @@ class TestThemeFonts:
 
     def test_the_shell_draws_its_headings_in_the_heading_font(self, themed):
         theme = themed('--font-heading: "Probe Heading", serif;')
-        titles = theme.page.locator("h1, .mvp-sidebar-title, .menu-title")
+        titles = theme.page.locator("h1, .mvp-brand-name, .menu-title")
 
         assert titles.count() > 2
         for family in titles.evaluate_all(

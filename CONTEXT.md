@@ -6,7 +6,7 @@
 
 A reusable, override-able UI building block implemented as a Cotton template. Components define the **public API** of django-mvp. They are named after their domain role, not their implementation or any external design system. Those the package owns are reached under the `mvp.` prefix.
 
-**Examples:** `c-app`, `c-mvp.page`, `c-card`, `c-mvp.grid`
+**Examples:** `c-app.sidebar`, `c-mvp.page`, `c-card`, `c-mvp.grid`
 
 ### Component Attribute
 
@@ -95,9 +95,8 @@ MVP_CONFIG = {
 ```
 
 The context processor ``mvp.context_processors.mvp_config`` exposes the merged dict
-to all templates as ``mvp_config``. Layout config resolution order: component
-attribute (per-page override, e.g. ``<c-app breakpoint="xl">`` or
-``<c-app.sidebar collapse="icons">``) → ``MVP_CONFIG`` → package default.
+to all templates as ``mvp_config``. The layout and the sidebars' options come from
+``MVP_CONFIG``, then the package default.
 
 ### Theme
 
@@ -140,15 +139,13 @@ The django-mvp project that mounts a [mounted app](#mounted-app). It owns the UR
 own menu entry for the app, and keeps its own `AppMenu` on every page outside the app: a mounted
 app never writes into the host's menus.
 
-### Layout store
+### Layout code
 
-An Alpine store (`Alpine.store("mvp", ...)`, read as `$store.mvp`) that every shell page
-registers, grouped by component (`sidebar`, `header`) plus a top-level `isWide`: the sidebar's
-open state, the remembered desktop-width state, the resolved
-[`LayoutConfig`](docs/layout.md#reading-the-resolved-layout-in-python) values behind the sidebar
-and header, and whether the viewport is currently at the sidebar breakpoint. The drawer's own
-checkbox stays the source of truth for whether the sidebar is open; the store mirrors it rather
-than the reverse. See [The layout store](docs/layout.md#the-layout-store).
+The string in `layout.view`, such as `lHh LpR lff`, that arranges the shell: three groups of
+three letters for the top, middle and bottom rows, each read left, centre and right. `h` is the
+header, `l` and `r` the sidebars, `p` the page and `f` the footer. An upper-case letter keeps
+that area in place while the page scrolls. See
+[The layout code](docs/layout.md#the-layout-code).
 
 ### Header height
 
@@ -221,7 +218,7 @@ developer places it, and it is hidden once the panel is a column. See
 
 A `<c-mvp.page.layout>`: the component that lays a page's title, content and side panel out
 together. `page_view.html` calls it, and a template that does not extend the page template may
-call it itself. It is not the app shell's **Layout** (`c-app`): that is the chrome around every
+call it itself. It is not the app shell's **Layout** (`c-layout`): that is the chrome around every
 page, and the page layout arranges what is inside one page.
 
 ### Page title
@@ -289,7 +286,7 @@ The complete component library is declared below: components under the `mvp.` pr
 App components make django-mvp a **MVP framework**. They are pre-configured, highly opinionated, and provide the default application chrome. Unless a consumer redefines their own app structure (which they can do via override), they will never touch these directly. They have no configurable attributes — they just work.
 
 ```
-c-app
+c-layout                — the shell, from django-mvp-layout: header, left sidebar, page, footer, arranged by the layout code
   c-app.header          — application header bar: the navbar, then the tray
   c-app.navbar          — top navbar, drawn inside the header (sidebar toggle, brand, configured widgets)
   c-app.sidebar         — application sidebar (provides default slot content: main application menu)
@@ -313,7 +310,6 @@ c-mvp.rule              — hairline between items in one list
 c-mvp.section           — titled content section (wraps any content with optional title/icon toolbar)
 c-mvp.backdrop          — absolutely-positioned backdrop (e.g., over hero images to improve text readability)
 c-mvp.grid              — responsive CSS grid layout
-c-mvp.layout.sidebar    — drawer shell (checkbox toggle + sidebar/content slots); c-app delegates to this
 ```
 
 ### Page
@@ -337,7 +333,7 @@ c-mvp.entrance              — centered card for anonymous-facing pages (size, 
   c-mvp.entrance.background — entrance background layer
 ```
 
-**App vs. Layout:** `c-app.sidebar` already occupies the default slot with the main application menu. If you use `c-mvp.layout.sidebar` directly, you must provide your own slot content. Use `c-app.*` for the default chrome; use `c-mvp.layout.*` when you need a reusable sidebar primitive inside `c-mvp.page.content`, `c-mvp.card`, or anywhere else.
+**App vs. Layout:** the shell's `c-layout` holds the `c-app.*` components, which draw the default chrome. Where you need a sidebar inside a card or a dialog, give that box its own layout (see `c-card` and `c-modal`'s `view`).
 
 ### Section
 
@@ -478,7 +474,7 @@ The components Django MVP owns are **not** DaisyUI components. They borrow Daisy
 
 ### Layout vs. Page
 
-- **Layout** (`c-app`): The outermost wrapper that defines the application chrome (sidebar, header, footer). One per page.
+- **Layout** (`c-layout`): The outermost element, drawn by `mvp/base.html`, that arranges the application chrome (sidebar, header, footer) by a layout code. One per page.
 - **Page** (`c-mvp.page`): The content container within a layout. Defines the page structure (header, body, footer sections).
 
 ### View vs. Template

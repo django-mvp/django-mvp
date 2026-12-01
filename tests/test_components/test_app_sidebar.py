@@ -7,12 +7,15 @@ import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sites.models import Site
+from django.contrib.sites.shortcuts import get_current_site
 from django.template import engines
+from django.template.loader import render_to_string
 from django.test import RequestFactory, override_settings
 from django.urls import resolve
 from django_cotton.compiler_regex import CottonCompiler
 from flex_menu import Menu, MenuItem
 
+from mvp.config import MVP_CONFIG
 from mvp.mounted import MountedApp
 from tests.testapp_mounted.menus import TestappMountedMenu
 
@@ -96,9 +99,7 @@ class TestSidebarMenuChoice:
         )
         app = MountedApp(name="Hidden", icon="box", menu=hidden, urls=[], landing="x")
 
-        soup = render_sidebar(
-            "<c-app.sidebar />", mounted_menu=hidden, mounted_app=app
-        )
+        soup = render_sidebar("<c-app.sidebar />", mounted_menu=hidden, mounted_app=app)
 
         labels = sidebar_labels(soup)
         assert len(labels) == 2
@@ -147,10 +148,7 @@ class TestSidebarUnderContextIsolation:
 
     @override_settings(COTTON_ISOLATE_BY_DEFAULT=True)
     def test_the_shell_still_draws_the_sidebar_it_is_given(self):
-        soup = render_sidebar(
-            '<c-app><c-slot name="sidebar"><c-app.sidebar '
-            "/></c-slot></c-app>"
-        )
+        soup = render_sidebar("<c-layout><c-app.sidebar /></c-layout>")
 
         assert "Mounted Index" in sidebar_labels(soup)
 
@@ -177,6 +175,11 @@ class TestSidebarBackLink:
 
     def test_link_goes_to_the_site_root_by_default(self):
         assert back_link(self.render())["href"] == "/"
+
+    def test_the_label_is_hidden_in_the_rail(self):
+        label = back_link(self.render()).select_one("span")
+
+        assert "mvpl-rail-hide" in label["class"]
 
     def test_link_is_named_by_its_label_when_the_rail_hides_the_text(self):
         link = back_link(self.render())
@@ -211,3 +214,128 @@ class TestSidebarBackLink:
 
         assert label
         assert back_link(self.render())["aria-label"] == label
+
+
+@pytest.mark.django_db
+class TestSidebarHeader:
+    @staticmethod
+    def header(client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        header = soup.select_one("aside.mvp-sidebar .mvpl-header.mvp-sidebar-header")
+        assert header is not None
+        return header
+
+    def test_the_brand_row_holds_the_mark_and_the_close_toggle(self, client):
+        row = self.header(client).select_one(".mvp-sidebar-brand-row")
+
+        assert row is not None
+        assert row.select_one("a.mvp-sidebar-brand .mvp-brand-icon") is not None
+        assert row.select_one('button.mvp-sidebar-toggle[data-mvpl-toggle="left"]')
+
+    def test_the_actions_row_draws_the_same_components_as_the_header(self, client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        in_header = soup.select_one(".navbar-end .mvp-header-actions")
+        in_sidebar = self.header(client).select_one(".mvp-sidebar-actions")
+
+        assert in_sidebar is not None
+        assert len(in_sidebar.select("[data-toggle-theme]")) == 1
+        assert [button.name for button in in_sidebar.find_all(recursive=False)] == [
+            button.name for button in in_header.find_all(recursive=False)
+        ]
+
+    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+
+        assert self.header(client).select_one(".mvp-sidebar-actions") is None
+
+    def test_a_project_mark_is_drawn_in_the_brand_row(self, client, settings, tmp_path):
+        mark = tmp_path / "cotton" / "mvp" / "brand" / "mark.html"
+        mark.parent.mkdir(parents=True)
+        mark.write_text('<span class="project-mark">Our logo</span>')
+        settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
+
+        assert self.header(client).select_one("a.mvp-sidebar-brand .project-mark")
+
+
+@pytest.mark.django_db
+class TestSidebarRememberedState:
+    """Each sidebar is drawn as its own cookie left it, from the first paint."""
+
+    LEFT = "aside.mvpl-sidebar.mvp-sidebar"
+    RIGHT = "aside.mvpl-sidebar.mvp-secondary-sidebar"
+
+    @staticmethod
+    def page(cookies=None, **headers):
+        """The shell's page with a right sidebar, drawn for a visitor's cookies."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver", **headers)
+        request.COOKIES.update(cookies or {})
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        html = render_to_string("tests/secondary_sidebar.html", request=request)
+        return BeautifulSoup(html, "html.parser")
+
+    def states(self, soup):
+        """The left and right sidebars' ``data-mvpl-state``."""
+        return (
+            soup.select_one(self.LEFT)["data-mvpl-state"],
+            soup.select_one(self.RIGHT)["data-mvpl-state"],
+        )
+
+    def test_neither_cookie_draws_both_sidebars_by_their_defaults(self):
+        left, right = self.states(self.page())
+
+        assert (left, right) == ("open", "open")
+
+    def test_a_closed_left_cookie_closes_only_the_left_sidebar(self):
+        default_right = self.states(self.page())[1]
+
+        left, right = self.states(self.page({"mvpl-mvp-sidebar": "closed"}))
+
+        assert left == "closed"
+        assert right == default_right
+
+    def test_a_closed_right_cookie_closes_only_the_right_sidebar(self):
+        left, right = self.states(self.page({"mvpl-mvp-secondary-sidebar": "closed"}))
+
+        assert (left, right) == ("open", "closed")
+
+    def test_a_boosted_request_agrees_with_the_cookies(self):
+        cookies = {"mvpl-mvp-sidebar": "closed", "mvpl-mvp-secondary-sidebar": "open"}
+
+        soup = self.page(cookies, HTTP_HX_REQUEST="true")
+
+        assert self.states(soup) == ("closed", "open")
+
+
+@pytest.mark.django_db
+class TestSidebarPanelAreas:
+    """The panel is a header, a body and a footer, and only the body scrolls."""
+
+    @staticmethod
+    def sidebar(client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        return soup.select_one("aside.mvp-sidebar")
+
+    def test_the_panel_holds_its_header_body_and_footer_in_order(self, client):
+        panel = self.sidebar(client).select_one(".mvpl-panel")
+
+        areas = [child["class"] for child in panel.find_all(recursive=False)]
+
+        assert "HbF" in panel["class"]
+        names = [next(c for c in cl if c.startswith("mvpl-")) for cl in areas]
+        assert names == ["mvpl-header", "mvpl-body", "mvpl-footer"]
+
+    def test_only_the_body_scrolls(self, client):
+        panel = self.sidebar(client).select_one(".mvpl-panel")
+
+        header, _, footer = panel.find_all(recursive=False)
+
+        for area in (header, footer):
+            assert not [c for c in area["class"] if c.startswith("overflow-")]
+
+    def test_the_brand_row_holds_the_only_toggle_that_closes_the_sidebar(self, client):
+        aside = self.sidebar(client)
+        toggles = aside.select("button[data-mvpl-toggle='left']")
+
+        assert len(toggles) == 1
+        assert toggles[0].find_parent(class_="mvpl-header") is not None
