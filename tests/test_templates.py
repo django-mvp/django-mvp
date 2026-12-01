@@ -1342,3 +1342,61 @@ class TestPageLanguageDeclaration:
 
         assert root["lang"] == "ar"
         assert root["dir"] == "rtl"
+
+
+@pytest.mark.django_db
+class TestShellLayoutView:
+    """A page changes its layout code with ``layout_view``, and nothing else."""
+
+    def root(self, source="", **context):
+        """The ``c-layout`` root of a shell page rendered with ``context``."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver")
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        page = (
+            engines["django"]
+            .from_string('{% extends "mvp/base.html" %}' + source)
+            .render(context, request)
+        )
+        return BeautifulSoup(page, "html.parser").select_one("#mvp-app")
+
+    def wrapper(self, **context):
+        """The wrapper carrying the shell's breakpoint and collapse mode."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver")
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        page = (
+            engines["django"]
+            .from_string('{% extends "mvp/base.html" %}')
+            .render(context, request)
+        )
+        return BeautifulSoup(page, "html.parser").select_one("[data-mvp-breakpoint]")
+
+    def test_a_page_keeps_the_project_layout_code_by_default(self):
+        assert self.root()["data-mvpl-view"] == "lHh LpR lff"
+
+    def test_a_page_whose_context_sets_layout_view_is_drawn_by_it(self):
+        root = self.root(layout_view="hHh lpr fFf")
+
+        assert root["data-mvpl-view"] == "hHh lpr fFf"
+
+    def test_a_template_that_wraps_the_shell_in_with_is_drawn_by_it(self):
+        html = render_to_string("tests/layout_view_override.html")
+        root = BeautifulSoup(html, "html.parser").select_one("#mvp-app")
+
+        assert root["data-mvpl-view"] == "hHh lpr fFf"
+
+    def test_the_next_page_keeps_the_project_layout_code(self):
+        render_to_string("tests/layout_view_override.html")
+
+        assert self.root()["data-mvpl-view"] == "lHh LpR lff"
+
+    def test_a_breakpoint_in_the_context_is_ignored(self):
+        before = self.wrapper()["data-mvp-breakpoint"]
+
+        assert self.wrapper(breakpoint="sm")["data-mvp-breakpoint"] == before
+
+    def test_a_collapse_in_the_context_is_ignored(self):
+        before = self.wrapper()["data-mvp-collapse"]
+
+        assert self.wrapper(collapse="icons")["data-mvp-collapse"] == before
