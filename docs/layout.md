@@ -84,6 +84,14 @@ The right sidebar is separate from the page's [side panel](#side-panel): `<c-mvp
 inside the page's content, while the right sidebar is part of the shell and takes the full height
 beside it. A page can use either or both.
 
+## Local navigation
+
+A page whose view puts `local_menu` in its context draws that menu as one row of tabs in the
+header's tray, under the navbar. Without it the header draws no tray. To fill the tray with
+something else, such as a search field, override `{% block app.header.tray %}`. Declaring the
+menu and registering its renderer are covered in
+[Local navigation](navigation.md#local-navigation).
+
 ## Sidebar breakpoint
 
 `layout.sidebar.breakpoint` sets the viewport width at which the sidebar becomes a

@@ -336,16 +336,17 @@ Any registered menu can be rendered with a flex-menus renderer:
 
 An unknown menu name raises `TemplateSyntaxError`.
 
-Renderers shipped by django-mvp (`mvp.renderers`): `SidebarRenderer` and
-`MobileFooterNavRenderer` — the only renderers the package ships. Register them (plus
-any of your own) in settings — the app shell expects the `"sidebar"` and `"dock"`
-keys:
+Renderers shipped by django-mvp (`mvp.renderers`): `SidebarRenderer`,
+`MobileFooterNavRenderer` and `LocalNavigationRenderer`. Register them (plus any of your
+own) in settings — the app shell expects the `"sidebar"` and `"dock"` keys, and a page that
+sets `local_menu` also needs `"local"` (see [Local navigation](#local-navigation)):
 
 ```python
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
         "dock": "mvp.renderers.MobileFooterNavRenderer",
+        "local": "mvp.renderers.LocalNavigationRenderer",
     },
     # Optional. When true, a menu item whose view_name cannot be reversed logs a
     # warning to the "flex_menu.menu" logger. Defaults to settings.DEBUG.
@@ -370,6 +371,59 @@ rendering it.
 For fully hand-built menus, use the [`c-menu` components](components.md#navigation)
 directly. To point the sidebar at a different menu, pass its name to the shell
 component instead: `<c-app.sidebar menu="AdminMenu" />`.
+
+## Local navigation
+
+A record with several pages of its own, such as an overview, its parts and its settings, can
+list them as one row of tabs under the header. Declare the row as a menu, the way the sidebar's
+is declared:
+
+```python
+from flex_menu import Menu, MenuItem
+
+ProductMenu = Menu(
+    "ProductMenu",
+    extra_context={"label": "Product"},
+    children=[
+        MenuItem(
+            name="product-overview",
+            view_name="product-detail",
+            extra_context={"label": "Overview", "icon": "eye"},
+        ),
+        MenuItem(
+            name="product-edit",
+            view_name="product-update",
+            extra_context={"label": "Edit", "icon": "edit"},
+        ),
+    ],
+)
+```
+
+Then name the menu in the view's context. The shell draws it in the header's tray, passing the
+object's `pk` to each item's URL:
+
+```python
+class ProductDetailView(MVPDetailView):
+    model = Product
+    extra_context = {"local_menu": "ProductMenu"}
+```
+
+`LocalNavigationRenderer` draws a `nav.mvp-local-nav` labelled by the menu's `label`, holding a
+`tabs` row with one link per entry. The current page's link carries `aria-current="page"` and
+`tab-active`. The row never wraps: on a narrow screen it scrolls sideways with no scrollbar. A
+page without `local_menu` draws no tray. The renderer is registered under the `"local"` key:
+
+```python
+FLEX_MENUS = {
+    "renderers": {
+        "local": "mvp.renderers.LocalNavigationRenderer",
+    },
+}
+```
+
+To place the row yourself, fill `{% block app.header.tray %}` with
+`{% render_menu "ProductMenu" renderer="local" pk=object.pk %}`. The row's templates are
+`menus/local/container.html` and `menus/local/item.html`.
 
 ## A menu's accessible name
 

@@ -18,7 +18,7 @@ from flex_menu import Menu, MenuItem
 from playwright.sync_api import expect
 
 from mvp.config import MVP_CONFIG
-from mvp.renderers import MobileFooterNavRenderer
+from mvp.renderers import LocalNavigationRenderer, MobileFooterNavRenderer
 from mvp.warnings import MVPDeprecationWarning
 from tests.conftest import requires_browser
 
@@ -73,6 +73,61 @@ class TestMobileFooterNavRenderer:
 
         assert len(current) == 1
         assert current[0]["href"] == "/"
+
+
+class TestLocalNavigationRenderer:
+    """One row of tabs for a record's own pages, the current page marked."""
+
+    @staticmethod
+    def menu():
+        return Menu(
+            "LocalTestMenu",
+            extra_context={"label": "Record"},
+            children=[
+                MenuItem(name="local-one", url="/one/", extra_context={"label": "One"}),
+                MenuItem(
+                    name="local-two",
+                    url="/two/",
+                    extra_context={"label": "Two", "icon": "edit"},
+                ),
+            ],
+        )
+
+    def render(self, path):
+        request = RequestFactory().get(path)
+        html = LocalNavigationRenderer().render(self.menu().process(request))
+        return BeautifulSoup(html, "html.parser")
+
+    def test_the_renderer_is_registered_as_local(self):
+        from django.conf import settings
+
+        registered = settings.FLEX_MENUS["renderers"]["local"]
+
+        assert registered == "mvp.renderers.LocalNavigationRenderer"
+
+    def test_the_row_is_a_labelled_nav_of_tabs(self):
+        nav = self.render("/one/").select_one("nav.mvp-local-nav")
+
+        assert nav["aria-label"] == "Record"
+        assert nav.select_one("div.tabs") is not None
+
+    def test_each_entry_is_one_link_in_the_row(self):
+        links = self.render("/one/").select("nav.mvp-local-nav div.tabs > a.tab")
+
+        assert [link.get_text(strip=True) for link in links] == ["One", "Two"]
+        assert [link["href"] for link in links] == ["/one/", "/two/"]
+
+    def test_the_current_page_is_marked(self):
+        current = self.render("/two/").select("a[aria-current='page']")
+
+        assert [link.get_text(strip=True) for link in current] == ["Two"]
+        assert "tab-active" in current[0]["class"]
+
+    def test_the_other_pages_are_not_marked(self):
+        other = self.render("/two/").select_one("a[href='/one/']")
+
+        assert not other.has_attr("aria-current")
+        assert "tab-active" not in other["class"]
 
 
 @pytest.mark.e2e
