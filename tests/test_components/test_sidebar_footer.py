@@ -49,8 +49,8 @@ class TestSidebarFooterAuthenticated:
         button = soup.select_one('[aria-label="Account menu"]')
 
         assert button is not None
-        assert "alice" in button.get_text()
-        assert "alice@example.com" in button.get_text()
+        names = [span.get_text(strip=True) for span in button.select("span.truncate")]
+        assert names == ["alice", "alice@example.com"]
         assert button.select_one("img, .avatar, [class*='avatar']") is not None
 
     @pytest.mark.django_db
