@@ -2,17 +2,11 @@
 {% block account.cards %}
   {{ block.super }}
   <c-card>
-    <c-card.header title="Component Library" icon="overview" />
+    <c-card.header title="Component Library" icon="overview" href="{% url 'layout' %}" />
     <c-card.body>
       <c-mvp.text>
-        The components the shell is built from, with the markup that renders each one.
+        Every component the shell is built from, with its markup.
       </c-mvp.text>
     </c-card.body>
-    <c-card.footer>
-      <c-button href="{% url 'layout' %}"
-                text="Browse components">
-        <c-icon name="arrow-right" aria-hidden="true" />
-      </c-button>
-    </c-card.footer>
   </c-card>
 {% endblock account.cards %}
