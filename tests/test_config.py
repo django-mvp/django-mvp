@@ -11,6 +11,7 @@ import warnings
 from pathlib import Path
 
 import pytest
+from django.utils.functional import Promise
 
 import mvp.config
 from mvp.config import (
@@ -99,6 +100,14 @@ class TestLayoutDefaults:
             "width": "18rem",
             "label": "Page details",
         }
+
+    def test_the_secondary_sidebars_label_is_translated(self):
+        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+
+        assert isinstance(label, Promise), (
+            "the right sidebar's label is its accessible name, so it must be"
+            " translated in the page's language"
+        )
 
 
 class TestNavbarDefaults:

@@ -11,6 +11,7 @@ Consumers import it directly::
 import warnings
 
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 from mergedeep import merge  # type: ignore[import-untyped]
 
 from mvp.warnings import MVPDeprecationWarning
@@ -73,7 +74,8 @@ MVP_CONFIG = {
             # "overlay" behavior.
             "collapse": "offcanvas",
             # Text shown beside the brand icon in the sidebar header. Falsey
-            # (the default) renders no title. Hidden while collapsed to an icon rail.
+            # (the default) falls back to the project's site_name, then the
+            # current site's name. Hidden while collapsed to an icon rail.
             "title": None,
             # Whether sidebar links navigate with htmx instead of a full page
             # load (hx-boost). Off by default: boosting swaps the body in
@@ -89,7 +91,7 @@ MVP_CONFIG = {
             "behavior": "auto",
             "collapse": "offcanvas",
             "width": "18rem",
-            "label": "Page details",
+            "label": _("Page details"),
         },
         "navbar": {
             # Cotton component names drawn at the end (right side) of the header,
