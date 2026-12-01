@@ -30,6 +30,11 @@ django-mvp keeps what the layout does not know about: the menu, the rail's toolt
 the measured header height, the responsive classes (`mvp-desktop-only`, `mvp-mobile-only`,
 `mvp-dock-only`), the brand mark and the header's toolbar lists.
 
+The sidebar's footer holds only the account button, or the log-in button for a visitor. The theme
+and language controls move to the header's actions, where they are reachable whether the sidebar
+is open or not. The footer stays a fixed composition, as [0023](0023-the-sidebar-footer-is-a-fixed-composition.md)
+decided, with fewer parts.
+
 `data-mvp-breakpoint` and `data-mvp-collapse` sit on a wrapper `<div class="contents">` in
 `mvp/base.html`, not on the layout. The layout draws its own root and a project overrides that
 block to rearrange the shell, so attributes the project's own rules depend on belong to an element
