@@ -1490,3 +1490,60 @@ class TestShellSecondarySidebar:
 
         assert "panel" in soup.select_one(".mvpl-page").get_text()
         assert soup.select_one(RIGHT_ASIDE) is None
+
+
+@pytest.mark.django_db
+class TestShellRegionBlocksHoldTheirAreas:
+    """Each region block replaces its region outright (FR-021)."""
+
+    def test_a_filled_header_replaces_the_header_inside_its_area(self):
+        soup = shell_soup(fill("app.header", "header"))
+
+        assert soup.select_one("[data-filled='header']") is not None
+        assert soup.select_one(".mvp-header .navbar") is None
+        assert soup.select_one("nav.mvp-crumbs") is None
+
+    def test_an_emptied_header_draws_no_header_area(self):
+        soup = shell_soup("{% block app.header %}{% endblock %}")
+
+        assert soup.select_one(".mvpl-header.mvp-header") is None
+
+    def test_a_filled_sidebar_replaces_the_packaged_sidebar(self):
+        soup = shell_soup(fill("app.sidebar", "sidebar"))
+
+        assert soup.select_one("[data-filled='sidebar']") is not None
+        assert soup.select_one("aside.mvp-sidebar") is None
+
+    def test_an_emptied_sidebar_draws_no_left_sidebar(self):
+        soup = shell_soup("{% block app.sidebar %}{% endblock %}")
+
+        assert soup.select_one("aside[data-mvpl-side='left']") is None
+
+    def test_a_filled_main_replaces_main_and_keeps_the_page_area(self):
+        soup = shell_soup(fill("app.main", "main"))
+
+        assert soup.select_one(".mvpl-page [data-filled='main']") is not None
+        assert soup.select_one("main") is None
+
+    def test_a_filled_content_is_drawn_inside_main_in_the_page_area(self):
+        soup = shell_soup(fill("content", "content"))
+
+        assert soup.select_one(".mvpl-page main [data-filled='content']") is not None
+
+    def test_a_filled_footer_replaces_the_footer_inside_its_area(self):
+        soup = shell_soup(fill("app.footer", "footer"))
+
+        assert soup.select_one("[data-filled='footer']") is not None
+        assert soup.select_one("footer.mvpl-footer .mvp-footer") is None
+
+    def test_an_emptied_footer_draws_no_footer_area(self):
+        soup = shell_soup("{% block app.footer %}{% endblock %}")
+
+        assert soup.select_one("footer.mvpl-footer") is None
+
+    def test_an_ordinary_page_draws_every_area(self):
+        soup = shell_soup()
+
+        for area in (".mvpl-header.mvp-header", ".mvpl-page", "footer.mvpl-footer"):
+            assert soup.select_one(area) is not None
+        assert soup.select_one("aside[data-mvpl-side='left']") is not None

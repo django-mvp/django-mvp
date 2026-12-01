@@ -898,11 +898,18 @@ the sidebar carries the area's menu.
 | `app.breadcrumbs` | the steps of the [breadcrumb trail](#a-trail-from-a-template). Left empty, the trail the view declared |
 | `app.navbar.center` | nothing by default. Its content sits in the middle of the row |
 | `app.navbar.end` | nothing by default. Its content is added before the [configured widgets](#navbar-widgets) |
-| `app.header.tray` | nothing by default. A full-width row below the navbar |
+| `app.header.tray` | the header's tray: the [local navigation](#local-navigation) of a view that sets `local_menu`, otherwise nothing. A full-width row below the navbar |
 | `app.main` / `content` | the main area / page content |
+| `app.secondary_sidebar` | the content of the [right sidebar](#the-right-sidebar). Empty by default, which draws no right sidebar |
 | `app.messages` | the message toasts, drawn after `content` |
 | `app.footer` | the footer |
 | `app.dock` | the mobile dock |
+
+**Which blocks hold their area.** The layout draws its header, page and footer areas around
+the blocks that fill them, and a left sidebar around `app.sidebar`. `app.main` sits inside the
+page area, so a page that fills it, such as the account pages, is still drawn in the page area.
+`app.header`, `app.sidebar` and `app.footer` hold their own area: empty one of them and no such
+area is drawn at all, which is how a page drops the footer.
 
 **A region block left empty draws the packaged default.** `app.sidebar.header`,
 `app.sidebar.body`, `app.sidebar.footer` and `app.navbar.start` each replace their
