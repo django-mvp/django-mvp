@@ -680,6 +680,12 @@
   }
 }
 
+/* The lines django-mvp-layout draws between the areas, under the header, over
+   the footer and beside a sidebar, are the theme's line. */
+.mvp-app {
+  --mvpl-line: var(--color-line);
+}
+
 /* The header's actions (layout.navbar.actions) are drawn twice: in the
    header, and in a row under the sidebar's brand. Only one shows. While the
    left sidebar is a drawer, which django-mvp-layout marks with

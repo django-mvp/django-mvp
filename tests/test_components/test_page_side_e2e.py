@@ -819,7 +819,7 @@ class TestSideDrawerSlide:
         return page.evaluate(
             """() => {
                 const box = document.getElementById('toc-panel').getBoundingClientRect();
-                return { left: box.left, right: box.right, width: window.innerWidth };
+                return { left: box.left, right: box.right, width: document.getElementById('mvp-app').getBoundingClientRect().width };
             }"""
         )
 
