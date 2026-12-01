@@ -161,7 +161,7 @@
     .fieldset-legend,
     .footer-title,
     .menu-title,
-    .mvp-sidebar-title,
+    .mvp-brand-name,
     .stat-title
   ) {
     font-family: var(--font-heading, inherit);
@@ -255,16 +255,11 @@
    project's own build does not scan. */
 @source inline("mvp-{header,dock}-bg");
 
-/* Drawer-state variants: style a .drawer-side and its contents by the
-   .drawer-toggle beside it, as daisyUI's variants of the same names do, so an
-   element follows its own drawer and never a project's drawer around it.
+/* Drawer-state variants: style a layout sidebar and its contents by whether it
+   is open or a rail, as daisyUI's variants of the same names do for its drawer.
    :is() rather than daisyUI's :where() keeps the specificity the shell relies on. */
-@custom-variant is-drawer-open (&:is(.drawer-toggle:checked ~ .drawer-side, .drawer-toggle:checked ~ .drawer-side *));
-@custom-variant is-drawer-close (&:is(.drawer-toggle:not(:checked) ~ .drawer-side, .drawer-toggle:not(:checked) ~ .drawer-side *));
-
-/* Safelist: sidebar breakpoint classes are emitted by the sidebar_breakpoint_class
-   templatetag (mvp/templatetags/mvp.py), so the scanner never sees them in source. */
-@source inline("{sm,md,lg,xl,2xl}:drawer-open");
+@custom-variant is-drawer-open (&:is(.mvpl-sidebar:not([data-mvpl-rail]), .mvpl-sidebar:not([data-mvpl-rail]) *));
+@custom-variant is-drawer-close (&:is(.mvpl-sidebar[data-mvpl-rail], .mvpl-sidebar[data-mvpl-rail] *));
 
 /* Safelist: classes this package's own components build at runtime from an
    attribute (`grid-cols-{{ cols }}`, `bg-{{ variant }}`), which the scanner
@@ -341,29 +336,37 @@
    Two things have to be true for a page to hand its own height to its content,
    and neither was:
 
-   1. .drawer-content must be a flex container. DaisyUI makes .drawer a grid
-      and .drawer-content one of its grid items, so <c-app.main>'s flex-1 was
-      inert and a child asking for h-full computed to zero.
-   2. It must have a height to distribute. At desktop widths it inherits one:
-      .drawer-side is 100dvh and shares grid row 1, so .drawer-content
-      stretches to match. Below the sidebar breakpoint .drawer-side is
-      position:fixed, out of flow, and contributes nothing — which is why a
-      floor has to be stated here rather than relied on. 100dvh, not 100vh,
-      so a mobile browser's collapsing toolbar does not cut the page off.
+   1. The shell's wrapper must be a flex column holding the layout, and the
+      layout's grid must fill it. django-mvp-layout's page area is a grid
+      item, so <c-app.main>'s flex-1 was inert and a child asking for h-full
+      computed to zero.
+   2. It must have a height to distribute. The sidebars are out of the page's
+      flow below the sidebar breakpoint, so a floor has to be stated here
+      rather than relied on. 100dvh, not 100vh, so a mobile browser's
+      collapsing toolbar does not cut the page off.
 
-   Scoped to pages that ask, via :has(), rather than applied to .drawer-content
-   for everyone. Making the flex column a global default also pins the footer
-   to the bottom of the viewport on every short page in every project — a
-   change nobody asked for, to fix a case only some pages have.
-
-   And scoped to the shell's own .drawer-content, the child of the element
-   carrying data-mvp-breakpoint, so a project's drawer around the page keeps its
-   own height. */
-[data-mvp-breakpoint] > .drawer-content:has(.mvp-page-fill) {
+   Scoped to pages that ask, via :has(), rather than applied for everyone.
+   Making the flex column a global default also pins the footer to the bottom
+   of the viewport on every short page in every project — a change nobody
+   asked for, to fix a case only some pages have. */
+[data-mvp-breakpoint]:has(.mvp-page-fill) {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   height: 100dvh;
+}
+[data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl {
+  flex: 1;
+  min-height: 0;
+}
+[data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl > .mvpl-grid {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl > .mvpl-grid > .mvpl-page {
+  display: flex;
+  flex-direction: column;
 }
 
 /* A ceiling as well as a floor, and the room to honour it.
@@ -379,7 +382,7 @@
    container it was supposed to be bounded by. Both rungs between the shell
    and <c-mvp.page.content> (which already carries `min-h-0`) have to release
    that, or the height stops at the top of the chain and never arrives. */
-[data-mvp-breakpoint] > .drawer-content:has(.mvp-page-fill) > main,
+[data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl > .mvpl-grid > .mvpl-page > main,
 .mvp-page-fill {
   min-height: 0;
 }
@@ -396,7 +399,7 @@
    content ends where the dock begins. `relative` rather than `static` so
    anything a project positions absolutely inside a dock item still anchors
    to it. */
-[data-mvp-breakpoint] > .drawer-content:has(.mvp-page-fill) .dock {
+[data-mvp-breakpoint]:has(.mvp-page-fill) .dock {
   position: relative;
 }
 
@@ -440,36 +443,36 @@
    room. The room is the height of daisyUI's default dock size. The dock's own
    wrapper, mvp-dock-only, is hidden from the sidebar's breakpoint up, and the
    room goes with it. */
-[data-mvp-breakpoint] > .drawer-content:has(.dock):not(:has(.mvp-page-fill)) {
+[data-mvp-breakpoint]:has(.dock):not(:has(.mvp-page-fill)) > .mvpl {
   padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {
-  [data-mvp-breakpoint="sm"] > .drawer-content:has(.mvp-dock-only .dock) {
+  [data-mvp-breakpoint="sm"]:has(.mvp-dock-only .dock) > .mvpl {
     padding-bottom: unset;
   }
 }
 
 @media (min-width: 768px) {
-  [data-mvp-breakpoint="md"] > .drawer-content:has(.mvp-dock-only .dock) {
+  [data-mvp-breakpoint="md"]:has(.mvp-dock-only .dock) > .mvpl {
     padding-bottom: unset;
   }
 }
 
 @media (min-width: 1024px) {
-  [data-mvp-breakpoint="lg"] > .drawer-content:has(.mvp-dock-only .dock) {
+  [data-mvp-breakpoint="lg"]:has(.mvp-dock-only .dock) > .mvpl {
     padding-bottom: unset;
   }
 }
 
 @media (min-width: 1280px) {
-  [data-mvp-breakpoint="xl"] > .drawer-content:has(.mvp-dock-only .dock) {
+  [data-mvp-breakpoint="xl"]:has(.mvp-dock-only .dock) > .mvpl {
     padding-bottom: unset;
   }
 }
 
 @media (min-width: 1536px) {
-  [data-mvp-breakpoint="2xl"] > .drawer-content:has(.mvp-dock-only .dock) {
+  [data-mvp-breakpoint="2xl"]:has(.mvp-dock-only .dock) > .mvpl {
     padding-bottom: unset;
   }
 }
@@ -501,7 +504,7 @@
   display: none;
 }
 
-.drawer-toggle:not(:checked) ~ .drawer-side .mvp-sidebar--icons {
+.mvpl-sidebar[data-mvpl-rail].mvp-sidebar--icons > .mvpl-panel {
   /* A rail taller than the window scrolls on its own instead of making the
      page taller (#563). A scroll box clips everything drawn against it, so
      the tooltips and group fly-outs below are drawn against the window and
@@ -653,7 +656,7 @@
   /* Rail header (ChatGPT-style): only the brand icon shows; hovering the
      header swaps it for the sidebar toggle. Placed after the generic
      :is(a, button, ...) display rules so the hide rules win the tie. */
-  .mvp-sidebar-header {
+  .mvp-sidebar-brand-row {
     justify-content: center;
   }
 
@@ -672,27 +675,81 @@
   /* The generic `> span` hide rule above also blanks the brand icon's wrapper
      span, which left the rail header empty. Keep the icon visible so the
      collapsed header always shows the brand (#174). */
-  .mvp-sidebar-brand-icon {
+  .mvp-brand-icon {
     display: flex;
   }
 }
 
-/* The sidebar is never taller than the window, in any state. Open it scrolls
-   (below), as a rail it scrolls on its own (above), and collapsed it is hidden
-   by width alone, where its menu would otherwise set the page's height (#562).
-   Collapsed, its overflow is hidden, so the limit clips nothing visible. */
-.mvp-sidebar {
-  max-height: 100dvh;
+/* The header's actions (layout.navbar.actions) are drawn twice: in the
+   header, and in a row under the sidebar's brand. Only one shows. While the
+   left sidebar is a drawer, which django-mvp-layout marks with
+   data-mvpl-mode="overlay" before first paint, a phone has no room in the
+   header, so they sit in the sidebar. Every action is the same small square
+   with no gap between them, so a theme menu and a language menu never differ
+   in size and five actions still fit beside the search. */
+.mvp-app:has(.mvp-sidebar[data-mvpl-mode="overlay"]) .mvp-header-actions,
+.mvp-sidebar:not([data-mvpl-mode="overlay"]) .mvp-sidebar-actions {
+  display: none;
 }
 
-/* Open, it reserves its scrollbar gutter, so a vertical scrollbar appearing
-   (enough menu items to overflow) never widens the sidebar and reflows the
-   main content (#179). Unlayered on purpose: the width must beat the
-   `is-drawer-open:w-65` utility. */
-.drawer-toggle:checked ~ .drawer-side .mvp-sidebar {
-  width: var(--mvp-sidebar-width, 16.25rem);
-  overflow-y: auto;
+.mvp-actions .btn {
+  --size: calc(var(--size-field, 0.25rem) * 8);
+}
+
+.mvp-actions .btn-square,
+.mvp-actions .dropdown > .btn {
+  width: var(--size);
+  height: var(--size);
+  padding-inline: 0;
+}
+
+/* The log-in button is the header's last item, after the search and the
+   actions, wherever layout.navbar.end lists it. */
+.mvp-header .navbar-end > .mvp-login {
+  order: 1;
+}
+
+/* A header with a tray ends on a line, and the tray's tabs sit on it. */
+.mvp-header:has(.mvp-header-tray) {
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* Local navigation sits close under the header's row, at every width. */
+.mvp-header:has(.mvp-header-tray) .navbar {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.mvp-header .mvp-local-nav .tab {
+  --tab-height: 2rem;
+}
+
+/* Local navigation (mvp.renderers.LocalNavigationRenderer): one row of
+   underlined links that scrolls sideways on a narrow screen. It is swiped
+   or wheeled through, so no scrollbar is drawn. */
+.mvp-local-nav {
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The layout's panel is the sidebar's scroll box: django-mvp-layout scrolls a
+   fixed sidebar's panel and a drawer's, and HbF keeps the brand row and the
+   footer in place while it scrolls. Open, the panel reserves its scrollbar
+   gutter, so a vertical scrollbar appearing never widens the menu and
+   reflows it (#179). */
+.mvpl-sidebar.mvp-sidebar:not([data-mvpl-rail]) > .mvpl-panel {
   scrollbar-gutter: stable;
+}
+
+/* The sidebar's colour is its bg class, on the aside. As a drawer the panel
+   leaves the aside and django-mvp-layout paints it in its own default, so the
+   panel takes the aside's colour instead, whichever class set it. */
+.mvp-sidebar > .mvpl-panel {
+  background-color: inherit;
 }
 
 /* DaisyUI gives the sidebar a translate, for the drawer's slide, and a box
@@ -701,55 +758,25 @@
    again (#563). Where the sidebar is a persistent rail it never slides, so
    the translate goes, at and above each breakpoint only: below it the closed
    sidebar is an overlay drawer, and the slide is how it opens. */
-@media (min-width: 640px) {
-  [data-mvp-breakpoint="sm"] > .drawer-toggle:not(:checked) ~ .drawer-side > .mvp-sidebar--icons {
-    translate: none;
-    will-change: auto;
-  }
-}
-
-@media (min-width: 768px) {
-  [data-mvp-breakpoint="md"] > .drawer-toggle:not(:checked) ~ .drawer-side > .mvp-sidebar--icons {
-    translate: none;
-    will-change: auto;
-  }
-}
-
-@media (min-width: 1024px) {
-  [data-mvp-breakpoint="lg"] > .drawer-toggle:not(:checked) ~ .drawer-side > .mvp-sidebar--icons {
-    translate: none;
-    will-change: auto;
-  }
-}
-
-@media (min-width: 1280px) {
-  [data-mvp-breakpoint="xl"] > .drawer-toggle:not(:checked) ~ .drawer-side > .mvp-sidebar--icons {
-    translate: none;
-    will-change: auto;
-  }
-}
-
-@media (min-width: 1536px) {
-  [data-mvp-breakpoint="2xl"] > .drawer-toggle:not(:checked) ~ .drawer-side > .mvp-sidebar--icons {
-    translate: none;
-    will-change: auto;
-  }
+.mvpl-sidebar[data-mvpl-rail] > .mvpl-panel {
+  translate: none;
+  will-change: auto;
 }
 
 /* Touch sizing for the sidebar while it is an overlay drawer, which is how a
-   phone or tablet meets it. Below the sidebar breakpoint the panel widens,
-   its text grows to body size and every row and button reaches a 44px target.
-   At and above the breakpoint none of the three properties is set, so each
-   rule below falls back to the value the sidebar already had.
+   phone or tablet meets it. Below the sidebar breakpoint its text grows to
+   body size and every row and button reaches a 44px target. At and above the
+   breakpoint neither property is set, so each rule below falls back to the
+   value the sidebar already had. The drawer's width is django-mvp-layout's
+   --mvpl-drawer-w.
 
    The values are custom properties so a project can restate them on the
    drawer. `never` has no breakpoint to key off, so it takes the phone sizing
-   below 640px. The strip left beside the panel keeps the overlay tappable. */
+   below 640px. */
 
 @media not all and (min-width: 640px) {
   [data-mvp-breakpoint="sm"],
   [data-mvp-breakpoint="never"] {
-    --mvp-sidebar-width: min(20rem, 100vw - 3.5rem);
     --mvp-sidebar-text: 1rem;
     --mvp-sidebar-target: 2.75rem;
   }
@@ -757,7 +784,6 @@
 
 @media not all and (min-width: 768px) {
   [data-mvp-breakpoint="md"] {
-    --mvp-sidebar-width: min(20rem, 100vw - 3.5rem);
     --mvp-sidebar-text: 1rem;
     --mvp-sidebar-target: 2.75rem;
   }
@@ -765,7 +791,6 @@
 
 @media not all and (min-width: 1024px) {
   [data-mvp-breakpoint="lg"] {
-    --mvp-sidebar-width: min(20rem, 100vw - 3.5rem);
     --mvp-sidebar-text: 1rem;
     --mvp-sidebar-target: 2.75rem;
   }
@@ -773,7 +798,6 @@
 
 @media not all and (min-width: 1280px) {
   [data-mvp-breakpoint="xl"] {
-    --mvp-sidebar-width: min(20rem, 100vw - 3.5rem);
     --mvp-sidebar-text: 1rem;
     --mvp-sidebar-target: 2.75rem;
   }
@@ -781,7 +805,6 @@
 
 @media not all and (min-width: 1536px) {
   [data-mvp-breakpoint="2xl"] {
-    --mvp-sidebar-width: min(20rem, 100vw - 3.5rem);
     --mvp-sidebar-text: 1rem;
     --mvp-sidebar-target: 2.75rem;
   }
@@ -824,11 +847,7 @@
    rendered on the drawer element by <c-app>/<c-mvp.layout.sidebar> (T014); every
    governed region is one of its descendants (D4), so the attribute selectors
    below reach all of them without repeating the values a page resolved.
-   Under collapse "none" the sidebar never closes at/above the breakpoint, so
-   the sidebar-hidden regions and the sidebar header's own toggle stand down
-   there unconditionally.
-
-   mvp-desktop-only and mvp-sidebar-hidden-only are both shown by default, including
+   mvp-desktop-only is shown by default, including
    under `never` — which has no width to key off and matches none of the
    selectors below, so they simply keep their default (D1/D7). mvp-mobile-only
    is shown by default too, but `never` needs it hidden instead (so the
@@ -862,18 +881,6 @@
   [data-mvp-breakpoint="sm"] .mvp-dock-only {
     display: none;
   }
-
-  .drawer[data-mvp-breakpoint="sm"]:is([data-mvp-collapse="icons"], [data-mvp-collapse="none"]) .mvp-sidebar-hidden-only,
-  .drawer[data-mvp-breakpoint="sm"][data-mvp-collapse="none"] .mvp-sidebar-toggle {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="sm"]:not([data-mvp-collapse="icons"]):has(
-      > .drawer-toggle:checked
-    )
-    .mvp-sidebar-hidden-only {
-    display: none;
-  }
 }
 
 @media not all and (min-width: 768px) {
@@ -885,18 +892,6 @@
 @media (min-width: 768px) {
   [data-mvp-breakpoint="md"] .mvp-mobile-only,
   [data-mvp-breakpoint="md"] .mvp-dock-only {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="md"]:is([data-mvp-collapse="icons"], [data-mvp-collapse="none"]) .mvp-sidebar-hidden-only,
-  .drawer[data-mvp-breakpoint="md"][data-mvp-collapse="none"] .mvp-sidebar-toggle {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="md"]:not([data-mvp-collapse="icons"]):has(
-      > .drawer-toggle:checked
-    )
-    .mvp-sidebar-hidden-only {
     display: none;
   }
 }
@@ -912,18 +907,6 @@
   [data-mvp-breakpoint="lg"] .mvp-dock-only {
     display: none;
   }
-
-  .drawer[data-mvp-breakpoint="lg"]:is([data-mvp-collapse="icons"], [data-mvp-collapse="none"]) .mvp-sidebar-hidden-only,
-  .drawer[data-mvp-breakpoint="lg"][data-mvp-collapse="none"] .mvp-sidebar-toggle {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="lg"]:not([data-mvp-collapse="icons"]):has(
-      > .drawer-toggle:checked
-    )
-    .mvp-sidebar-hidden-only {
-    display: none;
-  }
 }
 
 @media not all and (min-width: 1280px) {
@@ -937,18 +920,6 @@
   [data-mvp-breakpoint="xl"] .mvp-dock-only {
     display: none;
   }
-
-  .drawer[data-mvp-breakpoint="xl"]:is([data-mvp-collapse="icons"], [data-mvp-collapse="none"]) .mvp-sidebar-hidden-only,
-  .drawer[data-mvp-breakpoint="xl"][data-mvp-collapse="none"] .mvp-sidebar-toggle {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="xl"]:not([data-mvp-collapse="icons"]):has(
-      > .drawer-toggle:checked
-    )
-    .mvp-sidebar-hidden-only {
-    display: none;
-  }
 }
 
 @media not all and (min-width: 1536px) {
@@ -960,18 +931,6 @@
 @media (min-width: 1536px) {
   [data-mvp-breakpoint="2xl"] .mvp-mobile-only,
   [data-mvp-breakpoint="2xl"] .mvp-dock-only {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="2xl"]:is([data-mvp-collapse="icons"], [data-mvp-collapse="none"]) .mvp-sidebar-hidden-only,
-  .drawer[data-mvp-breakpoint="2xl"][data-mvp-collapse="none"] .mvp-sidebar-toggle {
-    display: none;
-  }
-
-  .drawer[data-mvp-breakpoint="2xl"]:not([data-mvp-collapse="icons"]):has(
-      > .drawer-toggle:checked
-    )
-    .mvp-sidebar-hidden-only {
     display: none;
   }
 }
@@ -1470,12 +1429,12 @@ html {
     display: block;
   }
 
-  [data-mvp-breakpoint] > .drawer-side,
+  [data-mvp-breakpoint] .mvpl-sidebar,
   [data-mvp-breakpoint] .mvp-dock-only {
     display: none !important;
   }
 
-  [data-mvp-breakpoint] > .drawer-content:has(.mvp-page-fill .mvp-table-region),
+  [data-mvp-breakpoint]:has(.mvp-page-fill .mvp-table-region),
   .mvp-page-fill:has(.mvp-table-region) {
     display: block;
     height: auto;
@@ -2237,7 +2196,7 @@ html {
 
 @media (pointer: coarse) {
   .mvp-crumbs > ol > li > a {
-    padding-block: 0.375rem;
+    padding-block: 0.25rem;
   }
 
   .mvp-crumbs-fold-button {
@@ -2262,10 +2221,18 @@ html {
 }
 
 @container mvp-header (width < 36rem) {
+  /* A phone keeps the header short, since a fixed header takes its height
+     from every page, but the breadcrumbs keep clear of the brand row and of
+     the header's bottom line. Local navigation sits close under them. */
   .mvp-header .navbar:has(> .navbar-start > .mvp-crumbs) {
     flex-wrap: wrap;
-    row-gap: 0;
-    padding-bottom: 0.375rem;
+    row-gap: 0.5rem;
+    min-height: 0;
+    padding-block: 0.375rem 0.625rem;
+  }
+
+  .mvp-header:has(.mvp-header-tray) .navbar:has(> .navbar-start > .mvp-crumbs) {
+    padding-bottom: 0.125rem;
   }
 
   .mvp-header .navbar-start:has(> .mvp-crumbs) {
@@ -2461,4 +2428,9 @@ html {
     padding-inline-end: 3.25rem;
   }
 }
+}
+
+/* The shell's right sidebar, filled by a page's app.secondary_sidebar block. */
+.mvp-secondary-sidebar > .mvpl-panel {
+  padding: 1rem;
 }
