@@ -1,4 +1,7 @@
-"""Tests for how a page prints: the sidebar and dock are left off and the content fills the paper."""
+"""How a page prints.
+
+The sidebar and dock are left off and the content fills the paper.
+"""
 
 import re
 
@@ -85,7 +88,8 @@ class TestPrintingAPage:
             () => {
               const style = getComputedStyle(document.documentElement);
               return {
-                open: document.querySelector('aside.mvp-sidebar').dataset.mvplState === 'open',
+                open: document.querySelector('aside.mvp-sidebar')
+                    .dataset.mvplState === 'open',
                 overflow: style.overflow,
                 background: style.backgroundColor,
                 pageWidth: document.documentElement.clientWidth,

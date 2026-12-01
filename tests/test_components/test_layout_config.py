@@ -266,7 +266,10 @@ def _soup(html):
 
 
 class TestTheShellIsOneLayout:
-    """The shell is one django-mvp-layout layout arranged by the layout code (FR-001, FR-002)."""
+    """The shell is one django-mvp-layout layout arranged by the layout code.
+
+    FR-001, FR-002.
+    """
 
     @pytest.mark.django_db
     def test_the_page_draws_one_layout_root_with_the_configured_code(self, client):

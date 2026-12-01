@@ -1,4 +1,6 @@
-"""The header's sidebar toggle and site icon follow the sidebar's visibility in a real browser.
+"""The header's sidebar toggle and site icon follow the sidebar's visibility.
+
+Checked in a real browser.
 
 The governed region (mvp/templates/cotton/app/navbar.html) is the header's
 sidebar toggle button and site icon. django-mvp-layout hides each while its
@@ -27,7 +29,8 @@ pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 
 VIEWPORT_HEIGHT = 900
 
-#: Breakpoint name -> Tailwind min-width in px (mvp/templatetags/mvp.py BREAKPOINT_WIDTHS).
+#: Breakpoint name -> Tailwind min-width in px.
+#: Mirrors BREAKPOINT_WIDTHS in mvp/templatetags/mvp.py.
 REAL_BREAKPOINTS = {"sm": 640, "md": 768, "lg": 1024, "xl": 1280, "2xl": 1536}
 
 #: The first, the default and the last breakpoint. Every breakpoint takes the
@@ -36,7 +39,10 @@ SAMPLED_BREAKPOINTS = {name: REAL_BREAKPOINTS[name] for name in ("sm", "lg", "2x
 
 
 class _RegionsView(TemplateView):
-    """Renders the shell fixture, scoped to this test module rather than added to the demo's own routes."""
+    """Renders the shell fixture.
+
+    Scoped to this test module rather than added to the demo's own routes.
+    """
 
     template_name = "tests/responsive_visibility_regions.html"
 

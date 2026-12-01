@@ -308,7 +308,9 @@ class TestAThemesLine:
         )
         assert (
             page.evaluate(
-                "painted(getComputedStyle(document.querySelector('.mvp-sidebar > .mvpl-panel')).borderInlineEndColor)"
+                "painted(getComputedStyle("
+                "document.querySelector('.mvp-sidebar > .mvpl-panel')"
+                ").borderInlineEndColor)"
             )
             == LINE
         )
