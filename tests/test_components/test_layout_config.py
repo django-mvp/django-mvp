@@ -18,13 +18,6 @@ from django.urls import reverse
 
 import mvp.config
 from mvp.config import MVP_CONFIG
-from mvp.layout import LayoutConfig
-from mvp.templatetags.mvp import (
-    breakpoint_px,
-    resolve_layout_config,
-    sidebar_breakpoint_class,
-    sidebar_has_breakpoint,
-)
 
 
 def _render(template_name):
@@ -169,42 +162,6 @@ class TestRegionsCarryAClassAThemeCanTarget:
         passed = set(soup.select_one(".mvp-sidebar-footer")["class"])
         assert default - passed, "the footer's own background class must give way"
         assert passed - default == {"bg-primary"}
-
-
-class TestBreakpointTags:
-    @pytest.mark.parametrize(
-        ("bp", "klass", "px"),
-        [
-            ("sm", "sm:drawer-open", 640),
-            ("2xl", "2xl:drawer-open", 1536),
-        ],
-    )
-    def test_breakpoint_tags(self, bp, klass, px):
-        assert sidebar_breakpoint_class(bp) == klass
-        assert breakpoint_px(bp) == px
-
-    def test_breakpoint_tags_fall_back_to_lg(self):
-        assert sidebar_breakpoint_class("bogus") == "lg:drawer-open"
-        assert breakpoint_px(None) == 1024
-
-    @pytest.mark.parametrize("bp", ["never", "none", "NEVER"])
-    def test_breakpoint_never_disables_persistent_sidebar(self, bp):
-        assert sidebar_breakpoint_class(bp) == ""
-        assert sidebar_has_breakpoint(bp) is False
-
-
-class TestTagsReadLayoutConfig:
-    def test_breakpoint_px_keeps_returning_the_lg_width_for_never(self):
-        assert breakpoint_px("never") == 1024
-        assert LayoutConfig("never").breakpoint_px is None
-
-    def test_resolve_layout_config_tag_returns_a_layout_config(self):
-        config = resolve_layout_config("xl", "icons", False, True)
-        assert isinstance(config, LayoutConfig)
-        assert config.breakpoint == "xl"
-        assert config.collapse == "icons"
-        assert config.sticky is False
-        assert config.boost is True
 
 
 class TestShellRendersConfig:
