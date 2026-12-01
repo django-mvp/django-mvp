@@ -132,9 +132,18 @@ class TestLayoutMessages:
     def test_the_defaults_pass(self):
         assert layout_messages(self.config()) == []
 
-    @pytest.mark.parametrize("code", ["hHh lpr fFf", "lHh LpR lff", "", None])
+    @pytest.mark.parametrize("code", ["hHh lpr fFf", "lHh LpR lff"])
     def test_a_code_the_package_accepts_passes(self, code):
         assert layout_messages(self.config(view=code)) == []
+
+    @pytest.mark.parametrize("code", ["", None])
+    def test_an_empty_code_is_an_error(self, code):
+        # The layout package would draw its own default, hHh lpr fFf, in place
+        # of an empty code: not the shell's, and not what the project asked for.
+        messages = layout_messages(self.config(view=code))
+
+        assert [message.id for message in messages] == ["mvp.E010"]
+        assert "empty" in messages[0].msg
 
     def test_a_refused_code_is_an_error_naming_the_setting_and_the_reason(self):
         messages = layout_messages(self.config(view="nonsense"))

@@ -113,17 +113,26 @@ def layout_messages(layout: dict[str, Any]) -> list[CheckMessage]:
         layout: The value of ``MVP_CONFIG["layout"]``.
 
     Returns:
-        An ``mvp.E010`` error when the layout code is refused, and an ``mvp.E011``
-        error for each ``behavior``, ``breakpoint`` or ``collapse`` of either
-        sidebar that is outside the package's choices. Nothing when all are accepted.
+        An ``mvp.E010`` error when the layout code is empty or refused, and an
+        ``mvp.E011`` error for each ``behavior``, ``breakpoint`` or ``collapse``
+        of either sidebar that is outside the package's choices. Nothing when all
+        are accepted.
     """
     messages: list[CheckMessage] = []
-    try:
-        LayoutView.parse(layout.get("view"))
-    except LayoutViewError as error:
+    view = layout.get("view")
+    reason = None
+    if not view:
+        # The package draws its own default for an empty code, not the shell's.
+        reason = "It is empty."
+    else:
+        try:
+            LayoutView.parse(view)
+        except LayoutViewError as error:
+            reason = str(error)
+    if reason:
         messages.append(
             checks.Error(
-                f'MVP_CONFIG["layout"]["view"] is not a layout code. {error}',
+                f'MVP_CONFIG["layout"]["view"] is not a layout code. {reason}',
                 hint='Fix MVP_CONFIG["layout"]["view"].',
                 id="mvp.E010",
             )
