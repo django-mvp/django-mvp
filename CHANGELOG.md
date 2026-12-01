@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.42.0] - 2026-12-01
+
 ### Changed
 
 - The shell is one django-mvp-layout layout arranged by `layout.view`, a layout code (default `lHh LpR lff`): the header, the left sidebar, the page and the footer. See [The layout code](docs/layout.md#the-layout-code) and ADR 0048.
