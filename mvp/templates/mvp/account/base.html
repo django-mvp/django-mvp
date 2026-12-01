@@ -8,11 +8,11 @@
   The container is drawn in `app.main`, a level above `content`, so a page
   whose template belongs to another package and fills `content` still lands
   inside it. The message toasts are restated from `mvp/base.html` because
-  they share the block. `narrow` is the width of a form page.
+  they share the block. `medium` is one step wider than a form page.
 {% endcomment %}
 {% block app.main %}
   <c-app.main>
-    <c-mvp.container width="narrow" class="py-4" only>
+    <c-mvp.container width="medium" class="py-4" only>
       {% block content %}
         {% block account.content %}
         {% endblock account.content %}

@@ -24,7 +24,7 @@
       {{ block.super }} — Django chains same-name extends through the loader path.
     {% endcomment %}
     <div id="account-center-cards"
-         class="grid gap-4 sm:grid-cols-2">
+         class="grid gap-4">
       {% block account.cards %}
         <c-card>
           <c-card.header title="{% trans "Preferences" %}" icon="settings" href="{% url 'account-preferences' %}" />

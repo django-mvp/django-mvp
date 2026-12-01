@@ -223,7 +223,7 @@ or an explicit import in `AppConfig.ready()`. See [Navigation](navigation.md).
 ### A page against the layout
 
 The layout is `mvp/account/base.html`. It puts your page inside a container as wide as a
-[form page](views.md#page-width), a 672px column, and draws nothing else, because the
+[medium page](views.md#page-width), an 896px column, and draws nothing else, because the
 navigation is the sidebar's. Do not render `AccountCenterMenu` again on the page: a page
 that does now shows it twice.
 
