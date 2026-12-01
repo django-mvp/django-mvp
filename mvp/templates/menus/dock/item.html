@@ -1,7 +1,10 @@
 {% load easy_icons %}
-<c-dock.item :label="label"
-             :icon="icon"
-             :href="url"
-             :active="selected"
-             :toggle="toggle"
-             :attrs="attrs" only />
+{% if toggle %}
+  <c-mvp.dock.item toggle :label="label" :icon="icon" :attrs="attrs" only />
+{% else %}
+  <c-dock.item :label="label"
+               :icon="icon"
+               :href="url"
+               :active="selected"
+               :attrs="attrs" only />
+{% endif %}

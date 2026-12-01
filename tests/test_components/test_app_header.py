@@ -92,7 +92,7 @@ class TestTheSidebarToggleOnMobile:
         self, client
     ):
         soup = _soup(client, PAGE_WITH_TRAIL)
-        assert soup.find(class_="dock").find("label", attrs={"for": "mvp-app-toggle"})
+        assert soup.find(class_="dock").select_one("button[data-mvpl-toggle='left']")
 
 
 @pytest.mark.django_db

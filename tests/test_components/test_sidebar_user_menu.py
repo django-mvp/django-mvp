@@ -36,6 +36,17 @@ def _login_in_browser(page, live_server, user):
     )
 
 
+def _user_menu_panel(trigger):
+    """The user menu's own panel, the trigger's sibling.
+
+    The sidebar also holds the header's actions in a row of their own, whose
+    dropdowns carry panels of the same class.
+    """
+    return trigger.locator(
+        "xpath=following-sibling::*[contains(@class, 'dropdown-content')]"
+    )
+
+
 def _user_menu_trigger(sidebar, username):
     """The footer's user-menu trigger, scoped by the signed-in user's name.
 
@@ -61,13 +72,15 @@ class TestSidebarUserMenuIconRail:
 
         # Collapse the persistent sidebar to its icon rail.
         page.get_by_label("Toggle sidebar").click()
-        expect(page.locator("#mvp-app-toggle")).not_to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "closed"
+        )
 
         sidebar = page.locator("aside.mvp-sidebar")
         trigger = _user_menu_trigger(sidebar, user.username)
         trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
         box = panel.bounding_box()
         assert box is not None
@@ -85,12 +98,15 @@ class TestSidebarUserMenuIconRail:
         page.goto(live_server.url)
 
         page.get_by_label("Toggle sidebar").click()
-        expect(page.locator("#mvp-app-toggle")).not_to_be_checked()
+        expect(page.locator("aside.mvp-sidebar")).to_have_attribute(
+            "data-mvpl-state", "closed"
+        )
 
         sidebar = page.locator("aside.mvp-sidebar")
-        _user_menu_trigger(sidebar, user.username).click()
+        trigger = _user_menu_trigger(sidebar, user.username)
+        trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
 
         # "Log out" is the one row that renders whatever else a project
@@ -116,7 +132,7 @@ class TestSidebarUserMenuIconRail:
         trigger = _user_menu_trigger(sidebar, user.username)
         trigger.click()
 
-        panel = sidebar.locator(".dropdown-content")
+        panel = _user_menu_panel(trigger)
         expect(panel).to_be_visible()
         panel_box = panel.bounding_box()
         trigger_box = trigger.bounding_box()

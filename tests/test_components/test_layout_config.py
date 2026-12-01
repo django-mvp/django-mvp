@@ -375,6 +375,10 @@ class TestTheWrapperKeepsTheShellsResponsiveClasses:
         assert wrapper.select_one("nav.dock") is not None
 
     @pytest.mark.django_db
+    def test_the_wrapper_is_the_scope_of_the_shells_alpine_directives(self, client):
+        assert self.wrapper(client).has_attr("x-data")
+
+    @pytest.mark.django_db
     def test_an_overlay_sidebar_has_no_breakpoint(self, client, monkeypatch):
         monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "behavior", "overlay")
 

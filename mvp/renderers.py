@@ -18,8 +18,8 @@ class MobileFooterNavRenderer(BaseRenderer):
     Rendering with it warns.
 
     Renders each registered MenuItem as a dock item (see c-dock.item):
-    - items with a ``toggle`` in extra_context become a <label for="..."> that
-      flips a drawer checkbox (e.g. "mvp-app-toggle" opens the sidebar);
+    - items with a ``toggle`` in extra_context become a <button> that opens and
+      closes the shell's left sidebar;
     - items with a URL become an <a href> navigation link;
     - items with neither render as an inert <button> placeholder.
 

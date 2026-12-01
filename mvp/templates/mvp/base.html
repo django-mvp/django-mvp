@@ -133,6 +133,7 @@
       {% firstof layout_view mvp_config.layout.view as layout_view %}
       {% with sb=mvp_config.layout.sidebar %}
         <div class="contents"
+             x-data
              data-mvp-breakpoint="{% if sb.behavior == 'overlay' %}never{% else %}{{ sb.breakpoint }}{% endif %}"
              data-mvp-collapse="{{ sb.collapse }}">
           <c-layout :view="layout_view" id="mvp-app" class="mvp-app">

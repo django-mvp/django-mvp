@@ -6,6 +6,8 @@ site (URL namespaces and view names) and draws a second icon while it is current
 Source: mvp/templates/cotton/mvp/dock/item.html
 """
 
+from pathlib import Path
+
 from django.http import HttpResponse
 from django.test import RequestFactory
 from django.urls import include, path, resolve
@@ -174,3 +176,44 @@ class TestEverythingElsePassesThrough:
 
         assert "extra" in item["class"]
         assert item["data-hook"] == "x"
+
+
+class TestTheSidebarToggle:
+    def test_the_flag_draws_a_button_that_opens_the_left_sidebar(
+        self, cotton_render_string_soup
+    ):
+        item = render_dock(
+            cotton_render_string_soup,
+            "/",
+            '<c-mvp.dock.item toggle icon="menu" label="Menu" />',
+        )
+
+        assert item.name == "button"
+        assert item["data-mvpl-toggle"] == "left"
+        assert item["data-mvpl-layout"] == "mvp-app"
+        assert item["aria-label"] == "Menu"
+        assert item["aria-expanded"] == "false"
+        assert "Menu" in item.get_text()
+
+    def test_a_value_is_still_a_toggle(self, cotton_render_string_soup):
+        item = render_dock(
+            cotton_render_string_soup,
+            "/",
+            '<c-mvp.dock.item toggle="mvp-app-toggle" label="Menu" />',
+        )
+
+        assert item.name == "button"
+        assert item["data-mvpl-toggle"] == "left"
+
+
+class TestNoTemplateNamesTheOldCheckbox:
+    def test_no_template_in_the_package_or_the_demo_names_it(self):
+        root = Path(__file__).resolve().parents[2]
+        named = [
+            str(path.relative_to(root))
+            for folder in ("mvp", "demo")
+            for path in (root / folder).rglob("*.html")
+            if "mvp-app-toggle" in path.read_text(encoding="utf-8")
+        ]
+
+        assert not named

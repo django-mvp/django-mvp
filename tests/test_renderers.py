@@ -2,8 +2,8 @@
 
 The browser tests exercise real user interactions, which is why they are e2e
 rather than client tests: the dock is hidden/shown by a CSS breakpoint, pinned
-by fixed positioning, and its "Menu" item toggles the daisyUI drawer via a
-checkbox — none of which a server-rendered-markup assertion can verify. They
+by fixed positioning, and its "Menu" item opens the layout's left sidebar —
+none of which a server-rendered-markup assertion can verify. They
 use pytest-django's ``live_server`` (no hand-started server) and
 pytest-playwright's ``page``. Skipped locally when no browser is installed; in
 CI the workflow installs one, so a missing browser is an error.
@@ -37,7 +37,7 @@ class TestMobileFooterNavRenderer:
                     extra_context={
                         "label": "Open the sidebar",
                         "icon": "menu",
-                        "toggle": "mvp-app-toggle",
+                        "toggle": True,
                     },
                 ),
                 MenuItem(
@@ -61,7 +61,9 @@ class TestMobileFooterNavRenderer:
         assert dock["aria-label"].strip()
 
     def test_the_sidebar_toggle_has_an_accessible_name(self, dock):
-        toggle = dock.select_one("label[for='mvp-app-toggle']")
+        toggle = dock.select_one(
+            "button[data-mvpl-toggle='left'][data-mvpl-layout='mvp-app']"
+        )
 
         assert toggle is not None
         assert toggle["aria-label"].strip()
@@ -87,28 +89,30 @@ class TestMobileDockVisibility:
         page.goto(live_server.url)
         expect(page.locator("nav.dock")).to_be_hidden()
 
-    def test_dock_visible_at_every_width_when_the_sidebar_breakpoint_is_never(
+    def test_dock_visible_at_every_width_when_the_sidebar_is_always_a_drawer(
         self, page, live_server, monkeypatch
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "breakpoint", "never")
+        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "behavior", "overlay")
         page.set_viewport_size(DESKTOP)
         page.goto(live_server.url)
         expect(page.locator("nav.dock")).to_be_visible()
+
 
 @pytest.mark.e2e
 @requires_browser
 @pytest.mark.django_db
 class TestMobileDockSidebarToggle:
     def _toggle(self, page):
-        return page.locator("nav.dock label[for='mvp-app-toggle']")
+        return page.locator("nav.dock button[data-mvpl-toggle='left']")
 
     def test_menu_button_opens_sidebar(self, page, live_server):
         page.set_viewport_size(MOBILE)
         page.goto(live_server.url)
-        sidebar = page.locator("aside.mvp-sidebar")
+        sidebar = page.locator("aside.mvp-sidebar > .mvpl-panel")
         expect(sidebar).not_to_be_visible()
         self._toggle(page).click()
         expect(sidebar).to_be_visible()
+
 
 @pytest.mark.django_db
 class TestTheMenuDrivenDockIsDeprecated:

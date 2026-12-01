@@ -247,13 +247,13 @@ your own app (listed above `mvp`, see [Why the order matters](getting-started.md
                  section="dataset-list dataset" />
     <c-mvp.dock.item label="{% translate "Menu" %}"
                  icon="menu"
-                 toggle="mvp-app-toggle" />
+                 toggle />
   </c-dock>
 </div>
 ```
 
 The wrapper's `mvp-dock-only` class hides the dock from the sidebar breakpoint up, whatever
-`layout.sidebar.breakpoint` is. The item with `toggle="mvp-app-toggle"` opens and closes the
+`layout.sidebar.breakpoint` is. The item with `toggle` opens and closes the
 sidebar, so a dock that has one needs no sidebar toggle in the header.
 
 ### Which item is current
@@ -310,10 +310,9 @@ MobileFooterMenu.extend([
 ])
 ```
 
-`MobileFooterMenu` ships with one item that toggles the sidebar drawer. Three item shapes
-render, in this order of precedence: a `toggle` key produces a control that flips a drawer
-element by id (the shipped `sidebar_toggle` item uses `"mvp-app-toggle"`, the sidebar's
-drawer), a resolvable URL produces a navigation link, and neither produces an inert
+`MobileFooterMenu` ships with one item that toggles the sidebar. Three item shapes
+render, in this order of precedence: a `toggle` key produces a button that opens and closes the
+shell's left sidebar (the shipped `sidebar_toggle` item sets it to `True`), a resolvable URL produces a navigation link, and neither produces an inert
 placeholder button. An `attrs` key is handed straight to the rendered element, the same
 pass-through every other component supports.
 
