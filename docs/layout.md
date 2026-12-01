@@ -63,7 +63,7 @@ between visits, with a cookie that the server reads, so a page is drawn open or 
 first paint.
 
 Django tells you at start-up when a value is refused, so it never fails on a page. `mvp.E010` is
-an error for a `layout.view` that is empty or not a layout code, and `mvp.E011` is an error for a
+an error for a `layout.view` that is not a layout code, and `mvp.E011` is an error for a
 `behavior`, `breakpoint` or `collapse` of either sidebar that is not one of the values above. A
 project upgrading with `breakpoint: "never"` meets `mvp.E011`: set `behavior` to `"overlay"`
 instead.

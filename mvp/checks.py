@@ -106,6 +106,8 @@ def check_page_title_layout(app_configs: Any, **kwargs: Any) -> list[CheckMessag
 def layout_messages(layout: dict[str, Any]) -> list[CheckMessage]:
     """Judge the layout code and both sidebars' options.
 
+    An empty code passes: the layout package then draws its own default.
+
     The package that draws the layout decides what it accepts, so each value is
     read with the package's own parser and choices.
 
@@ -113,30 +115,24 @@ def layout_messages(layout: dict[str, Any]) -> list[CheckMessage]:
         layout: The value of ``MVP_CONFIG["layout"]``.
 
     Returns:
-        An ``mvp.E010`` error when the layout code is empty or refused, and an
+        An ``mvp.E010`` error when the layout code is refused, and an
         ``mvp.E011`` error for each ``behavior``, ``breakpoint`` or ``collapse``
         of either sidebar that is outside the package's choices. Nothing when all
         are accepted.
     """
     messages: list[CheckMessage] = []
     view = layout.get("view")
-    reason = None
-    if not view:
-        # The package draws its own default for an empty code, not the shell's.
-        reason = "It is empty."
-    else:
+    if view:
         try:
             LayoutView.parse(view)
         except LayoutViewError as error:
-            reason = str(error)
-    if reason:
-        messages.append(
-            checks.Error(
-                f'MVP_CONFIG["layout"]["view"] is not a layout code. {reason}',
-                hint='Fix MVP_CONFIG["layout"]["view"].',
-                id="mvp.E010",
+            messages.append(
+                checks.Error(
+                    f'MVP_CONFIG["layout"]["view"] is not a layout code. {error}',
+                    hint='Fix MVP_CONFIG["layout"]["view"].',
+                    id="mvp.E010",
+                )
             )
-        )
     options = {
         "behavior": Sidebar.BEHAVIORS,
         "breakpoint": Sidebar.BREAKPOINTS,
