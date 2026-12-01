@@ -3,7 +3,7 @@
 import pytest
 
 FILL_PAGE = "/layout/full-page/"
-ORDINARY_PAGE = "/layout/store/"
+ORDINARY_PAGE = "/theme/"
 
 
 @pytest.mark.django_db
@@ -18,4 +18,4 @@ class TestTheFooter:
         response = client.get(ORDINARY_PAGE)
 
         assert response.status_code == 200
-        assert response.content.decode().count("<footer") == 1
+        assert response.content.decode().count('<footer class="mvpl-footer ') == 1

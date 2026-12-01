@@ -7,7 +7,7 @@ import pytest
 from tests.conftest import requires_browser
 from tests.factories import ProductFactory
 
-PRINT_PAGE = "/layout/store/"
+PRINT_PAGE = "/theme/"
 
 PRINT_WIDTHS = {"desktop": 1440, "a4": 794}
 A4_WIDTH = PRINT_WIDTHS["a4"]
@@ -85,7 +85,7 @@ class TestPrintingAPage:
             () => {
               const style = getComputedStyle(document.documentElement);
               return {
-                toggled: document.querySelector('.drawer-toggle').checked,
+                open: document.querySelector('aside.mvp-sidebar').dataset.mvplState === 'open',
                 overflow: style.overflow,
                 background: style.backgroundColor,
                 pageWidth: document.documentElement.clientWidth,
@@ -94,7 +94,7 @@ class TestPrintingAPage:
             }
         """)
 
-        assert root["toggled"]
+        assert root["open"]
         assert root["overflow"] == "visible"
         assert root["background"] == "rgb(255, 255, 255)"
         assert root["mainWidth"] == root["pageWidth"] == A4_WIDTH

@@ -13,7 +13,7 @@ from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
-PAGE = "/layout/store/"
+PAGE = "/theme/"
 NO_HEADER_PAGE = "/account/login/"
 
 # Pushes the target and the control far below the fold on any page.
@@ -115,10 +115,21 @@ class TestHeaderHeight:
         assert height > before
         assert _published(page) == f"{height}px"
 
-    def test_a_header_that_does_not_stick_publishes_zero(
+    def test_a_fixed_header_publishes_its_height(self, page, live_server):
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.goto(f"{live_server.url}{PAGE}")
+
+        height = page.evaluate(
+            "() => document.querySelector('.mvp-header').offsetHeight"
+        )
+
+        assert height > 0
+        assert _published(page) == f"{height}px"
+
+    def test_a_header_that_scrolls_away_publishes_zero(
         self, page, live_server, monkeypatch
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "sticky", False)
+        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "lhh LpR lff")
         page.goto(f"{live_server.url}{PAGE}")
 
         assert _published(page) == "0px"

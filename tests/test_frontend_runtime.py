@@ -84,3 +84,9 @@ class TestShippedFrontEndRuntime:
             "assets/js/index.js, or the committed artifact is stale and needs "
             "`invoke build-js`"
         )
+
+    def test_the_bundle_registers_no_layout_store(self):
+        bundle = self.BUNDLE.read_text()
+
+        assert "rebindAfterNavigation" not in bundle
+        assert "mvp-app-drawer-open" not in bundle

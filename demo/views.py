@@ -540,26 +540,6 @@ full_page_map_demo = DemoTemplateView.as_view(
 )
 
 
-# The worked example docs/layout.md points readers at for $store.mvp
-# (FS-029 US-1, T009): a page an example in the documentation can actually
-# run, rather than a snippet nobody executes.
-class LayoutStoreDemoView(DemoTemplateView):
-    """Accept `?breakpoint=` for browser tests to exercise a per-page override.
-
-    Resolves the same context variable `mvp/base.html` uses for any project
-    view, including the never-persistent case (FS-029 US-2, T011).
-    """
-
-    def get_context_data(self, **kwargs):
-        """Expose the `?breakpoint=` query param to the template."""
-        context = super().get_context_data(**kwargs)
-        context["breakpoint"] = self.request.GET.get("breakpoint")
-        return context
-
-
-layout_store_demo = LayoutStoreDemoView.as_view(
-    template_name="layout_store.html", page_title="Layout Store"
-)
 E400 = DemoTemplateView.as_view(template_name="400.html")
 E403 = DemoTemplateView.as_view(template_name="403.html")
 E404 = DemoTemplateView.as_view(template_name="404.html")

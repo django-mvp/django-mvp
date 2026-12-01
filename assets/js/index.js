@@ -24,7 +24,6 @@ import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startDropdowns } from "./dropdown.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
-import { registerLayoutStore } from "./layout.js";
 import { registerPageSide } from "./page_side.js";
 import { registerPageSideColumn } from "./page_side_column.js";
 import { startRail } from "./rail.js";
@@ -80,9 +79,6 @@ document.addEventListener("htmx:afterSettle", (event) => {
     themeChange(false);
     startDropdowns();
     startHeaderHeight();
-    // The swapped-in drawer is a new, server-closed element; re-derive the
-    // resting position rather than keep whatever it held before the swap.
-    Alpine.store("mvp").rebindAfterNavigation();
   }
 });
 
@@ -90,11 +86,6 @@ document.addEventListener("htmx:afterSettle", (event) => {
 // tags this replaces also loaded @alpinejs/sort, unused in the package and
 // a quarter of the built output; a project wanting x-sort adds it itself.
 Alpine.plugin(persist);
-
-// Registered after the persist plugin and before start(): the plugin
-// defines Alpine.$persist, which the store's desktop-open property needs
-// at construction. See assets/js/layout.js.
-registerLayoutStore(Alpine);
 
 // The side panel's drawer and its button. See assets/js/page_side.js.
 registerPageSide(Alpine);
