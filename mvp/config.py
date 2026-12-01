@@ -51,7 +51,17 @@ MVP_CONFIG = {
         "choices": [],
     },
     "layout": {
+        # The layout code: three groups of three letters, the top, middle and
+        # bottom rows, each read left, centre and right (h header, l left
+        # sidebar, p page, r right sidebar, f footer). An upper-case letter keeps
+        # that area in place while the layout scrolls.
+        "view": "lHh LpR lff",
         "sidebar": {
+            # auto | docked | overlay: whether the sidebar sits beside the page
+            # at or above its breakpoint, or always overlays it.
+            "behavior": "auto",
+            # The sidebar's width when open, as a CSS length.
+            "width": "16.25rem",
             # Tailwind breakpoint at which the sidebar becomes persistent
             # (below it, the sidebar is a mobile drawer):
             # sm | md | lg | xl | 2xl | never
@@ -70,6 +80,15 @@ MVP_CONFIG = {
             # scripts and third-party widgets see the page. Opt in once the
             # project's pages are happy being swapped rather than reloaded.
             "boost": False,
+        },
+        # The right sidebar's options, with the same choices as the left's.
+        # "label" names it for assistive technology and its toggle.
+        "secondary_sidebar": {
+            "breakpoint": "xl",
+            "behavior": "auto",
+            "collapse": "offcanvas",
+            "width": "18rem",
+            "label": "Page details",
         },
         "navbar": {
             # Cotton component names rendered at the end (right side) of the navbar,

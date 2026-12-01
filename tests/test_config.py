@@ -77,3 +77,22 @@ class TestRemovedNavbarWidthLists:
         with warnings.catch_warnings():
             warnings.simplefilter("error", MVPDeprecationWarning)
             _warn_on_removed_navbar_lists(config)
+
+
+class TestLayoutDefaults:
+    def test_the_layout_code_defaults_to_a_fixed_header_and_left_sidebar(self):
+        assert MVP_CONFIG["layout"]["view"] == "lHh LpR lff"
+
+    def test_the_left_sidebar_settles_its_own_behavior_and_width(self):
+        sidebar = MVP_CONFIG["layout"]["sidebar"]
+
+        assert (sidebar["behavior"], sidebar["width"]) == ("auto", "16.25rem")
+
+    def test_the_secondary_sidebar_has_its_own_options(self):
+        assert MVP_CONFIG["layout"]["secondary_sidebar"] == {
+            "breakpoint": "xl",
+            "behavior": "auto",
+            "collapse": "offcanvas",
+            "width": "18rem",
+            "label": "Page details",
+        }
