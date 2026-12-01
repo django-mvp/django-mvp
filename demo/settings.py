@@ -176,7 +176,7 @@ MVP_CONFIG = {
     "search": {"kinds": ["products", "articles", "components"]},
     "layout": {
         "navbar": {
-            "end": ["mvp.actions.search", "mvp.actions.login"],
+            "end": ["mvp.actions.search"],
             "actions": [
                 "mvp.actions.theme-controller",
                 "mvp.actions.language-switcher",

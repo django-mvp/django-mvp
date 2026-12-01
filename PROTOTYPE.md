@@ -248,12 +248,15 @@ None. The only state is the sidebar cookies, `mvpl-<persist>=open|closed`.
 - 2026-11-27: The sidebar's footer holds one full-width account button, with no theme or language
   control. The theme and the language are set from the header. (Sam)
 - 2026-11-27: The header's toolbar is set in config. `layout.navbar.end` lists the actions that stay
-  in the header at every width (search and log in by default in the demo). `layout.navbar.actions`
+  in the header at every width (search in the demo). `layout.navbar.actions`
   lists the ones that sit in the header while the sidebar is docked and move to a row under the
   sidebar's brand row while it is a drawer (theme and language). Every action button is the same
   square size. (Sam)
 - 2026-11-27: The actions sit to the right of the search, before Log in. They are small squares,
   2rem in the header, with no gap between them, so five fit beside the search. (Sam)
+- 2026-12-01: Log in is not in the header at any width. A visitor logs in from the sidebar's footer,
+  docked on a wide screen and in the drawer on a phone. `layout.navbar.end` is empty by default and
+  holds only search in the demo. (Sam)
 - 2026-11-27: A phone's header is kept short, since a fixed header takes its height from every
   page, but the breadcrumbs keep clear of the brand row and of the header's bottom line: 8px
   above them and 10px below, 84px in all. Local navigation sits close under the breadcrumbs, 112px

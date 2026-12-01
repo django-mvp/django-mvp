@@ -94,7 +94,8 @@ MVP_CONFIG = {
             # Cotton component names rendered at the end (right side) of the navbar,
             # in order, e.g. "mvp.actions.search" -> <c-mvp.actions.search />.
             # A name is used as written. Drawn in the header at every width.
-            "end": ["mvp.actions.login"],
+            # Empty by default: log in sits in the sidebar's footer.
+            "end": [],
             # Cotton component names for the header's actions, drawn before
             # "end". While the sidebar is a drawer they move out of the header
             # into a row under the sidebar's brand, where a phone has room.
