@@ -226,10 +226,11 @@ class TestSidebarHeader:
         return header
 
     def test_the_brand_row_holds_the_mark_and_the_close_toggle(self, client):
-        header = self.header(client)
+        row = self.header(client).select_one(".mvp-sidebar-brand-row")
 
-        assert header.select_one("a.mvp-sidebar-brand .mvp-brand-icon") is not None
-        assert header.select_one('button.mvp-sidebar-toggle[data-mvpl-toggle="left"]')
+        assert row is not None
+        assert row.select_one("a.mvp-sidebar-brand .mvp-brand-icon") is not None
+        assert row.select_one('button.mvp-sidebar-toggle[data-mvpl-toggle="left"]')
 
     def test_the_actions_row_draws_the_same_components_as_the_header(self, client):
         soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
