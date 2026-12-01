@@ -304,6 +304,9 @@ ProductMenu = Menu(
         MenuItem(
             name="product-edit",
             view_name="product-update",
+            # The detail page offers its edit action to staff only, and so
+            # does this tab.
+            check=lambda request, **kwargs: request.user.is_staff,
             extra_context={"label": "Edit", "icon": "edit"},
         ),
     ],

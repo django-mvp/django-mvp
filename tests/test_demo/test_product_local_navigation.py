@@ -25,26 +25,32 @@ def tray(client, name, product):
     return soup.select_one(".mvp-header .mvp-header-tray nav.mvp-local-nav")
 
 
+@pytest.fixture
+def staff(client, admin_user):
+    client.force_login(admin_user)
+    return client
+
+
 class TestTheProductPages:
     @pytest.mark.parametrize("name", PAGES)
-    def test_each_page_draws_the_row_in_the_headers_tray(self, client, product, name):
-        assert tray(client, name, product) is not None
+    def test_each_page_draws_the_row_in_the_headers_tray(self, staff, product, name):
+        assert tray(staff, name, product) is not None
 
     @pytest.mark.parametrize("name", PAGES)
-    def test_the_row_lists_overview_order_lines_and_edit(self, client, product, name):
-        links = tray(client, name, product).select("div.tabs > a.tab")
+    def test_the_row_lists_overview_order_lines_and_edit(self, staff, product, name):
+        links = tray(staff, name, product).select("div.tabs > a.tab")
 
         assert [link.get_text(strip=True) for link in links] == list(PAGES.values())
 
     @pytest.mark.parametrize("name", PAGES)
-    def test_the_links_lead_to_this_product(self, client, product, name):
-        links = tray(client, name, product).select("a.tab")
+    def test_the_links_lead_to_this_product(self, staff, product, name):
+        links = tray(staff, name, product).select("a.tab")
 
         assert all(f"/{product.pk}/" in link["href"] for link in links)
 
     @pytest.mark.parametrize("name", PAGES)
-    def test_only_the_current_page_is_marked(self, client, product, name):
-        row = tray(client, name, product)
+    def test_only_the_current_page_is_marked(self, staff, product, name):
+        row = tray(staff, name, product)
 
         marked = row.select("a[aria-current='page']")
 
@@ -60,3 +66,20 @@ class TestOtherPages:
 
         assert soup.select_one(".mvp-header-tray") is None
         assert soup.select_one("nav.mvp-local-nav") is None
+
+
+@pytest.mark.django_db
+class TestTheEditTab:
+    def test_a_visitor_who_cannot_edit_is_not_offered_it(self, client, product):
+        row = tray(client, "product-detail", product)
+
+        labels = [link.get_text(strip=True) for link in row.select("a.tab")]
+
+        assert labels == ["Overview", "Order lines"]
+
+    def test_staff_are_offered_it(self, client, product, admin_user):
+        client.force_login(admin_user)
+
+        row = tray(client, "product-detail", product)
+
+        assert "Edit" in [link.get_text(strip=True) for link in row.select("a.tab")]
