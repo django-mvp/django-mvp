@@ -69,6 +69,17 @@ class TestTheHeaderLeadingEdge:
 
 
 @pytest.mark.django_db
+class TestTheRightSidebarToggle:
+    def test_the_header_draws_the_button_hidden_and_labelled(self, header):
+        toggle = header().select_one("button[data-mvpl-toggle='right']")
+
+        assert toggle is not None
+        assert toggle.has_attr("hidden")
+        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        assert label in (toggle.get("aria-label") or toggle.get_text())
+
+
+@pytest.mark.django_db
 class TestTheSidebarToggleOnMobile:
     def _toggle(self, header):
         toggle = header().select_one(

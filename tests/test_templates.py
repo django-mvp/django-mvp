@@ -29,6 +29,7 @@ from django.test import RequestFactory, override_settings
 from django.utils import translation
 
 from demo import urls as demo_urls
+from mvp.config import MVP_CONFIG
 from tests.conftest import urlconf_of
 from tests.factories import CategoryFactory, ProductFactory
 
@@ -1400,3 +1401,92 @@ class TestShellLayoutView:
         before = self.wrapper()["data-mvp-collapse"]
 
         assert self.wrapper(collapse="icons")["data-mvp-collapse"] == before
+
+
+def secondary_page(template="tests/secondary_sidebar.html"):
+    """A page rendered for an anonymous visitor, parsed."""
+    request = RequestFactory().get("/", HTTP_HOST="testserver")
+    request.user = AnonymousUser()
+    request.site = get_current_site(request)
+    return BeautifulSoup(render_to_string(template, request=request), "html.parser")
+
+
+RIGHT_ASIDE = "aside.mvpl-sidebar.mvp-secondary-sidebar"
+
+
+@pytest.mark.django_db
+class TestShellSecondarySidebar:
+    """The right sidebar is drawn from ``app.secondary_sidebar`` alone (FR-013)."""
+
+    def test_a_page_that_fills_the_block_draws_the_right_sidebar(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        assert aside is not None
+        assert aside.select_one("[data-filled='secondary']") is not None
+
+    def test_the_sidebar_is_on_the_right_and_remembers_its_state(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        assert aside["data-mvpl-side"] == "right"
+        assert aside["data-mvpl-persist"] == "mvp-secondary-sidebar"
+
+    @pytest.mark.parametrize(
+        ("option", "attribute"),
+        [
+            ("breakpoint", "data-mvpl-breakpoint"),
+            ("behavior", "data-mvpl-behavior"),
+            ("collapse", "data-mvpl-collapse"),
+        ],
+    )
+    def test_each_configured_option_is_drawn(self, option, attribute):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        configured = MVP_CONFIG["layout"]["secondary_sidebar"][option]
+        assert aside[attribute] == configured
+
+    def test_the_sidebar_is_named_by_the_configured_label(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        assert aside["aria-label"] == label
+
+    def test_the_configured_width_is_drawn(self):
+        aside = secondary_page().select_one(RIGHT_ASIDE)
+
+        width = MVP_CONFIG["layout"]["secondary_sidebar"]["width"]
+        assert width in aside["style"]
+
+    def test_a_page_that_leaves_the_block_empty_draws_no_right_sidebar(self):
+        soup = shell_soup()
+
+        assert soup.select_one(RIGHT_ASIDE) is None
+        assert soup.select_one("aside[data-mvpl-side='right']") is None
+
+    def test_the_header_button_is_drawn_hidden_on_a_page_with_a_sidebar(self):
+        toggle = secondary_page().select_one(".mvp-header [data-mvpl-toggle='right']")
+
+        assert toggle.name == "button"
+        assert toggle.has_attr("hidden")
+
+    def test_the_header_button_stays_hidden_on_a_page_without_one(self):
+        toggle = shell_soup().select_one(".mvp-header [data-mvpl-toggle='right']")
+
+        assert toggle.has_attr("hidden")
+
+    def test_the_header_button_is_labelled_by_the_configured_label(self):
+        toggle = secondary_page().select_one("[data-mvpl-toggle='right']")
+
+        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        assert label in (toggle.get("aria-label") or toggle.get_text())
+
+    def test_the_pages_side_panel_is_drawn_as_before(self):
+        blocks = (
+            "{% block content %}<c-mvp.page><c-mvp.page.content>x"
+            "</c-mvp.page.content><c-mvp.page.side>panel"
+            "</c-mvp.page.side></c-mvp.page>{% endblock %}"
+        )
+
+        soup = shell_soup(blocks)
+
+        assert "panel" in soup.select_one(".mvpl-page").get_text()
+        assert soup.select_one(RIGHT_ASIDE) is None

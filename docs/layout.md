@@ -62,6 +62,28 @@ The left sidebar defaults to `lg`, `offcanvas` and `16.25rem`. The right sidebar
 between visits, with a cookie that the server reads, so a page is drawn open or closed from its
 first paint.
 
+## The right sidebar
+
+A page gets a right sidebar by filling the `app.secondary_sidebar` block. The shell draws the
+sidebar from `layout.secondary_sidebar` and remembers its state under `mvp-secondary-sidebar`:
+
+```html
+{% extends "mvp/base.html" %}
+{% block app.secondary_sidebar %}
+  <h2 class="font-semibold">Related records</h2>
+  <p>Anything the page wants beside its content.</p>
+{% endblock app.secondary_sidebar %}
+```
+
+A page that leaves the block empty draws no right sidebar at all. The header carries a button for
+it, labelled by `layout.secondary_sidebar.label`. It is drawn hidden, and django-mvp-layout's
+script shows it only on a page that has a right sidebar, so a page without one never shows a
+button that does nothing.
+
+The right sidebar is separate from the page's [side panel](#side-panel): `<c-mvp.page.side>` sits
+inside the page's content, while the right sidebar is part of the shell and takes the full height
+beside it. A page can use either or both.
+
 ## Sidebar breakpoint
 
 `layout.sidebar.breakpoint` sets the viewport width at which the sidebar becomes a

@@ -131,7 +131,7 @@
         overriding this block.
       {% endcomment %}
       {% firstof layout_view mvp_config.layout.view as layout_view %}
-      {% with sb=mvp_config.layout.sidebar %}
+      {% with sb=mvp_config.layout.sidebar sec=mvp_config.layout.secondary_sidebar %}
         <div class="contents"
              x-data
              data-mvp-breakpoint="{% if sb.behavior == 'overlay' %}never{% else %}{{ sb.breakpoint }}{% endif %}"
@@ -198,6 +198,22 @@
                 </c-app.main>
               {% endblock app.main %}
             </c-layout.page>
+            {% comment %}
+              The right sidebar is drawn only when a page fills the block. The
+              header's button for it is drawn hidden, and django-mvp-layout's
+              script shows it where this sidebar exists.
+            {% endcomment %}
+            <c-layout.sidebar side="right"
+                              :collapse="sec.collapse"
+                              :breakpoint="sec.breakpoint"
+                              :behavior="sec.behavior"
+                              :width="sec.width"
+                              persist="mvp-secondary-sidebar"
+                              class="mvp-secondary-sidebar"
+                              :label="sec.label">
+              {% block app.secondary_sidebar %}
+              {% endblock app.secondary_sidebar %}
+            </c-layout.sidebar>
             {% block app.footer %}
               <c-layout.footer>
                 <c-app.footer />
