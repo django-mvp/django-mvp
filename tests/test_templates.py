@@ -1432,18 +1432,23 @@ class TestShellSecondarySidebar:
         assert aside["data-mvpl-persist"] == "mvp-secondary-sidebar"
 
     @pytest.mark.parametrize(
-        ("option", "attribute"),
+        ("option", "attribute", "value"),
         [
-            ("breakpoint", "data-mvpl-breakpoint"),
-            ("behavior", "data-mvpl-behavior"),
-            ("collapse", "data-mvpl-collapse"),
+            ("breakpoint", "data-mvpl-breakpoint", "sm"),
+            ("behavior", "data-mvpl-behavior", "overlay"),
+            ("collapse", "data-mvpl-collapse", "icons"),
         ],
     )
-    def test_each_configured_option_is_drawn(self, option, attribute):
+    def test_each_configured_option_is_drawn(
+        self, monkeypatch, option, attribute, value
+    ):
+        # A value that differs from the component's own default, so dropping
+        # the option from the markup cannot go unnoticed.
+        monkeypatch.setitem(MVP_CONFIG["layout"]["secondary_sidebar"], option, value)
+
         aside = secondary_page().select_one(RIGHT_ASIDE)
 
-        configured = MVP_CONFIG["layout"]["secondary_sidebar"][option]
-        assert aside[attribute] == configured
+        assert aside[attribute] == value
 
     def test_the_sidebar_is_named_by_the_configured_label(self):
         aside = secondary_page().select_one(RIGHT_ASIDE)
