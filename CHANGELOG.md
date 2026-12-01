@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `mvp.layout`, `LayoutConfig` and the `sidebar_has_breakpoint`, `sidebar_breakpoint_class` and `resolve_layout_config` template tags are removed. `BREAKPOINT_WIDTHS` and `breakpoint_px` stay in `mvp.templatetags.mvp`.
 - **Breaking:** the Alpine `mvp` layout store and its local storage key, `mvp-app-drawer-open`, are removed, with the `/layout/store/` demo page. Read the layout's `data-mvpl-*` attributes and its `mvpl:change` event instead.
 - **Breaking:** a page's `breakpoint` and `collapse` context variables are no longer read. Only `layout_view` is.
+- **Breaking:** a template that restates the `app.header` or `app.footer` block now draws the layout's area itself, with `<c-layout.header class="mvp-header …">` or `<c-layout.footer>` around the header or footer. `<c-app.header>`'s `sticky` attribute is removed (use the layout code), and its `class` no longer defaults to `layout.navbar.class`, which goes on the layout's header area.
 - **Breaking:** the `--mvp-sidebar-width` custom property is removed. Set `layout.sidebar.width`. `--mvp-sidebar-text` and `--mvp-sidebar-target` stay.
 - **Breaking:** the `mvp-rail-hide` and `mvp-rail-only` classes are replaced by django-mvp-layout's `mvpl-rail-hide`.
 - The sidebar-state variants `is-drawer-open:` and `is-drawer-close:` now follow the layout's sidebar (open, or a rail) instead of a drawer's checkbox.

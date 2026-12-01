@@ -63,7 +63,7 @@ between visits, with a cookie that the server reads, so a page is drawn open or 
 first paint.
 
 Django tells you at start-up when a value is refused, so it never fails on a page. `mvp.E010` is
-an error for a `layout.view` that is not a layout code, and `mvp.E011` is an error for a
+an error for a `layout.view` that is empty or not a layout code, and `mvp.E011` is an error for a
 `behavior`, `breakpoint` or `collapse` of either sidebar that is not one of the values above. A
 project upgrading with `breakpoint: "never"` meets `mvp.E011`: set `behavior` to `"overlay"`
 instead.
@@ -209,7 +209,8 @@ stylesheet to change the sizing, at whatever width suits your project:
 ## Sidebar title
 
 `layout.sidebar.title` renders a short text label beside the brand icon in the sidebar
-header. Falsey (the default `None`) renders no title. In the `"icons"` collapse mode the
+header. Falsey (the default `None`) falls back to the project's `site_name`, then the current
+site's name. In the `"icons"` collapse mode the
 title hides along with the rail's other labels, leaving just the icon.
 
 ```python
@@ -386,12 +387,11 @@ The same `items` list works in a card, a sidebar or any other box:
 </c-card>
 ```
 
-The site icon beside it stands down wherever the sidebar's own brand row is on screen
-showing the same mark — at or above the breakpoint with the sidebar open, or at any
-width from the breakpoint up when `collapse` is `"icons"` (the rail keeps the icon) or
-`"none"` (the sidebar is always open).
-So the brand appears once, and on a desktop page with the sidebar open the header's
-leading edge is the trail alone. The sidebar toggle follows the same rule.
+The site icon beside it, and the sidebar toggle, show whenever the left sidebar is closed,
+an icon rail included, and give way while it is open beside the page. So the brand appears
+once, and on a desktop page with the sidebar open the header's leading edge is the trail
+alone. With `collapse` set to `"none"` the sidebar is always open from the breakpoint up, so
+there the header draws neither.
 
 ### The brand mark
 
@@ -590,12 +590,16 @@ The packaged stylesheet only has the classes it was built with. `bg-base-100` th
 `bg-base-300`, `bg-transparent` and `backdrop-blur` are in it. For anything else, build your own
 stylesheet with `python manage.py mvp_tailwind`.
 
-`<c-app.header>` also takes a `class` attribute, which wins over the setting wherever
-you render it yourself, for example to change one page's header:
+The setting's classes go on the layout's header area, `<c-layout.header>`. To change one
+page's header, restate the `app.header` block with your own classes there. The block holds the
+whole area, so write `<c-layout.header>` with the `mvp-header` class yourself (see [Header slots
+versus header blocks](#header-slots-versus-header-blocks) for the blocks to carry along):
 
 ```html
 {% block app.header %}
-  <c-app.header class="bg-base-100" />
+  <c-layout.header class="mvp-header bg-base-100">
+    <c-app.header :page="page" />
+  </c-layout.header>
 {% endblock %}
 ```
 
@@ -1231,24 +1235,31 @@ the `app.breadcrumbs` block.
 So `app.header.tray` feeds the `tray` slot specifically, not `below`. The two
 render in the same region and differ only in order. To reach `above` or
 `below`, override `app.header` and write the component out with the slots you
-want. Restating `app.header` replaces the whole block, so carry the
-navbar and tray blocks along with it or anything a page put in them stops
+want. Restating `app.header` replaces the whole block, including the layout's
+header area, so write `<c-layout.header>` around the header yourself, and carry
+the navbar and tray blocks along with it or anything a page put in them stops
 being reachable:
 
 ```html
 {% block app.header %}
-  <c-app.header>
-    {% block app.navbar %}
-      <c-app.navbar>
-        <c-slot name="start">{% block app.navbar.start %}{% endblock app.navbar.start %}</c-slot>
-        <c-slot name="breadcrumbs">{% block app.breadcrumbs %}{% endblock app.breadcrumbs %}</c-slot>
-        <c-slot name="center">{% block app.navbar.center %}{% endblock app.navbar.center %}</c-slot>
-        <c-slot name="end">{% block app.navbar.end %}{% endblock app.navbar.end %}</c-slot>
-      </c-app.navbar>
-    {% endblock app.navbar %}
-    <c-slot name="tray">
-      {% block app.header.tray %}{% endblock app.header.tray %}
-    </c-slot>
-  </c-app.header>
+  <c-layout.header class="mvp-header {{ mvp_config.layout.navbar.class }}">
+    <c-app.header :page="page">
+      {% block app.navbar %}
+        <c-app.navbar :page="page">
+          <c-slot name="start">{% block app.navbar.start %}{% endblock app.navbar.start %}</c-slot>
+          <c-slot name="breadcrumbs">{% block app.breadcrumbs %}{% endblock app.breadcrumbs %}</c-slot>
+          <c-slot name="center">{% block app.navbar.center %}{% endblock app.navbar.center %}</c-slot>
+          <c-slot name="end">{% block app.navbar.end %}{% endblock app.navbar.end %}</c-slot>
+        </c-app.navbar>
+      {% endblock app.navbar %}
+      <c-slot name="tray">
+        {% block app.header.tray %}{% endblock app.header.tray %}
+      </c-slot>
+    </c-app.header>
+  </c-layout.header>
 {% endblock app.header %}
 ```
+
+Without `<c-layout.header>` the header is drawn outside the layout: it no longer stays in place
+as the layout code says, and `--mvp-header-height` reads 0. Keep the `mvp-header` class on it
+too, since the header's height script and the shell's styles find the header by it.
