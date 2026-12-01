@@ -44,10 +44,8 @@ width. See [Navbar widgets](layout.md#navbar-widgets).
 List fewer in `layout.navbar.end` or `layout.navbar.actions`, or give a widget's root the `mvp-desktop-only` class so it
 shows from the sidebar breakpoint up. See [Navbar widgets](layout.md#navbar-widgets).
 
-**A per-page `breakpoint` or `collapse` has no effect.** The shell reads only `layout_view` from a
-page's context. The sidebars' breakpoint, behavior and collapse come from `MVP_CONFIG["layout"]`
-alone. To arrange one page differently, set `layout_view`. See
-[Overriding the layout per page](layout.md#overriding-the-layout-per-page).
+**A per-page `breakpoint` or `collapse` has no effect.** The sidebars' breakpoint, behavior and
+collapse come from `MVP_CONFIG["layout"]` alone.
 
 ## Start-up checks
 

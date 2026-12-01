@@ -234,13 +234,13 @@ dock's item calls `c-mvp.dock.item`, so the button is written once (FR-023).
 
 **ADR:** none, local to the dock item component
 
-## D22: Only `layout_view` is read from a page's context
+## D22: A page reads no layout options from its context
 
 The `breakpoint` and `collapse` context
-variables `main` reads go with the drawer. FR-003 asks only for the code, and a page that
-wants another sidebar arrangement sets a code. The changelog lists both variables.
+variables `main` reads go with the drawer. An application keeps one layout across its pages
+(FR-003), so nothing replaces them. The changelog lists both variables.
 
-**ADR:** none, documented in docs/layout.md and recorded in the changelog
+**ADR:** none, recorded in the changelog
 
 ## D23: The header's language control is the dropdown
 

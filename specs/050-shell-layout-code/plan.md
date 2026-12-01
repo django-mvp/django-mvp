@@ -6,7 +6,7 @@
 ## Summary
 
 `mvp/base.html` draws the shell as one django-mvp-layout `<c-layout>`, arranged by
-`MVP_CONFIG["layout"]["view"]` (default `lHh LpR lff`) or a page's `layout_view`. The left sidebar
+`MVP_CONFIG["layout"]["view"]` (default `lHh LpR lff`). The left sidebar
 is a `c-layout.sidebar` with `HbF` stacking, the right sidebar is filled by
 `{% block app.secondary_sidebar %}`, and the header carries the layout's toggles, the brand mark
 and two toolbar lists. A system check reads the code with the package's parser and the sidebar
@@ -39,7 +39,7 @@ research.md under "Ported files". Nothing the prototype draws is redrawn.
 | VIII i18n | yes | Every new label (`Open sidebar`, `Toggle sidebar`, `Page details`, `Account menu`) is translatable |
 | X Cohesion | yes | The check lives in `mvp/checks.py`, `BREAKPOINT_WIDTHS` beside its only reader in `mvp/templatetags/mvp.py` |
 | XI Components | yes | `c-app` and `c-mvp.layout.sidebar` are removed. `c-mvp.brand.mark` is new. `c-mvp.dock.item`'s `toggle` becomes a flag |
-| XII Configuration-driven layout | yes | `layout_view` in the page's context, then `MVP_CONFIG`, then the package default |
+| XII Configuration-driven layout | yes | `MVP_CONFIG`, then the package default |
 | XIII Markup is a contract | yes | The toggles, the state attributes, the brand, the local navigation and the wrapper's attributes are asserted |
 | XIV Browser tests are the exception | yes | Only django-mvp's own script behaviour gets browser tests. See "Testing approach" |
 | XV Artifacts | yes | The stylesheet and the bundle are rebuilt in each task that changes their inputs |
@@ -184,7 +184,7 @@ which now removes the footer area.
 `[data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl > .mvpl-grid…`, and `main`'s dock padding rules
 re-keyed from `.drawer-content` to the layout's page area. Then `invoke build-stylesheet`.
 
-**Docs.** `docs/layout.md`: `layout_view`, the right sidebar, local navigation, the region blocks
+**Docs.** `docs/layout.md`: the right sidebar, local navigation, the region blocks
 and which hold their area, the layout's state attributes and `mvpl:change`, full page.
 
 ### US-3: a user in the shell

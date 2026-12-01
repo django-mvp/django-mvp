@@ -36,9 +36,7 @@ MVP_CONFIG = {
 
 The default, `lHh LpR lff`, keeps the header, the left sidebar and the right sidebar in place,
 and draws the left sidebar the full height of the window, beside the header. `hHh` in the first group
-would draw the header across the top instead, over both sidebars. A page changes the code for
-itself with `layout_view` in its template context. See [Overriding the layout per
-page](#overriding-the-layout-per-page).
+would draw the header across the top instead, over both sidebars.
 
 The shell's wrapper, a `<div class="contents">` in `mvp/base.html`, carries `data-mvp-breakpoint`
 and `data-mvp-collapse`, the left sidebar's settings, so the package's own responsive classes
@@ -137,8 +135,6 @@ width.
 | `xl` | 1280px |
 | `2xl` | 1536px |
 
-Per-page override — see [Overriding the layout per page](#overriding-the-layout-per-page).
-
 ## Sidebar collapse mode
 
 At or above the breakpoint, the toggle in the sidebar's brand row collapses the sidebar, and
@@ -170,8 +166,6 @@ In your own sidebar content, hide an element while the rail is collapsed with th
 top-level entry this way and keeps an `aria-label` on each link and each group's
 `<summary>`, so the rail's icons still have names. Entries inside a collapsible group keep
 their labels for the group's fly-out. See [the rail's classes](utility-classes.md).
-
-Per-page override — see [Overriding the layout per page](#overriding-the-layout-per-page).
 
 The open/closed state persists across page loads in the `mvpl-mvp-sidebar` cookie, except under
 `"none"`, which is always open. On first visit it defaults to open at/above the breakpoint and
@@ -537,8 +531,7 @@ the configured list:
 
 The layout code decides whether the header stays in view. An upper-case `H` in the code, as in
 the default `lHh LpR lff`, pins the header while the page scrolls, and a lower-case `h` lets it
-scroll away with the page. Set it for the whole site in `layout.view`, or for one page with
-`layout_view`.
+scroll away with the page. Set it in `layout.view`.
 
 ## Header height
 
@@ -864,21 +857,6 @@ class ProductTable(tables.Table):
         }
     )
 ```
-
-## Overriding the layout per page
-
-`layout.view` is the default code for every page. To arrange one page differently, set
-`layout_view` in the template context. Wrapping `{{ block.super }}` keeps the shipped shell:
-
-```html
-{% block app %}
-  {% with layout_view="hHh lpr fFf" %}{{ block.super }}{% endwith %}
-{% endblock %}
-```
-
-The same variable can be supplied from the view's context (`{"layout_view": "hHh lpr fFf"}`) when
-the choice belongs to the view. Only `layout_view` is read from the context: the sidebar's
-breakpoint, behavior and collapse come from `MVP_CONFIG` alone.
 
 ## Responsive visibility
 

@@ -24,7 +24,7 @@ kept in the browser's local storage, so the server cannot draw it as the visitor
 
 After this feature, the whole shell is one layout from django-mvp-layout, arranged by one layout
 code in `MVP_CONFIG["layout"]["view"]`. A developer changes the arrangement of every page by
-changing that code, and draws one page with another code from its view or template. Both
+changing that code, and every page shares it. Both
 sidebars are configured from settings: how they behave at each width, their width, their
 breakpoint and how they close. A page gets a right sidebar by filling one template block. The
 header's toolbar is set in settings, and a view gives its record a row of local navigation under
@@ -54,8 +54,7 @@ sidebar that never collapses is described here now. `decisions.md` records what 
 - **Q**: Is a wrong layout code reported at startup or when a page is drawn?
   **A**: At startup, by a system check that reads `layout.view` with django-mvp-layout's own
   parser, so a project cannot be served with a shell that fails on every page. The same check
-  reads both sidebars' options against the choices the layout package accepts. A code a view sets
-  for one page is read when that page is drawn. (FR-003, FR-004)
+  reads both sidebars' options against the choices the layout package accepts. (FR-003, FR-004)
 - **Q**: Does the right sidebar replace the page's side panel?
   **A**: No. The side panel belongs to the page and sits inside it. The right sidebar is a region
   of the shell, beside the page. Both stay, and a page may use either. (FR-013)
@@ -150,23 +149,20 @@ wrong code and a refused sidebar option and run the system check.
 
 ### User Story 2 - A developer shapes one page's part of the shell from its view or template (Priority: P1)
 
-A developer building one page changes the shell around it: a different arrangement for a full
-screen map, a right sidebar with the record's details, a row of tabs for the record's own pages,
+A developer building one page changes the shell around it: a right sidebar with the record's details, a row of tabs for the record's own pages,
 breadcrumbs from a template whose view they do not own, or one region replaced outright.
 
 **Why this priority**: A shell that can only be configured for the whole project dead-ends on the
 first page that needs something else, which is what G7 rules out. The right sidebar is the
 capability the old shell lacked altogether.
 
-**Independent Test**: Render templates that extend `mvp/base.html` and each fill one block or set
-one context variable, and check the shell draws the change on that page and leaves every other
+**Independent Test**: Render templates that extend `mvp/base.html` and each fill one block, and check the shell draws the change on that page and leaves every other
 page as configured.
 
 **Acceptance Scenarios**:
 
-1. **Given** a view or template that sets `layout_view` in the context to a layout code, **When**
-   that page is drawn, **Then** it is arranged by that code, and pages without it keep the
-   project's code.
+1. **Given** any page, **When** it is drawn, **Then** it is arranged by the project's layout code.
+   The package offers no setting for one page to change it.
 2. **Given** a template that fills `{% block app.secondary_sidebar %}`, **When** the page is drawn,
    **Then** the shell has a right sidebar holding that content, and the header has a button that
    opens and closes it.
@@ -273,9 +269,6 @@ sidebars come back as left. Narrow the window and check the breadcrumbs and loca
   and the settings still go through the system check.
 - **The breakpoint left out of a sidebar's settings.** The layout package's own default applies:
   `lg` for the left sidebar and `xl` for the right. (Checked in `Sidebar.DEFAULT_BREAKPOINTS`.)
-- **A `layout_view` a view sets that is not a layout code.** The page fails to draw with the
-  layout package's error, naming the code. The system check cannot see a value set at render
-  time.
 - **A navigation that replaces the page body with htmx.** The new body's sidebars are drawn by the
   server in the remembered state and the layout package's script picks them up, so the shell
   agrees with what is on screen after a boosted link as after a full load.
@@ -305,8 +298,7 @@ sidebars come back as left. Narrow the window and check the breadcrumbs and loca
   `MVP_CONFIG["layout"]["view"]`.
 - **FR-002**: The default code MUST keep the arrangement of the shell on `main`: a left sidebar
   running the full height, and the header and both sidebars kept in place while the page scrolls.
-- **FR-003**: A `layout_view` in a page's context MUST arrange that page by its code in place of
-  the project's.
+- **FR-003**: Every page MUST be arranged by the project's layout code.
 - **FR-004**: A system check MUST read `layout.view` with django-mvp-layout's own parser, and the
   options of both sidebars against the values the layout package accepts, and report each value
   it refuses as an error naming the setting.

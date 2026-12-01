@@ -95,9 +95,8 @@ MVP_CONFIG = {
 ```
 
 The context processor ``mvp.context_processors.mvp_config`` exposes the merged dict
-to all templates as ``mvp_config``. Layout config resolution order: the
-``layout_view`` context variable (a per-page layout code) → ``MVP_CONFIG`` → package default.
-Only ``layout_view`` is read from a page; the sidebars' options come from ``MVP_CONFIG``.
+to all templates as ``mvp_config``. The layout and the sidebars' options come from
+``MVP_CONFIG``, then the package default.
 
 ### Theme
 
@@ -145,7 +144,7 @@ app never writes into the host's menus.
 The string in `layout.view`, such as `lHh LpR lff`, that arranges the shell: three groups of
 three letters for the top, middle and bottom rows, each read left, centre and right. `h` is the
 header, `l` and `r` the sidebars, `p` the page and `f` the footer. An upper-case letter keeps
-that area in place while the page scrolls. A page changes it with `layout_view`. See
+that area in place while the page scrolls. See
 [The layout code](docs/layout.md#the-layout-code).
 
 ### Header height

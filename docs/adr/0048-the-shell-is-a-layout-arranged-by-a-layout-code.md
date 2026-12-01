@@ -18,8 +18,8 @@ persistence.
 ## Decision
 
 The shell is one django-mvp-layout layout, `mvp-app`, arranged by `layout.view`, a layout code such
-as `lHh LpR lff`. A page changes it with `layout_view` and nothing else: the sidebars' breakpoint,
-behavior and collapse come from `MVP_CONFIG`.
+as `lHh LpR lff`. The code and the sidebars' breakpoint, behavior and collapse come from
+`MVP_CONFIG`, and every page shares them.
 
 django-mvp-layout owns what the drawer and its scripts used to: stacking the areas, sliding a
 sidebar in as a drawer, the open and closed state, and its persistence in a cookie the server reads,

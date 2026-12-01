@@ -266,7 +266,7 @@ daisy-cotton, then new code.
 
 ## Other questions settled
 
-- **Which page-level variables `mvp/base.html` reads.** Only `layout_view` (FR-003). The
+- **Which page-level variables `mvp/base.html` reads.** None it documents (FR-003). The
   `breakpoint` and `collapse` context variables that `main` reads go, and the changelog lists them
   (decision 22).
 - **The region blocks and the layout's areas.** `app.header`, `app.sidebar` and `app.footer` hold

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The shell is one django-mvp-layout layout arranged by `layout.view`, a layout code (default `lHh LpR lff`): the header, the left sidebar, the page and the footer. A page arranges itself differently with `layout_view` in its context. See [The layout code](docs/layout.md#the-layout-code) and ADR 0048.
+- The shell is one django-mvp-layout layout arranged by `layout.view`, a layout code (default `lHh LpR lff`): the header, the left sidebar, the page and the footer. See [The layout code](docs/layout.md#the-layout-code) and ADR 0048.
 - `layout.sidebar` takes `behavior` (`auto`, `docked` or `overlay`) and `width`, `layout.secondary_sidebar` takes the same options for the right sidebar, and `layout.navbar.actions` lists the header's square buttons (the theme control and the language switcher by default). `layout.navbar.end` is empty by default.
 - A sidebar's open state is remembered in a cookie the server reads, so a page is drawn open or closed from its first paint.
 - The brand title falls back to `layout.sidebar.title`, then the project's `site_name`, then the current site's name.
@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** the `mvp-app-toggle` checkbox is removed. A button opens or closes the sidebar with `data-mvpl-toggle="left"` and `data-mvpl-layout="mvp-app"`, and a dock item's `toggle` is now a flag.
 - **Breaking:** `mvp.layout`, `LayoutConfig` and the `sidebar_has_breakpoint`, `sidebar_breakpoint_class` and `resolve_layout_config` template tags are removed. `BREAKPOINT_WIDTHS` and `breakpoint_px` stay in `mvp.templatetags.mvp`.
 - **Breaking:** the Alpine `mvp` layout store and its local storage key, `mvp-app-drawer-open`, are removed, with the `/layout/store/` demo page. Read the layout's `data-mvpl-*` attributes and its `mvpl:change` event instead.
-- **Breaking:** a page's `breakpoint` and `collapse` context variables are no longer read. Only `layout_view` is.
+- **Breaking:** a page's `breakpoint` and `collapse` context variables are no longer read.
 - **Breaking:** a template that restates the `app.header` or `app.footer` block now draws the layout's area itself, with `<c-layout.header class="mvp-header …">` or `<c-layout.footer>` around the header or footer. `<c-app.header>`'s `sticky` attribute is removed (use the layout code), and its `class` no longer defaults to `layout.navbar.class`, which goes on the layout's header area.
 - **Breaking:** the `--mvp-sidebar-width` custom property is removed. Set `layout.sidebar.width`. `--mvp-sidebar-text` and `--mvp-sidebar-target` stay.
 - **Breaking:** the `mvp-rail-hide` and `mvp-rail-only` classes are replaced by django-mvp-layout's `mvpl-rail-hide` and `mvpl-rail-only`.

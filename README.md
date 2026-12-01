@@ -256,7 +256,6 @@ MVP_CONFIG = {
 }
 ```
 
-A page arranges the shell differently with a `layout_view` in its context (`hHh lpr fFf`, say).
 Details: [Layout](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md).
 
 ## Views in one line each

@@ -124,8 +124,8 @@
     {% block app %}
       {% comment %}
         The shell is one layout from django-mvp-layout, arranged by the
-        layout code in MVP_CONFIG["layout"]["view"]. A page changes the code
-        for itself with a layout_view context variable. data-mvp-breakpoint
+        layout code in MVP_CONFIG["layout"]["view"], or a layout_view context
+        variable when a template sets one. data-mvp-breakpoint
         keeps the shell's own responsive classes (mvp-dock-only and the rest)
         keyed to the sidebar's breakpoint, so keep the wrapper when
         overriding this block.
