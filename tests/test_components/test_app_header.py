@@ -166,3 +166,25 @@ class TestTheBrandMark:
         soup = _soup(client, PAGE_WITHOUT_TRAIL)
 
         assert soup.select_one(".navbar-start .mvp-navbar-brand .project-mark")
+
+
+@pytest.mark.django_db
+class TestTheTrailsBoxShrinksWithTheHeader:
+    """The trail folds in a box that can shrink (FR-026), so it must be one."""
+
+    def test_the_trails_box_may_shrink_below_its_content(self, client):
+        soup = _soup(client, PAGE_WITH_TRAIL)
+
+        box = soup.select_one(".mvp-header .navbar-start")
+
+        assert "min-w-0" in box["class"]
+        assert box.select_one("nav.mvp-crumbs") is not None
+
+    def test_every_step_is_drawn_in_the_html(self, client):
+        soup = _soup(client, PAGE_WITH_TRAIL)
+
+        trail = soup.select_one(".mvp-header nav.mvp-crumbs")
+
+        steps = trail.select("li[data-mvp-crumb]")
+        assert len(steps) >= 2
+        assert steps[-1].select_one("[aria-current='page']") is not None
