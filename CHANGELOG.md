@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Account Center's landing-page cards are links as a whole. The preferences card is an icon, a title and a short description, and the whole card opens the preferences page. It no longer has an "Open preferences" button. The documented example of a contributed card is written the same way, with `href` on the card's header.
+- Account Center pages are an 896px column instead of 672px, and the landing page lists its cards in one column instead of two.
+
 ## [v0.41.1] - 2026-11-29
 
 ## [v0.41.0] - 2026-11-28

@@ -223,7 +223,7 @@ or an explicit import in `AppConfig.ready()`. See [Navigation](navigation.md).
 ### A page against the layout
 
 The layout is `mvp/account/base.html`. It puts your page inside a container as wide as a
-[form page](views.md#page-width), a 672px column, and draws nothing else, because the
+[medium page](views.md#page-width), an 896px column, and draws nothing else, because the
 navigation is the sidebar's. Do not render `AccountCenterMenu` again on the page: a page
 that does now shows it twice.
 
@@ -326,14 +326,14 @@ page's template, extending the same name, and adding to its card block — no me
 {% block account.cards %}
   {{ block.super }}
   <c-card>
-    <c-card.header title="{% trans "Your Things" %}" icon="overview" />
+    <c-card.header title="{% trans "Your Things" %}" icon="overview" href="{% url 'yourapp:things' %}" />
     <c-card.body><c-mvp.text>{% trans "Keep track of what you own." %}</c-mvp.text></c-card.body>
-    <c-card.footer>
-      <c-button href="{% url 'yourapp:things' %}" text="{% trans "Manage" %}" />
-    </c-card.footer>
   </c-card>
 {% endblock account.cards %}
 ```
+
+A landing-page card is an icon, a title and a short description. The header's `href` makes the
+whole card the link to its page, so the card has no button and no footer.
 
 Django resolves `{% extends "mvp/account/overview.html" %}` to the *next* template of that
 name in the loader path, not back to itself — so several apps can each ship this same
