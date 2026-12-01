@@ -467,7 +467,7 @@ class TestShellSidebarBlocks:
         )
 
         assert sidebar.select_one("[data-filled='footer']") is not None
-        assert sidebar.select_one("[data-toggle-theme]") is None
+        assert sidebar.select_one(".mvp-sidebar-footer") is None
 
     def test_the_regions_keep_their_order(self):
         blocks = "".join(
