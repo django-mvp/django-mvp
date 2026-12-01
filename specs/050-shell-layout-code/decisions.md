@@ -107,3 +107,91 @@ demo pages (issue 752) are outside it. It serves G1 and G7.
     attribute, with the template tags removed) still holds and stays in 029, edited so it reads as
     the shell now is: `never` becomes the `overlay` behaviour, and its scenario about the icon rail
     hiding the navbar's toggle moved here as US-3 scenario 1.
+
+## Decided in planning
+
+15. **The header's height script is unchanged.** `assets/js/header_height.js` reads `.mvp-header`
+    and publishes its height while its computed position is `sticky`. The class sits on the
+    layout's `<header>`, which django-mvp-layout makes sticky exactly when the code's header letter
+    is an upper-case `H`, so the script already publishes zero under `h` (FR-005). The package's
+    `--mvpl-header-h` is the header's height under either letter, so it cannot stand in.
+
+16. **`data-mvp-breakpoint` sits on a wrapper in the base template.** The prototype's
+    `<div class="contents">` around `<c-layout>` in the `app` block carries `data-mvp-breakpoint`
+    and `data-mvp-collapse`. The shell's root is now django-mvp-layout's own `<c-layout>`, and
+    `c-app`, the last django-mvp component around the whole shell, is removed. A component made
+    only to carry one attribute would bring that wrapper back. `overlay` maps to `never`, `auto`
+    and `docked` to the sidebar's breakpoint. A project that overrides the `app` block keeps the
+    responsive classes only by keeping the wrapper, which the docs say. This leaves the clause of
+    `specs/029-layout-state-store` FR-017 that asks for the attribute to survive an override of the
+    base template unmet as written.
+
+17. **The right sidebar's button is drawn hidden.** The header is drawn before the
+    `app.secondary_sidebar` block, and a template cannot see a later block's content. The button
+    is drawn with `hidden`, and django-mvp-layout's script, which hides or shows every toggle as
+    the layout mounts, shows it only where a right sidebar exists. Without script no page shows a
+    control for the right sidebar, which FR-013 asks for, and a page with one still shows the
+    sidebar in its server-resolved state.
+
+18. **The system check has two ids.** `mvp.E010` for a layout code `LayoutView.parse` refuses, and
+    `mvp.E011` for each sidebar option `Sidebar.choose` refuses, read against the package's
+    `BEHAVIORS`, `BREAKPOINTS` and `COLLAPSES`. They follow the `*_messages` and `check_*` pairs
+    already in `mvp/checks.py`. Two ids let a project silence one kind without the other.
+
+19. **Rail labels use the package's classes only where a fly-out cannot need them.** The package's
+    `.mvpl-rail-hide` is `display: none !important` inside its cascade layer, so no rule of
+    django-mvp's can show a label it hides, and a collapsible group's fly-out needs its labels.
+    `SidebarRenderer` passes an `in_group` flag, and the menu's templates put `mvpl-rail-hide` on
+    a label, a badge or a section title only outside a group. django-mvp's `mvp-rail-hide`,
+    `mvp-rail-only` and its rail label rules go, so one mechanism remains (FR-012).
+
+20. **`app.main` sits inside the page area, the other regions hold theirs.** The prototype put
+    `<c-layout.page>` inside the `app.main` block, so the account pages, which fill `app.main`,
+    would lose the page area. Here the block sits inside it. `app.header`, `app.sidebar` and
+    `app.footer` keep their area inside the block, as the prototype has them, so a page that
+    empties one has no such area, which is what `table_view.html` relies on for the footer.
+
+21. **The dock's `toggle` becomes a flag.** `c-mvp.dock.item` with any `toggle` value draws a
+    button with `data-mvpl-toggle="left"` and `data-mvpl-layout="mvp-app"`, since the dock sits
+    outside the layout. An existing `toggle="mvp-app-toggle"` keeps working. The menu-driven
+    dock's item calls `c-mvp.dock.item`, so the button is written once (FR-023).
+
+22. **Only `layout_view` is read from a page's context.** The `breakpoint` and `collapse` context
+    variables `main` reads go with the drawer. FR-003 asks only for the code, and a page that
+    wants another sidebar arrangement sets a code. The changelog lists both variables.
+
+23. **The header's language control is the dropdown.** `mvp.actions.language-switcher` sits beside
+    the theme control in a row of square buttons, as on the prototype's header. The modal form
+    belonged to the sidebar's footer, which no longer carries a language control. Both forms draw
+    nothing on a project without translations.
+
+24. **The drawer's width comes from the package, the touch sizes stay.** `--mvp-sidebar-width`
+    goes. The drawer is the package's `min(var(--mvpl-drawer-w, 20rem), 100% - 3.5rem)`, the same
+    width as before, and the docked width is `layout.sidebar.width`. `--mvp-sidebar-text` and
+    `--mvp-sidebar-target` stay, since the menu's 44px touch targets still read them.
+
+25. **The dock's padding rules are kept and re-keyed.** Pull request 725 added rules that leave
+    room for the dock under the page. The prototype branched before them. They are kept, keyed to
+    the layout's page area in place of `.drawer-content`.
+
+26. **The local renderer is registered like the others.** `FLEX_MENUS["renderers"]["local"]` names
+    `mvp.renderers.LocalNavigationRenderer`, as the sidebar and dock renderers are named. flex_menu
+    reports a missing registration with the setting to add. The shell passes `pk=object.pk` so a
+    record's menu can build its links.
+
+27. **The brand's name falls back to the site.** `layout.sidebar.title` now falls back to
+    `site_name`, then the current site's name, where `main` drew no name without a title
+    (FR-016). The changelog lists the change.
+
+28. **No demo page gets a right sidebar.** Its tests use the test template
+    `demo/templates/tests/secondary_sidebar.html`, as planning note 15 asks.
+
+29. **Without script, the actions show once and the header keeps its button.** The rule that hides
+    the sidebar's actions row reads `data-mvpl-mode`, which only the script sets, so without script
+    the actions are shown in the header alone (FR-018). The header's left button and brand stay in
+    sight with nothing to open, which FR-024 accepts: every page is usable through its links.
+
+30. **One new ADR, three status lines.** ADR 0048 records the shell on django-mvp-layout. ADR 0022
+    (the layout store) is superseded by it, ADR 0021 (responsive visibility) is partly superseded,
+    since `never` becomes the `overlay` behaviour, and ADR 0023 (the sidebar's footer) is amended,
+    since the theme and language controls move to the header.
