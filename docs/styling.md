@@ -85,6 +85,14 @@ Changing anything else about the header or the footer means overriding that
 template in your project, which is the extension point everywhere else in the
 package too.
 
+### Following the shell from your own markup
+
+The shell's state is on its markup, so your CSS and script can follow it without a store of
+their own: `data-mvpl-state` (`open` or `closed`) and `data-mvpl-mode` (`docked` or `overlay`)
+on each sidebar, and the `mvpl:change` event on `#mvp-app`. See
+[Following the shell's state](layout.md#following-the-shells-state). A full-page
+`<c-mvp.page fill>` is described under [Full-page content](layout.md#full-page-content).
+
 ## Column behaviour classes
 
 A django-tables2 column says how it competes for width and treats its text

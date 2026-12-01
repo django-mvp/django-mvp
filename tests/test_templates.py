@@ -1547,3 +1547,23 @@ class TestShellRegionBlocksHoldTheirAreas:
         for area in (".mvpl-header.mvp-header", ".mvpl-page", "footer.mvpl-footer"):
             assert soup.select_one(area) is not None
         assert soup.select_one("aside[data-mvpl-side='left']") is not None
+
+
+@pytest.mark.django_db
+class TestShellFullPageAndStackingClass:
+    """``<c-mvp.page fill>`` is drawn in the page area (FR-025); the sidebar stacks."""
+
+    def test_a_filled_page_draws_its_mark_inside_the_page_area(self):
+        soup = secondary_page("tests/page_fill.html")
+
+        assert soup.select_one(".mvpl-page .mvp-page-fill #fill-probe") is not None
+
+    def test_an_ordinary_page_draws_no_fill_mark(self):
+        soup = secondary_page("tests/secondary_sidebar.html")
+
+        assert soup.select_one(".mvp-page-fill") is None
+
+    def test_the_left_sidebars_panel_stacks_its_header_body_and_footer(self):
+        panel = shell_soup().select_one("aside[data-mvpl-side='left'] .mvpl-panel")
+
+        assert "HbF" in panel["class"]

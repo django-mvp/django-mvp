@@ -92,6 +92,29 @@ something else, such as a search field, override `{% block app.header.tray %}`. 
 menu and registering its renderer are covered in
 [Local navigation](navigation.md#local-navigation).
 
+## Following the shell's state
+
+django-mvp-layout keeps its state on the markup, so a project's own CSS and script follow the
+shell without a store of their own:
+
+- `data-mvpl-state` on a sidebar is `open` or `closed`, the state it holds beside the page.
+- `data-mvpl-mode` on a sidebar is `docked` while it sits beside the page and `overlay` while it
+  is a drawer over it.
+- `mvpl:change` is an event on the layout's root, `#mvp-app`. It bubbles, and its `detail` holds
+  `left` and `right`, each `{ present: false }` or the sidebar's `mode`, `state`, `collapse`,
+  `rail` and `visible`. It fires on open, close and resize, and only when something changed.
+
+```js
+document.getElementById("mvp-app").addEventListener("mvpl:change", (event) => {
+  const { left } = event.detail;
+  document.body.classList.toggle("left-sidebar-visible", left.present && left.visible);
+});
+```
+
+To style by state, select on the attribute, such as
+`.mvp-sidebar[data-mvpl-state="closed"]`. The left sidebar's panel carries `HbF`, the layout's
+stacking class that keeps the sidebar's footer in view while its menu scrolls.
+
 ## Sidebar breakpoint
 
 `layout.sidebar.breakpoint` sets the viewport width at which the sidebar becomes a
@@ -631,6 +654,9 @@ floor and the layout's page area stretches to fill it, `<c-app.main>` is already
 `h-full` and scroll internally.
 
 The demo runs a Leaflet map this way at `/layout/full-page/`.
+
+In the layout, the marked page is drawn inside the page area (`.mvpl-page`), and the
+styles key off the mark there.
 
 Pages without `fill` are untouched. The shell's markup is identical either way —
 the rule is scoped to pages carrying the mark, so on every other page it does not
