@@ -131,8 +131,9 @@ wrong code and a refused sidebar option and run the system check.
     **Then** the page is loaded with htmx in place of a full page load. **Given** it off, **Then**
     the sidebar says so on its own element and links load normally.
 14. **Given** components listed in `layout.navbar.end`, **When** a page is drawn at any width,
-    **Then** each is drawn in the header in the listed order, and the log-in button stays the
-    header's last item wherever the list names it.
+    **Then** each is drawn in the header in the listed order. **Given** the default settings,
+    **Then** the list is empty and the header draws no log-in button at any width: a visitor logs
+    in from the left sidebar's footer.
 15. **Given** components listed in `layout.navbar.actions`, **When** the left sidebar sits beside
     the page, **Then** they are drawn in the header before the `end` components. **When** the left
     sidebar is a drawer, **Then** they are drawn in a row under the sidebar's brand row instead,
@@ -344,8 +345,9 @@ sidebars come back as left. Narrow the window and check the breadcrumbs and loca
 - **FR-016**: The brand MUST show the site's icon with a name beside it: `layout.sidebar.title`,
   else `site_name`, else the current site's name. A project MUST be able to replace the mark with
   one template override.
-- **FR-017**: `layout.navbar.end` MUST list the components drawn in the header at every width, the
-  log-in button kept last.
+- **FR-017**: `layout.navbar.end` MUST list the components drawn in the header at every width. Its
+  default MUST be empty, so the header draws no log-in button: the left sidebar's footer offers
+  Log in to a visitor.
 - **FR-018**: `layout.navbar.actions` MUST list the components drawn in the header while the left
   sidebar sits beside the page, and in a row under the sidebar's brand row while it is a drawer,
   never both. Its default MUST be the theme control and the language control.
