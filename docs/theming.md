@@ -30,7 +30,7 @@ through the switcher, whatever `dark` says.
 setting, and keeps following it while the page is open. The button moves between `default` and
 `dark` whether or not `choices` is set, so it can sit beside the menu. List
 `"mvp.actions.theme-cycle"` in `layout.navbar.end` to put it in the navbar. The sidebar footer
-keeps the toggle unless you override `cotton/app/sidebar/footer.html`.
+holds no theme control; the header's actions carry it.
 
 A visitor who has never chosen still gets `default`, not automatic, so adding the button
 changes nothing for anyone until they use it.
@@ -68,7 +68,7 @@ changing one alone leaves it moving between a theme you chose and one you did no
 
 A site with one theme sets `dark` to the same name as `default` and leaves `choices` empty, or
 sets `choices` to that one name. `<c-mvp.actions.theme-controller />` then renders nothing, in the
-navbar and in the sidebar footer alike, because there is no other theme to switch to.
+header's actions, because there is no other theme to switch to.
 
 A visitor who has already used your site has their choice stored in `localStorage`, and that
 is read before `default`. Upgrading the package does not move them, by design, because a stored

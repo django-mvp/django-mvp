@@ -1,8 +1,8 @@
 """Tests for the sidebar footer's fixed composition.
 
-<c-app.sidebar.footer> no longer reads a widget list from settings (docs/adr/
-0023): it always renders the user menu or the log-in button (whichever
-matches the request), a theme control and a language control. Rendered via
+<c-app.sidebar.footer> holds one control: the account button for a signed-in
+visitor, or the log-in button for anyone else. The theme and language controls
+live in the header's actions (FR-014). Rendered via
 tests/sidebar_footer.html, and tests/sidebar_footer_bg.html where a passed
 background is what is under test.
 """
@@ -10,6 +10,7 @@ background is what is under test.
 import re
 
 import pytest
+from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
 from django.template.loader import render_to_string
 from django.test import RequestFactory, override_settings
@@ -25,6 +26,10 @@ def _render(user, template="tests/sidebar_footer.html"):
         return render_to_string(template, request=request)
 
 
+def _soup(html):
+    return BeautifulSoup(html, "html.parser")
+
+
 def _mvp_urls_only():
     """A project that mounts only the Account Center — nothing else the
     shell's own controls could fall back to (T008)."""
@@ -37,13 +42,16 @@ MVP_URLS_ONLY = _mvp_urls_only()
 
 class TestSidebarFooterAuthenticated:
     @pytest.mark.django_db
-    def test_renders_the_user_menu_theme_control_and_language_control(self, make_user):
-        user = make_user(username="alice")
-        html = _render(user)
+    def test_holds_only_the_account_button_with_avatar_name_and_email(self, make_user):
+        user = make_user(username="alice", email="alice@example.com")
+        soup = _soup(_render(user))
 
-        assert "alice" in html, "the user menu must show the signed-in user's name"
-        assert "data-toggle-theme" in html, "the theme control must render"
-        assert "showModal()" in html, "the language control must render"
+        button = soup.select_one('[aria-label="Account menu"]')
+
+        assert button is not None
+        assert "alice" in button.get_text()
+        assert "alice@example.com" in button.get_text()
+        assert button.select_one("img, .avatar, [class*='avatar']") is not None
 
     @pytest.mark.django_db
     def test_does_not_render_the_log_in_button(self, user):
@@ -51,15 +59,24 @@ class TestSidebarFooterAuthenticated:
 
         assert f'href="{reverse("account_login")}' not in html
 
+    @pytest.mark.django_db
+    def test_does_not_render_the_theme_or_language_control(self, user):
+        html = _render(user)
+
+        assert "data-toggle-theme" not in html
+        assert "showModal()" not in html
+
 
 class TestSidebarFooterAnonymous:
     @pytest.mark.django_db
-    def test_renders_the_log_in_button_theme_control_and_language_control(self):
-        html = _render(AnonymousUser())
+    def test_holds_only_the_log_in_button_at_size_md(self):
+        soup = _soup(_render(AnonymousUser()))
 
-        assert f'href="{reverse("account_login")}' in html
-        assert "data-toggle-theme" in html, "the theme control must render"
-        assert "showModal()" in html, "the language control must render"
+        button = soup.select_one(f'a[href^="{reverse("account_login")}"]')
+
+        assert button is not None
+        assert "btn-md" in button["class"]
+        assert "btn-sm" not in button["class"]
 
     @pytest.mark.django_db
     def test_does_not_render_the_user_menu(self):
@@ -69,18 +86,12 @@ class TestSidebarFooterAnonymous:
             "no user-menu dropdown panel must render for an anonymous request"
         )
 
-
-class TestSidebarFooterThemeControlIsCompact:
     @pytest.mark.django_db
-    def test_renders_no_checkbox_when_no_theme_choices_are_configured(self, user):
-        html = _render(user)
+    def test_does_not_render_the_theme_or_language_control(self):
+        html = _render(AnonymousUser())
 
-        assert 'type="checkbox"' not in html, (
-            "the footer's theme control must not render the wide toggle row"
-        )
-        assert "data-toggle-theme" in html, (
-            "the compact button must still carry the theme-change binding"
-        )
+        assert "data-toggle-theme" not in html
+        assert "showModal()" not in html
 
 
 class TestSidebarFooterTakesTheSidebarsBackground:

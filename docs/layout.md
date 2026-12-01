@@ -222,19 +222,20 @@ Per-page override:
 
 ## Sidebar footer
 
-The sidebar footer is a fixed composition, not a configured widget list: it always
-renders the signed-in user's menu (or a log-in button for a visitor), a theme control
-and a language control, in a single row that fills the sidebar's width.
+The sidebar footer is a fixed composition, not a configured widget list: it holds
+one control that fills the sidebar's width. A signed-in visitor sees the account button,
+labelled "Account menu", with their avatar, name and email, and it opens the user menu. Anyone
+else sees a medium-sized log-in button. The theme and language controls are in the header's
+actions, not here.
 
 To change what the footer shows on your pages, fill the `app.sidebar.footer` block in
 your base template. Its content replaces the packaged footer:
 
 ```html
 {% block app.sidebar.footer %}
-  <div class="mvp-sidebar-bg mvp-sidebar-footer w-full sticky bottom-0 mt-auto z-20 flex items-center gap-2 px-4 py-2">
+  <div class="mvpl-footer mvp-sidebar-footer w-full border-t border-line p-2">
     <c-mvp.user.sidebar-menu />
-    <c-mvp.actions.login />
-    <c-mvp.actions.theme-controller valign="top" compact />
+    <c-mvp.actions.login size="md" full />
     <myapp.support-link />
   </div>
 {% endblock app.sidebar.footer %}
@@ -491,8 +492,8 @@ Two i18n language pickers ship as widgets — use whichever fits the slot:
 - **`mvp.actions.language-switcher-modal`** — a globe button that opens a centered modal with
   a responsive, tappable grid of languages (one column on phones, two from `sm` up), the
   active language highlighted. Better for touch and for narrow slots like the
-  [sidebar footer](#sidebar-footer), where a dropdown would be cramped. It's the variant
-  the sidebar footer ships with by default, for that reason.
+  narrow slots such as a toolbar, where a dropdown would be cramped. It's the variant the
+  header's actions ship with by default, for that reason.
 
 Both post to Django's `set_language` view and preserve the current path, so they are
 interchangeable. For a signed-in person they post to django-mvp's `mvp-set-language` view

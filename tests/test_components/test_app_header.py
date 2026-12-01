@@ -107,6 +107,15 @@ class TestTheSidebarToggleOnMobile:
 
 
 @pytest.mark.django_db
+class TestTheHeaderActionsHoldTheThemeControl:
+    def test_the_theme_control_is_drawn_once_with_its_binding(self, header):
+        actions = header().select_one(".mvp-header-actions")
+
+        assert actions is not None
+        assert len(actions.select("[data-toggle-theme]")) == 1
+
+
+@pytest.mark.django_db
 class TestTheHeaderShowsWhenHtmxIsWorking:
     def test_the_header_draws_the_indicator(self, header):
         indicator = header().find(id="mvp-htmx-indicator")
