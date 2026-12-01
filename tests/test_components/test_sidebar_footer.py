@@ -79,6 +79,15 @@ class TestSidebarFooterAnonymous:
         assert "btn-sm" not in button["class"]
 
     @pytest.mark.django_db
+    def test_the_log_in_button_carries_the_class_its_styles_select(self):
+        soup = _soup(_render(AnonymousUser()))
+
+        button = soup.select_one(f'a[href^="{reverse("account_login")}"]')
+
+        assert button is not None
+        assert "mvp-login" in button["class"]
+
+    @pytest.mark.django_db
     def test_does_not_render_the_user_menu(self):
         html = _render(AnonymousUser())
 
