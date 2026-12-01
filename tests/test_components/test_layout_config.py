@@ -30,48 +30,45 @@ def _render(template_name):
 
 
 class TestLayoutConfigResolution:
-    def test_settings_override_replaces_navbar_list(self):
+    def test_settings_override_replaces_the_actions_list(self):
         expected = [
             "mvp.actions.theme-controller",
             "mvp.actions.language-switcher",
         ]
-        assert MVP_CONFIG["layout"]["navbar"]["end"] == expected
+        assert MVP_CONFIG["layout"]["navbar"]["actions"] == expected
         # sibling keys not mentioned in the override keep package defaults
         assert MVP_CONFIG["layout"]["sidebar"]["breakpoint"] == "lg"
 
 
-def navbar_end(client):
-    """The navbar's trailing region on the home page."""
+def header_region(client, selector):
+    """One region of the header on the home page."""
     soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
-    end = soup.select_one(".mvp-header .navbar-end")
-    assert end is not None, "the navbar's end region must render"
-    return end
+    region = soup.select_one(f".mvp-header {selector}")
+    assert region is not None, f"the header's {selector} must render"
+    return region
 
 
 class TestNavbarWidgetNames:
-    """A widget is listed by the name it would follow ``c-`` with, used as written.
-
-    A packaged widget by its prefixed name is also proved by
-    ``TestShellRendersConfig.test_navbar_widgets_render_from_config``, which
-    renders the list ``tests/settings.py`` names.
-    """
+    """A widget is listed by the name it would follow ``c-`` with, used as written."""
 
     @pytest.fixture
-    def packaged_list(self, settings):
+    def packaged_navbar(self, settings):
         settings.MVP_CONFIG = {}
         fresh = runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
-        return fresh["layout"]["navbar"]["end"]
+        return fresh["layout"]["navbar"]
 
     @pytest.mark.django_db
-    def test_the_default_list_renders_the_theme_controller_and_login(
-        self, client, monkeypatch, packaged_list
+    def test_the_default_end_region_draws_no_log_in_button(
+        self, client, monkeypatch, packaged_navbar
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "end", packaged_list)
+        monkeypatch.setitem(
+            MVP_CONFIG["layout"]["navbar"], "end", packaged_navbar["end"]
+        )
         login = f'a[href^="{reverse("account_login")}"]'
 
-        found = navbar_end(client).select(f"[data-toggle-theme], {login}")
+        end = header_region(client, ".navbar-end")
 
-        assert len(found) == 2
+        assert end.select(login) == []
 
     @pytest.mark.django_db
     def test_a_name_for_the_projects_own_component_is_used_as_written(
@@ -81,13 +78,32 @@ class TestNavbarWidgetNames:
             MVP_CONFIG["layout"]["navbar"], "end", ["navbar.test-widget"]
         )
 
-        found = navbar_end(client).select("li.nav-item")
+        found = header_region(client, ".navbar-end").select("li.nav-item")
 
         assert len(found) == 1
 
     @pytest.mark.django_db
+    def test_the_actions_are_drawn_in_the_header_actions_in_order(self, client):
+        actions = header_region(client, ".navbar-end .mvp-header-actions")
+
+        theme = actions.select_one("[data-toggle-theme]")
+        language = actions.select_one('[name="language"]')
+
+        assert theme is not None
+        assert language is not None
+        assert language in theme.find_all_next(attrs={"name": "language"})
+
+    @pytest.mark.django_db
+    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+
+        assert soup.select(".mvp-header .mvp-header-actions") == []
+
+    @pytest.mark.django_db
     def test_the_widgets_are_drawn_once_at_every_width(self, client):
-        end = navbar_end(client)
+        end = header_region(client, ".navbar-end")
 
         assert len(end.select("[data-toggle-theme]")) == 1
         for element in [end, *end.find_all(True)]:
@@ -133,10 +149,12 @@ class TestHeaderAndDockBackground:
         assert set(expected) <= set(soup.select_one("nav.dock")["class"])
 
     @pytest.mark.django_db
-    def test_a_header_class_attribute_beats_the_setting(self):
-        header = _class_list(_render("tests/header_class_override.html"), "mvp-header")
-        assert "bg-base-200" in header
-        assert MVP_CONFIG["layout"]["navbar"]["class"] not in header
+    def test_a_header_class_attribute_replaces_the_setting_on_the_component(self):
+        soup = BeautifulSoup(_render("tests/header_class_override.html"), "html.parser")
+        classes = soup.select_one("div")["class"]
+
+        assert "bg-base-200" in classes
+        assert MVP_CONFIG["layout"]["navbar"]["class"] not in classes
 
 
 class TestRegionsCarryAClassAThemeCanTarget:
@@ -202,20 +220,6 @@ class TestSidebarTitle:
         assert match is not None, "title span must render when title is set"
         assert match.group(1).strip() == "Acme Admin"
         assert "mvp-rail-hide" in match.group(0)
-
-
-class TestHeaderStickiness:
-    @pytest.mark.django_db
-    def test_default_header_is_sticky(self, client):
-        content = client.get("/").content.decode()
-        assert "$store.mvp.header.stuck = window.scrollY > 0" in content
-
-    @pytest.mark.django_db
-    def test_static_header_component_override(self):
-        html = _render("tests/header_static_override.html")
-        assert "scrollY" not in html
-        # the header still renders, just without the pinning behaviour
-        assert "mvp-header" in html
 
 
 class TestAnnouncementBlock:

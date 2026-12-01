@@ -46,7 +46,7 @@ INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_search"]
 MVP_CONFIG = {
     "layout": {
         "navbar": {
-            "end": [
+            "actions": [
                 "mvp.actions.theme-controller",
                 "mvp.actions.language-switcher",
             ],

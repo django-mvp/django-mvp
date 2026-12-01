@@ -56,7 +56,7 @@ class TestThemeCycleButton:
 
         assert 'data-theme-cycle="light,dark"' in content
         assert "data-toggle-theme" in content, (
-            "the sidebar footer keeps the packaged toggle"
+            "the header's actions keep the packaged toggle"
         )
 
 

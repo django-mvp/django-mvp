@@ -22,19 +22,18 @@
       {# The sidebar toggle and site icon give way below the sidebar breakpoint, #}
       {# where the sidebar header already draws both — layout.navbar.mobile.sidebar_toggle #}
       {# puts the toggle back for a project without a mobile dock. #}
-      <c-drawer.button drawer="mvp-app-toggle"
-                       aria-label="{% trans "Open sidebar" %}"
-                       class="btn-ghost btn-square shrink-0 mvp-sidebar-hidden-only{% if not mvp_config.layout.navbar.mobile.sidebar_toggle %} mvp-desktop-only{% endif %}"
-                       only>
+      {# Shown only while the sidebar is out of sight, closed or a shut drawer. #}
+      <c-layout.toggle side="left"
+                       when="closed"
+                       label="{% trans "Open sidebar" %}"
+                       class="btn btn-ghost btn-square shrink-0{% if not mvp_config.layout.navbar.mobile.sidebar_toggle %} mvp-desktop-only{% endif %}">
         <c-icon name="menu" />
-      </c-drawer.button>
-      {# layout.navbar.mobile.site_name adds the name the sidebar header shows. #}
-      {% if mvp_config.layout.navbar.mobile.site_name %}{% firstof mvp_config.layout.sidebar.title as brand_name %}{% endif %}
+      </c-layout.toggle>
       <a href="/"
-         {% if not brand_name %}aria-label="{% trans "Home" %}"{% endif %}
-         class="mvp-navbar-brand flex shrink-0 items-center gap-2 px-1 mvp-sidebar-hidden-only">
-        <c-mvp.brand.icon max-height="1.5rem" class="size-8 object-contain" />
-        {% if brand_name %}<span class="mvp-navbar-title font-semibold whitespace-nowrap">{{ brand_name }}</span>{% endif %}
+         aria-label="{% trans "Home" %}"
+         data-mvpl-when="left-closed"
+         class="mvp-navbar-brand flex min-w-0 shrink-0 items-center gap-2 px-1">
+        <c-mvp.brand.mark />
       </a>
       {# The trail measures its own box and folds what does not fit (breadcrumbs.js). #}
       {% if breadcrumbs.strip %}
@@ -45,7 +44,7 @@
     {% endif %}
   </div>
   {% if center.strip %}<div class="navbar-center w-auto shrink-0">{{ center }}</div>{% endif %}
-  <div class="navbar-end w-auto shrink-0 gap-3">
+  <div class="navbar-end w-auto shrink-0 gap-1">
     {# Outside the widgets so that filling the end region cannot lose it: #}
     {# the htmx indicator (base.css rule) shows whenever a request is in flight. #}
     <c-loading spinner
@@ -53,11 +52,25 @@
                id="mvp-htmx-indicator"
                aria-hidden="true"
                only />
-    {# One list at every width. What gives way on a narrow window is the #}
-    {# project's call, made in the widget or in the block that fills this region. #}
     {{ end }}
     {% for widget in mvp_config.layout.navbar.end %}
       <c-component :is="widget" />
     {% endfor %}
+    {# The header's actions give way to the sidebar's own copy while the #}
+    {# sidebar is a drawer (base.css). #}
+    {% if mvp_config.layout.navbar.actions %}
+      <div class="mvp-actions mvp-header-actions flex items-center gap-0">
+        {% for widget in mvp_config.layout.navbar.actions %}
+          <c-component :is="widget" />
+        {% endfor %}
+      </div>
+    {% endif %}
+    {# Drawn only on a page with a secondary sidebar that can be toggled. #}
+    <c-layout.toggle side="right"
+                     :label="mvp_config.layout.secondary_sidebar.label"
+                     hidden
+                     class="btn btn-ghost btn-square shrink-0">
+      <c-icon name="sidebar-right" />
+    </c-layout.toggle>
   </div>
 </div>

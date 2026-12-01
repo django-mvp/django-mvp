@@ -6,10 +6,13 @@ merged config.
 """
 
 import copy
+import runpy
 import warnings
+from pathlib import Path
 
 import pytest
 
+import mvp.config
 from mvp.config import (
     MVP_CONFIG,
     _warn_on_removed_navbar_lists,
@@ -96,3 +99,29 @@ class TestLayoutDefaults:
             "width": "18rem",
             "label": "Page details",
         }
+
+
+class TestNavbarDefaults:
+    @staticmethod
+    @pytest.fixture
+    def packaged(settings):
+        settings.MVP_CONFIG = {}
+        return runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]["layout"][
+            "navbar"
+        ]
+
+    def test_the_end_region_is_empty_and_the_actions_are_theme_then_language(
+        self, packaged
+    ):
+        assert packaged["end"] == []
+        assert packaged["actions"] == [
+            "mvp.actions.theme-controller",
+            "mvp.actions.language-switcher",
+        ]
+
+    def test_the_header_no_longer_has_a_sticky_or_site_name_setting(self, packaged):
+        assert "sticky" not in packaged
+        assert "site_name" not in packaged["mobile"]
+
+    def test_the_mobile_sidebar_toggle_stays(self, packaged):
+        assert packaged["mobile"] == {"sidebar_toggle": False}

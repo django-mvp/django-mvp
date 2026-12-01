@@ -64,12 +64,13 @@ MVP_CONFIG = {
             "width": "16.25rem",
             # Tailwind breakpoint at which the sidebar becomes persistent
             # (below it, the sidebar is a mobile drawer):
-            # sm | md | lg | xl | 2xl | never
-            # "never" keeps the sidebar an off-canvas overlay at every width.
+            # sm | md | lg | xl | 2xl
+            # "behavior": "overlay" keeps the sidebar a drawer at every width.
             "breakpoint": "lg",
             # How the sidebar collapses when toggled at or above the breakpoint:
             # "offcanvas" (slides fully away), "icons" (collapses to an icon rail)
-            # or "none" (always open there, with no toggle). No effect under "never".
+            # or "none" (always open there, with no toggle). No effect under the
+            # "overlay" behavior.
             "collapse": "offcanvas",
             # Text shown beside the brand icon in the sidebar header. Falsey
             # (the default) renders no title. Hidden while collapsed to an icon rail.
@@ -91,26 +92,26 @@ MVP_CONFIG = {
             "label": "Page details",
         },
         "navbar": {
-            # Cotton component names rendered at the end (right side) of the navbar,
-            # in order, e.g. "mvp.actions.theme-controller" ->
-            # <c-mvp.actions.theme-controller />. A name is used as written.
-            # One list, drawn at every width. A widget that should give way
-            # on a narrow window hides itself, or the project lists fewer.
-            "end": ["mvp.actions.theme-controller", "mvp.actions.login"],
-            # "sidebar_toggle" is whether the navbar draws its own sidebar
+            # Cotton component names drawn at the end (right side) of the header,
+            # before the actions, in order, e.g. "mvp.actions.search" ->
+            # <c-mvp.actions.search />. A name is used as written. One list,
+            # drawn at every width. Empty by default: the sidebar's footer holds
+            # the account and log-in buttons.
+            "end": [],
+            # Cotton component names drawn as a row of square buttons at the
+            # header's end, and again under the sidebar's brand while the sidebar
+            # is a drawer, since the header's copy gives way to it there.
+            "actions": [
+                "mvp.actions.theme-controller",
+                "mvp.actions.language-switcher",
+            ],
+            # "sidebar_toggle" is whether the header draws its own sidebar
             # toggle below the breakpoint. Off by default: header space is
             # scarce on a phone and the mobile dock ships a sidebar toggle of
             # its own. Turn it on for a project that has no dock. It changes
-            # nothing at or above the breakpoint, and under a breakpoint of
-            # "never" the toggle is always drawn.
-            # "site_name" is whether the header draws the site's name beside its
-            # icon wherever it draws the icon: the name the sidebar header
-            # shows, layout.sidebar.title. Off by default.
-            "mobile": {"sidebar_toggle": False, "site_name": False},
-            # Whether the header sticks to the top of the viewport on scroll.
-            # True (default) pins it (app-style); False lets it scroll away with
-            # the page (traditional-site behaviour). Applies at every screen size.
-            "sticky": True,
+            # nothing at or above the breakpoint, and under the "overlay"
+            # behavior the toggle is always drawn.
+            "mobile": {"sidebar_toggle": False},
             # Classes for the header's background, at every screen size. The
             # default matches the page, so the header stays solid where an
             # installed app on a phone draws the status bar over it. The

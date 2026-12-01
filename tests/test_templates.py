@@ -488,7 +488,10 @@ class TestShellNavbarBlocks:
 
         assert navbar.select_one(".navbar-start .mvp-navbar-brand") is not None
         assert navbar.select_one(".navbar-center") is None
-        assert navbar.select_one(".navbar-end [data-toggle-theme]") is not None
+        assert (
+            navbar.select_one(".navbar-end .mvp-header-actions [data-toggle-theme]")
+            is not None
+        )
 
     def test_a_filled_start_replaces_the_toggle_and_site_icon(self):
         start = shell_soup(fill("app.navbar.start", "start")).select_one(
@@ -534,7 +537,7 @@ class TestShellNavbarBlocks:
     def test_the_header_draws_a_navbar_when_called_with_nothing_inside(self):
         soup = render_component("<c-app.header />")
 
-        assert soup.select_one(".mvp-header .navbar") is not None
+        assert soup.select_one(".navbar") is not None
 
 
 #: The trail an MVP view puts in the page context.

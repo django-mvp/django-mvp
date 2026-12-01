@@ -176,14 +176,11 @@ MVP_CONFIG = {
     "search": {"kinds": ["products", "articles", "components"]},
     "layout": {
         "navbar": {
-            "end": [
-                "mvp.actions.search",
+            "end": ["mvp.actions.search"],
+            "actions": [
                 "mvp.actions.theme-controller",
                 "mvp.actions.language-switcher",
-                "mvp.actions.login",
             ],
-            # The site's name beside the header's icon, below the sidebar breakpoint.
-            "mobile": {"site_name": True},
         },
         "sidebar": {
             "title": "DjangoMVP",
