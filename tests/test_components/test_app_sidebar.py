@@ -13,6 +13,7 @@ from django.urls import resolve
 from django_cotton.compiler_regex import CottonCompiler
 from flex_menu import Menu, MenuItem
 
+from mvp.config import MVP_CONFIG
 from mvp.mounted import MountedApp
 from tests.testapp_mounted.menus import TestappMountedMenu
 
@@ -208,3 +209,43 @@ class TestSidebarBackLink:
 
         assert label
         assert back_link(self.render())["aria-label"] == label
+
+
+@pytest.mark.django_db
+class TestSidebarHeader:
+    @staticmethod
+    def header(client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        header = soup.select_one("aside.mvp-sidebar .mvpl-header.mvp-sidebar-header")
+        assert header is not None
+        return header
+
+    def test_the_brand_row_holds_the_mark_and_the_close_toggle(self, client):
+        header = self.header(client)
+
+        assert header.select_one("a.mvp-sidebar-brand .mvp-brand-icon") is not None
+        assert header.select_one('button.mvp-sidebar-toggle[data-mvpl-toggle="left"]')
+
+    def test_the_actions_row_draws_the_same_components_as_the_header(self, client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        in_header = soup.select_one(".navbar-end .mvp-header-actions")
+        in_sidebar = self.header(client).select_one(".mvp-sidebar-actions")
+
+        assert in_sidebar is not None
+        assert len(in_sidebar.select("[data-toggle-theme]")) == 1
+        assert [button.name for button in in_sidebar.find_all(recursive=False)] == [
+            button.name for button in in_header.find_all(recursive=False)
+        ]
+
+    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+
+        assert self.header(client).select_one(".mvp-sidebar-actions") is None
+
+    def test_a_project_mark_is_drawn_in_the_brand_row(self, client, settings, tmp_path):
+        mark = tmp_path / "cotton" / "mvp" / "brand" / "mark.html"
+        mark.parent.mkdir(parents=True)
+        mark.write_text('<span class="project-mark">Our logo</span>')
+        settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
+
+        assert self.header(client).select_one("a.mvp-sidebar-brand .project-mark")

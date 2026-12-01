@@ -209,17 +209,24 @@ class TestComponentOverrides:
 
 class TestSidebarTitle:
     @pytest.mark.django_db
-    def test_default_title_renders_nothing(self, client):
-        content = client.get("/").content.decode()
-        assert "mvp-sidebar-title" not in content
+    def test_default_name_is_the_site_name(self, client, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured Name")
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+
+        name = soup.select_one(".mvp-sidebar-header .mvp-brand-name")
+
+        assert name.get_text(strip=True) == "Configured Name"
 
     @pytest.mark.django_db
     def test_title_component_override(self):
-        html = _render("tests/sidebar_title_override.html")
-        match = re.search(r'<span class="mvp-sidebar-title[^"]*">([^<]*)</span>', html)
-        assert match is not None, "title span must render when title is set"
-        assert match.group(1).strip() == "Acme Admin"
-        assert "mvp-rail-hide" in match.group(0)
+        soup = BeautifulSoup(
+            _render("tests/sidebar_title_override.html"), "html.parser"
+        )
+
+        name = soup.select_one(".mvp-sidebar-header .mvp-brand-name")
+
+        assert name.get_text(strip=True) == "Acme Admin"
+        assert "mvpl-rail-hide" in name["class"]
 
 
 class TestAnnouncementBlock:
