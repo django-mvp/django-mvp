@@ -69,6 +69,17 @@ class TestTheHeaderLeadingEdge:
 
 
 @pytest.mark.django_db
+class TestTheLeftToggleGivesWayToTheOpenSidebar:
+    def test_the_header_toggle_shows_only_while_the_left_sidebar_is_closed(
+        self, header
+    ):
+        toggle = header().select_one("button[data-mvpl-toggle='left']")
+
+        assert toggle is not None
+        assert toggle["data-mvpl-when"] == "closed"
+
+
+@pytest.mark.django_db
 class TestTheRightSidebarToggle:
     def test_the_header_draws_the_button_hidden_and_labelled(self, header):
         toggle = header().select_one("button[data-mvpl-toggle='right']")

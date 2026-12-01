@@ -304,3 +304,37 @@ class TestSidebarRememberedState:
         soup = self.page(cookies, HTTP_HX_REQUEST="true")
 
         assert self.states(soup) == ("closed", "open")
+
+
+@pytest.mark.django_db
+class TestSidebarPanelAreas:
+    """The panel is a header, a body and a footer, and only the body scrolls."""
+
+    @staticmethod
+    def sidebar(client):
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+        return soup.select_one("aside.mvp-sidebar")
+
+    def test_the_panel_holds_its_header_body_and_footer_in_order(self, client):
+        panel = self.sidebar(client).select_one(".mvpl-panel")
+
+        areas = [child["class"] for child in panel.find_all(recursive=False)]
+
+        assert "HbF" in panel["class"]
+        names = [next(c for c in cl if c.startswith("mvpl-")) for cl in areas]
+        assert names == ["mvpl-header", "mvpl-body", "mvpl-footer"]
+
+    def test_only_the_body_scrolls(self, client):
+        panel = self.sidebar(client).select_one(".mvpl-panel")
+
+        header, _, footer = panel.find_all(recursive=False)
+
+        for area in (header, footer):
+            assert not [c for c in area["class"] if c.startswith("overflow-")]
+
+    def test_the_brand_row_holds_the_only_toggle_that_closes_the_sidebar(self, client):
+        aside = self.sidebar(client)
+        toggles = aside.select("button[data-mvpl-toggle='left']")
+
+        assert len(toggles) == 1
+        assert toggles[0].find_parent(class_="mvpl-header") is not None
