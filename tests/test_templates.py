@@ -1453,7 +1453,7 @@ class TestShellSecondarySidebar:
     def test_the_sidebar_is_named_by_the_configured_label(self):
         aside = secondary_page().select_one(RIGHT_ASIDE)
 
-        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        label = str(MVP_CONFIG["layout"]["secondary_sidebar"]["label"])
         assert aside["aria-label"] == label
 
     def test_the_configured_width_is_drawn(self):
@@ -1482,7 +1482,7 @@ class TestShellSecondarySidebar:
     def test_the_header_button_is_labelled_by_the_configured_label(self):
         toggle = secondary_page().select_one("[data-mvpl-toggle='right']")
 
-        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        label = str(MVP_CONFIG["layout"]["secondary_sidebar"]["label"])
         assert label in (toggle.get("aria-label") or toggle.get_text())
 
     def test_the_pages_side_panel_is_drawn_as_before(self):

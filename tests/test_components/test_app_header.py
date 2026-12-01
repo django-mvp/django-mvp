@@ -86,7 +86,7 @@ class TestTheRightSidebarToggle:
 
         assert toggle is not None
         assert toggle.has_attr("hidden")
-        label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
+        label = str(MVP_CONFIG["layout"]["secondary_sidebar"]["label"])
         assert label in (toggle.get("aria-label") or toggle.get_text())
 
 
