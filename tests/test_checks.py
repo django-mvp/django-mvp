@@ -3,6 +3,7 @@
 Source: mvp/checks.py
 """
 
+import copy
 from io import StringIO
 
 import pytest
@@ -13,8 +14,10 @@ from django.core.management.base import SystemCheckError
 from mvp.checks import (
     check_daisy_cotton_app,
     check_email_brand,
+    check_layout,
     check_page_title_layout,
     daisy_cotton_app_messages,
+    layout_messages,
     page_title_layout_messages,
 )
 
@@ -109,6 +112,81 @@ class TestPageTitleLayoutCheck:
         monkeypatch.setitem(MVP_CONFIG["page_title"], "layout", "no_such_layout")
 
         with pytest.raises(SystemCheckError, match=r"mvp\.E003"):
+            call_command("check", "mvp", stderr=StringIO())
+
+
+class TestLayoutMessages:
+    @staticmethod
+    def config(**changes):
+        from mvp.config import MVP_CONFIG
+
+        config = copy.deepcopy(MVP_CONFIG["layout"])
+        for path, value in changes.items():
+            *parents, key = path.split("__")
+            target = config
+            for parent in parents:
+                target = target[parent]
+            target[key] = value
+        return config
+
+    def test_the_defaults_pass(self):
+        assert layout_messages(self.config()) == []
+
+    @pytest.mark.parametrize("code", ["hHh lpr fFf", "lHh LpR lff", "", None])
+    def test_a_code_the_package_accepts_passes(self, code):
+        assert layout_messages(self.config(view=code)) == []
+
+    def test_a_refused_code_is_an_error_naming_the_setting_and_the_reason(self):
+        messages = layout_messages(self.config(view="nonsense"))
+
+        assert [message.id for message in messages] == ["mvp.E010"]
+        assert isinstance(messages[0], checks.Error)
+        assert 'MVP_CONFIG["layout"]["view"]' in messages[0].msg
+        assert "'nonsense' is not a layout code" in messages[0].msg
+
+    @pytest.mark.parametrize(
+        ("path", "value"),
+        [
+            ("sidebar__behavior", "sideways"),
+            ("sidebar__breakpoint", "never"),
+            ("sidebar__collapse", "shrink"),
+            ("secondary_sidebar__behavior", "sideways"),
+            ("secondary_sidebar__breakpoint", "never"),
+            ("secondary_sidebar__collapse", "shrink"),
+        ],
+    )
+    def test_a_refused_sidebar_option_is_an_error_naming_the_setting_and_the_choices(
+        self, path, value
+    ):
+        section, option = path.split("__")
+
+        messages = layout_messages(self.config(**{path: value}))
+
+        assert [message.id for message in messages] == ["mvp.E011"]
+        assert isinstance(messages[0], checks.Error)
+        assert f'MVP_CONFIG["layout"]["{section}"]["{option}"]' in messages[0].msg
+        assert repr(value) in messages[0].msg
+        assert "Choose one of:" in messages[0].msg
+
+    def test_each_refused_value_is_reported(self):
+        config = self.config(view="nonsense", sidebar__collapse="shrink")
+
+        assert [message.id for message in layout_messages(config)] == [
+            "mvp.E010",
+            "mvp.E011",
+        ]
+
+
+class TestLayoutCheck:
+    def test_the_repositorys_own_settings_report_nothing(self):
+        assert check_layout(None) == []
+
+    def test_a_refused_code_stops_the_check_command(self, monkeypatch):
+        from mvp.config import MVP_CONFIG
+
+        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "nonsense")
+
+        with pytest.raises(SystemCheckError, match=r"mvp\.E010"):
             call_command("check", "mvp", stderr=StringIO())
 
 

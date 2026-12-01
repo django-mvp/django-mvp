@@ -8,6 +8,8 @@ from django.conf import settings
 from django.core import checks
 from django.core.checks import CheckMessage
 from django.core.exceptions import ImproperlyConfigured
+from mvp_layout.templatetags.mvp_layout import LayoutOptionError, Sidebar
+from mvp_layout.view import LayoutView, LayoutViewError
 
 from .config import MVP_CONFIG
 from .email.brand import EmailBrand
@@ -99,6 +101,64 @@ def check_page_title_layout(app_configs: Any, **kwargs: Any) -> list[CheckMessag
         The messages from :func:`page_title_layout_messages` for the merged setting.
     """
     return page_title_layout_messages(MVP_CONFIG["page_title"]["layout"])  # type: ignore[index]
+
+
+def layout_messages(layout: dict[str, Any]) -> list[CheckMessage]:
+    """Judge the layout code and both sidebars' options.
+
+    The package that draws the layout decides what it accepts, so each value is
+    read with the package's own parser and choices.
+
+    Args:
+        layout: The value of ``MVP_CONFIG["layout"]``.
+
+    Returns:
+        An ``mvp.E010`` error when the layout code is refused, and an ``mvp.E011``
+        error for each ``behavior``, ``breakpoint`` or ``collapse`` of either
+        sidebar that is outside the package's choices. Nothing when all are accepted.
+    """
+    messages: list[CheckMessage] = []
+    try:
+        LayoutView.parse(layout.get("view"))
+    except LayoutViewError as error:
+        messages.append(
+            checks.Error(
+                f'MVP_CONFIG["layout"]["view"] is not a layout code. {error}',
+                hint='Fix MVP_CONFIG["layout"]["view"].',
+                id="mvp.E010",
+            )
+        )
+    options = {
+        "behavior": Sidebar.BEHAVIORS,
+        "breakpoint": Sidebar.BREAKPOINTS,
+        "collapse": Sidebar.COLLAPSES,
+    }
+    for section in ("sidebar", "secondary_sidebar"):
+        for option, choices in options.items():
+            try:
+                Sidebar.choose(option, layout.get(section, {}).get(option), choices, "")
+            except LayoutOptionError as error:
+                messages.append(
+                    checks.Error(
+                        f'MVP_CONFIG["layout"]["{section}"]["{option}"]: {error}',
+                        hint=f'Fix MVP_CONFIG["layout"]["{section}"]["{option}"].',
+                        id="mvp.E011",
+                    )
+                )
+    return messages
+
+
+def check_layout(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
+    """Tell the project when the layout code or a sidebar option is refused.
+
+    Args:
+        app_configs: The app configs Django asks the check about. Unused.
+        **kwargs: Anything else Django passes a check. Unused.
+
+    Returns:
+        The messages from :func:`layout_messages` for the merged setting.
+    """
+    return layout_messages(MVP_CONFIG["layout"])  # type: ignore[arg-type]
 
 
 def check_email_brand(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
