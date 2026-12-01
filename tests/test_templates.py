@@ -1502,7 +1502,7 @@ class TestShellSecondarySidebar:
 class TestShellRegionBlocksHoldTheirAreas:
     """Each region block replaces its region outright (FR-021)."""
 
-    def test_a_filled_header_replaces_the_header_inside_its_area(self):
+    def test_a_filled_header_replaces_the_packaged_header(self):
         soup = shell_soup(fill("app.header", "header"))
 
         assert soup.select_one("[data-filled='header']") is not None

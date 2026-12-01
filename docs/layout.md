@@ -141,7 +141,8 @@ Per-page override — see [Overriding the layout per page](#overriding-the-layou
 
 ## Sidebar collapse mode
 
-At or above the breakpoint, the navbar toggle collapses the sidebar.
+At or above the breakpoint, the toggle in the sidebar's brand row collapses the sidebar, and
+the header's toggle opens it again.
 `layout.sidebar.collapse` picks the behavior:
 
 - **`"offcanvas"`** (default) — the sidebar slides fully away and content takes the

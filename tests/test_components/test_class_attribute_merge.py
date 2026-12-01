@@ -15,7 +15,8 @@ own template file directly, as ``test_render_all.py`` does, never triggers
 Cotton's c-vars / ``attrs`` extraction and would not reproduce this bug.
 
 Covers every component this package ships that the audit for #121 found with
-this exact shape: c-mvp.text, c-mvp.page.list.empty and c-mvp.layout.sidebar.
+this exact shape: c-mvp.text and c-mvp.page.list.empty (and c-mvp.layout.sidebar,
+since removed).
 The divider, menu, menu entry and dock item it also found are daisy-cotton's
 now.
 

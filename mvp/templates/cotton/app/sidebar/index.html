@@ -8,7 +8,7 @@
 {# @prop :boost:boolean | description:"Set hx-boost on the sidebar root so every link inside it — menu items, brand link, footer actions — navigates with htmx." #}
 {# @slot:header — Replaces the top strip: brand icon, title, collapse toggle. #}
 {# @slot:body — Replaces the scrolling middle: the back link for a mounted app, then the menu. #}
-{# @slot:footer — Replaces the fixed bottom strip: user menu or log-in, theme, language. #}
+{# @slot:footer — Replaces the fixed bottom strip: the account button, or log-in. #}
 {% load i18n flex_menu %}
 {# The slots are declared so that an unfilled one is empty, rather than a #}
 {# page variable that happens to be called `header`, `body` or `footer`. #}
@@ -22,9 +22,8 @@
         :collapse="mvp_config.layout.sidebar.collapse"
         :title="mvp_config.layout.sidebar.title"
         :boost="mvp_config.layout.sidebar.boost" />
-{# The drawer lives inside <body>, and htmx swaps the body's innerHTML, so a #}
-{# boosted click renders a fresh drawer in its server-side (closed) state and #}
-{# the mobile overlay closes on its own. #}
+{# The sidebar lives inside <body>, and htmx swaps the body's innerHTML, so a #}
+{# boosted click draws it afresh in the state its cookie remembers. #}
 {# This is django-mvp-layout's left sidebar. view="HbF" stacks the header, #}
 {# the menu and the footer straight inside its panel, and keeps the header #}
 {# and the footer in place while the panel scrolls. #}

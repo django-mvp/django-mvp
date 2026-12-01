@@ -29,7 +29,7 @@ def _render(template_name):
     return render_to_string(template_name, request=request)
 
 
-class TestLayoutConfigResolution:
+class TestLayoutSettingsMerge:
     def test_settings_override_replaces_the_actions_list(self):
         expected = [
             "mvp.actions.theme-controller",
