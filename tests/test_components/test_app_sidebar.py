@@ -7,7 +7,9 @@ import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sites.models import Site
+from django.contrib.sites.shortcuts import get_current_site
 from django.template import engines
+from django.template.loader import render_to_string
 from django.test import RequestFactory, override_settings
 from django.urls import resolve
 from django_cotton.compiler_regex import CottonCompiler
@@ -97,9 +99,7 @@ class TestSidebarMenuChoice:
         )
         app = MountedApp(name="Hidden", icon="box", menu=hidden, urls=[], landing="x")
 
-        soup = render_sidebar(
-            "<c-app.sidebar />", mounted_menu=hidden, mounted_app=app
-        )
+        soup = render_sidebar("<c-app.sidebar />", mounted_menu=hidden, mounted_app=app)
 
         labels = sidebar_labels(soup)
         assert len(labels) == 2
@@ -249,3 +249,53 @@ class TestSidebarHeader:
         settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
 
         assert self.header(client).select_one("a.mvp-sidebar-brand .project-mark")
+
+
+@pytest.mark.django_db
+class TestSidebarRememberedState:
+    """Each sidebar is drawn as its own cookie left it, from the first paint."""
+
+    LEFT = "aside.mvpl-sidebar.mvp-sidebar"
+    RIGHT = "aside.mvpl-sidebar.mvp-secondary-sidebar"
+
+    @staticmethod
+    def page(cookies=None, **headers):
+        """The shell's page with a right sidebar, drawn for a visitor's cookies."""
+        request = RequestFactory().get("/", HTTP_HOST="testserver", **headers)
+        request.COOKIES.update(cookies or {})
+        request.user = AnonymousUser()
+        request.site = get_current_site(request)
+        html = render_to_string("tests/secondary_sidebar.html", request=request)
+        return BeautifulSoup(html, "html.parser")
+
+    def states(self, soup):
+        """The left and right sidebars' ``data-mvpl-state``."""
+        return (
+            soup.select_one(self.LEFT)["data-mvpl-state"],
+            soup.select_one(self.RIGHT)["data-mvpl-state"],
+        )
+
+    def test_neither_cookie_draws_both_sidebars_by_their_defaults(self):
+        left, right = self.states(self.page())
+
+        assert (left, right) == ("open", "open")
+
+    def test_a_closed_left_cookie_closes_only_the_left_sidebar(self):
+        default_right = self.states(self.page())[1]
+
+        left, right = self.states(self.page({"mvpl-mvp-sidebar": "closed"}))
+
+        assert left == "closed"
+        assert right == default_right
+
+    def test_a_closed_right_cookie_closes_only_the_right_sidebar(self):
+        left, right = self.states(self.page({"mvpl-mvp-secondary-sidebar": "closed"}))
+
+        assert (left, right) == ("open", "closed")
+
+    def test_a_boosted_request_agrees_with_the_cookies(self):
+        cookies = {"mvpl-mvp-sidebar": "closed", "mvpl-mvp-secondary-sidebar": "open"}
+
+        soup = self.page(cookies, HTTP_HX_REQUEST="true")
+
+        assert self.states(soup) == ("closed", "open")
