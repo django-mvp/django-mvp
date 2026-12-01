@@ -228,6 +228,8 @@ module = [
     "tinycss2.*",
     "modelsearch",
     "modelsearch.*",
+    "mvp_layout",
+    "mvp_layout.*",
 ]
 ignore_missing_imports = true
 
