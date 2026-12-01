@@ -189,17 +189,18 @@ class TestBoostedSidebarForms:
     def test_the_language_switcher_still_switches_when_boosted(
         self, page, live_server, boosted
     ):
-        page.set_viewport_size(DESKTOP)
+        page.set_viewport_size(MOBILE)
         page.goto(f"{live_server.url}/")
         _mark_document(page)
 
-        sidebar = page.locator("aside.mvp-sidebar")
-        # The switcher's fixed sidebar-footer form (docs/adr/0023) sits
-        # behind a modal dialog; open it before the language buttons are
-        # reachable.
-        # The trigger is a button; the dialog it opens carries the same name.
-        sidebar.get_by_role("button", name="Select a language").click()
-        page.locator("#languageModal button[name='language'][value='de']").click()
+        # Below the breakpoint the header's actions are drawn in the sidebar's
+        # own row, inside the boosted root, behind a dropdown: open the drawer
+        # and the dropdown before the language buttons are reachable.
+        page.evaluate("MvpLayout.open('mvp-app', 'left')")
+        switcher = page.locator("aside.mvp-sidebar .mvp-sidebar-actions .dropdown")
+        switcher = switcher.filter(has=page.locator("button[name='language']"))
+        switcher.locator("> [role='button'], > .btn").first.click()
+        switcher.locator("button[name='language'][value='de']").click()
         page.wait_for_function("() => document.cookie.includes('django_language=de')")
 
         assert _document_survived(page), (
