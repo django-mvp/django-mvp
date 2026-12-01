@@ -87,13 +87,3 @@ class TestClassAttributeMerge:
         attrs = class_attrs_on(html, "div")
         assert len(attrs) == 1, f"expected one class attribute, found {attrs}"
         assert "my-empty-state" in attrs[0]
-
-    def test_layout_sidebar_merges_caller_class(self):
-        html = render(
-            '<c-mvp.layout.sidebar id="test-sidebar" '
-            'class="my-sidebar">body</c-mvp.layout.sidebar>'
-        )
-        attrs = class_attrs_on(html, "div")
-        assert len(attrs) == 1, f"expected one class attribute, found {attrs}"
-        assert "my-sidebar" in attrs[0]
-        assert "drawer" in attrs[0]

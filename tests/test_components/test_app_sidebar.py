@@ -147,10 +147,7 @@ class TestSidebarUnderContextIsolation:
 
     @override_settings(COTTON_ISOLATE_BY_DEFAULT=True)
     def test_the_shell_still_draws_the_sidebar_it_is_given(self):
-        soup = render_sidebar(
-            '<c-app><c-slot name="sidebar"><c-app.sidebar '
-            "/></c-slot></c-app>"
-        )
+        soup = render_sidebar("<c-layout><c-app.sidebar /></c-layout>")
 
         assert "Mounted Index" in sidebar_labels(soup)
 

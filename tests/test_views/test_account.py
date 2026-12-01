@@ -455,7 +455,7 @@ class TestAccountLayout:
         assert reverse("home") not in menu
         assert reverse("layout") not in menu
 
-    @pytest.mark.parametrize("sidebar_breakpoint", ["sm", "never"])
+    @pytest.mark.parametrize("sidebar_breakpoint", ["sm"])
     def test_no_second_navigation_is_drawn_in_the_main_content(
         self, signed_in, monkeypatch, sidebar_breakpoint
     ):

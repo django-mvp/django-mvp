@@ -123,79 +123,91 @@
     {% endblock announcement %}
     {% block app %}
       {% comment %}
-        Resolved once here so every region agrees. A page overrides by
-        setting `breakpoint`/`collapse` in context (or a `{% with %}`
-        wrapping `{{ block.super }}`) — drawer, rail and toggle all follow.
+        The shell is one layout from django-mvp-layout, arranged by the
+        layout code in MVP_CONFIG["layout"]["view"]. A page changes the code
+        for itself with a layout_view context variable. data-mvp-breakpoint
+        keeps the shell's own responsive classes (mvp-dock-only and the rest)
+        keyed to the sidebar's breakpoint, so keep the wrapper when
+        overriding this block.
       {% endcomment %}
-      {% firstof breakpoint mvp_config.layout.sidebar.breakpoint as breakpoint %}
-      {% firstof collapse mvp_config.layout.sidebar.collapse as collapse %}
-      <c-app :breakpoint="breakpoint" :collapse="collapse">
-        <c-slot name="sidebar">
-          {% block app.sidebar %}
-            {% comment %}
-              A region block left empty draws the component's own default.
-              Fill one and its content replaces that region outright.
-            {% endcomment %}
-            <c-app.sidebar :collapse="collapse">
-              <c-slot name="header">
-                {% block app.sidebar.header %}
-                {% endblock app.sidebar.header %}
-              </c-slot>
-              <c-slot name="body">
-                {% block app.sidebar.body %}
-                {% endblock app.sidebar.body %}
-              </c-slot>
-              <c-slot name="footer">
-                {% block app.sidebar.footer %}
-                {% endblock app.sidebar.footer %}
-              </c-slot>
-            </c-app.sidebar>
-          {% endblock app.sidebar %}
-        </c-slot>
-        {% block app.header %}
-          <c-app.header :page="page">
-            {% block app.navbar %}
-              <c-app.navbar :page="page">
-                <c-slot name="start">
-                  {% block app.navbar.start %}
-                  {% endblock app.navbar.start %}
+      {% firstof layout_view mvp_config.layout.view as layout_view %}
+      {% with sb=mvp_config.layout.sidebar %}
+        <div class="contents"
+             data-mvp-breakpoint="{% if sb.behavior == 'overlay' %}never{% else %}{{ sb.breakpoint }}{% endif %}"
+             data-mvp-collapse="{{ sb.collapse }}">
+          <c-layout :view="layout_view" id="mvp-app" class="mvp-app">
+            {% block app.header %}
+              <c-layout.header class="mvp-header {{ mvp_config.layout.navbar.class }}">
+                <c-app.header :page="page">
+                  {% block app.navbar %}
+                    <c-app.navbar :page="page">
+                      <c-slot name="start">
+                        {% block app.navbar.start %}
+                        {% endblock app.navbar.start %}
+                      </c-slot>
+                      <c-slot name="breadcrumbs">
+                        {% block app.breadcrumbs %}
+                        {% endblock app.breadcrumbs %}
+                      </c-slot>
+                      <c-slot name="center">
+                        {% block app.navbar.center %}
+                        {% endblock app.navbar.center %}
+                      </c-slot>
+                      <c-slot name="end">
+                        {% block app.navbar.end %}
+                        {% endblock app.navbar.end %}
+                      </c-slot>
+                    </c-app.navbar>
+                  {% endblock app.navbar %}
+                  <c-slot name="tray">
+                    {% block app.header.tray %}
+                    {% endblock app.header.tray %}
+                  </c-slot>
+                </c-app.header>
+              </c-layout.header>
+            {% endblock app.header %}
+            {% block app.sidebar %}
+              {% comment %}
+                A region block left empty draws the component's own default.
+                Fill one and its content replaces that region outright.
+              {% endcomment %}
+              <c-app.sidebar :collapse="sb.collapse">
+                <c-slot name="header">
+                  {% block app.sidebar.header %}
+                  {% endblock app.sidebar.header %}
                 </c-slot>
-                <c-slot name="breadcrumbs">
-                  {% block app.breadcrumbs %}
-                  {% endblock app.breadcrumbs %}
+                <c-slot name="body">
+                  {% block app.sidebar.body %}
+                  {% endblock app.sidebar.body %}
                 </c-slot>
-                <c-slot name="center">
-                  {% block app.navbar.center %}
-                  {% endblock app.navbar.center %}
+                <c-slot name="footer">
+                  {% block app.sidebar.footer %}
+                  {% endblock app.sidebar.footer %}
                 </c-slot>
-                <c-slot name="end">
-                  {% block app.navbar.end %}
-                  {% endblock app.navbar.end %}
-                </c-slot>
-              </c-app.navbar>
-            {% endblock app.navbar %}
-            <c-slot name="tray">
-              {% block app.header.tray %}
-              {% endblock app.header.tray %}
-            </c-slot>
-          </c-app.header>
-        {% endblock app.header %}
-        {% block app.main %}
-          <c-app.main>
-            {% block content %}
-            {% endblock content %}
-            {% block app.messages %}
-              <c-mvp.messages :messages="messages" dismissible />
-            {% endblock app.messages %}
-          </c-app.main>
-        {% endblock app.main %}
-        {% block app.footer %}
-          <c-app.footer />
-        {% endblock app.footer %}
-        {% block app.dock %}
-          <c-app.dock />
-        {% endblock app.dock %}
-      </c-app>
+              </c-app.sidebar>
+            {% endblock app.sidebar %}
+            <c-layout.page>
+              {% block app.main %}
+                <c-app.main>
+                  {% block content %}
+                  {% endblock content %}
+                  {% block app.messages %}
+                    <c-mvp.messages :messages="messages" dismissible />
+                  {% endblock app.messages %}
+                </c-app.main>
+              {% endblock app.main %}
+            </c-layout.page>
+            {% block app.footer %}
+              <c-layout.footer>
+                <c-app.footer />
+              </c-layout.footer>
+            {% endblock app.footer %}
+          </c-layout>
+          {% block app.dock %}
+            <c-app.dock />
+          {% endblock app.dock %}
+        </div>
+      {% endwith %}
     {% endblock app %}
     {% block extra_js %}
     {% endblock extra_js %}
