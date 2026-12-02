@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.44.0] - 2026-12-02
+
 ### Added
 
 - `MVP_CONFIG["theme"]["choices"]` also takes `(name, label)` pairs, the way Django's own `choices` do, so the theme menu can show "Evening" while the page is themed `open-language-dark`. A plain name is still shown as written, a list may mix the two, and a label may be a lazy translation. An entry that is neither a name nor a pair of two items is reported as `mvp.E012` when the project starts. See [`theme.*`](docs/configuration.md#theme).
