@@ -5,6 +5,8 @@
 // resolves it from the device before first paint. A visitor who never chose
 // stores nothing, and keeps getting the configured default.
 
+import { withoutTransitions } from "./theme_switch.js";
+
 const AUTOMATIC = "";
 const BUTTON_SELECTOR = "[data-theme-cycle]";
 const device = window.matchMedia("(prefers-color-scheme: dark)");
@@ -36,7 +38,9 @@ function markStep(pair) {
 function choose(stored, pair) {
   localStorage.setItem("theme", stored);
   const automaticTheme = device.matches ? pair.dark : pair.light;
-  root.setAttribute("data-theme", stored === AUTOMATIC ? automaticTheme : stored);
+  withoutTransitions(() => {
+    root.setAttribute("data-theme", stored === AUTOMATIC ? automaticTheme : stored);
+  });
   markStep(pair);
 }
 

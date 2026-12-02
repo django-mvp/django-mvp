@@ -33,6 +33,7 @@ import { startSearch } from "./search.js";
 import { registerSheet } from "./sheet.js";
 import { startThemeColor } from "./theme_color.js";
 import { startThemeCycle } from "./theme_cycle.js";
+import { startThemeSwitch } from "./theme_switch.js";
 
 // htmx reads hx-* attributes off the DOM itself; the global is what its own
 // documentation, `hx-on:` handlers and browser-console debugging expect to find.
@@ -42,6 +43,10 @@ window.htmx = htmx;
 // The inline script in base.html applies the stored theme before first
 // paint; this call only wires the [data-*-theme] controls.
 themeChange();
+
+// Keeps a theme swap from animating, so the page changes at once. See
+// assets/js/theme_switch.js.
+startThemeSwitch();
 
 // The light, dark and automatic button. See assets/js/theme_cycle.js.
 startThemeCycle();
