@@ -13,6 +13,10 @@ from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
+from crispy_forms.layout import HTML
+from mvp_forms.layout import Join
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
 from django import forms
 from django.conf import settings
 from django.template import Template
@@ -927,3 +931,65 @@ class TestFormsetTabularMachineryIsUnchanged:
 
         assert 'x-show="!removed"' in html
         assert "removed ? 'on' : ''" in html
+
+
+class LayoutRowForm(forms.Form):
+    """A row whose helper lays the field out with a prefix."""
+
+    url = forms.CharField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(Join(HTML("https://"), "url", label="Link"))
+
+
+class HelperOnlyRowForm(forms.Form):
+    """A row with a helper that sets no layout."""
+
+    url = forms.CharField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+
+
+LayoutRowFormSet = forms.formset_factory(LayoutRowForm, can_delete=True, extra=1)
+HelperOnlyRowFormSet = forms.formset_factory(
+    HelperOnlyRowForm, can_delete=True, extra=1
+)
+
+
+class TestFormsetRowHelperLayout:
+    def row_soup(self, formset_class, layout="stacked"):
+        form = formset_class().forms[0]
+        html = render(
+            f'<c-mvp.form.formset.row :form="form" can-delete layout="{layout}" />',
+            form=form,
+        )
+        return BeautifulSoup(html, "html.parser")
+
+    def test_a_row_draws_its_form_through_the_helper_layout(self):
+        soup = self.row_soup(LayoutRowFormSet)
+        assert "https://" in soup.get_text()
+        assert soup.select("input[name='form-0-url']")
+
+    def test_the_layout_does_not_nest_a_form_tag_or_a_csrf_input(self):
+        soup = self.row_soup(LayoutRowFormSet)
+        assert not soup.find("form")
+        assert not soup.select("input[name='csrfmiddlewaretoken']")
+
+    def test_the_row_keeps_its_delete_input_and_remove_control(self):
+        soup = self.row_soup(LayoutRowFormSet)
+        assert len(soup.select("input[name='form-0-DELETE']")) == 1
+        assert soup.select("button[aria-label='Remove']")
+
+    def test_the_layout_wins_in_a_tabular_set_too(self):
+        soup = self.row_soup(LayoutRowFormSet, layout="tabular")
+        assert "https://" in soup.get_text()
+        assert not soup.select("[style*='grid-template-columns']")
+
+    def test_a_helper_with_no_layout_draws_the_row_as_before(self):
+        soup = self.row_soup(HelperOnlyRowFormSet)
+        assert "https://" not in soup.get_text()
+        assert soup.select("input[name='form-0-url']")

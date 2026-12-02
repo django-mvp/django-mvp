@@ -1,10 +1,12 @@
 """Template tags and filters for MVP navbar widgets."""
 
+import copy
 import textwrap
 from html.parser import HTMLParser
 from typing import Any
 
 from crispy_forms.templatetags.crispy_forms_filters import as_crispy_field
+from crispy_forms.utils import render_crispy_form
 from django import template
 from django.core.exceptions import ImproperlyConfigured
 from django.db import models
@@ -739,6 +741,29 @@ def as_crispy_cell(field):
     if isinstance(field.field.widget, CheckboxInput):
         return as_crispy_field(field)
     return as_crispy_field(field, label_class="sm:sr-only")
+
+
+@register.filter
+def as_crispy_layout(form):
+    """Render a row's form through its form helper's layout, or return ``""``.
+
+    A row whose form has a helper with a ``layout`` is drawn through that layout,
+    so a prefixed input or a grouped set of fields looks the same in a row as it
+    does on a form of its own. A form with no helper, or a helper with no layout,
+    returns an empty string and the row draws its fields one by one.
+
+    The helper is copied before it is changed, because it belongs to the form.
+    The copy drops the ``<form>`` tag and the CSRF input, which the page already
+    carries, and the error summary, which the row draws itself.
+    """
+    helper = getattr(form, "helper", None)
+    if helper is None or not getattr(helper, "layout", None):
+        return ""
+    helper = copy.copy(helper)
+    helper.form_tag = False
+    helper.disable_csrf = True
+    helper.form_show_errors = False
+    return render_crispy_form(form, helper)
 
 
 @register.filter
