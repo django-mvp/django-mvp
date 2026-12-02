@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** the django-tables2 table page is removed. It now lives in its own package, [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one. `mvp.integrations` is gone with it, along with `table_view.html`, the `django_tables2/bootstrap5-mvp.html` template, the `table_cell_attrs`, `column_alignment_class` and `row_header_columns` template tags, the `mvp-col-*` column classes and the table region and table print styles. To keep a table page:
   1. `pip install django-mvp-tables`.
   2. Import `MVPTableView` (or `MVPTableViewMixin`) from `mvp_tables.views` instead of `mvp.integrations.django_tables.views`, and write `{% load mvp_tables %}` in any template that uses the table template tags.
-  3. Add `"mvp_tables"` to `INSTALLED_APPS`, above `"mvp"`.
+  3. Add `"mvp_tables"` to `INSTALLED_APPS`, above `"mvp"`, with `"django_tables2"` if it is not there already.
 
   Two components are renamed: `<c-mvp.addons.django-table>` is now `<c-mvp-tables.django-table>`, and `<c-mvp.page.table.toolbar>` is now `<c-mvp-tables.toolbar>`. A project's `MVP_CONFIG["table"]` setting keeps working unchanged, and the `"table"` page type and its `compact` title layout stay in this package. See [django-tables2](docs/integrations.md#django-tables2).
 
