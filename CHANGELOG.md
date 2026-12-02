@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.45.0] - 2026-12-02
+
 ### Added
 
 - A project can let its visitors drag a sidebar wider or narrower. Set `resizable` to `True` in
