@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Switching theme no longer lags. The background used to change at once while link colours, button colours and card borders caught up about 0.2 seconds later, because daisyUI transitions those and not the page text. Transitions are now switched off for the swap itself, whichever control changes the theme, and work as before afterwards.
+
 ## [v0.44.0] - 2026-12-02
 
 ### Added
