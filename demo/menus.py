@@ -227,39 +227,6 @@ AppMenu.extend(
             ],
         ),
         MenuGroup(
-            name="integrations",
-            extra_context={
-                "label": "Integrations",
-            },
-            children=[
-                MenuCollapse(
-                    name="django-tables-2",
-                    extra_context={
-                        "label": "Django Tables 2",
-                        "icon": "table",
-                    },
-                    children=[
-                        MenuItem(
-                            name="django-tables-2-table",
-                            view_name="djangotables2",
-                            extra_context={
-                                "label": "Full-page Table",
-                                "icon": "table",
-                            },
-                        ),
-                        MenuItem(
-                            name="table-column-behaviour",
-                            view_name="table-column-behaviour",
-                            extra_context={
-                                "label": "Column Behaviour",
-                                "icon": "table",
-                            },
-                        ),
-                    ],
-                ),
-            ],
-        ),
-        MenuGroup(
             name="resources",
             extra_context={"label": "Resources"},
             children=[

@@ -1676,37 +1676,6 @@ class TestRemovedSettings:
         assert name in message
         assert replacement in message
 
-    def test_a_table_view_declaring_order_by_is_pointed_at_its_table(self):
-        pytest.importorskip("django_tables2")
-        from django.core.exceptions import ImproperlyConfigured
-
-        from mvp.integrations.django_tables.views import MVPTableView
-
-        with pytest.raises(ImproperlyConfigured) as excinfo:
-            type(
-                "StaleTableView",
-                (MVPTableView,),
-                {"model": Product, "order_by": [("name", "Name", "name")]},
-            )
-
-        message = str(excinfo.value)
-        assert "StaleTableView" in message
-        assert "Meta.order_by" in message
-        assert "SortFilter" not in message
-
-    def test_a_table_view_declaring_search_fields_is_pointed_at_the_filterset(self):
-        pytest.importorskip("django_tables2")
-        from django.core.exceptions import ImproperlyConfigured
-
-        from mvp.integrations.django_tables.views import MVPTableView
-
-        with pytest.raises(ImproperlyConfigured, match="SearchFilter"):
-            type(
-                "StaleTableView",
-                (MVPTableView,),
-                {"model": Product, "search_fields": ["name"]},
-            )
-
     def test_a_list_view_composing_filter_view_is_refused(self):
         from django.core.exceptions import ImproperlyConfigured
         from django_filters.views import FilterView
@@ -1831,6 +1800,20 @@ class TestToolbarPlacement:
         context = self._context(rf, toolbar_filters=["q"])
 
         assert context["toolbar_sort"] is None
+
+    def test_a_name_a_subclass_dropped_from_its_filterset_is_skipped(self, rf, db):
+        def get_filterset(view, filterset_class=None):
+            filterset = MVPListView.get_filterset(view, filterset_class)
+            if filterset is not None and "status" in filterset.filters:
+                del filterset.filters["status"]
+                view.dropped_filters = ["status"]
+            return filterset
+
+        context = self._context(
+            rf, toolbar_filters=["status", "q"], get_filterset=get_filterset
+        )
+
+        assert [field["name"] for field in context["toolbar_fields"]] == ["q"]
 
     @pytest.mark.parametrize(
         ("name", "kind"),

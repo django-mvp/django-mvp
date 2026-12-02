@@ -8,15 +8,12 @@ import re
 import pytest
 
 from tests.conftest import requires_browser
-from tests.factories import ProductFactory
 
 PRINT_PAGE = "/theme/"
 
 PRINT_WIDTHS = {"desktop": 1440, "a4": 794}
 A4_WIDTH = PRINT_WIDTHS["a4"]
 
-TABLE_PAGE = "/django-tables2/"
-BARE_TABLE_PAGE = "/django-tables2/bare/"
 MAP_PAGE = "/layout/full-page/"
 
 at_every_print_width = pytest.mark.parametrize("width", PRINT_WIDTHS.values(), ids=list(PRINT_WIDTHS))
@@ -102,40 +99,6 @@ class TestPrintingAPage:
         assert root["overflow"] == "visible"
         assert root["background"] == "rgb(255, 255, 255)"
         assert root["mainWidth"] == root["pageWidth"] == A4_WIDTH
-
-    @pytest.mark.parametrize(
-        "path", [TABLE_PAGE, BARE_TABLE_PAGE], ids=["toolbar", "bare"]
-    )
-    def test_every_row_of_a_table_page_is_in_the_printed_flow(
-        self, page, live_server, path
-    ):
-        ProductFactory.create_batch(30)
-        page.set_viewport_size({"width": A4_WIDTH, "height": 900})
-        page.goto(f"{live_server.url}{path}")
-        page.emulate_media(media="print")
-
-        printed = page.evaluate("""
-            () => {
-              const region = document.querySelector('.mvp-table-region');
-              const rows = region.querySelectorAll('tbody tr:not(.mvp-table-filler)');
-              const last = rows[rows.length - 1].getBoundingClientRect();
-              return {
-                rows: rows.length,
-                hidden: region.scrollHeight - region.clientHeight,
-                lastRowBottom: last.bottom + window.scrollY,
-                pageBottom: document.documentElement.scrollHeight,
-              };
-            }
-        """)
-
-        assert printed["rows"] >= 25
-        assert printed["hidden"] == 0
-        assert printed["lastRowBottom"] <= printed["pageBottom"]
-
-    def test_a_long_table_runs_on_to_more_sheets(self, page, live_server):
-        ProductFactory.create_batch(60)
-
-        assert _sheets(page, f"{live_server.url}{BARE_TABLE_PAGE}", A4_WIDTH) > 1
 
     def test_a_filled_page_with_nothing_to_flow_prints_at_its_bounded_height(
         self, page, live_server

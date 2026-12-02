@@ -200,10 +200,10 @@ class TestPageTitleLayoutSetting:
 
     @staticmethod
     def _table_view_class():
-        pytest.importorskip("django_tables2")
-        from mvp.integrations.django_tables.views import MVPTableView
+        """A view of the ``"table"`` page type, as a table package declares one."""
+        from mvp.views import MVPListView
 
-        return MVPTableView
+        return type("TablePageView", (MVPListView,), {"page_type": "table"})
 
     @staticmethod
     def _setting(monkeypatch, layout):

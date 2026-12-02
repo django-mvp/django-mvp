@@ -147,15 +147,6 @@ MVP_CONFIG = {
         # in the order they were registered. See docs/developer/search.md.
         "kinds": [],
     },
-    "table": {
-        # Whether a column's text wraps onto more than one line when the
-        # column names neither the "mvp-col-wrap" nor "mvp-col-nowrap" class
-        # of its own. False (the default) keeps every column on one line
-        # project-wide; a column overrides this for itself via its `attrs`
-        # (see docs/styling.md). Resolution order: the column's own class,
-        # then this setting, then the package default (no wrap).
-        "wrap": False,
-    },
     # The stylesheet that draws the icon set. A full URL or a path starting with
     # "/" is linked as written, and anything else is a static file path. None
     # links nothing, for a renderer that needs no stylesheet. The package ships

@@ -1,6 +1,0 @@
-{% extends "table_view.html" %}
-{% comment %}
-  page.content-wrapper gets its own fixture, not the every-block one:
-  overriding it replaces the title/table/pagination blocks nested inside.
-{% endcomment %}
-{% block page.content-wrapper %}<div id="override-content-wrapper">Wrapper override</div>{% endblock page.content-wrapper %}
