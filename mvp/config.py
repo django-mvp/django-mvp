@@ -47,7 +47,9 @@ MVP_CONFIG = {
         # replaces one usually replaces both. Only consulted while "choices"
         # is empty; with choices set, the switcher is a menu instead.
         "dark": "dark",
-        # Themes the packaged switcher offers, in order. Empty keeps the
+        # Themes the packaged switcher offers, in order. Each is a theme name
+        # or a (name, label) pair, the way Django's own choices are written:
+        # the menu shows the label and sets the name. Empty keeps the
         # two-theme toggle over "default" and "dark".
         "choices": [],
     },

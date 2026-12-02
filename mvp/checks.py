@@ -166,6 +166,45 @@ def check_layout(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     return layout_messages(MVP_CONFIG["layout"])  # type: ignore[arg-type]
 
 
+def theme_choices_messages(choices: Sequence[Any]) -> list[CheckMessage]:
+    """Judge each entry of ``MVP_CONFIG["theme"]["choices"]``.
+
+    An entry is a theme name, or a ``(name, label)`` pair as Django's own
+    ``choices`` take. Theme names are not validated, so nothing else is read.
+
+    Args:
+        choices: The value of ``MVP_CONFIG["theme"]["choices"]``.
+
+    Returns:
+        An ``mvp.E012`` error for each entry that is neither a string nor a
+        sequence of two items. Nothing when every entry is one or the other.
+    """
+    return [
+        checks.Error(
+            f'MVP_CONFIG["theme"]["choices"] has {entry!r}, which is neither a '
+            "theme name nor a (name, label) pair.",
+            hint='Write each entry as "name" or ("name", "Label").',
+            id="mvp.E012",
+        )
+        for entry in choices
+        if not isinstance(entry, str)
+        and not (isinstance(entry, Sequence) and len(entry) == 2)
+    ]
+
+
+def check_theme_choices(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
+    """Tell the project when a theme choice is not a name or a (name, label) pair.
+
+    Args:
+        app_configs: The app configs Django asks the check about. Unused.
+        **kwargs: Anything else Django passes a check. Unused.
+
+    Returns:
+        The messages from :func:`theme_choices_messages` for the merged setting.
+    """
+    return theme_choices_messages(MVP_CONFIG["theme"]["choices"])  # type: ignore[index]
+
+
 def check_email_brand(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     """Tell the project which theme colours and logos its email cannot use.
 

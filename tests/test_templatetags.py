@@ -17,6 +17,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.template import Context, Template
 from django.urls import path
 from django.utils.safestring import SafeData, mark_safe
+from django.utils.translation import gettext_lazy
 from django.views.generic import TemplateView
 
 from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px
@@ -262,3 +263,44 @@ class TestSingleMainAction:
 
         with pytest.raises(ImproperlyConfigured, match="id"):
             _render("{{ html|single_main_action:'' }}", {"html": html})
+
+
+class TestThemeChoicesFilter:
+    @staticmethod
+    def render(choices):
+        return Template("{% load mvp %}{{ choices|theme_choices }}").render(
+            Context({"choices": choices})
+        )
+
+    def test_a_plain_name_is_its_own_label(self):
+        assert self.render(["forest"]) == "[(&#x27;forest&#x27;, &#x27;forest&#x27;)]"
+
+    def test_a_pair_keeps_its_name_and_label(self):
+        from mvp.templatetags.mvp import theme_choices
+
+        assert theme_choices([("dracula", "Night")]) == [("dracula", "Night")]
+
+    def test_a_list_pair_reads_like_a_tuple_pair(self):
+        from mvp.templatetags.mvp import theme_choices
+
+        assert theme_choices([["dracula", "Night"]]) == [("dracula", "Night")]
+
+    def test_a_mixed_list_keeps_its_order(self):
+        from mvp.templatetags.mvp import theme_choices
+
+        assert theme_choices(["forest", ("dracula", "Night")]) == [
+            ("forest", "forest"),
+            ("dracula", "Night"),
+        ]
+
+    def test_a_lazy_label_is_kept_lazy(self):
+        from mvp.templatetags.mvp import theme_choices
+
+        label = gettext_lazy("Night")
+
+        assert theme_choices([("dracula", label)])[0][1] is label
+
+    def test_no_choices_is_an_empty_list(self):
+        from mvp.templatetags.mvp import theme_choices
+
+        assert theme_choices([]) == []
