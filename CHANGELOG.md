@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.43.0] - 2026-12-02
+
 ### Removed
 
 - **Breaking:** the django-tables2 table page is removed. It now lives in its own package, [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one. `mvp.integrations` is gone with it, along with `table_view.html`, the `django_tables2/bootstrap5-mvp.html` template, the `table_cell_attrs`, `column_alignment_class` and `row_header_columns` template tags, the `mvp-col-*` column classes and the table region and table print styles. To keep a table page:
