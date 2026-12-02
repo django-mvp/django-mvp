@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2. Import `MVPTableView` (or `MVPTableViewMixin`) from `mvp_tables.views` instead of `mvp.integrations.django_tables.views`, and write `{% load mvp_tables %}` in any template that uses the table template tags.
   3. Add `"mvp_tables"` to `INSTALLED_APPS`, above `"mvp"`, with `"django_tables2"` if it is not there already.
 
-  Two components are renamed: `<c-mvp.addons.django-table>` is now `<c-mvp-tables.django-table>`, and `<c-mvp.page.table.toolbar>` is now `<c-mvp-tables.toolbar>`. A project's `MVP_CONFIG["table"]` setting keeps working unchanged, and the `"table"` page type and its `compact` title layout stay in this package. See [django-tables2](docs/integrations.md#django-tables2).
+  Two components are renamed: `<c-mvp.addons.django-table>` is now `<c-mvp-tables.django-table>`, and `<c-mvp.page.table.toolbar>` is now `<c-mvp-tables.toolbar>`. A project's `MVP_CONFIG["table"]` setting keeps working unchanged, and the `"table"` page type and its `compact` title layout stay in this package. See [Migrating a table page from django-mvp](docs/integrations.md#migrating-a-table-page-from-django-mvp).
 
 ## [v0.42.1] - 2026-12-02
 

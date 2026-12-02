@@ -16,7 +16,7 @@ django-mvp keeps the `"table"` page type those pages declare, so
 ([configuration](configuration.md)). A project's `MVP_CONFIG["table"]` setting reaches
 django-mvp-tables unchanged.
 
-### Moving a table page from django-mvp
+### Migrating a table page from django-mvp
 
 Earlier releases of django-mvp shipped the table page themselves. To keep one working:
 

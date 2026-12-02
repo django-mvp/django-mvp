@@ -168,7 +168,7 @@ one of the removed search or sort settings (`search_fields`, `max_search_words`,
 **`No module named 'mvp.integrations'`, or `TemplateDoesNotExist: table_view.html`.** The
 django-tables2 table page moved to its own package,
 [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). See
-[Moving a table page from django-mvp](integrations.md#moving-a-table-page-from-django-mvp).
+[Migrating a table page from django-mvp](integrations.md#migrating-a-table-page-from-django-mvp).
 
 **`TemplateDoesNotExist: django_filters/widgets/multiwidget.html` on a list page.** The
 filterset has a range filter, whose widget renders from django-filter's own templates.
