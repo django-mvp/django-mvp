@@ -59,7 +59,7 @@
     {# The header's actions give way to the sidebar's own copy while the #}
     {# sidebar is a drawer (base.css). #}
     {% if mvp_config.layout.navbar.actions %}
-      <div class="mvp-actions mvp-header-actions flex items-center gap-0">
+      <div class="mvp-actions mvp-header-actions flex items-center gap-1">
         {% for widget in mvp_config.layout.navbar.actions %}
           <c-component :is="widget" />
         {% endfor %}

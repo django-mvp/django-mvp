@@ -630,9 +630,12 @@
    header, and in a row under the sidebar's brand. Only one shows. While the
    left sidebar is a drawer, which django-mvp-layout marks with
    data-mvpl-mode="overlay" before first paint, a phone has no room in the
-   header, so they sit in the sidebar. Every action is the same small square
-   with no gap between them, so a theme menu and a language menu never differ
-   in size and five actions still fit beside the search. */
+   header, so they sit in the sidebar. Every action is the same small square,
+   its icon drawn at 0.94rem, with 0.25rem between them, so a theme menu and
+   a language menu never differ in size and five actions still fit beside the
+   search. A square button in the header's end region, such as a project's
+   notifications bell or the search button on a phone, draws its icon the
+   same size. */
 .mvp-app:has(.mvp-sidebar[data-mvpl-mode="overlay"]) .mvp-header-actions,
 .mvp-sidebar:not([data-mvpl-mode="overlay"]) .mvp-sidebar-actions {
   display: none;
@@ -640,6 +643,15 @@
 
 .mvp-actions .btn {
   --size: calc(var(--size-field, 0.25rem) * 8);
+}
+
+.mvp-actions .btn,
+.mvp-header .navbar-end .btn-square {
+  --fontsize: 0.94rem;
+}
+
+.mvp-actions {
+  gap: 0.25rem;
 }
 
 .mvp-actions .btn-square,

@@ -458,8 +458,9 @@ The header draws two lists of **Cotton component names** at its right end, both 
 both through `<c-component :is="...">`:
 
 - `layout.navbar.end` — the widgets that need room, such as a search field. Empty by default.
-- `layout.navbar.actions` — a row of small square buttons after them. The default is the
-  theme control and the language switcher.
+- `layout.navbar.actions` — a row of small square buttons after them, each with its icon at
+  0.94rem and 0.25rem between them. The default is the theme control and the language switcher.
+  A square button listed in `end`, such as a notifications bell, draws its icon at the same size.
 
 ```python
 MVP_CONFIG = {
