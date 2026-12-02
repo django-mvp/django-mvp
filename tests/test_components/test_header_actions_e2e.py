@@ -26,7 +26,8 @@ ADD_A_SQUARE_BUTTON = """
 
 def _computed(page, selector, prop):
     return page.evaluate(
-        "([selector, prop]) => getComputedStyle(document.querySelector(selector))[prop]",
+        """([selector, prop]) =>
+          getComputedStyle(document.querySelector(selector))[prop]""",
         [selector, prop],
     )
 
