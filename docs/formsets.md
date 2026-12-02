@@ -407,6 +407,26 @@ so a row gets the same control, label, help text and error placement a parent fi
 One exception: in the tabular layout a checkbox keeps its label drawn at every width, because
 the checkbox sits inside that label.
 
+A row whose form has a [crispy form helper](https://django-crispy-forms.readthedocs.io/en/latest/crispy_tag_forms.html#crispy-tag-forms)
+with a `layout` is drawn through that layout instead, so a prefixed input or a group of fields
+looks the same in a row as it does on a form of its own:
+
+```python
+class LinkForm(forms.Form):
+    url = forms.CharField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(Join(HTML("https://"), "url"))
+```
+
+The row keeps its own controls around the layout: the remove control, the reorder controls and
+the row's errors. The helper's `form_tag` and CSRF input are left out, because the page already
+has them. The layout takes the place of the columns in the tabular layout too, so a row with a
+layout is stacked. A form with no helper, or a helper with no `layout`, is drawn field by field
+as before.
+
 A row's own errors render inside that row. An error belonging to a set as a whole, such as too
 few rows or a cross-row constraint, renders once above every row in that set rather than
 collapsed into the row-level messages.
