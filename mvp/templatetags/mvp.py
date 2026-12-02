@@ -257,7 +257,7 @@ def theme_choices(choices: Any) -> list[tuple[str, Any]]:
     Returns:
         One ``(name, label)`` pair per entry, in order.
     """
-    return [(c, c) if isinstance(c, str) else tuple(c) for c in choices]
+    return [(c, c) if isinstance(c, str) else tuple(c) for c in choices or []]
 
 
 @register.filter
