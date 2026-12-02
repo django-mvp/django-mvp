@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.42.1] - 2026-12-02
+
 ### Fixed
 
 - A formset row whose form has a form helper with a `layout` is now drawn through that layout, so a prefixed input in a row looks the same as on a form of its own. A form with no layout is drawn as before. See [What you get either way](docs/formsets.md#what-you-get-either-way).
