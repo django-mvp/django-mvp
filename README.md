@@ -30,7 +30,7 @@ the box. **Things should just work.**
 - [Configure the layout from settings](#configure-the-layout-from-settings)
 - [Views in one line each](#views-in-one-line-each)
 - [Menus in Python](#menus-in-python)
-- [Optional integrations](#optional-integrations)
+- [Table pages](#table-pages)
 - [Styling & Theming](#styling--theming)
 - [Documentation](#documentation)
 - [Requirements](#requirements)
@@ -303,13 +303,13 @@ AppMenu.extend([
 
 Details: [Navigation](https://github.com/django-mvp/django-mvp/blob/main/docs/navigation.md).
 
-## Optional integrations
+## Table pages
 
-Views that build on third-party packages live in guarded modules — no extras, and the
-dependency is only required when you import the integration:
+Table pages built on django-tables2 come from a separate package,
+[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one:
 
 ```python
-from mvp.integrations.django_tables.views import MVPTableView  # django-tables2
+from mvp_tables.views import MVPTableView
 ```
 
 Details: [Integrations](https://github.com/django-mvp/django-mvp/blob/main/docs/integrations.md).

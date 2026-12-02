@@ -112,7 +112,7 @@ This package's own templates pass `only` on every call to a daisy-cotton compone
 every call to one of its own components that reads nothing beyond its attributes and slots:
 `c-mvp.text`, `c-mvp.rule`, `c-mvp.group`, `c-mvp.grid`, `c-mvp.toolbar`,
 `c-mvp.container`, `c-mvp.dropdown`, `c-mvp.page`,
-`c-mvp.page.content`, `c-mvp.page.title`, `c-mvp.page.info`, `c-mvp.page.table.toolbar`,
+`c-mvp.page.content`, `c-mvp.page.title`, `c-mvp.page.info`,
 `c-mvp.pagination.wrapper`, `c-mvp.entrance` and the list page's search box, summary,
 refinements and empty state. A project override of one of those templates therefore sees
 only what the call passes it. The pages and examples in this documentation do not, because a page rarely holds a variable
@@ -259,7 +259,6 @@ the whole screen. `fill` takes the full width and height and ignores `width`.
 | `c-mvp.page.list.summary` | `class` — the count of what the list holds |
 | `c-mvp.page.list.refinements` | `class` — the applied search and filters, each as a control that removes it |
 | `c-mvp.page.list.footer` | `page_obj`, `param`, `size`, `class` — the foot of a list page: the range shown and the pager. Its spacing comes from `class`, `size` sets the pager's button size and `param` the query parameter its links set |
-| `c-mvp.page.table.toolbar` | slots `heading`, `title`, `actions`, `controls`, `note` and the default slot; `heading_above`, `storage_key`, `class` — the band above a full-page table: a bar that always shows and a panel under it that a button opens and closes; the `controls` sit at the end of the panel's row, and in the bar while it is closed. The `heading` slot holds the page title, drawn at the start of the bar, or above it with `heading_above`, for a title layout too tall for one row; the `title` slot holds what sits beside it, such as the result count |
 | `c-mvp.page.list.actions` | `actions` — renders the action components below, default `['create']` |
 | `c-mvp.page.list.actions.{create,share}` | individual list actions — see [below](#list-components-driven-by-view-context) for the context each one needs |
 | `c-mvp.section` | `title`, `icon`, `level` (heading level 1–4); slot `actions` |
@@ -627,22 +626,17 @@ The demo site's Reorder page (`components/reorder/`) shows four lists at work.
 
 ## Add-ons
 
-Components that sit alongside the core set rather than inside it. One of them needs a
-third-party package installed and its integration wired up before you use it.
+Components that sit alongside the core set rather than inside it.
 
 | Component | Attributes | Needs |
 | --- | --- | --- |
 | `c-mvp.addons.share-dropdown` | `url` (default: current page URL), `title` (default: `page.title`), `size`, `class` — social share menu (social networks, email, copy link) | nothing |
-| `c-mvp.addons.django-table` | `table`, `class`, `label`, `role` (default `region`) — scrollable region around a django-tables2 table, with its heading and footer rows pinned. A table with no rows draws `c-mvp.page.list.empty` in its body, from `empty_state`, `refinements`, `clear_refinements_url`, `directory`, `create_form` and `model_info`, read from the page when not passed | django-tables2 |
 
 `c-mvp.addons.share-dropdown` shares `url` from every choice, Copy link included. Pass it
 when the page should be shared under another address, such as its canonical one.
 
 `c-mvp.addons.share-dropdown` is plain markup over hard-coded social URLs, so it renders
 anywhere — `c-mvp.page.list.actions.share` puts it on a list page unconditionally.
-
-Give `c-mvp.addons.django-table` a distinct `label` on any page with more than one table.
-The default accessible name is shared.
 
 ## Email
 
@@ -673,7 +667,7 @@ Each key is also an attribute of the component. A call that leaves it out reads 
 the page, which is why the bare tags in the example below work. With
 [Cotton's context isolation](#switching-on-cottons-context-isolation) switched on, a
 component no longer sees the page, so pass the keys on the tag, the way `list_view.html`
-and `table_view.html` do: `<c-mvp.page.list.summary :result_count="result_count"
+does: `<c-mvp.page.list.summary :result_count="result_count"
 :refinements="refinements" :model_info="model_info" />`.
 
 | Component | Context key it reads | Attributes |

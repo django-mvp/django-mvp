@@ -838,25 +838,10 @@ Print uses a white page and black text in every theme, including a dark one. Bra
 as `primary` keep their theme values. To print a page differently, add your own `@media print`
 rules marked `!important`, as the package's are.
 
-A [full-page](#full-page-content) view with a table prints every row of the page being viewed,
-running across as many sheets as it needs, with the heading and footer rows repeated on each. Any
-other full-page view, such as a map, keeps its bounded height and prints as one sheet.
+A [full-page](#full-page-content) view, such as a map, keeps its bounded height and prints as one
+sheet.
 
-A table fits the width of the paper with all of its columns. Its text and padding get smaller, and
-every cell wraps, inside a word if it has to, including a column that names `mvp-col-nowrap`. A
-table with many columns reads better printed in landscape. To leave a column off the printout, name
-`print:hidden` on each of its cells:
-
-```python
-class ProductTable(tables.Table):
-    barcode = tables.Column(
-        attrs={
-            "th": {"class": "print:hidden"},
-            "td": {"class": "print:hidden"},
-            "tf": {"class": "print:hidden"},
-        }
-    )
-```
+To leave a table column off the printout, name `print:hidden` on each of its cells.
 
 ## Responsive visibility
 
@@ -892,7 +877,6 @@ or by way of `page_view.html`:
 | `base.html` (packaged) | `mvp/base.html` | A forwarder that defines nothing. Because view templates extend the unqualified name `base.html`, a `templates/base.html` of your own is picked up automatically and replaces this one everywhere — the file to put project-wide `app.*` overrides in. |
 | `page_view.html` | `base.html` | Standard page chrome. Owns every `page.*` block. |
 | `list_view.html`, `detail_view.html`, `form_view.html`, `mvp/dashboard.html`, `mvp/landing.html`, `mvp/placeholder_view.html` | `page_view.html` | Fill some of those blocks |
-| `table_view.html` | `list_view.html` | Re-declares the `page.*` blocks in its own markup — see [Table pages are laid out differently](#table-pages-are-laid-out-differently) |
 | `delete_view.html` | `form_view.html` | Fills the form blocks |
 | `mvp/entrance.html`, `mvp/error_base.html` | `mvp/base.html` | Replace the shell with a centred card |
 
@@ -980,7 +964,7 @@ a bare region inside the shell. Override a `page.*` block instead.
 | `page.side` | `page_view.html` | A [side panel](#side-panel) beside the title and content. Empty by default; left empty, the page is drawn as it always was |
 | `page.title` | `page_view.html` | The title area: eyebrow, heading, lead, info trigger and actions, drawn in the page's [title layout](#page-title) |
 | `page.eyebrow`, `page.heading`, `page.lead`, `page.info` | `page_view.html` | One argument of the title each, inside `page.title`. See [Replacing one part of a page's title](#replacing-one-part-of-a-pages-title) |
-| `page.actions` | `page_view.html` | The view's action buttons, in the title area. On list and table pages they are in the toolbar |
+| `page.actions` | `page_view.html` | The view's action buttons, in the title area. On list pages they are in the toolbar |
 | `page.content` | `page_view.html` | **The page body. This is the usual override.** |
 | `page.footer` | `page_view.html` | The toolbar below the content |
 | `page.hero` | `mvp/landing.html` | A full-width band above the content region |
@@ -1028,14 +1012,13 @@ title draws no `<h1>` and still draws the info trigger when there is info text.
 
 A page draws the layout [`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
 gives its page type: `default` on page, form, detail and delete pages, `inline` on list pages
-and `compact` on table pages. One setting changes the title of every page in a project, and a
+and `compact` on the table pages of
+[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). One setting changes the title of every
+page in a project, and a
 view chooses its own with [`page_title_layout`](views.md#page-basics), which wins over the
 setting. A name that is not a shipped layout or [a Cotton component of your own](#a-layout-of-your-own) raises
 `ImproperlyConfigured`: when the page renders, for a view's name, and at startup, for the
 setting.
-
-A table page draws the compact layout inside its toolbar's bar. In any other layout the
-title is drawn above the bar, and the bar keeps its controls and its result count.
 
 A template that picks a layout by name resolves it with `title_layout_component`, which is
 a function in `mvp.utils` and a filter in the `mvp` template library. A shipped name returns
@@ -1061,7 +1044,7 @@ extends one can replace that argument alone and leave the rest to the view:
 | `page.heading` | The heading's text | The view's `page_title` |
 | `page.lead` | The lead | The view's `page_lead` |
 | `page.info` | The whole info trigger | The trigger drawn from `page_info` and `page_info_actions` |
-| `page.actions` | The page's actions | The view's `page_actions`, drawn as buttons. A detail page adds Edit and Delete after them. On list and table pages they are in the toolbar, before the add button |
+| `page.actions` | The page's actions | The view's `page_actions`, drawn as buttons. A detail page adds Edit and Delete after them. On list pages they are in the toolbar, before the add button |
 | `page.title` | The whole title area | All of the above, in the page's layout |
 
 ```django
@@ -1080,7 +1063,7 @@ A block holds markup, so a lead can carry a link. Every layout draws what a bloc
 - A block you fill leaves the others alone: the lead you write sits under the heading the
   view set.
 - A template that fills `page.actions` replaces everything the block held, Edit and Delete on a
-  detail page and the add button on a list or table page included. Write `{{ block.super }}`
+  detail page and the add button on a list page included. Write `{{ block.super }}`
   in it to keep them.
 - `page.title` replaces the whole area, and its own blocks go with it, so a template that fills
   it draws the title itself, with `<c-mvp.page.title>` or plain markup.
@@ -1106,7 +1089,7 @@ every page type and every block works with it unchanged.
    | `heading` | The heading's text. The layout draws the `<h1>` |
    | `lead` | The lead's text |
    | `info` | The info trigger and its dialog, ready to draw |
-   | `actions` | The page's buttons. Empty on list and table pages, which draw theirs in the toolbar |
+   | `actions` | The page's buttons. Empty on list pages, which draw theirs in the toolbar |
 
    ```django
    {# templates/cotton/myapp/banner_title.html #}
@@ -1143,10 +1126,6 @@ place of the view's value, and a block filled with nothing arrives as an empty s
 Keep the info trigger beside the `<h1>` and not inside it, as the shipped layouts do: a control
 inside a heading becomes part of the heading's announced text.
 
-A table page draws a layout of your own above its toolbar's bar, as it does any layout but
-`compact`. A name that is not a component raises `ImproperlyConfigured` when the page renders,
-or at startup when it is in the setting.
-
 ### Form pages sit in a narrower column
 
 A form stretched across the full container is hard to scan, so the form views set
@@ -1171,30 +1150,6 @@ every page built on it follows `page_width`, not only form pages.
 
 The space above the title is the same on every page built on `page_view.html`: `1rem`
 on a small screen and `2rem` from `md` up.
-
-### Table pages are laid out differently
-
-`table_view.html` also overrides `content` wholesale rather than reusing
-`page_view.html`'s markup, because the intermediate container breaks the chain
-the full-height layout depends on. All six `page.*` names are re-declared, so
-an override you wrote still applies. It lands in a different position, though,
-and the defaults around it are different:
-
-- `page.header` is empty, as it is on every other page. Anything you put in it is
-  drawn above the toolbar. The breadcrumb trail is drawn by the app header.
-- `page.title` is the title area. In the compact layout, the default for a table page,
-  it is the start of the toolbar's bar: a plain `<h1>` and the info icon in one row,
-  with the count beside it in its own `page.summary` block. In any other layout it is
-  drawn above the bar, and the bar keeps the count, the controls and the toggle.
-- `page.actions` holds the view's actions, then the add button. It sits at the end of the
-  toolbar row, as on a list page, and stays when the toolbar's panel is closed. Write
-  `{{ block.super }}` in an override to keep both.
-- `page.footer` holds the pager, in a bar pinned below the rows. It is not drawn for
-  a single page.
-- The toolbar adds blocks of its own. See
-  [Putting your own controls in the toolbar](integrations.md#putting-your-own-controls-in-the-toolbar).
-- `app.footer` is blanked to an empty block. The shell footer does not render
-  on a table page. Restore it in your own template if you want it back.
 
 ### Header slots versus header blocks
 

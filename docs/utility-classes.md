@@ -13,8 +13,8 @@ whatever you actually use, physical forms included.
 
 Because these classes are built in rather than scanned, only a whole class name written
 literally in a template matches one. A class assembled at render time —
-`class="text-{{ level }}"`, a class name built in a view, a utility named in a
-django-tables2 column's `attrs` through string formatting — is invisible to what shipped,
+`class="text-{{ level }}"`, a class name built in a view, a utility named in
+Python through string formatting — is invisible to what shipped,
 even if the finished string happens to name a class from this page. Write the whole class
 name in the template.
 
