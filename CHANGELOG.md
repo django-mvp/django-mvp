@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The header's action buttons draw their icons larger, at 0.94rem instead of 0.75rem, and have 0.25rem between them instead of none. A square button listed in `layout.navbar.end`, such as a notifications bell, or the search button on a phone, draws its icon at the same size so the row stays even.
+
 ## [v0.45.0] - 2026-12-02
 
 ### Added
