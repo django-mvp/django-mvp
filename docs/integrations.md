@@ -11,23 +11,46 @@ django-mvp and gives a table the same page as a list: the toolbar, the filters, 
 pagination and the empty state. Its README covers installing it and everything a table
 page can do.
 
-```bash
-pip install django-mvp-tables
-```
-
-```python
-from mvp_tables.views import MVPTableView
-
-
-class ProductTableView(MVPTableView):
-    model = Product
-    table_class = ProductTable
-    filterset_class = ProductFilter
-```
-
 django-mvp keeps the `"table"` page type those pages declare, so
 `MVP_CONFIG["page_title"]["layout"]["table"]` still picks their title layout
-([configuration](configuration.md)).
+([configuration](configuration.md)). A project's `MVP_CONFIG["table"]` setting reaches
+django-mvp-tables unchanged.
+
+### Moving a table page from django-mvp
+
+Earlier releases of django-mvp shipped the table page themselves. To keep one working:
+
+1. Install the package:
+
+   ```bash
+   pip install django-mvp-tables
+   ```
+
+2. Import the view from its new home, and load the template tags from it:
+
+   ```python
+   # Before: from mvp.integrations.django_tables.views import MVPTableView
+   from mvp_tables.views import MVPTableView
+   ```
+
+   ```django
+   {% load mvp_tables %}
+   ```
+
+3. Add the apps, with `mvp_tables` above `mvp`:
+
+   ```python
+   INSTALLED_APPS = [
+       # ...
+       "django_tables2",
+       "mvp_tables",
+       "mvp",
+   ]
+   ```
+
+4. Rename the two components if a template of yours writes them:
+   `<c-mvp.addons.django-table>` is now `<c-mvp-tables.django-table>`, and
+   `<c-mvp.page.table.toolbar>` is now `<c-mvp-tables.toolbar>`.
 
 ## django-filter
 

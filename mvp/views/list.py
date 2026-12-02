@@ -571,9 +571,9 @@ class MVPListViewMixin(
                 found = bool(getattr(cls, name, None))
             if found:
                 raise ImproperlyConfigured(
-                    f"{cls.__name__} declares {name!r}, which list views no longer read. "
-                    f"Declare a {replacement} from mvp.filters on the view's filterset and "
-                    "set filterset_class."
+                    f"{cls.__name__} declares {name!r}, which list views no "
+                    f"longer read. Declare a {replacement} from mvp.filters on "
+                    "the view's filterset and set filterset_class."
                 )
         if issubclass(cls, FilterMixin):
             raise ImproperlyConfigured(
