@@ -80,7 +80,6 @@ class TestDefaultBaseTemplate:
             "detail_view.html",
             "form_view.html",
             "delete_view.html",
-            "table_view.html",
         ):
             template = package_only_engine.get_template(name)
             extends = next(n for n in template.nodelist if isinstance(n, ExtendsNode))
@@ -675,7 +674,6 @@ def seeded_pages(db):
     ProductFactory.create_batch(6, category=category)
     return {
         "list": "/products/many/?page=2&o=name_desc",
-        "table": "/django-tables2/?page=1",
         "detail": f"/products/{product.pk}/",
         "form": f"/products/{product.pk}/edit/",
         "dashboard": "/",
@@ -693,9 +691,7 @@ class TestPackagedPagesUnderCottonIsolation:
     draw the same controls with isolation on as with it off.
     """
 
-    @pytest.mark.parametrize(
-        "page", ["list", "table", "detail", "form", "dashboard", "error"]
-    )
+    @pytest.mark.parametrize("page", ["list", "detail", "form", "dashboard", "error"])
     def test_the_page_draws_the_same_controls(self, client, user, seeded_pages, page):
         client.force_login(user)
         url = seeded_pages[page]
@@ -786,8 +782,8 @@ UNIQUE_TITLE_ARGUMENTS = {
 
 # ``form`` draws the title from its own copy of the title blocks, and ``delete``
 # extends ``form_view.html``, so ``form`` stands for both. ``detail`` adds its own
-# actions, and ``list`` and ``table`` draw the title through their own block.
-TITLE_PAGE_KINDS = ["page", "form", "detail", "list", "table"]
+# actions, and ``list`` draws the title through its own block.
+TITLE_PAGE_KINDS = ["page", "form", "detail", "list"]
 
 
 @pytest.fixture
@@ -823,25 +819,12 @@ def render_title_page(rf, superuser, product):
         elif kind == "delete":
             base, setup = MVPDeleteView, {"model": Product}
             url_kwargs = {"pk": product.pk}
-        elif kind == "list":
+        else:
             base, setup = (
                 MVPListView,
                 {
                     "model": Product,
                     "list_item_template": "cards/product_card.html",
-                    "show_create_action": True,
-                },
-            )
-        else:
-            pytest.importorskip("django_tables2")
-            from demo.tables import ProductTable
-            from mvp.integrations.django_tables.views import MVPTableView
-
-            base, setup = (
-                MVPTableView,
-                {
-                    "model": Product,
-                    "table_class": ProductTable,
                     "show_create_action": True,
                 },
             )
@@ -892,13 +875,13 @@ class TestPageTitleArgumentsOnEveryPage:
         assert len(actions) == 1
         assert actions[0].find_parent(class_="page-title") is not None
 
-    @pytest.mark.parametrize("kind", ["list", "table"])
+    @pytest.mark.parametrize("kind", ["list"])
     def test_the_actions_are_in_the_toolbar_before_add_and_not_in_the_title(
         self, render_title_page, kind
     ):
         soup = render_title_page(kind, **UNIQUE_TITLE_ARGUMENTS)
 
-        toolbar = soup.select_one(".mvp-list-toolbar, .mvp-table-toolbar")
+        toolbar = soup.select_one(".mvp-list-toolbar")
         links = [a["href"] for a in toolbar.find_all("a", href=True)]
         assert links.count("/unique-action/") == 1
         assert links.index("/unique-action/") < links.index("/products/create/")
@@ -975,11 +958,9 @@ TITLE_BASES = {
     "detail": "detail_view.html",
     "delete": "delete_view.html",
     "list": "list_view.html",
-    "table": "table_view.html",
 }
 TITLE_LAYOUT_NAMES = ["default", "inline", "centred", "compact"]
-# A table page's toolbar bar carries the class too, and is not the title.
-TITLE_WRAPPER = "main .page-title:not(.mvp-table-toolbar-bar)"
+TITLE_WRAPPER = "main .page-title"
 OWN_TRIGGER = '<button id="own-trigger" type="button"></button>'
 OWN_ACTION = '<a id="own-action" href="/own-action/">Own action</a>'
 # What a template puts in a block, and where the element it draws is found.
@@ -1033,7 +1014,7 @@ def title_area(soup):
 
 def toolbar_actions(kind):
     """Whether a page of this kind draws its actions in a toolbar, not in the title."""
-    return kind in ("list", "table")
+    return kind == "list"
 
 
 @pytest.mark.django_db
@@ -1046,7 +1027,7 @@ class TestPageTitleBlocks:
     def assert_block_replaces_its_argument(soup, kind, block, replacement, selector):
         page = soup.select_one("main")
         title = title_area(soup)
-        # The actions of a list or table page are in its toolbar, not the title.
+        # The actions of a list page are in its toolbar, not the title.
         drawn_in = page if block == "actions" and toolbar_actions(kind) else title
         drawn = drawn_in.select(selector)
         assert len(drawn) == 1, block
@@ -1089,20 +1070,6 @@ class TestPageTitleBlocks:
         if block != "actions":
             assert len(soup.select_one("main").select('a[href="/unique-action/"]')) == 1
 
-    @pytest.mark.parametrize("layout", TITLE_LAYOUT_NAMES)
-    def test_a_table_page_draws_a_filled_heading_in_every_layout(
-        self, render_filled_page, layout
-    ):
-        replacement, selector = BLOCK_FILLS["heading"]
-
-        soup = render_filled_page(
-            "table", {"heading": replacement}, **self.attrs(layout)
-        )
-
-        self.assert_block_replaces_its_argument(
-            soup, "table", "heading", replacement, selector
-        )
-
     @pytest.mark.parametrize("kind", ["page", "form", "list"])
     @pytest.mark.parametrize("block", ["eyebrow", "heading", "lead", "info"])
     def test_a_block_filled_with_nothing_removes_its_argument(
@@ -1131,7 +1098,7 @@ class TestPageTitleBlocks:
         assert title.find("a") is None
         assert title.select_one("h1") is not None
 
-    @pytest.mark.parametrize("kind", ["list", "table"])
+    @pytest.mark.parametrize("kind", ["list"])
     def test_the_actions_block_filled_with_nothing_empties_the_toolbars_actions(
         self, render_filled_page, kind
     ):

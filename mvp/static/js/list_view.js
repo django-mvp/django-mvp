@@ -1,5 +1,5 @@
 /**
- * The list page's filter form (list_view.html, table_view.html).
+ * The list page's filter form (list_view.html).
  *
  * The listeners sit on the document, and `formdata` in the capture phase: it
  * does not bubble, and capturing it there needs no element to exist when this

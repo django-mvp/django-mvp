@@ -101,7 +101,9 @@ class OrderDetailView(MVPDetailView):
 
 Each view type has a `page_type`: `page` on `MVPTemplateView` and any view that is none of
 the others, `form` on the create, update and form views, `detail`, `delete`, `list` and
-`table`. It is how [`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
+`table`, the last for the table pages of
+[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). It is how
+[`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
 picks the layout a view's title is drawn in, so a project can give list pages one layout and
 every other page another. A view of your own that matches none of them sets `page_type` to
 the one it is closest to, or to a name it adds to that setting. A page type the setting does
@@ -127,7 +129,7 @@ its method. The old name is gone, not deprecated, so a view that still sets it d
 
 Where the actions are drawn depends on the page. A page, form or delete page draws them in
 the title area. A detail page draws them there too, in front of its Edit and Delete buttons.
-A list or table page draws them in the toolbar, before the Add button, whatever the title
+A list page draws them in the toolbar, before the Add button, whatever the title
 layout, and leaves the title area without actions.
 
 `page_class` works the same way: `get_page_class()` always prefixes it with `mvp-page`, so
@@ -162,8 +164,7 @@ it contains, so a form with fields side by side or a row of related records stay
 narrow column until its view asks for more room. Override `get_page_width()` when the width
 depends on the request or the object. A value outside the four raises `ValueError`.
 
-`MVPTableView` fills the screen in both directions and ignores `page_width`. A page written
-by hand asks for the same widths with
+A page written by hand asks for the same widths with
 [`<c-mvp.container width="...">`](components.md#layout-primitives).
 
 `MVPHomeView` renders a dashboard template for authenticated users and a landing
@@ -539,9 +540,7 @@ class ProductListView(MVPListView):
 
 Keep the option keys and the addresses people have bookmarked keep working. A view that
 had a filterset already adds the two filters to it, and one that composed
-`MVPListViewMixin` with `FilterView` drops `FilterView`. A table view's ordering belongs on
-its table class, through the table's own `order_by` or `Meta.order_by`; a table view
-ignores a `SortFilter`.
+`MVPListViewMixin` with `FilterView` drops `FilterView`.
 
 ### How a list page is laid out
 
@@ -577,9 +576,6 @@ update the list without reloading the page. Each fetches the list with htmx and 
 region, `#mvp-list`, which holds the toolbar, the count row, the results and the pager. The
 address bar follows each change, so the back button and a copied link work as they did. A
 browser without JavaScript submits the form as an ordinary GET.
-
-On a table page the column headings sort the same way. A table drawn anywhere else sorts
-with a page load.
 
 The view answers a request whose `HX-Target` header is the region with the page's content
 alone, without the app shell around it. It renders the same template, so a block you
@@ -689,8 +685,7 @@ Every part of the list template is a block, so a project template that extends
 ```
 
 `{{ block.super }}` is the view's actions and the add button, so where you write it decides
-where they go: before your own actions, after them, or nowhere if you leave it out. A table page has the same
-three toolbar blocks, so an override written for one serves the other.
+where they go: before your own actions, after them, or nowhere if you leave it out.
 
 The toolbar is drawn only when the list has records or something is applied, and
 `page.actions` is drawn with it. A list with no records shows the empty state instead,
@@ -743,8 +738,8 @@ Set `empty_state_message` to `None` to drop the paragraph for everyone and leave
 heading alone. To say something to read-only visitors instead, override
 `get_empty_state_message()`.
 
-For how the filter state reaches the template, and table rendering with django-tables2,
-see [Integrations](integrations.md).
+For how the filter state reaches the template, see
+[Integrations](integrations.md#django-filter).
 
 ## Forms: create / update / generic
 
@@ -1000,7 +995,7 @@ re-render only the form partial, successful ones return an `HX-Redirect` or a
 success partial, and server-triggered events go out via `HX-Trigger`. The views degrade
 gracefully when the request isn't from htmx.
 
-List and table pages update in place with no setup and without django-htmx: see
+List pages update in place with no setup and without django-htmx: see
 [Updating in place](#updating-in-place).
 
 The htmx library itself ships with django-mvp, in the bundled front-end runtime, so you

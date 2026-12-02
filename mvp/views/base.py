@@ -51,7 +51,6 @@ class BaseTemplateNameMixin:
         - ``MVPListViewMixin`` (``mvp.views.list``) — uses ``"list_view.html"``
         - ``MVPFormBase`` (``mvp.views.edit``) — uses ``"form_view.html"``
         - ``MVPDeleteView`` (``mvp.views.edit``) — uses ``"delete_view.html"``
-        - ``MVPTableView`` / ``MVPTableViewMixin`` (``mvp.integrations.django_tables.views``) — use ``"table_view.html"``
 
     Example::
 

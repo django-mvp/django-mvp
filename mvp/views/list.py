@@ -1,6 +1,5 @@
 """List views, which take their search, sort and filters from one filterset."""
 
-import sys
 from numbers import Number
 from typing import Any
 
@@ -107,7 +106,8 @@ class FilterContextMixin:
     def get_toolbar_names(self, filterset: Any) -> list[str]:
         """Return the names of the fields the toolbar draws, each once.
 
-        A name a table view dropped from its filterset is skipped.
+        A name a subclass dropped from its filterset (listed on
+        ``dropped_filters``) is skipped.
 
         Args:
             filterset: The django-filter ``FilterSet`` from the context.
@@ -571,7 +571,9 @@ class MVPListViewMixin(
                 found = bool(getattr(cls, name, None))
             if found:
                 raise ImproperlyConfigured(
-                    cls._removed_setting_message(name, replacement)
+                    f"{cls.__name__} declares {name!r}, which list views no "
+                    f"longer read. Declare a {replacement} from mvp.filters on "
+                    "the view's filterset and set filterset_class."
                 )
         if issubclass(cls, FilterMixin):
             raise ImproperlyConfigured(
@@ -579,32 +581,6 @@ class MVPListViewMixin(
                 "view builds its own filterset. Drop FilterView and set "
                 "filterset_class (or filterset_fields) on the view."
             )
-
-    @classmethod
-    def _removed_setting_message(cls, name: str, replacement: str) -> str:
-        """Return the refusal for one removed setting, naming what replaces it.
-
-        Args:
-            name: The removed setting the class declares.
-            replacement: The filter that replaces it on a filterset.
-
-        Returns:
-            The message. A table view's ``order_by`` points to the table class,
-            since a table view drops a ``SortFilter``.
-        """
-        # django_tables2 is optional: a class can only be a table view once it is imported.
-        tables = sys.modules.get("django_tables2.views")
-        if name == "order_by" and tables and issubclass(cls, tables.SingleTableMixin):
-            return (
-                f"{cls.__name__} declares 'order_by', which table views no longer "
-                "read. Ordering belongs on the table class, via its own 'order_by' "
-                "or Meta.order_by."
-            )
-        return (
-            f"{cls.__name__} declares {name!r}, which list views no longer read. "
-            f"Declare a {replacement} from mvp.filters on the view's filterset and "
-            "set filterset_class."
-        )
 
     def get_filterset_class(self):
         """Return the filterset class the list takes its search, sort and filters from.

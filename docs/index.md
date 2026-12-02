@@ -32,7 +32,7 @@ configuration through Django settings, customization through template overrides.
 | [Installable app](installable-app.md) | Letting people install the project as an app: the setting, the root include, the packaged worker and the warnings |
 | [Email](developer/email.md) | Giving an HTML email the project's look: the theme colours and logo it is drawn in, the base template and pieces, overriding a package's email, the tags for the site's address, and checking emails with Mailpit |
 | [Preferences](developer/preferences.md) | Adding an app's own group of preferences to the Account Center's preferences page, reading a person's values through the registry, and why never through the attribute name |
-| [Integrations](integrations.md) | Optional third-party integrations (django-tables2, django-filter, htmx) |
+| [Integrations](integrations.md) | Working with django-tables2 (through django-mvp-tables), django-filter and htmx |
 | [Troubleshooting](troubleshooting.md) | Common symptoms, their causes, and the fix |
 
 ## Contributing
@@ -52,5 +52,6 @@ configuration through Django settings, customization through template overrides.
    the attributes offer, override the component's template in your project.
 3. **Template overrides are the extension point** — drop a template at the same path in
    your project to replace any packaged component.
-4. **Optional integrations, not extras** — views that build on third-party packages live
-   in guarded modules under `mvp.integrations` and only require the package when imported.
+4. **Optional packages stay optional** — code that builds on an optional third-party
+   package imports it only in its own module, as the htmx mixins in `mvp.views.htmx` do, or
+   lives in a package of its own, as the django-tables2 table page does in django-mvp-tables.

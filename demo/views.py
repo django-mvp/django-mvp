@@ -27,8 +27,6 @@ from demo.models import (
     ProjectNote,
     ProjectTask,
 )
-from demo.tables import ColumnBehaviourTable, ProductTable
-from mvp.integrations.django_tables.views import MVPTableView
 from mvp.ordering import InvalidOrder, save_order
 from mvp.views import (
     InlineFormSet,
@@ -899,60 +897,6 @@ class CategoryDeleteWithRelatedWarningView(CategoryDeleteWithRelatedView):
     related_objects_attrs = {"variant": "warning"}
 
 
-class DataTablesView(TitleLayoutFromQueryMixin, MVPTableView):
-    """Django Tables2 demo page showing Product table with sorting and pagination."""
-
-    model = Product
-    table_class = ProductTable
-    paginate_by = 25
-    show_create_action = True
-    page_eyebrow = "Catalogue"
-    page_lead = "Every product, sortable by any column."
-    # The product list's filterset; the table's column headers sort, so its sort is dropped.
-    filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "category", "o"]
-
-
-class CustomToolbarTableView(MVPTableView):
-    """The product table with a toolbar a project has filled in for itself."""
-
-    model = Product
-    table_class = ProductTable
-    template_name = "demo/table_custom_toolbar.html"
-    page_title = "Stock"
-    page_lead = "Every product, with what is left of it."
-    paginate_by = 25
-    show_create_action = True
-    filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "priority"]
-
-
-class EmptyTableView(DataTablesView):
-    """The product table with no records in it."""
-
-    def get_queryset(self):
-        """Return no products at all."""
-        return Product.objects.none()
-
-
-class BareTableView(MVPTableView):
-    """A table with no search, filter, add action or pagination."""
-
-    model = Product
-    table_class = ProductTable
-
-
-class ColumnBehaviourTableView(MVPTableView):
-    """Demo page for the column behaviour classes (issue #255).
-
-    Shrink, grow, wrap-with-a-maximum-width and no-wrap, each on its own column.
-    """
-
-    model = Product
-    table_class = ColumnBehaviourTable
-    paginate_by = 25
-
-
 class PageSideDemoView(DemoTemplateView):
     """A long documentation page with an "On this page" side panel.
 
@@ -1113,7 +1057,6 @@ class PageTitleDemoView(DemoTemplateView):
         product = Product.objects.first()
         pages = [
             ("List page", reverse("product-list")),
-            ("Table page", reverse("djangotables2")),
             ("Form page", reverse("product-create")),
         ]
         if product:

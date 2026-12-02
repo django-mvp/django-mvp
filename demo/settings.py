@@ -50,13 +50,6 @@ INSTALLED_APPS = [
     "modelsearch",
 ]
 
-try:
-    import django_tables2  # noqa: F401
-
-    INSTALLED_APPS.append("django_tables2")
-except ImportError:
-    pass
-
 
 SITE_ID = 1
 

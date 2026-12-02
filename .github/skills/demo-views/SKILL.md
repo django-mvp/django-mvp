@@ -60,7 +60,6 @@ Use the package's own views, so the demo shows what a project gets:
 |---|---|---|
 | Static page | `DemoTemplateView` | your own, extending `page_view.html` |
 | List or grid | `MVPListView`, with a filterset for its search, sort and filters | `list_view.html` (the default) |
-| Table | `MVPTableView` from `mvp.integrations.django_tables.views` | `table_view.html` (the default) |
 | Create, update, form | `MVPCreateView`, `MVPUpdateView`, `MVPFormView` | `form_view.html` (the default) |
 | Detail | `MVPDetailView` | `detail_view.html` (the default) |
 | Delete | `MVPDeleteView` | `delete_view.html` (the default) |

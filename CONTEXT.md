@@ -26,12 +26,6 @@ A Python class that provides cross-cutting behavior for Django views. Consumers 
 **Exported mixins:** `PageMixin`, `BaseTemplateNameMixin`, `MVPListViewMixin`, `FilterContextMixin`, `CRUDDirectoryMixin`
 **Concrete views:** `MVPListView`, `MVPCreateView`, `MVPDetailView`, `MVPUpdateView`, `MVPDeleteView`
 
-### Integration
-
-A guarded Python module under `mvp.integrations` that builds on exactly one optional third-party package (e.g. `mvp.integrations.django_tables.views`). Integrations are **never** imported by the core package and are **not** packaging extras — the third-party dependency is only required when a project explicitly imports the integration. Importing without the dependency raises `ImproperlyConfigured` with install instructions.
-
-**Existing integrations:** `django_tables` (django-tables2). django-filter is not one: it is a dependency of the package, because every list page's search, sort and filters come from a filterset (ADR 0033).
-
 ### Kind
 
 One sort of thing the site search can find, such as products, pages or people. A kind answers a query for one request and returns what it found; it decides what that request may see. Registered with `mvp.search.register` from `AppConfig.ready`, as a `Kind` subclass, a `ModelKind` over a model `modelsearch` indexes, or a plain function. Its `label` and `description` are shown to every visitor.
@@ -66,7 +60,7 @@ A filterset field a view names for the toolbar, drawn there in its compact form.
 
 ### Filter panel
 
-The side panel beside a list's results, holding every filterset field that is not a toolbar filter. It sits outside the filter form and joins it through the HTML `form` attribute, and holds no form of its own. Not the table page's `page.panel` block, which is the toolbar's collapsible area.
+The side panel beside a list's results, holding every filterset field that is not a toolbar filter. It sits outside the filter form and joins it through the HTML `form` attribute, and holds no form of its own.
 
 ### Config
 
@@ -248,7 +242,7 @@ package called the subtitle.
 ### Page actions
 
 The buttons a page offers, a list of dicts spread onto `c-button`: `page_actions` on a view, or the
-`page.actions` block. The title draws them, except on list and table pages, which draw them in the
+`page.actions` block. The title draws them, except on list pages, which draw them in the
 toolbar before the add button.
 
 ### Title layout
@@ -444,11 +438,10 @@ c-mvp.form.formset.row      — one row of a row set
 
 ### Addons
 
-Components that require additional packages to be installed. They are only available when the corresponding dependency is present.
+Components that sit alongside the core set rather than inside it.
 
 ```
-c-mvp.addons.share-dropdown   — social share dropdown (no extra dependencies)
-c-mvp.addons.django-table     — requires django-tables2
+c-mvp.addons.share-dropdown   — social share dropdown
 ```
 
 ### Documentation

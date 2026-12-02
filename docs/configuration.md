@@ -65,7 +65,6 @@ site overrides the project setting for that one tag only.
 | `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header and dock background](layout.md#header-and-dock-background) |
 | `layout.dock.class` | CSS classes | `"mvp-dock-bg"` | The mobile dock's background |
 | `search.kinds` | list of kind names | `[]` | The registered search kinds to search, in the order their groups are shown. Empty searches every registered kind, in registration order; see [Search](developer/search.md#choose-which-kinds-are-searched) |
-| `table.wrap` | bool | `False` | Project-wide default for whether table cell text wraps |
 | `page_title.layout` | layout name, or a dict of layout names by page type | `{"page": "default", "form": "default", "detail": "default", "delete": "default", "list": "inline", "table": "compact"}` | The layout every page's title is drawn in; see [`page_title.layout`](#page_titlelayout) |
 | `icon_stylesheet` | URL, static file path or `None` | Bootstrap Icons 1.13.1 on jsDelivr | The stylesheet that draws the icon set; see [Where the icons come from](icons.md#where-the-icons-come-from) |
 | `site_name` | string or `None` | `None` | The application's name, used for the page title suffix and the installed app's name; `None` takes the current site's name (the request host without the sites framework) |
@@ -323,23 +322,6 @@ in once your pages tolerate being swapped rather than reloaded. See
 [Boosted sidebar navigation](layout.md#boosted-sidebar-navigation) for the
 full list of what a boosted swap does and does not carry across.
 
-## `table.wrap`
-
-Whether a table column's cell text may run onto more than one line.
-Resolution order for any one column:
-
-1. A wrap class the column names in its own `attrs` (`mvp-col-wrap` or
-   `mvp-col-nowrap`) wins — see [Column behaviour classes](styling.md#column-behaviour-classes).
-2. Otherwise `MVP_CONFIG["table"]["wrap"]` decides.
-3. The package default is off, so a dense table keeps one row per record
-   until you say otherwise.
-
-Heading cells are always held to one line regardless of this setting, so a
-column is never widened by its own title.
-
-None of this applies on paper, where every cell wraps so that a table
-[fits the sheet](layout.md#printing).
-
 ## `page_title.layout`
 
 The arrangement a page's title is drawn in. It takes a layout's name, which applies to every
@@ -360,7 +342,8 @@ MVP_CONFIG = {
 
 A view has a `page_type`, and the setting is read for it. The page types are `page` (every
 view that is none of the others), `form` (create, update and plain form views), `detail`,
-`delete`, `list` and `table`. A dict names only the types it changes, because it is
+`delete`, `list` and `table`, the last for the table pages of
+[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). A dict names only the types it changes, because it is
 deep-merged over the default: pages draw `default`, list pages `inline` and table pages
 `compact` until you say otherwise, which is what each drew before the layout was a choice.
 

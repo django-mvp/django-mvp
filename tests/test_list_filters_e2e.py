@@ -35,7 +35,6 @@ pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 
 DESKTOP = {"width": 1440, "height": 900}
 LIST_PAGE = "/products/"
-TABLE_PAGE = "/django-tables2/"
 STATUS_LABELS = dict(Product.STATUS_CHOICES)
 SORT_LABELS = {
     key: str(label) for key, label, _ in ProductFilter.base_filters["o"].options
@@ -338,21 +337,6 @@ class TestFilterPanel:
         expect(page.locator("#filters-panel")).to_be_hidden()
         expect(page.locator("[inert]")).to_have_count(0)
 
-    def test_on_a_table_page_a_sort_chosen_after_applying_survives_clear(
-        self, page, live_server, products
-    ):
-        _open(page, live_server, TABLE_PAGE)
-        page.locator("#filters input[name=price_min]").fill("5")
-        _apply(page)
-        _wait_for_query(page, {"price_min": ["5"]})
-
-        page.locator("thead a").first.click()
-        page.wait_for_url(lambda url: "sort=" in url)
-        sort = _query(page)["sort"]
-        _clear(page).click()
-
-        _wait_for_query(page, {"sort": sort})
-
 
 class SeveralValuesFilter(ProductFilter):
     """The demo's filterset with its category on the default multi-select widget."""
@@ -587,27 +571,6 @@ class TestTheListUpdatesInPlace:
 
         _wait_for_query(page, {})
         expect(page.locator(".mvp-list-refinements")).to_have_count(0)
-
-    def test_a_column_heading_sorts_the_table_without_loading_the_page(
-        self, page, live_server, products
-    ):
-        _open(page, live_server, TABLE_PAGE)
-        _mark_the_document(page)
-
-        page.locator("thead a").first.click()
-
-        page.wait_for_url(lambda url: "sort=" in url)
-        assert _same_document(page)
-
-    def test_a_search_keeps_the_column_sort(self, page, live_server, products):
-        """The headings write the order and the search keeps it (#558)."""
-        _open(page, live_server, f"{TABLE_PAGE}?sort=name")
-
-        field = page.locator("#filterForm input[name=q]")
-        field.fill("a")
-        field.press("Enter")
-
-        _wait_for_query(page, {"sort": ["name"], "q": ["a"]})
 
 
 class PhoneToolbarFilter(django_filters.FilterSet):

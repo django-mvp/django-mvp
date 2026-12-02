@@ -22,9 +22,7 @@ COTTON_DIR = Path(next(iter(mvp.__path__))).resolve() / "templates" / "cotton"
 
 # Templates that need context this smoke test can't fake — each entry needs a
 # reason and ideally a dedicated test elsewhere.
-SKIP = {
-    "mvp/addons/django_table.html": "requires a django-tables2 Table instance",
-}
+SKIP: dict[str, str] = {}
 
 TEMPLATES = sorted(
     p.relative_to(COTTON_DIR).as_posix() for p in COTTON_DIR.rglob("*.html")

@@ -281,7 +281,7 @@ What a complete, dependable version is expected to have.
 
 *Delivered · needs verification · advances G10*
 
-Views that put the packaged look around django-tables2, django-filter and htmx. django-tables2 and htmx stay in guarded modules; django-filter became a required dependency in FS-041, because every list page's search, sort and filters come from a filterset ([ADR 0033](adr/0033-django-filter-is-a-runtime-dependency.md)).
+Views that put the packaged look around django-tables2, django-filter and htmx. django-tables2 table pages moved to their own package, [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one; htmx stays in its own module; django-filter became a required dependency in FS-041, because every list page's search, sort and filters come from a filterset ([ADR 0033](adr/0033-django-filter-is-a-runtime-dependency.md)).
 
 Serves G10.
 
@@ -394,6 +394,8 @@ Serves G11.
 *delivered in [#253](https://github.com/django-mvp/django-mvp/issues/253) · advances G10, G1*
 
 A table is the page in a data-centric application, and a table rendered into the standard content column wastes most of the screen it is given. A table view now fills the application shell, a table author chooses a column's alignment, width and wrapping behaviour where the column is declared rather than through per-project CSS, and sensible alignment is applied without anyone asking for it.
+
+The table page now ships in its own package, [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one.
 
 Serves G10, since this is the packaged look around django-tables2 rather than an extension of it, and G1 for the full-width variant of the shell it needed.
 

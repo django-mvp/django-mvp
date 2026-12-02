@@ -3,7 +3,7 @@ name: django-mvp
 description: >-
   Build a Django project on django-mvp: a settings-configurable application shell, a Cotton
   component library, Python-declared menus, icons by name, and enhanced class-based views
-  (list search/ordering/pagination, CRUD, delete flows, inline formsets, tables). Use when
+  (list search/ordering/pagination, CRUD, delete flows, inline formsets). Use when
   wiring django-mvp into a project, building pages, menus, views or forms with it, styling or
   theming it, or working out why the shell renders the way it does. Covers the current
   settings-driven DaisyUI 5 / Tailwind v4 design, not the removed AdminLTE/Bootstrap era.
@@ -46,9 +46,8 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | CRUD link visibility | `show_<action>_action` | `has_<action>_permission` — renamed in 0.16, and a view that still sets one raises `ImproperlyConfigured` |
 | Authorising a CRUD action | a permission mixin on the target view | the `show_*` flags, which only draw the link |
 | Form rendering | crispy-forms with the `daisyui` pack from django-mvp-forms, on every install | a `form_renderer` attribute — no such setting exists |
-| Table ordering | `order_by` on the table class | `order_by` on the view — it raises `ImproperlyConfigured` |
+| Table pages | django-mvp-tables, `MVPTableView` from `mvp_tables.views` | `mvp.integrations` — removed; the table page moved to that package |
 | List search and sort | `SearchFilter` and `SortFilter` from `mvp.filters` on the view's filterset | `search_fields`, `order_by` or django-filter's `FilterView` on the view — each raises `ImproperlyConfigured` |
-| A column that identifies the row | name it in `row_headers` on the table's `Meta` | assuming the leading column — it is not always the identifying one |
 | Menu classes | `AppMenu`, `MobileFooterMenu` (deprecated), `MenuGroup`, `MenuCollapse` from `mvp.menus` | — |
 
 ## Where to look
@@ -56,7 +55,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | Open | When you are |
 |---|---|
 | [`../../docs/getting-started.md`](../../docs/getting-started.md) | Installing the package: apps, context processors, form settings, error handlers, first page |
-| [`../../docs/configuration.md`](../../docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar, tables |
+| [`../../docs/configuration.md`](../../docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar |
 | [`../../docs/layout.md`](../../docs/layout.md) | Changing the shell: which block wraps what, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](../../docs/layout.md#page-title)) |
 | [`../../docs/navigation.md`](../../docs/navigation.md) | Declaring the sidebar or dock menu, choosing renderers, or asking why an item is not highlighted |
 | [`../../docs/icons.md`](../../docs/icons.md) | Registering icon names, changing icon set, or an icon is not drawing |
@@ -68,7 +67,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | [`../../docs/styling.md`](../../docs/styling.md) | Writing CSS classes, the two build tiers, or the shell's class hooks |
 | [`../../docs/theming.md`](../../docs/theming.md) | Picking a theme or writing one from scratch |
 | [`../../docs/utility-classes.md`](../../docs/utility-classes.md) | Checking whether a Tailwind class ships in the prebuilt stylesheet |
-| [`../../docs/integrations.md`](../../docs/integrations.md) | Using django-tables2, django-filter or htmx |
+| [`../../docs/integrations.md`](../../docs/integrations.md) | Using django-filter or htmx, or finding where table pages went |
 | [`../../docs/mounted-apps.md`](../../docs/mounted-apps.md) | Running a package inside another django-mvp project: declaring a mounted app, mounting it, the host's menu entry, or asking why the sidebar swapped |
 | [`../../docs/account-center.md`](../../docs/account-center.md) | Mounting the account area or contributing a page to it |
 | [`../../docs/troubleshooting.md`](../../docs/troubleshooting.md) | Something renders wrong, silently does nothing, or raises |

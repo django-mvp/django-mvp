@@ -22,7 +22,6 @@ LAPTOP = {"width": 1100, "height": 800}
 PHONE = {"width": 390, "height": 844}
 
 LIST_PAGE = "/products/"
-TABLE_PAGE = "/django-tables2/"
 PLACEHOLDER_PAGE = "/components/placeholder/"
 PREVIEW_PAGE = "/theme/preview/"
 
@@ -195,14 +194,6 @@ class TestAStockThemeWithNoExtraCss:
         )
 
         assert _fill(page, ".mvp-filter-panel-foot") == _surface(page, "base-200")
-
-    def test_a_table_page_is_on_the_page(self, page, live_server, products):
-        _open(page, live_server, TABLE_PAGE, WIDE, "light")
-
-        page_colour = _surface(page, "base-200")
-
-        assert _fill(page, ".mvp-table-toolbar") == page_colour
-        assert _fill(page, ".mvp-table-region thead tr") == page_colour
 
     def test_a_dropdown_and_a_modal_are_raised(self, page, live_server):
         _open(page, live_server, PREVIEW_PAGE, WIDE, "light")

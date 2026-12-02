@@ -100,7 +100,7 @@ A view developer has a form with several fields side by side, or a row of relate
 - **FR-016**: `page_view.html` MUST pass `page.width` to `<c-mvp.container>`, and `<c-mvp.container>` MUST accept a `width` attribute taking the four `PageWidth` values, with `wide` as its default
 - **FR-017**: No packaged template may change a page's width because of what the page contains
 - **FR-008**: *(Format constraint on FR-001–FR-004)* Documentation MUST be available as inline docstrings (not external docs only) so IDE tooltips show the information
-- **FR-009**: System MUST document the intended inheritance hierarchy in the class docstrings of both mixins — listing at minimum the primary known subclasses by name (e.g., `MVPDetailView`, `MVPListViewMixin`, `MVPFormBase`, `MVPDeleteView`, `MVPTableView` for `BaseTemplateNameMixin`; `MVPTemplateView`, `MVPDetailView`, `MVPListViewMixin`, `MVPFormBase` for `PageMixin`) as an illustrative list, not an exhaustive registry
+- **FR-009**: System MUST document the intended inheritance hierarchy in the class docstrings of both mixins — listing at minimum the primary known subclasses by name (e.g., `MVPDetailView`, `MVPListViewMixin`, `MVPFormBase`, `MVPDeleteView` for `BaseTemplateNameMixin`; `MVPTemplateView`, `MVPDetailView`, `MVPListViewMixin`, `MVPFormBase` for `PageMixin`) as an illustrative list, not an exhaustive registry
 - **FR-010**: System MUST provide guidance on when to override each method vs. setting class attributes
 
 ### Key Entities

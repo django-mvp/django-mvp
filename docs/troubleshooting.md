@@ -152,14 +152,8 @@ name, drop the action from `directory`, turn its flag off, or return `None` from
 
 ## Integrations
 
-**Importing an integration raises `ImproperlyConfigured` naming a package.** The third-party
-dependency isn't installed — integrations under `mvp.integrations` are guarded modules, not
-packaging extras, so nothing pulls the dependency in for you. Run the `pip install` command
-the message gives.
-
-**Importing `mvp.views.htmx` raises a plain `ImportError` instead.** The htmx mixins live
-outside `mvp.integrations` and aren't guarded — they import `django_htmx` directly. Install
-`django-htmx` and add `django_htmx.middleware.HtmxMiddleware` to `MIDDLEWARE`.
+**Importing `mvp.views.htmx` raises an `ImportError`.** The htmx mixins import
+`django_htmx` directly. Install `django-htmx` and add `django_htmx.middleware.HtmxMiddleware` to `MIDDLEWARE`.
 `HtmxFormMixin` reads `request.htmx`, which only that middleware sets; `HtmxMixin` doesn't,
 so it works without it. See [htmx](integrations.md#htmx).
 
@@ -171,20 +165,14 @@ one of the removed search or sort settings (`search_fields`, `max_search_words`,
 `filterset_class`, and drop `FilterView`. See
 [Moving search_fields and order_by into a filterset](views.md#moving-search_fields-and-order_by-into-a-filterset).
 
-**A table view raises `ImproperlyConfigured` as soon as its module imports.** It declares
-`order_by`, which a table view must not — a table already sorts through its own column
-headers, and an ordering on the view too would be a second, competing source. Move the
-ordering onto the table class, as its own `order_by` or `Meta.order_by`. See
-[django-tables2](integrations.md#django-tables2).
+**`No module named 'mvp.integrations'`, or `TemplateDoesNotExist: table_view.html`.** The
+django-tables2 table page moved to its own package,
+[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). See
+[Migrating a table page from django-mvp](integrations.md#migrating-a-table-page-from-django-mvp).
 
 **`TemplateDoesNotExist: django_filters/widgets/multiwidget.html` on a list page.** The
 filterset has a range filter, whose widget renders from django-filter's own templates.
 Add `"django_filters"` to `INSTALLED_APPS`.
-
-**`min_height` on `<c-mvp.addons.django-table>` has no effect.** The attribute was removed; the
-component is now the scroll region of the full-screen table layout and takes its height from
-the page. Drop the attribute and mark the page `fill` instead. See
-[Full-page content](layout.md#full-page-content).
 
 **A list of action names prints next to the breadcrumbs or above a table.** A view put a
 context key called `actions` there. `<c-mvp.toolbar>` exposes a slot of that name, and a Cotton
@@ -192,8 +180,3 @@ slot falls through to the context variable of the same name when the caller fill
 so the list renders its own repr instead of nothing. Name the context key something else;
 nothing this package ships puts one there. (`<c-mvp.page.title>` declares an empty default for
 every name it takes, so it never reads one from the page around it.)
-
-**A width class on a table column looks like it did nothing.** Tables lay out with the
-browser's default automatic algorithm, which negotiates a column's width across every cell,
-heading included — a long heading wins over a class named only on the `td`. Name the class
-on the `th` as well. See [Column behaviour classes](styling.md#column-behaviour-classes).

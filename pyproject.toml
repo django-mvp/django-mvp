@@ -50,9 +50,6 @@ dependencies = [
     "django-timezone-field>=7.2,<8",  # the timezone preference's form field
     "modelsearch>=1.3.2,<2",
 ]
-# Optional integrations (django-tables2, ...) are NOT extras:
-# they live in guarded modules under mvp.integrations, required only when
-# explicitly imported. django-crispy-forms/django-mvp-forms above are plain runtime deps.
 
 [project.urls]
 Homepage = "https://github.com/django-mvp/django-mvp"
@@ -81,7 +78,6 @@ dev = [
     "django-allauth>=65.19.4,<66",
     "resvg-py>=0.5.0,<0.6",
     "django-distill>=3.0,<5",
-    "django-tables2>=3.0.0,<4",
     "django-htmx>=1.28.0,<2.0",
     "django-tailwind[cookiecutter,honcho,reload]>=4.6.0,<5",
     "brotli>=1.2.0,<2",
@@ -155,7 +151,7 @@ DEP002 = [
 # bs4: an optional extra in both call sites (mvp/fixtures.py and the component
 #   documentation tag), imported lazily inside a try/except with a fallback.
 DEP003 = ["invoke", "pytest", "bs4"]
-DEP004 = ["django_tables2", "django_htmx", "markdown_it", "resvg_py"]
+DEP004 = ["django_htmx", "markdown_it", "resvg_py"]
 # markdown_it: demo/views.py renders docs/utility-classes.md into the demo app's
 #   own "Utility Classes" page; demo-only, never a runtime dependency of mvp.
 # resvg_py: optional renderer for the mvp_pwa_icons command, imported lazily
@@ -219,7 +215,6 @@ module = [
     "daisy_cotton.*",
     "django_cotton.*",
     "django_filters.*",
-    "django_tables2.*",
     "object_preferences",
     "object_preferences.*",
     "timezone_field",

@@ -1,5 +1,11 @@
 # Feature Specification: Full-screen tables and column styling helpers
 
+> **Moved, 2026-12-02 (issue #782).** The table page this specification describes, with its
+> column classes, template tags and styles, now ships in its own package,
+> [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), and is no longer part of
+> django-mvp. django-mvp keeps the `"table"` page type and its `compact` title layout. The
+> wording below is preserved as the record of the original feature.
+
 **Feature Branch**: `027-table-layout-and-column-styling`
 
 **Created**: 2026-08-17
