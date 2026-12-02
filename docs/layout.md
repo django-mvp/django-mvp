@@ -46,7 +46,7 @@ override the `app` block.
 ## The sidebars' settings
 
 `layout.sidebar` configures the left sidebar and `layout.secondary_sidebar` the right one. Both
-take the same four options:
+take the same five options:
 
 | Key | Values | Meaning |
 | --- | --- | --- |
@@ -54,11 +54,19 @@ take the same four options:
 | `breakpoint` | `sm`, `md`, `lg`, `xl`, `2xl` | The width from which the sidebar sits beside the page. Below it the sidebar is a drawer |
 | `collapse` | `offcanvas`, `icons`, `none` | What the sidebar does when it is closed from the breakpoint up |
 | `width` | a CSS length | The width of the open sidebar |
+| `resizable` | `False` (default), `True` | Whether a visitor may drag the sidebar's edge to make it wider or narrower while it sits beside the page |
 
 The left sidebar defaults to `lg`, `offcanvas` and `16.25rem`. The right sidebar defaults to `xl`,
 `offcanvas` and `18rem`, with `label` naming it for assistive technology. Each is also remembered
 between visits, with a cookie that the server reads, so a page is drawn open or closed from its
 first paint.
+
+A resizable sidebar is dragged between 12rem and 32rem, the limits django-mvp-layout sets. Its
+handle sits on the edge that faces the page and also answers the arrow keys. The width the visitor
+chooses is kept in a cookie and drawn by the server on the next page, so it does not jump on load.
+A drawer is never resized: below the breakpoint the sidebar keeps its drawer width. To change the
+limits for every sidebar, set django-mvp-layout's `--mvpl-min-w` and `--mvpl-max-w` in your own
+stylesheet.
 
 Django tells you at start-up when a value is refused, so it never fails on a page. `mvp.E010` is
 an error for a `layout.view` that is not a layout code, and `mvp.E011` is an error for a
