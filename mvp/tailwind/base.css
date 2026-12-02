@@ -646,6 +646,7 @@
 }
 
 .mvp-actions .btn,
+.mvp-sidebar .mvp-actions .btn,
 .mvp-header .navbar-end .btn-square {
   --fontsize: 0.94rem;
 }

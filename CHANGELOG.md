@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The copy of the header's actions under the sidebar's brand draws its icons at 0.94rem like the header's. A small button there used to take the sidebar's text size instead, so on a phone the icons came out larger than the header's.
+
 ## [v0.45.1] - 2026-12-02
 
 ### Changed

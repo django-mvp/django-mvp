@@ -59,3 +59,19 @@ class TestHeaderActions:
         page.evaluate(ADD_A_SQUARE_BUTTON)
 
         assert _icon_px(page, "#bell") == 15
+
+    def test_the_copy_under_the_sidebar_brand_matches_at_phone_width(
+        self, page, live_server
+    ):
+        page.set_viewport_size({"width": 390, "height": 800})
+        page.goto(f"{live_server.url}{PAGE}")
+        # The packaged actions are small buttons, which the sidebar sizes by
+        # its own text size unless the actions' rule outranks it.
+        page.evaluate(
+            "() => document.querySelectorAll('.mvp-sidebar-actions .btn')"
+            ".forEach((btn) => btn.classList.add('btn-sm'))"
+        )
+
+        selector = ".mvp-sidebar-actions .btn"
+        assert _icon_px(page, selector) == 15
+        assert _computed(page, ".mvp-sidebar-actions", "columnGap") == "4px"
