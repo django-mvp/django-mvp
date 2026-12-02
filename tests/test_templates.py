@@ -1466,6 +1466,33 @@ class TestShellSecondarySidebar:
 
 
 @pytest.mark.django_db
+class TestShellSidebarsResizable:
+    """``resizable`` lets a visitor drag a sidebar's width (US1 scenario 18)."""
+
+    SIDEBARS = [("sidebar", LEFT_ASIDE), ("secondary_sidebar", RIGHT_ASIDE)]
+
+    @pytest.mark.parametrize(("section", "selector"), SIDEBARS)
+    def test_a_resizable_sidebar_is_drawn_with_a_handle(
+        self, monkeypatch, section, selector
+    ):
+        monkeypatch.setitem(MVP_CONFIG["layout"][section], "resizable", True)
+
+        aside = secondary_page().select_one(selector)
+
+        assert aside.has_attr("data-mvpl-resizable")
+
+    @pytest.mark.parametrize(("section", "selector"), SIDEBARS)
+    def test_a_sidebar_not_set_resizable_is_drawn_without_one(
+        self, monkeypatch, section, selector
+    ):
+        monkeypatch.setitem(MVP_CONFIG["layout"][section], "resizable", False)
+
+        aside = secondary_page().select_one(selector)
+
+        assert not aside.has_attr("data-mvpl-resizable")
+
+
+@pytest.mark.django_db
 class TestShellRegionBlocksHoldTheirAreas:
     """Each region block replaces its region outright (FR-021)."""
 

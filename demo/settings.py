@@ -177,6 +177,10 @@ MVP_CONFIG = {
         },
         "sidebar": {
             "title": "DjangoMVP",
+            "resizable": True,
+        },
+        "secondary_sidebar": {
+            "resizable": True,
         },
     },
 }

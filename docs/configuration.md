@@ -56,9 +56,10 @@ site overrides the project setting for that one tag only.
 | `layout.sidebar.breakpoint` | `sm` \| `md` \| `lg` \| `xl` \| `2xl` | `"lg"` | Viewport width at which the left sidebar becomes persistent |
 | `layout.sidebar.collapse` | `"offcanvas"` \| `"icons"` \| `"none"` | `"offcanvas"` | How the sidebar collapses when toggled at or above that width, or `"none"` to keep it open there |
 | `layout.sidebar.width` | CSS length | `"16.25rem"` | The width of the open left sidebar |
+| `layout.sidebar.resizable` | bool | `False` | Let a visitor drag the left sidebar wider or narrower while it sits beside the page; see [The sidebars' settings](layout.md#the-sidebars-settings) |
 | `layout.sidebar.title` | string or falsey | `None` | Text beside the brand mark in the sidebar header |
 | `layout.sidebar.boost` | bool | `False` | Navigate sidebar links without a full page load |
-| `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
+| `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "resizable": False, "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
 | `layout.navbar.end` | list of component names | `[]` | Widgets at the trailing edge of the header, at every width |
 | `layout.navbar.actions` | list of component names | `["mvp.actions.theme-controller", "mvp.actions.language-switcher"]` | A row of square buttons after them; drawn under the sidebar's brand while the sidebar is a drawer |
 | `layout.navbar.mobile.sidebar_toggle` | bool | `False` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; the mobile dock carries one already |

@@ -144,6 +144,10 @@ wrong code and a refused sidebar option and run the system check.
     sidebar's breakpoint, **Then** the header draws its own button to open the sidebar, for a
     project with no dock. **Given** it off, **Then** below the breakpoint the header draws none
     and the dock's Menu item opens the sidebar.
+18. **Given** `resizable` on for either sidebar, **When** that sidebar sits beside the page,
+    **Then** the visitor can drag its edge to make it wider or narrower, and the width they choose
+    is drawn on the next page. **Given** it off, which is the default, **Then** the sidebar has no
+    handle and keeps its configured `width`.
 
 ---
 
@@ -307,10 +311,11 @@ sidebars come back as left. Narrow the window and check the breadcrumbs and loca
 
 **The sidebars**
 
-- **FR-006**: `layout.sidebar` MUST accept `behavior` (`auto`, `docked`, `overlay`) and `width`,
-  beside `collapse`, `breakpoint`, `title` and `boost`, and the left sidebar MUST follow each.
-- **FR-007**: `layout.secondary_sidebar` MUST accept `behavior`, `breakpoint`, `collapse`, `width`
-  and `label`, and the right sidebar MUST follow each.
+- **FR-006**: `layout.sidebar` MUST accept `behavior` (`auto`, `docked`, `overlay`), `width` and
+  `resizable`, beside `collapse`, `breakpoint`, `title` and `boost`, and the left sidebar MUST
+  follow each.
+- **FR-007**: `layout.secondary_sidebar` MUST accept `behavior`, `breakpoint`, `collapse`, `width`,
+  `resizable` and `label`, and the right sidebar MUST follow each.
 - **FR-008**: Under `collapse: "none"` a sidebar MUST be open whenever it sits beside the page,
   with no control to close it there, and the remembered state MUST be neither used nor
   overwritten. Below its breakpoint it MUST behave as under any other collapse.

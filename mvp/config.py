@@ -65,6 +65,10 @@ MVP_CONFIG = {
             "behavior": "auto",
             # The sidebar's width when open, as a CSS length.
             "width": "16.25rem",
+            # Whether a visitor may drag the sidebar's edge to make it wider or
+            # narrower while it sits beside the page. The width they choose is
+            # remembered in a cookie and drawn by the server on the next page.
+            "resizable": False,
             # Tailwind breakpoint at which the sidebar becomes persistent
             # (below it, the sidebar is a mobile drawer):
             # sm | md | lg | xl | 2xl
@@ -93,6 +97,7 @@ MVP_CONFIG = {
             "behavior": "auto",
             "collapse": "offcanvas",
             "width": "18rem",
+            "resizable": False,
             "label": _("Page details"),
         },
         "navbar": {

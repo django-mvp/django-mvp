@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A project can let its visitors drag a sidebar wider or narrower. Set `resizable` to `True` in
+  `MVP_CONFIG["layout"]["sidebar"]` or `["secondary_sidebar"]`. The sidebar then has a handle on
+  the edge facing the page and can be dragged between 12rem and 32rem. The chosen width is
+  remembered and drawn by the server on the next page. Both default to `False`, so nothing changes
+  until a project turns it on.
+
 ### Changed
 
-- Requires django-mvp-layout 0.4. Nothing changes for a site: sidebars stay as they were unless a project opts one into the new `resizable` attribute.
+- Requires django-mvp-layout 0.4. Nothing changes for a site: sidebars stay as they were unless a project turns on the new `resizable` setting.
 
 ### Fixed
 
