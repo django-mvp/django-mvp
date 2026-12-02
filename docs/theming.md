@@ -21,9 +21,20 @@ MVP_CONFIG = {
 ```
 
 Setting `choices` to a non-empty list changes what `<c-mvp.actions.theme-controller />` renders:
-a dropdown of exactly those names instead of a toggle between `default` and `dark`. `dark`
+a dropdown of exactly those themes instead of a toggle between `default` and `dark`. `dark`
 goes unused once `choices` is set, and a theme left out of `choices` can no longer be reached
 through the switcher, whatever `dark` says.
+
+A theme's name is how the stylesheet finds it, so it is often not what a visitor should read.
+Write the entry as a `(name, label)` pair and the menu shows the label while it sets the name:
+
+```python
+"choices": [("open-language-light", "Light"), ("open-language-dark", "Dark")]
+```
+
+A plain name is shown as written, and a list may mix names and pairs. The label may be a lazy
+translation. A visitor's stored choice is checked against the names, so renaming a label never
+resets anyone.
 
 `<c-mvp.actions.theme-cycle />` is a second switcher: one button that steps from `default` to
 `dark`, then to automatic, then back to `default`. Automatic follows the device's light or dark

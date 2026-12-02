@@ -66,6 +66,11 @@ the whole setting or as one value of its dict. Use `default`, `inline`, `centred
 or the name of a component at `cotton/<name>.html` or `cotton/<name>/index.html`. See
 [`page_title.layout`](configuration.md#page_titlelayout).
 
+**`mvp.E012`: a theme choice is neither a theme name nor a (name, label) pair.**
+`MVP_CONFIG["theme"]["choices"]` holds an entry that is not a string and not two items,
+such as `("dracula",)` or `7`. Write it as `"dracula"` or `("dracula", "Dracula")`. See
+[`theme.*`](configuration.md#theme).
+
 **`mvp.E004`: the app "object_preferences" is not in INSTALLED_APPS.** django-mvp stores each
 person's preferences with django-object-preferences, and nothing loads django-mvp's preferences
 until that app is installed. Add `"object_preferences"` to `INSTALLED_APPS`, and add

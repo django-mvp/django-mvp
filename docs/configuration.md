@@ -50,7 +50,7 @@ site overrides the project setting for that one tag only.
 | `brand.icon_resolver` | dotted import path | `"mvp.utils.icon_url"` | Callable that returns the brand mark URL |
 | `theme.default` | theme name | `"light"` | Theme applied when the visitor has expressed no preference |
 | `theme.dark` | theme name | `"dark"` | The other half of the two-theme toggle |
-| `theme.choices` | list of theme names | `[]` | Non-empty turns the theme control into a menu of these |
+| `theme.choices` | list of theme names or `(name, label)` pairs | `[]` | Non-empty turns the theme control into a menu of these, showing each label or, for a plain name, the name as written |
 | `layout.view` | layout code | `"lHh LpR lff"` | Arranges the shell: where the header, both sidebars, the page and the footer sit, and which stay in place; see [The layout code](layout.md#the-layout-code) |
 | `layout.sidebar.behavior` | `"auto"` \| `"docked"` \| `"overlay"` | `"auto"` | Whether the left sidebar sits beside the page from its breakpoint up, or is a drawer at every width |
 | `layout.sidebar.breakpoint` | `sm` \| `md` \| `lg` \| `xl` \| `2xl` | `"lg"` | Viewport width at which the left sidebar becomes persistent |
@@ -171,13 +171,36 @@ there is no flash of the wrong theme.
 choices set, the packaged control is a two-state toggle that moves between
 `default` and `dark`, and changing one usually means changing both. The
 moment `choices` is non-empty the same control becomes a dropdown listing
-exactly those names in order, and `dark` stops being read by it. The
+exactly those themes in order, and `dark` stops being read by it. The
 light, dark and automatic button, `mvp.actions.theme-cycle`, always moves
 between `default` and `dark`.
 
 When only one theme is reachable the theme control renders nothing: `dark`
 names the same theme as `default` with no `choices`, or `choices` names only
 `default`.
+
+Each entry of `choices` is a theme name, or a `(name, label)` pair as Django's own
+`choices` are written. The menu shows the label and sets the name, so a theme the
+stylesheet calls `open-language-dark` can read "Dark" to visitors. A plain name is shown
+as written, and a list may mix the two. A label may be a lazy translation:
+
+```python
+from django.utils.translation import gettext_lazy as _
+
+MVP_CONFIG = {
+    "theme": {
+        "default": "open-language-light",
+        "choices": [
+            ("open-language-light", _("Light")),
+            ("open-language-dark", _("Dark")),
+            "dracula",
+        ],
+    },
+}
+```
+
+An entry that is neither a name nor a pair of two items stops `manage.py check` with
+`mvp.E012`; see [Troubleshooting](troubleshooting.md).
 
 `choices` also gates what a returning visitor may keep. A stored selection
 that is no longer offered is rewritten to `default` on the next load.

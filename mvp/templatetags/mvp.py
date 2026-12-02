@@ -245,6 +245,22 @@ def message_action_filter(message: Any):
 
 
 @register.filter
+def theme_choices(choices: Any) -> list[tuple[str, Any]]:
+    """Read ``MVP_CONFIG["theme"]["choices"]`` as ``(name, label)`` pairs.
+
+    A plain name is its own label. A pair keeps its label as given, so a lazy
+    translation stays lazy until the template draws it.
+
+    Args:
+        choices: A list of theme names and ``(name, label)`` pairs.
+
+    Returns:
+        One ``(name, label)`` pair per entry, in order.
+    """
+    return [(c, c) if isinstance(c, str) else tuple(c) for c in choices or []]
+
+
+@register.filter
 def root_attr(html: Any, name: str):
     """Return one attribute of the first element of an HTML string.
 

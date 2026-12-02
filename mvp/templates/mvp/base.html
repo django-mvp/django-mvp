@@ -7,7 +7,7 @@
         try {
           var configuredDefault = "{{ mvp_config.theme.default|escapejs }}";
           var configuredDark = "{{ mvp_config.theme.dark|escapejs }}";
-          var offeredThemes = [{% for choice in mvp_config.theme.choices %}"{{ choice|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+          var offeredThemes = [{% for name, label in mvp_config.theme.choices|theme_choices %}"{{ name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
           var stored = localStorage.getItem('theme');
           var storedIsOffered = offeredThemes.length === 0 || offeredThemes.indexOf(stored) !== -1;
           var theme = (stored && storedIsOffered) ? stored : configuredDefault;

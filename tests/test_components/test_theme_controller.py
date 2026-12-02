@@ -11,6 +11,7 @@ guard's actual contract.
 import re
 
 import pytest
+from django.utils.translation import gettext_lazy
 
 from mvp.config import MVP_CONFIG
 
@@ -182,6 +183,71 @@ class TestThemeControllerOfferedSetShape:
         )
 
         assert soup.select_one("ul.menu")["aria-label"].strip()
+
+
+class TestThemeControllerLabelledChoices:
+    PAIRS = [("dracula", "Dracula"), ("open-language-dark", "Evening")]
+
+    @pytest.mark.django_db
+    def test_a_pair_shows_its_label_and_sets_its_name(
+        self, cotton_render_string_soup, monkeypatch
+    ):
+        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.PAIRS)
+        soup = _controller(cotton_render_string_soup)
+
+        entry = soup.select_one('[data-set-theme="open-language-dark"]')
+        assert entry is not None
+        assert entry.get_text(strip=True) == "Evening"
+
+    @pytest.mark.django_db
+    def test_a_plain_name_is_shown_as_written_beside_a_pair(
+        self, cotton_render_string_soup, monkeypatch
+    ):
+        monkeypatch.setitem(
+            MVP_CONFIG["theme"], "choices", ["forest", ("dracula", "Dracula")]
+        )
+        soup = _controller(cotton_render_string_soup)
+
+        assert soup.select_one('[data-set-theme="forest"]').get_text(strip=True) == (
+            "forest"
+        )
+        assert soup.select_one('[data-set-theme="dracula"]').get_text(strip=True) == (
+            "Dracula"
+        )
+
+    @pytest.mark.django_db
+    def test_a_lazy_label_is_drawn_as_its_text(
+        self, cotton_render_string_soup, monkeypatch
+    ):
+        monkeypatch.setitem(
+            MVP_CONFIG["theme"], "choices", [("dracula", gettext_lazy("Night"))]
+        )
+        soup = _controller(cotton_render_string_soup)
+
+        assert soup.select_one('[data-set-theme="dracula"]').get_text(strip=True) == (
+            "Night"
+        )
+
+    @pytest.mark.django_db
+    def test_a_single_pair_naming_the_default_draws_nothing(
+        self, cotton_render_string_soup, monkeypatch
+    ):
+        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dark")
+        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [("dark", "Evening")])
+
+        soup = _controller(cotton_render_string_soup)
+
+        assert not soup.select("[data-toggle-theme], [data-set-theme]")
+
+    @pytest.mark.django_db
+    def test_the_guard_checks_a_stored_theme_against_the_names(
+        self, client, monkeypatch
+    ):
+        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.PAIRS)
+        script = _guard_script(client.get("/").content.decode())
+
+        assert '["dracula", "open\\u002Dlanguage\\u002Ddark"]' in script
+        assert "Evening" not in script
 
 
 class TestThemeControllerWithOneReachableTheme:

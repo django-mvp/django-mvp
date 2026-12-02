@@ -16,9 +16,11 @@ from mvp.checks import (
     check_email_brand,
     check_layout,
     check_page_title_layout,
+    check_theme_choices,
     daisy_cotton_app_messages,
     layout_messages,
     page_title_layout_messages,
+    theme_choices_messages,
 )
 
 
@@ -292,3 +294,41 @@ class TestEmailLogoCheck:
 
     def test_no_project_logo_means_no_warning(self, project_static):
         assert check_email_brand(None) == []
+
+
+class TestThemeChoicesMessages:
+    def test_names_and_pairs_pass(self):
+        assert theme_choices_messages(["forest", ("dracula", "Night")]) == []
+
+    def test_no_choices_pass(self):
+        assert theme_choices_messages([]) == []
+
+    def test_a_lazy_label_passes(self):
+        from django.utils.translation import gettext_lazy
+
+        assert theme_choices_messages([("dracula", gettext_lazy("Night"))]) == []
+
+    @pytest.mark.parametrize(
+        "entry", [("dracula",), ("dracula", "Night", "extra"), (), 7]
+    )
+    def test_an_entry_that_is_not_a_name_or_a_pair_is_an_error_naming_it(self, entry):
+        (message,) = theme_choices_messages(["forest", entry])
+
+        assert message.id == "mvp.E012"
+        assert repr(entry) in message.msg
+
+    def test_each_bad_entry_is_reported(self):
+        assert len(theme_choices_messages([("a",), "b", ("c", "d", "e")])) == 2
+
+
+class TestThemeChoicesCheck:
+    def test_the_repositorys_own_settings_report_nothing(self):
+        assert check_theme_choices(None) == []
+
+    def test_a_bad_entry_stops_the_check_command(self, monkeypatch):
+        from mvp.config import MVP_CONFIG
+
+        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [("dracula",)])
+
+        with pytest.raises(SystemCheckError, match=r"mvp\.E012"):
+            call_command("check", "mvp", stderr=StringIO())

@@ -265,6 +265,36 @@ button, and the border colour of the sidebar and of a rule.
 
 ---
 
+### User Story 9 - Show a theme under a name of the project's choosing (Priority: P3)
+
+A developer names their themes in CSS as `open-language-dark` and `open-language-light`, and their
+visitors should read "Dark" and "Light". They declare each offered theme as a name and a label, the way
+Django's own `choices` are written. The switcher shows the label and applies the name.
+
+**Why this priority**: A theme's name is how the stylesheet finds it, so it is often not something to
+show a visitor. A project can run a switcher without labels, so this refines a switcher the project has
+already set up, as with US-6.
+
+**Independent Test**: Declare one theme as a name and one as a name and label, open the switcher, and
+confirm each entry shows the right text, and that selecting each applies its name.
+
+**Acceptance Scenarios**:
+
+1. **Given** a theme declared as a name and a label, **When** a visitor opens the theme switcher,
+   **Then** it shows the label, and selecting it applies the name.
+2. **Given** a theme declared as a name alone, **When** a visitor opens the theme switcher, **Then** it
+   shows the name as written.
+3. **Given** a list that mixes names and name-and-label pairs, **When** a visitor opens the theme
+   switcher, **Then** every entry is shown in the order declared.
+4. **Given** a label that is a lazy translation, **When** the switcher is drawn, **Then** it shows the
+   label in the visitor's language.
+5. **Given** a visitor whose stored theme is not among the names offered, **When** they load a page,
+   **Then** the project's configured theme is applied, whatever the labels say.
+6. **Given** an entry that is neither a name nor a pair of two items, **When** the project starts,
+   **Then** a system check reports it as an error.
+
+---
+
 ### Edge Cases
 
 - A project names a theme that neither ships with the package nor is provided by the project itself. No
@@ -312,6 +342,13 @@ button, and the border colour of the sidebar and of a rule.
   application.
 - **FR-010**: When a visitor's stored selection is not among the themes the project offers, the project's
   configured theme MUST be applied instead.
+- **FR-043**: Each theme the switcher offers MUST be declarable as a name or as a `(name, label)` pair,
+  and a list MAY mix the two. The switcher MUST show the label, or the name as written when there is no
+  label, and MUST apply the name.
+- **FR-044**: A label MAY be a lazy translation. A stored selection MUST be checked against the names,
+  never the labels.
+- **FR-045**: A theme entry that is neither a name nor a pair of two items MUST be reported as an error
+  when the project starts.
 
 **A project's own theme**
 
@@ -406,6 +443,7 @@ button, and the border colour of the sidebar and of a rule.
 | US-6 — Give a brand colour a separate text value | FR-015, FR-030, FR-031, FR-032 |
 | US-7 — Set a theme's fonts | FR-015, FR-033, FR-034, FR-035 |
 | US-8 — Give a theme a line colour | FR-015, FR-038, FR-039, FR-040, FR-041, FR-042 |
+| US-9 — Show a theme under a name of the project's choosing | FR-043, FR-044, FR-045 |
 
 ### Key Entities
 

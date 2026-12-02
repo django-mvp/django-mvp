@@ -3,16 +3,17 @@
 {# @prop valign:select['top','bottom','left','right'] | default:"bottom" | description:"Dropdown vertical placement, used only when theme.choices is configured." #}
 {# @prop halign:select['start','center','end'] | default:"end" | description:"Dropdown horizontal placement, used only when theme.choices is configured." #}
 {# @prop compact:boolean | description:"Render the two-theme switcher as one square icon button instead of the icon/checkbox/icon row, for narrow slots. No effect when theme.choices is set, since that branch is already a square icon button." #}
-{% load i18n %}
+{% load i18n mvp %}
 <c-vars size="sm" valign="bottom" halign="end" compact />
 {% comment %}
   Renders nothing when only one theme is reachable: choices that name just
   the default, or no choices and a dark theme that is the default itself.
   A control that switches the page to the theme it is already on does nothing.
 {% endcomment %}
-{% if mvp_config.theme.choices|length == 1 and mvp_config.theme.choices.0 == mvp_config.theme.default %}
-{% elif not mvp_config.theme.choices and mvp_config.theme.dark == mvp_config.theme.default %}
-{% elif mvp_config.theme.choices %}
+{% with offered=mvp_config.theme.choices|theme_choices %}
+{% if offered|length == 1 and offered.0.0 == mvp_config.theme.default %}
+{% elif not offered and mvp_config.theme.dark == mvp_config.theme.default %}
+{% elif offered %}
   <c-mvp.dropdown valign="{{ valign }}" halign="{{ halign }}" only>
     <c-slot name="button">
       <c-button ghost
@@ -30,8 +31,8 @@
       <a> without href is not in the tab order and cannot be activated.
     {% endcomment %}
     <c-menu aria-label="{% trans "Choose theme" %}" size="sm" class="w-full" only>
-      {% for choice in mvp_config.theme.choices %}
-        <c-menu.item text="{{ choice }}" data-set-theme="{{ choice }}" only />
+      {% for name, label in offered %}
+        <c-menu.item text="{{ label }}" data-set-theme="{{ name }}" only />
       {% endfor %}
     </c-menu>
   </c-mvp.dropdown>
@@ -62,3 +63,4 @@
     </label>
   {% endif %}
 {% endif %}
+{% endwith %}
