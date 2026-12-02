@@ -98,8 +98,12 @@ class TestLayoutDefaults:
             "behavior": "auto",
             "collapse": "offcanvas",
             "width": "18rem",
+            "resizable": False,
             "label": "Page details",
         }
+
+    def test_the_left_sidebar_is_not_resizable_unless_a_project_says_so(self):
+        assert MVP_CONFIG["layout"]["sidebar"]["resizable"] is False
 
     def test_the_secondary_sidebars_label_is_translated(self):
         label = MVP_CONFIG["layout"]["secondary_sidebar"]["label"]
