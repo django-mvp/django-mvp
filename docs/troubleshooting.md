@@ -152,14 +152,8 @@ name, drop the action from `directory`, turn its flag off, or return `None` from
 
 ## Integrations
 
-**Importing an integration raises `ImproperlyConfigured` naming a package.** The third-party
-dependency isn't installed — integrations under `mvp.integrations` are guarded modules, not
-packaging extras, so nothing pulls the dependency in for you. Run the `pip install` command
-the message gives.
-
 **Importing `mvp.views.htmx` raises an `ImportError`.** The htmx mixins import
-`django_htmx` directly. Install
-`django-htmx` and add `django_htmx.middleware.HtmxMiddleware` to `MIDDLEWARE`.
+`django_htmx` directly. Install `django-htmx` and add `django_htmx.middleware.HtmxMiddleware` to `MIDDLEWARE`.
 `HtmxFormMixin` reads `request.htmx`, which only that middleware sets; `HtmxMixin` doesn't,
 so it works without it. See [htmx](integrations.md#htmx).
 

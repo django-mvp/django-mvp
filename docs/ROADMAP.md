@@ -395,6 +395,8 @@ Serves G11.
 
 A table is the page in a data-centric application, and a table rendered into the standard content column wastes most of the screen it is given. A table view now fills the application shell, a table author chooses a column's alignment, width and wrapping behaviour where the column is declared rather than through per-project CSS, and sensible alignment is applied without anyone asking for it.
 
+The table page now ships in its own package, [django-mvp-tables](https://github.com/django-mvp/django-mvp-tables), which builds on this one.
+
 Serves G10, since this is the packaged look around django-tables2 rather than an extension of it, and G1 for the full-width variant of the shell it needed.
 
 ## Aspirational goals: v2.0

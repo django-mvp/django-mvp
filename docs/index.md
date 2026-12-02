@@ -52,5 +52,6 @@ configuration through Django settings, customization through template overrides.
    the attributes offer, override the component's template in your project.
 3. **Template overrides are the extension point** — drop a template at the same path in
    your project to replace any packaged component.
-4. **Optional integrations, not extras** — views that build on third-party packages live
-   in guarded modules under `mvp.integrations` and only require the package when imported.
+4. **Optional packages stay optional** — code that builds on an optional third-party
+   package imports it only in its own module, as the htmx mixins in `mvp.views.htmx` do, or
+   lives in a package of its own, as the django-tables2 table page does in django-mvp-tables.
