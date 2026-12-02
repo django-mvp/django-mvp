@@ -955,7 +955,9 @@ class HelperOnlyRowForm(forms.Form):
 
 
 LayoutRowFormSet = forms.formset_factory(LayoutRowForm, can_delete=True, extra=1)
-HelperOnlyRowFormSet = forms.formset_factory(HelperOnlyRowForm, can_delete=True, extra=1)
+HelperOnlyRowFormSet = forms.formset_factory(
+    HelperOnlyRowForm, can_delete=True, extra=1
+)
 
 
 class TestFormsetRowHelperLayout:
