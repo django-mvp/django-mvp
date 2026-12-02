@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.44.1] - 2026-12-02
+
 ### Changed
 
 - Requires django-mvp-layout 0.4. Nothing changes for a site: sidebars stay as they were unless a project opts one into the new `resizable` attribute.
