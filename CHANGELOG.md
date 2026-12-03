@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.45.3] - 2026-12-03
+
 ### Added
 
 - `mvp/base.html` has a `body` portal, `<c-portal name="body" />`, after the `extra_js` block and outside every block. A component sends a dialog there with `<c-portal to="body">` and the page draws it once, at the end of `<body>`. A base template of your own that doesn't extend `mvp/base.html` needs `<c-portal name="body" />` before `</body>`, or those dialogs are dropped.
