@@ -1808,10 +1808,19 @@ html {
   white-space: nowrap;
 }
 
+/* The glyph is centred in its 1em box whatever icon font draws it. The line's
+own line-height would make the glyph's line box taller than the box and push
+it below the label, and an icon font may also lower its glyph by a vertical
+offset of its own. */
 .mvp-crumb-icon {
   flex-shrink: 0;
   width: 1em;
   height: 1em;
+  line-height: 1;
+}
+
+.mvp-crumb-icon::before {
+  vertical-align: 0;
 }
 
 /* The first step shrunk to its icon. The label stays for a screen reader. */

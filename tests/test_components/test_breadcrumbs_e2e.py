@@ -7,6 +7,8 @@ steps, so only a browser settles it. Each case loads a test-only page,
 Source: assets/js/breadcrumbs.js, mvp/templates/cotton/mvp/breadcrumbs/
 """
 
+import base64
+
 import pytest
 from django.http import HttpResponse
 from django.template import engines
@@ -272,6 +274,64 @@ class TestTheMarkupTheScriptLeaves:
         assert page.locator("#trail meta[itemprop='position']").evaluate_all(
             "metas => metas.map(m => m.content)"
         ) == ["1", "2", "3"]
+
+
+ICON_STYLESHEET = (
+    "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+)
+
+#: The rows of ink in the picture of an element, as ``[first, last]``.
+INK_ROWS = """
+    async (png) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + png;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      const rows = [];
+      for (let y = 0; y < image.height; y++) {
+        for (let x = 0; x < image.width; x++) {
+          const [r, g, b, a] = data.slice((y * image.width + x) * 4);
+          if (a > 0 && r + g + b < 600) { rows.push(y); break; }
+        }
+      }
+      return [rows[0], rows[rows.length - 1] + 1];
+    }
+"""
+
+
+class TestTheIconSitsLevelWithTheLabel:
+    @pytest.fixture(autouse=True)
+    def with_the_icon_font(self, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", ICON_STYLESHEET)
+
+    def test_the_glyph_is_centred_on_the_label(self, page, live_server):
+        open_trail(page, live_server)
+        page.evaluate("document.fonts.ready")
+        page.wait_for_function("document.fonts.check('1em bootstrap-icons', '\\uf425')")
+        link = page.locator("#trail li[data-mvp-crumb] >> nth=0").locator("a")
+        icon = link.locator(".mvp-crumb-icon").bounding_box()
+        row = link.bounding_box()
+        label = link.locator(".mvp-crumb-text").bounding_box()
+
+        # The glyph may spill out of its own box, so look at the whole link's height.
+        picture = page.screenshot(
+            clip={
+                "x": icon["x"],
+                "y": row["y"],
+                "width": icon["width"],
+                "height": row["height"],
+            }
+        )
+        top, bottom = page.evaluate(INK_ROWS, base64.b64encode(picture).decode())
+        glyph_centre = row["y"] + (top + bottom) / 2
+        label_centre = label["y"] + label["height"] / 2
+
+        assert abs(glyph_centre - label_centre) <= 1
 
 
 class TestWithNoScript:
