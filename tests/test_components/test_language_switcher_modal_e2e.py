@@ -39,13 +39,17 @@ def _open_dialog_after_click(page, live_server, width, region, drawer):
 @pytest.mark.usefixtures("both_copies")
 class TestLanguageSwitcherCopies:
     def test_the_header_copy_opens_a_dialog(self, page, live_server):
-        errors = _open_dialog_after_click(page, live_server, 1400, ".mvp-header", drawer=False)
+        errors = _open_dialog_after_click(
+            page, live_server, 1400, ".mvp-header", drawer=False
+        )
 
         assert page.locator("dialog#languageModal").count() == 1
         assert errors == []
 
     def test_the_sidebar_copy_opens_a_dialog_at_phone_width(self, page, live_server):
-        errors = _open_dialog_after_click(page, live_server, 390, ".mvp-sidebar-actions", drawer=True)
+        errors = _open_dialog_after_click(
+            page, live_server, 390, ".mvp-sidebar-actions", drawer=True
+        )
 
         assert page.locator("dialog#languageModal").count() == 1
         assert errors == []
