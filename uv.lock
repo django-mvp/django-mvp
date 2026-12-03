@@ -780,7 +780,7 @@ wheels = [
 
 [[package]]
 name = "django-mvp"
-version = "0.45.3"
+version = "0.45.4"
 source = { editable = "." }
 dependencies = [
     { name = "coloraide" },
