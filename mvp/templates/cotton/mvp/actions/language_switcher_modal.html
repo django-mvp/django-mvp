@@ -15,6 +15,7 @@
               class="btn-square"
               aria-label="{% trans "Select a language" %}"
               @click="{{ id }}.showModal()" only />
+    <c-portal to="body">
     <c-modal id="{{ id }}" closable only>
       <c-modal.header title="{% trans "Select a language" %}" icon="globe" only />
       <c-modal.body only>
@@ -54,5 +55,6 @@
       </form>
       </c-modal.body>
     </c-modal>
+    </c-portal>
   {% endif %}
 {% endif %}

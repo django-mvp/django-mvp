@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `mvp/base.html` has a `body` portal, `<c-portal name="body" />`, after the `extra_js` block and outside every block. A component sends a dialog there with `<c-portal to="body">` and the page draws it once, at the end of `<body>`. A base template of your own that doesn't extend `mvp/base.html` needs `<c-portal name="body" />` before `</body>`, or those dialogs are dropped.
+
+### Fixed
+
+- The language switcher modal and the site search dialog no longer appear twice when the header's actions list them. The shell draws those actions in the header and under the sidebar's brand, which gave the page two dialogs with one id, so the globe threw `languageModal.showModal is not a function` and opened nothing. Both dialogs now go to the `body` portal, and both buttons open the one dialog. Instances of the language switcher on one page share the first one's dialog and `id`.
+
 ## [v0.45.2] - 2026-12-02
 
 ### Fixed

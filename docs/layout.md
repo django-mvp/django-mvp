@@ -518,14 +518,11 @@ switcher is unchanged and stores nothing. Placing either in the header is a `MVP
 one in the sidebar footer instead of the packaged one means filling the
 `app.sidebar.footer` block — see [Sidebar footer](#sidebar-footer).
 
-If you place the modal switcher in more than one slot on the same page, give the extra
-instances a distinct dialog id so they don't collide — this needs a wrapper component,
-since `MVP_CONFIG` names take no attributes:
-
-```html
-{# templates/cotton/myapp/footer_language.html #}
-<c-mvp.actions.language-switcher-modal id="footerLanguageModal" />
-```
+The modal switcher and the site search draw their dialog through the page's `body` portal
+(see [The body portal](#the-body-portal)), so a page holds one dialog however many buttons open
+it. The shell draws the header's actions twice, in the header and under the sidebar's brand, and
+both globes open the same dialog. Every instance on a page therefore shares the first one's
+dialog, with its `id`, so leave the `id` at its default unless the page holds a single instance.
 
 For one-off, page-specific widgets, the template block still works and renders before
 the configured list:
@@ -874,6 +871,28 @@ The configured breakpoint is the line between them.
 
 Any descendant of the wrapper can carry one — the header's widget lists, its own copy of the
 sidebar-toggle button and site icon, and the mobile dock are all built from these.
+
+## The body portal
+
+A component that draws a dialog sends it to the page's `body` portal with
+`<c-portal to="body">…</c-portal>` instead of drawing it where the component sits. The dialog
+then renders once per page, at the end of `<body>`, however many copies of the component the page
+draws, and no header, drawer or scrolling region around the button clips it. The language switcher
+modal and the site search dialog do this.
+
+`mvp/base.html` holds the destination, `<c-portal name="body" />`, after the `extra_js` block and
+outside every block, so overriding one keeps it. A base template of your own that doesn't extend
+`mvp/base.html` has to hold it too, before `</body>`:
+
+```html
+  ...
+  <c-portal name="body" />
+</body>
+```
+
+Without it the dialogs are dropped and the buttons that open them do nothing. A template rendered
+on its own, with `render_component` or as an htmx partial, has no destination either. The
+[head portal](formsets.md#the-add-and-remove-script) works the same way for scripts and styles.
 
 ## Template blocks
 

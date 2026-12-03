@@ -2,6 +2,7 @@
 {% load i18n mvp %}
 {% firstof mvp_config.site_name request.site.name as site %}
 {% search_kinds as kinds %}
+<c-portal to="body">
 <c-modal id="mvp-search"
          size=""
          placement="top"
@@ -37,3 +38,4 @@
        role="listbox"
        aria-label="{% trans "Results" %}">{% include "mvp/search/hints.html" %}</div>
 </c-modal>
+</c-portal>

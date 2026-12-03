@@ -13,8 +13,11 @@ from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
+from django.template import engines
 from django.template.loader import render_to_string
 from django.test import RequestFactory
+
+from django_cotton.compiler_regex import CottonCompiler
 
 import mvp
 
@@ -74,7 +77,12 @@ class TestSearchComponentRenderSmoke:
         request = RequestFactory().get("/")
         request.user = AnonymousUser()
 
-        html = render_to_string(f"cotton/{relpath}", {"name": "home"}, request=request)
+        # the search dialog is sent to the page's body portal, so the page needs one
+        tag = "<c-" + relpath.removesuffix(".html").replace("/", ".") + " />"
+        template = engines["django"].from_string(
+            CottonCompiler().process(tag + '<c-portal name="body" />')
+        )
+        html = template.render({"name": "home"}, request)
 
         assert "{%" not in html
         assert 'id="mvp-search"' in html
