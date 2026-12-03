@@ -19,7 +19,7 @@ pytestmark = [pytest.mark.urls("tests.urls_search"), pytest.mark.django_db]
 def draw(tag="<c-mvp.actions.search />"):
     """Render ``tag`` with a request and return the parsed page fragment."""
     request = RequestFactory().get("/")
-    template = engines["django"].from_string(CottonCompiler().process(tag))
+    template = engines["django"].from_string(CottonCompiler().process(tag + '<c-portal name="body" />'))
     return BeautifulSoup(template.render({}, request), "html.parser")
 
 

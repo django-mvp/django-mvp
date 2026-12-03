@@ -234,5 +234,11 @@
     {% endblock app %}
     {% block extra_js %}
     {% endblock extra_js %}
+    {% comment %}
+      Dialogs a component sends with `<c-portal to="body">`, once per page,
+      such as the language switcher's. Outside every block so overriding one
+      keeps it, and out of the header and the drawer so no ancestor clips it.
+    {% endcomment %}
+    <c-portal name="body" />
   </body>
 </html>

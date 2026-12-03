@@ -458,7 +458,7 @@ Without it the script is dropped and the add control does nothing. The tag has t
 one, never `defer`: the script registers its components when Alpine starts, and a deferred tag
 would run after that. A template rendered on its own, with `render_component` or as an htmx
 partial, has no portal either, so a set drawn there relies on the full page it lands in having
-loaded the script already.
+loaded the script already. Dialogs travel the same way through the [`body` portal](layout.md#the-body-portal).
 
 ## Reference
 
