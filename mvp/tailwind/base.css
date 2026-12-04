@@ -2113,8 +2113,8 @@ offset of its own. */
   .modal-box.hbf > .mvpl-body {
     min-height: 0;
     overflow-y: auto;
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
   }
   .modal-box > .mvp-modal-footer {
     margin-top: 1.5rem;
