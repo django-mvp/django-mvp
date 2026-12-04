@@ -268,6 +268,65 @@ class TestTyping:
         assert "q" not in server.query(-1)
 
 
+class TestNotes:
+    """The loading, nothing-found and failure notes, and the default row."""
+
+    def test_the_loading_note_shows_while_an_answer_is_held(self, page, live_server):
+        server = open_picker(page, live_server, by_words({}, ["All"]))
+        server.hold("ap")
+
+        page.locator(SEARCH).fill("ap")
+        expect(page.locator(LOADING)).to_be_visible()
+        server.release(page, "ap")
+
+        expect(page.locator(LOADING)).to_be_hidden()
+
+    @pytest.mark.parametrize("answer", [{"results": []}, {}])
+    def test_an_answer_with_no_links_shows_the_nothing_found_note(
+        self, page, live_server, answer
+    ):
+        open_picker(page, live_server, lambda url: answer)
+
+        expect(page.locator(NOTHING_FOUND)).to_be_visible()
+        expect(page.locator("#picker ul")).to_be_hidden()
+        expect(page.locator(FAILED)).to_be_hidden()
+
+    @pytest.mark.parametrize("how", ["status", "network", "not-json"])
+    def test_a_failure_keeps_the_links_and_goes_with_the_next_request(
+        self, page, live_server, how
+    ):
+        server = open_picker(page, live_server, by_words({}, ["Apples", "Pears"]))
+        expect(page.locator(LINKS)).to_have_count(2)
+        server.fail("bad", how)
+        server.hold("good")
+
+        page.locator(SEARCH).fill("bad")
+        expect(page.locator(FAILED)).to_be_visible()
+        expect(page.locator(LINKS)).to_have_count(2)
+        expect(page.locator(NOTHING_FOUND)).to_be_hidden()
+
+        page.locator(SEARCH).fill("good")
+        expect(page.locator(LOADING)).to_be_visible()
+        expect(page.locator(FAILED)).to_be_hidden()
+        server.release(page, "good")
+
+    def test_the_default_row_is_a_link_reached_with_tab_and_followed_with_enter(
+        self, page, live_server
+    ):
+        open_picker(page, live_server, lambda url: {"results": [link("Apples")]})
+        row = page.locator(LINKS)
+        expect(row).to_have_attribute("href", "/apples/")
+        expect(row).to_have_text("Apples")
+
+        page.locator(SEARCH).focus()
+        page.keyboard.press("Tab")
+        expect(row).to_be_focused()
+        with page.expect_navigation():
+            page.keyboard.press("Enter")
+
+        assert page.url == f"{live_server.url}/apples/"
+
+
 class TestPartsApart:
     """The parts sit in a card's slots and still work as one picker."""
 
