@@ -2075,12 +2075,17 @@ offset of its own. */
      sits where daisyUI's modal-action does. */
   .modal-box.hbf {
     overflow: hidden;
+    padding-inline: 0;
+  }
+  /* The box pads none of its sides itself: each part carries the box's
+     padding, as a card's parts do, so the body's scrollbar runs at the
+     box's edge. */
+  .modal-box.hbf > :is(.mvpl-header, .mvpl-body, .mvpl-footer) {
+    padding-inline: 1.5rem;
   }
   .modal-box.hbf > .mvpl-body {
     min-height: 0;
     overflow-y: auto;
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
   }
   .modal-box > .mvp-modal-footer {
     margin-top: 1.5rem;
@@ -2092,7 +2097,7 @@ offset of its own. */
     z-index: 3;
   }
   .modal-box:has(> .mvp-modal-close) > .mvp-modal-body {
-    padding-inline-end: 2rem;
+    padding-inline-end: 3.5rem;
   }
 
   /* A card or a dialog laid out by a layout code (django-mvp-layout). The

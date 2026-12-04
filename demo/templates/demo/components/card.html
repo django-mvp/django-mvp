@@ -36,7 +36,7 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="Title badges"
-                        description="The header's badges slot sits just after the title — great for a status, a count, or a version tag.">
+                        description="Whatever goes in the header's default slot sits just after the title, beside the heading: a status, a count or a version tag.">
     {% cotton:verbatim %}
     <c-card>
       <c-card.header title="Release 2.4" icon="star">
@@ -49,7 +49,7 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="Header actions"
-                        description="The header's actions slot sits at the end of the row — ideal for a button, a dropdown, or any per-card controls. Give the dropdown halign=end so its panel stays inside the card.">
+                        description="The header's end slot sits at the end of the row — ideal for a button, a dropdown, or any per-card controls. Give the dropdown halign=end so its panel stays inside the card.">
     {% cotton:verbatim %}
     <c-card>
       <c-card.header title="Project Atlas" icon="folder">
@@ -65,6 +65,24 @@
       </c-card.header>
       <c-card.body>
         <c-mvp.text muted tight>A card with a status badge and its own controls in the header.</c-mvp.text>
+      </c-card.body>
+    </c-card>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="Custom start"
+                        description="Leave out title and icon and the header's default slot is the whole start of the row, drawn as you write it. Here it is a person's avatar, name and role.">
+    {% cotton:verbatim %}
+    <c-card>
+      <c-card.header>
+        <c-mvp.avatar placeholder="AJ" src="" size="sm" />
+        <div class="flex min-w-0 flex-col leading-tight">
+          <span class="truncate font-semibold">Ada Jones</span>
+          <span class="truncate text-sm text-base-content/60">Field team lead</span>
+        </div>
+        <c-slot name="end"><c-button text="Message" size="sm" ghost icon="envelope" /></c-slot>
+      </c-card.header>
+      <c-card.body>
+        <c-mvp.text muted tight>Runs the coring campaigns on the northern sites.</c-mvp.text>
       </c-card.body>
     </c-card>
   {% endcotton:verbatim %}

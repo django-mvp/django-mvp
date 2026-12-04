@@ -48,10 +48,8 @@
     <c-button text="Open tall modal" variant="neutral" onclick="tall_modal.showModal()" />
     <c-modal id="tall_modal" closable>
       <c-modal.header title="Terms" icon="info-circle" />
-      <c-modal.body>
-        <c-mvp.text tight>
-          {% lorem 40 p %}
-        </c-mvp.text>
+      <c-modal.body class="flex flex-col gap-3">
+        {% lorem 40 p %}
       </c-modal.body>
       <c-modal.footer>
         <c-slot name="end">
