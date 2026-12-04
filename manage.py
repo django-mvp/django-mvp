@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+"""Run the demo project's Django management commands."""
 
 import os
 import sys

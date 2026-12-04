@@ -289,7 +289,7 @@ def root_attr(html: Any, name: str):
 
 @register.simple_tag
 def slot_exists(*args):
-    """Accepts any number of slots and returns True if any are non-empty."""
+    """Return True if any of the given slots is non-empty."""
     return any(not slot_is_empty(slot) for slot in args)
 
 

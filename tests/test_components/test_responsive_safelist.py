@@ -65,7 +65,7 @@ def _expand_braces(pattern):
     expanded = set()
     for combo in itertools.product(*options):
         parts = [literals[0]]
-        for value, literal in zip(combo, literals[1:]):
+        for value, literal in zip(combo, literals[1:], strict=True):
             parts.append(value)
             parts.append(literal)
         expanded.add("".join(parts))
@@ -82,13 +82,13 @@ def _safelisted_classes():
     return classes
 
 
-def _responsive_classes(html, breakpoint):
-    """Every `{breakpoint}:...` class token found in rendered HTML."""
+def _responsive_classes(html, prefix):
+    """Every `{prefix}:...` class token found in rendered HTML."""
     class_attrs = re.findall(r'class="([^"]*)"', html)
     tokens = set()
     for value in class_attrs:
         tokens |= set(value.split())
-    return {token for token in tokens if token.startswith(f"{breakpoint}:")}
+    return {token for token in tokens if token.startswith(f"{prefix}:")}
 
 
 class TestResponsiveClassesAreSafelisted:

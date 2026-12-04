@@ -22,7 +22,7 @@ def _urlconf(*extra_patterns):
     render with ``NoReverseMatch``. Tests that render the placeholder end to end
     need the real URL graph underneath their one extra path.
     """
-    patterns = list(extra_patterns) + [path("", include("demo.urls"))]
+    patterns = [*extra_patterns, path("", include("demo.urls"))]
     return type("_URLConf", (), {"urlpatterns": patterns})
 
 

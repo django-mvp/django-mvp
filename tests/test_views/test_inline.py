@@ -104,7 +104,7 @@ class _StubInlinesView(InlinesMixin):
     """A bare object mixing in ``InlinesMixin``, for testing its methods in
     isolation from the rest of the view stack."""
 
-    def __init__(self, model, object, queryset=None):
+    def __init__(self, model, object, queryset=None):  # noqa: A002 - Django's name
         self.model = model
         self.object = object
         self.queryset = queryset

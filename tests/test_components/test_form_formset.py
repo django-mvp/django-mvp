@@ -13,10 +13,8 @@ from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
-from crispy_forms.layout import HTML
-from mvp_forms.layout import Join
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout
+from crispy_forms.layout import HTML, Layout
 from django import forms
 from django.conf import settings
 from django.template import Template
@@ -24,6 +22,7 @@ from django.template.context import Context
 from django.test import override_settings
 from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
+from mvp_forms.layout import Join
 from playwright.sync_api import expect
 
 import mvp

@@ -159,6 +159,8 @@ DEP004 = ["django_htmx", "markdown_it", "resvg_py"]
 
 [tool.ruff]
 extend = "ruff-base.toml"
+
+[tool.ruff.lint]
 extend-ignore = [
     # Use of mark_safe
     "S308",
@@ -166,14 +168,14 @@ extend-ignore = [
     "S311",
 ]
 
-[tool.ruff.lint.per-file-ignores]
+[tool.ruff.lint.extend-per-file-ignores]
 # `tests/**`, not `**/tests/*`: the latter matches only files directly inside a
 # `tests` directory, so every nested test module (tests/test_views/…) silently
 # missed these ignores.
-# S101/S105/S106: asserts and placeholder credentials are the point of a test.
+# S101/S105/S106/S107: asserts and placeholder credentials are the point of a test.
 # RUF002/RUF003: prose punctuation in test docstrings and comments is not a defect
 # (the rules stay enabled for the package itself).
-"tests/**" = ["S101", "S105", "S106", "RUF002", "RUF003"]
+"tests/**" = ["S101", "S105", "S106", "S107", "RUF002", "RUF003"]
 # Settings module inherits the demo project's settings wholesale via `import *`.
 "tests/settings.py" = ["F403", "F405"]
 # Demo/dev settings carry an intentional non-secret placeholder SECRET_KEY.
