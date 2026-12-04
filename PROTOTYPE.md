@@ -39,7 +39,9 @@ Its documentation page is `/components/nav-picker/` on the demo project.
    template for the whole row, its link included, read with `item` in scope.
    Screens: the "In a card" and "In a modal" sections. Depends on 1.
 
-Build order: 1, then 2, 3 and 4 in any order.
+The four are built as one feature with four stories, since 2, 3 and 4 are new
+ways of using the component 1 adds: one specification, one build and one pull
+request, filed as https://github.com/django-mvp/django-mvp/issues/815.
 
 ## Shared pieces
 
@@ -101,6 +103,9 @@ None. Links come from the server.
   is theirs to keep inside the list.
 - 2026-12-04: Focusing the search when a dropdown or dialog opens is left to
   the host page, through its own event listeners.
+
+- 2026-12-04: Sam approved the split: one feature with four stories, built
+  from this branch with its templates, script and demo page ported as they are.
 
 ## Decided on my own
 
