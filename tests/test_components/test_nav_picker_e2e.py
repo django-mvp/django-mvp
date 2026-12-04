@@ -507,3 +507,68 @@ class TestShowMore:
         wait_until_still(page)
 
         expect(page.locator(LINKS)).to_have_text(["Found"])
+
+
+GROUPED = PICKER.replace("<c-nav-picker ", '<c-nav-picker group="owner.name" ')
+SECTIONS = "#picker ul.menu > li"
+HEADINGS = "#picker h2:visible"
+
+
+def owned(label, owner=None):
+    """One result owned by ``owner``, or with no owner at all."""
+    return {**link(label), **({"owner": {"name": owner}} if owner else {})}
+
+
+class TestHeadings:
+    """Links are listed under headings by the value at the ``group`` path."""
+
+    def test_the_groups_are_headed_in_the_order_they_first_appear(
+        self, page, live_server
+    ):
+        results = [owned("One", "B"), owned("Two", "A"), owned("Three", "B")]
+        open_picker(page, live_server, lambda url: {"results": results}, GROUPED)
+
+        expect(page.locator(HEADINGS)).to_have_text(["B", "A"])
+        expect(page.locator(SECTIONS).first.locator("a")).to_have_text(["One", "Three"])
+        expect(page.locator(SECTIONS).last.locator("a")).to_have_text(["Two"])
+
+    def test_a_later_page_joins_a_heading_shown_and_heads_a_new_value_last(
+        self, page, live_server
+    ):
+        def answer(url):
+            if "page=2" in url:
+                results = [owned("Three", "B"), owned("Four", "C")]
+                return {"results": results, "next": None}
+            results = [owned("One", "B"), owned("Two", "A")]
+            return {"results": results, "next": f"{ADDRESS}?page=2"}
+
+        open_picker(page, live_server, answer, GROUPED)
+        expect(page.locator(LINKS)).to_have_count(2)
+
+        page.locator(MORE).click()
+
+        expect(page.locator(HEADINGS)).to_have_text(["B", "A", "C"])
+        expect(page.locator(SECTIONS).first.locator("a")).to_have_text(["One", "Three"])
+        expect(page.locator(SECTIONS).last.locator("a")).to_have_text(["Four"])
+
+    def test_a_link_with_no_value_has_no_heading_and_keeps_its_first_place(
+        self, page, live_server
+    ):
+        results = [
+            owned("One", "A"),
+            owned("Two"),
+            owned("Three", "B"),
+            owned("Four"),
+        ]
+        open_picker(page, live_server, lambda url: {"results": results}, GROUPED)
+
+        expect(page.locator(HEADINGS)).to_have_text(["A", "B"])
+        expect(page.locator(SECTIONS)).to_have_count(3)
+        expect(page.locator(SECTIONS).nth(1).locator("a")).to_have_text(["Two", "Four"])
+
+    def test_a_picker_with_no_group_draws_no_headings(self, page, live_server):
+        results = [owned("One", "B"), owned("Two", "A")]
+        open_picker(page, live_server, lambda url: {"results": results})
+
+        expect(page.locator(LINKS)).to_have_count(2)
+        expect(page.locator("#picker h2")).to_be_hidden()

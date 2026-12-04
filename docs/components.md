@@ -618,6 +618,15 @@ under `results` and the address of the next page under `next`, or `null` on the 
 }
 ```
 
+Set `group` to a dotted path into each result and the links are listed under headings, one
+for each value found there. With `group="owner.name"` and a result such as
+`{"url": "/geo-lab/seismic/", "label": "geo-lab/seismic", "owner": {"name": "geo-lab"}}`, the
+link sits under the heading `geo-lab`. Headings come in the order their values first appear,
+and links keep the order the server sent within each heading. A page loaded with Show more
+adds its links to the headings already shown, and a value not seen before is headed after the
+existing ones. A link with no value at the path is listed under no heading, at the place its
+first such link appeared. Without `group` there are no headings.
+
 ```html
 <c-nav-picker url="{% url 'project-search' %}?page_size=5" class="flex max-w-xs flex-col gap-2">
   <c-nav-picker.search class="w-full" />
