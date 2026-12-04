@@ -27,7 +27,7 @@
     with the nested list's indent removed. A template element may sit in a ul
     but never in an li, where the menu would draw it as an empty row.
   {% endcomment %}
-  <ul class="menu menu-sm w-full max-h-80 flex-nowrap overflow-y-auto p-0" x-show="items.length">
+  <ul class="menu menu-sm w-full p-0" x-show="items.length">
     <template x-for="section in sections" :key="section.name">
       <li>
         <h2 class="menu-title" x-show="section.name" x-text="section.name"></h2>
