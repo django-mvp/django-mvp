@@ -307,8 +307,9 @@ root element.
 | Component | Attributes |
 | --- | --- |
 | `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `label` (the link's name), `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
-| `c-card.header` | `title`, `icon`, `class`; slots: default (after the title), `end`. A `c-toolbar` row |
+| `c-card.header` | `title`, `icon`, `class`; slots: default (after the title), `end`. A `c-toolbar` row starting with a `c-title` |
 | `c-toolbar` | `class`; slots: default (the start group), `end` — a row with a group at each end. See [Toolbars](#toolbars) |
+| `c-title` | `title`, `icon`, `level` (`2`), `class`; slot: default (after the title) — an icon, the title and what follows it. See [Titles](#titles) |
 | `c-card.body` | `tight` (remove the body's padding), `class` |
 | `c-card.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-icon` | `name` (required); every other attribute reaches the rendered icon element, so `class`, `height` and the rest are set on the tag |
@@ -316,7 +317,7 @@ root element.
 | `c-mvp.data-field` | `label`, `value`, `help_text` (a tooltip on the label), `missing` (default `–`) — key–value display; links the value when it has a URL |
 | `c-mvp.messages` | Django messages list; `dismissible`, `delay` (auto-dismiss milliseconds, default 2000), `oob` (pass `oob="true"` on the copy an htmx response carries). A message can carry one action, see [A message with an action](#a-message-with-an-action) |
 | `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button, last in the header's end group, or in the top corner of a dialog with no header), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
-| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (after the title), `end` (before the close button). A `c-toolbar` row |
+| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (after the title), `end` (before the close button). A `c-toolbar` row starting with a `c-title` |
 | `c-modal.body` | `class` |
 | `c-modal.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-bottom-sheet` | `id` and `title` (required; the title is the dialog's accessible name), `lead` (the line under the title; always drawn, in an element with the id `{id}-lead`, hidden while empty), `icon` (before the title), `full` (open at the full height), `fixed` (keep the resting height), `wide` (the wide size for the centred dialog), `class`; slots `art`, `description` and `actions` — a dialog that rises from the foot of a phone's screen and is centred from the `sm` breakpoint up. See [Sheets](developer/sheets.md) |
@@ -364,6 +365,19 @@ fragments spread across the alert's width:
 
 Anything richer than a sentence — a heading, a paragraph and a list — goes in a `<div>`
 for the same reason.
+
+### Titles
+
+`<c-title>` draws a title the way the card, the dialog and the bottom sheet do: an optional
+icon, the title text, then anything after it, such as a badge or a count. What follows the
+title sits beside the heading, not inside it, so a screen reader does not read it as part of
+the heading. `level` sets the heading level, `2` by default.
+
+```html
+<c-title title="Release 2.4" icon="star">
+  <c-badge variant="success" size="sm">Stable</c-badge>
+</c-title>
+```
 
 ### Toolbars
 

@@ -2007,17 +2007,6 @@ offset of its own. */
   /* The card and the dialog, built from header, body and footer parts
      (cotton/card and cotton/modal). The headers and footers are c-toolbar
      rows. */
-  .mvp-card-title {
-    min-width: 0;
-  }
-  .mvp-modal-title {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--text-lg);
-    line-height: var(--text-lg--line-height);
-    font-weight: 700;
-  }
 
   /* A dialog's header holds its close button last in the end group, shown
      when the dialog is closable. */
@@ -2132,7 +2121,7 @@ offset of its own. */
     background-color: var(--color-base-100);
   }
   .mvpl-grid > .mvp-card-header .card-title {
-    font-size: var(--text-base);
+    --cardtitle-fs: var(--text-base);
   }
   .mvpl-grid > :is(.mvp-card-header, .mvp-modal-header) .mvp-title-text {
     overflow: hidden;

@@ -1,4 +1,4 @@
-{# @description A card's heading row, a c-toolbar: the title and its icon at the start and the end group after them. In a card with a view it is the layout's header. #}
+{# @description A card's heading row, a c-toolbar: a c-title (the icon, the title and what follows it) at the start and the end group after them. In a card with a view it is the layout's header. #}
 {# @prop title:text | description:"Heading text." #}
 {# @prop icon:text | description:"Leading icon name for the heading." #}
 {# @prop class:text | description:"Extra classes on the row." #}
@@ -6,13 +6,7 @@
 {# @slot:end <c-button size="sm" ghost text="Edit" /> — End-aligned. #}
 <c-vars title="" icon="" class:merge="mvpl-header mvp-card-header" end="" />
 <c-toolbar :attrs="attrs" class="{{ class }}" only>
-  {% if title or icon %}
-    <h2 class="card-title mvp-card-title">
-      {% if icon %}<c-icon name="{{ icon }}" />{% endif %}
-      {% if title %}<span class="mvp-title-text">{{ title }}</span>{% endif %}
-    </h2>
-  {% endif %}
-  {{ slot }}
+  {% if title or icon %}<c-title :title="title" :icon="icon" class="card-title" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
   <c-slot name="end">
     {{ end }}
   </c-slot>

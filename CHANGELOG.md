@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `<c-title>`: an icon, the title and anything after it, such as a badge. The card's and the dialog's headers and the bottom sheet's head draw their titles with it, so they look the same. A dialog's and a bottom sheet's title are now semibold at the card title's size.
 - `<c-toolbar>`: a row with one group at the start and one at the end, for anything. See Toolbars in the components guide.
 
 ### Changed

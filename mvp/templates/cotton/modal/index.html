@@ -43,7 +43,7 @@
 {# The header's title names the dialog, unless the caller named it already. #}
 <script>(function (d) {
   if (!d || d.hasAttribute("aria-label") || d.hasAttribute("aria-labelledby")) return;
-  var h = d.querySelector(".mvp-modal-title");
+  var h = d.querySelector(".mvp-modal-header :is(h1, h2, h3, h4, h5, h6)");
   if (!h) return;
   if (!h.id) h.id = (d.id || "mvp-modal") + "-title";
   d.setAttribute("aria-labelledby", h.id);

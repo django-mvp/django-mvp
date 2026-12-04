@@ -39,7 +39,7 @@
     <div class="flex flex-none items-center gap-3.5 border-b border-base-content/12 pb-3.5 touch-none" data-mvp-sheet-head>
       {% if art.strip %}<span class="grid size-12 flex-none overflow-hidden rounded-field bg-base-content/8 *:size-full *:min-w-0 *:object-cover *:pointer-events-none" aria-hidden="true">{{ art }}</span>{% endif %}
       <div class="flex min-w-0 flex-col gap-0.5">
-        <h2 class="m-0 flex items-center gap-2 text-base font-bold wrap-anywhere" id="{{ id }}-title">{% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" /> {% endif %}{{ title }}</h2>
+        <c-title :title="title" :icon="icon" id="{{ id }}-title" class="m-0 wrap-anywhere" only />
         <span class="text-sm text-base-content/64 wrap-anywhere" id="{{ id }}-lead" data-mvp-sheet-lead{% if not lead %} hidden{% endif %}>{{ lead }}</span>
       </div>
       <button type="button"

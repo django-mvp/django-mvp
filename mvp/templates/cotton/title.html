@@ -1,0 +1,10 @@
+{# @description A title: an optional icon, the title text, then anything after it such as a badge or a count. The card's and the dialog's headers and the bottom sheet's head draw it, so every titled box looks the same. What comes after the title sits beside the heading, never inside it, so it is not read as part of the heading. #}
+{# @prop title:text | description:"The title text." #}
+{# @prop icon:text | description:"Optional. An icon's name, drawn before the title." #}
+{# @prop level:select['1','2','3','4','5','6'] | default:"2" | description:"The heading level." #}
+{# @prop class:text | description:"Extra classes on the heading." #}
+{# @slot <c-badge size="sm">Stable</c-badge> — Optional. Drawn after the title. #}
+<c-vars title="" icon="" level="2" class:merge="flex min-w-0 items-center gap-2 font-semibold text-[length:var(--cardtitle-fs,1.125rem)]" />
+{% if slot.strip %}<div class="flex min-w-0 items-center gap-2">{% endif %}
+<h{{ level }} class="{{ class }}" {{ attrs }}>{% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" class="shrink-0" />{% endif %}{% if title %}<span class="mvp-title-text min-w-0">{{ title }}</span>{% endif %}</h{{ level }}>
+{% if slot.strip %}{{ slot }}</div>{% endif %}
