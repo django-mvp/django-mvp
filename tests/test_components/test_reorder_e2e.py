@@ -5,6 +5,7 @@ and event behaviour, so only a browser can settle it. Each case loads a
 test-only page, ``/reorder-test/``, drawn at desktop width.
 """
 
+import contextlib
 import json
 import threading
 
@@ -411,7 +412,7 @@ def settled(page, expected, root="#steps"):
     queued task, and a finished drag restores or places rows on the next frame. A slow
     machine shows the old order for a moment, so these are polled, not read once.
     """
-    try:
+    with contextlib.suppress(Exception):
         page.wait_for_function(
             """([root, expected]) => JSON.stringify(
               [...document.querySelectorAll(root + ' [data-mvp-reorder-row]')]
@@ -419,8 +420,6 @@ def settled(page, expected, root="#steps"):
             arg=[root, expected],
             timeout=4000,
         )
-    except Exception:
-        pass
     return values(page, root)
 
 

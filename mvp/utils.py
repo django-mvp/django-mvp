@@ -278,7 +278,7 @@ def message_action(message):
 
 
 def reverse_or_none(name):
-    """The URL for ``name``, or ``None`` when the root include is not mounted."""
+    """Return the URL for ``name``, or ``None`` when the root include is not mounted."""
     try:
         return reverse(name)
     except NoReverseMatch:
@@ -286,7 +286,7 @@ def reverse_or_none(name):
 
 
 def site_name(request):
-    """The current site's name, or the request host when there is none to read.
+    """Return the current site's name, or the request host when there is none.
 
     ``get_current_site`` raises when the sites framework is installed but no
     ``Site`` matches, and a ``Site`` may carry an empty name. Either way the

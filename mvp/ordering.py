@@ -9,7 +9,7 @@ class InvalidOrder(ValueError):
 
 
 def save_order(queryset, ids, *, field="position"):
-    """Number a queryset's records in the order the identifiers were given.
+    """Save a queryset's records in the order the identifiers were given.
 
     The queryset is the access rule: only its records can be named, and only
     they are written. The order is refused whole, with nothing saved, when it

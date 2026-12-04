@@ -16,7 +16,6 @@ from django.contrib.auth.models import AnonymousUser
 from django.template import engines
 from django.template.loader import render_to_string
 from django.test import RequestFactory
-
 from django_cotton.compiler_regex import CottonCompiler
 
 import mvp

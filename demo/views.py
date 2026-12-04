@@ -1001,15 +1001,15 @@ class PageTitleDemoView(DemoTemplateView):
         return (self.LONG if self.options()["long"] else self.SHORT)[name]
 
     def get_page_eyebrow(self):
-        """The sample eyebrow, when switched on."""
+        """Return the sample eyebrow, when switched on."""
         return self.text("eyebrow") if self.options()["eyebrow"] else ""
 
     def get_page_title(self):
-        """The sample title, unless the page is showing an empty one."""
+        """Return the sample title, unless the page is showing an empty one."""
         return "" if self.options()["no_title"] else self.text("title")
 
     def get_page_lead(self):
-        """The sample lead, when switched on."""
+        """Return the sample lead, when switched on."""
         return self.text("lead") if self.options()["lead"] else ""
 
     def get_page_actions(self):
@@ -1033,7 +1033,7 @@ class PageTitleDemoView(DemoTemplateView):
         ]
 
     def get_page_info(self):
-        """The info dialog's text, when switched on."""
+        """Return the info dialog's text, when switched on."""
         if not self.options()["info"]:
             return ""
         return (
