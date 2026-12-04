@@ -2123,11 +2123,19 @@ offset of its own. */
   .modal-box.hbf {
     overflow: hidden;
   }
+  /* The body scrolls, so it clips whatever it holds at its edges, a field's
+     focus ring included. A quarter rem of padding all round, taken back with a
+     negative margin, gives the ring room without moving the content. */
   .modal-box.hbf > .mvpl-body {
     min-height: 0;
     overflow-y: auto;
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
+    margin: -0.25rem;
+    padding: 0.25rem;
+  }
+  /* The header is set off from the body, as daisyUI's own modal sets off its
+     title with the padding on the text under it. */
+  .modal-box > .mvp-modal-header {
+    margin-bottom: 1rem;
   }
   .modal-box > .mvp-modal-footer {
     margin-top: 1.5rem;
