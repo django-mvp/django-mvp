@@ -2105,36 +2105,19 @@ offset of its own. */
 
   /* A dialog built from parts is stacked by django-mvp-layout's hbf and never
      outgrows the screen: the body scrolls inside the box instead of the box,
-     so the header, the footer and the close button stay in view. As in a
-     card, the box has no padding and each part pads itself with daisyUI's
-     modal padding, so the body spans the box and its scrollbar sits at the
-     box's edge. The footer sits where daisyUI's modal-action does. */
+     so the header, the footer and the close button stay in view. The footer
+     sits where daisyUI's modal-action does. */
   .modal-box.hbf {
     overflow: hidden;
   }
-  .modal-box.mvp-modal-parts {
-    --mvp-modal-p: 1.5rem;
-    padding: 0;
-  }
-  .mvp-modal-parts > .mvp-modal-header {
-    padding: var(--mvp-modal-p) var(--mvp-modal-p) 0;
-  }
-  .mvp-modal-parts > .mvp-modal-header:last-child {
-    padding-bottom: var(--mvp-modal-p);
-  }
-  .mvp-modal-parts > .mvpl-body {
+  .modal-box.hbf > .mvpl-body {
     min-height: 0;
     overflow-y: auto;
-    padding: var(--mvp-modal-p);
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
   }
-  .mvp-modal-parts > .mvp-modal-header + .mvpl-body {
-    padding-top: 0.5rem;
-  }
-  .mvp-modal-parts > .mvpl-body:has(+ .mvp-modal-footer) {
-    padding-bottom: 0;
-  }
-  .mvp-modal-parts > .mvp-modal-footer {
-    padding: var(--mvp-modal-p);
+  .modal-box > .mvp-modal-footer {
+    margin-top: 1.5rem;
   }
   .mvp-modal-close {
     position: absolute;
@@ -2143,7 +2126,7 @@ offset of its own. */
     z-index: 3;
   }
   .modal-box:has(> .mvp-modal-close) > .mvp-modal-header {
-    padding-inline-end: calc(var(--mvp-modal-p, 0rem) + 2rem);
+    padding-inline-end: 2rem;
   }
 
   /* A card or a dialog laid out by a layout code (django-mvp-layout). The
