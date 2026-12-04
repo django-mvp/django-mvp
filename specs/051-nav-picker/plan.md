@@ -19,8 +19,9 @@ green.
   the picker's own address is answered by `page.route` with stubbed JSON, so slow, overtaken,
   failing and renamed-key answers are exact. The markup and the demo's address are tested from
   rendered HTML and the test client.
-- A picker under test is placed in a page by rendering its markup with Cotton and inserting it
-  into a demo page, then calling `Alpine.initTree` on it.
+- A picker under test is served by a test URLconf (`urlconf_of` in `tests/conftest.py`) whose view
+  renders its markup inside `mvp/base.html`, as `tests/test_components/test_breadcrumbs_e2e.py`
+  does. `page.route` is set before `page.goto`, so the request made on load is stubbed too.
 - Front-end artifacts are committed: `npm run build:js:prod` after editing `assets/js/` and
   `invoke build-stylesheet` after editing templates that use new utilities.
 
@@ -81,9 +82,9 @@ the parts and the developer's own markup. It draws nothing else.
 
 | Story | Server-side tests | Browser tests |
 |---|---|---|
-| US1 | the root's data attributes with defaults and with renames, the parts rendered alone, no frame, the search box's accessible name, the empty and Show more props, the demo address's shape and paging | the page asks once on load, fixed parameters kept, renamed parameter and keys, parts apart in a card, two pickers independent, the bundle registers the component with no outside request |
-| US2 | none | debounce, overtaken answer dropped, loading, empty and failure notes, failure keeps the list, Tab and Enter follow a link, a long label stays inside the list, clearing the box returns to the plain list |
-| US3 | the demo address's `next` | Show more offered and hidden, appends in order, hidden while waiting, a new search starts again, a failed page keeps the list |
+| US1 | the root's data attributes with defaults and with renames, the parts rendered alone, no frame, the search box's accessible name, the empty and Show more props, the demo address's shape and paging | the page asks once on load, fixed parameters kept, renamed parameter and keys, parts apart in a card, two pickers independent, the bundle registers the component (the suite's network guard fails any request to another site) |
+| US2 | none | debounce, overtaken answer dropped, loading, empty and failure notes, failure keeps the list, Tab and Enter follow a link, clearing the box returns to the plain list |
+| US3 | the demo address's `next` | Show more offered and hidden, appends in order, hidden while waiting, a new search starts again, a failed page keeps the list, Show more is not offered after a new search fails, a Show more answer overtaken by a new search is dropped |
 | US4 | none | headings in order of first appearance, later pages join headings, no value under no heading, no `group` no headings |
 | US5 | the menu's slot is rendered into the row | the developer's row drawn per result, under headings, after Show more, the default row absent |
 
@@ -95,7 +96,14 @@ the parts and the developer's own markup. It draws nothing else.
 - `CONTEXT.md`: the nav picker and its parts, with US1.
 - `CHANGELOG.md`: one entry, with US1.
 
+## Departure from the design reference's script
+
+When a new search fails, the script clears the next page's address, so Show more is not offered
+for a list that belongs to the earlier search (D11).
+
 ## Risks
 
-- The picker's markup is ported: a cleaning edit that changes a class changes the look. The
-  parity check before the pull request is marked ready compares the demo page with the design reference's at 1280 and 390 wide.
+- The picker's markup is ported: a cleaning edit that changes a class changes the look. Before the
+  pull request is marked ready, the demo page is compared with the design reference's at 1280 and
+  390 wide. That comparison is also what shows that a long label stays on one line within the list
+  (spec US2 scenario 8, FR-011): layout is not asserted by a test (D12).

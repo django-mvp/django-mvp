@@ -83,3 +83,30 @@ the behaviour and not a class. A row the developer draws is theirs to keep insid
 The design reference adds only the component's demo page and a demo search address. No results
 page, no sidebar example and no package view that answers searches are added. Each would be a
 screen or an interface the design reference does not have.
+
+## D11: A failed new search offers no Show more
+
+The design reference keeps the earlier answer's next page address when a new search fails, so Show
+more would add the earlier search's second page under links listed for other words. The script
+clears the address when a search that is not Show more fails. The links already listed stay
+(D5), and a person can search again. This follows FR-013, which offers Show more only while the
+latest answer names a next page.
+
+**ADR:** none — local to this feature, nothing downstream inherits it
+
+## D12: A long label is checked by eye, not by a test
+
+US2 scenario 8 and FR-011 state a layout behaviour, a label kept on one line within the list. The
+testing standard asks for no test of layout. The demo's "Default" example lists a 57-character
+project name, and the comparison with the design reference at 1280 and 390 wide before the
+pull request is marked ready shows it.
+
+**ADR:** none — local to this feature, nothing downstream inherits it
+
+## D13: The browser tests serve the picker from a test URLconf
+
+A picker under test is rendered inside the package's base template by a test URLconf, as the
+breadcrumbs' browser tests do, and `page.route` is set before the page loads so the request made on
+load is stubbed. Nothing is injected into a running page.
+
+**ADR:** none — local to this feature, nothing downstream inherits it

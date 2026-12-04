@@ -39,10 +39,9 @@ Delivers FR-001–FR-007, SC-001, SC-002, SC-005.
 
 **Files**: `demo/nav_picker.py`, `demo/urls.py`, `tests/test_demo/test_nav_picker.py`
 
-Port `demo/nav_picker.py` and the `nav-picker-search` address, routed before the slug pattern. Tests
-through the test client: the answer holds `results` and `next`, a word narrows the results, every
-word must match, `page_size` sets the page and `next` carries the other parameters, the last page
-names no `next`, and `mine=1` answers only the first twelve projects ordered by group. Cleaning:
+Port `demo/nav_picker.py` and the `nav-picker-search` address, routed with the other demo addresses. Tests
+through the test client: the answer holds `results` and a `next` that serves the following page,
+which is what the demo's Show more needs. One test, no sweep of the filtering. Cleaning:
 no leading underscore, lines of 88, no `fmt: skip`.
 
 #### T002 — The four components
@@ -65,8 +64,9 @@ Show more label through `{% translate %}`, `role="status"` on the three notes, `
 **Files**: `assets/js/nav_picker.js`, `assets/js/index.js`, `mvp/static/js/django-mvp.js`,
 `mvp/static/css/django-mvp.css`, `tests/test_components/test_nav_picker_e2e.py`
 
-First test (browser): on a demo page, a picker inserted and started lists the links a stubbed
-answer holds, and the bundle fetches nothing from another site. Port the script and the
+First test (browser): a picker served by a test URLconf (`urlconf_of`, rendered inside `mvp/base.html`)
+lists the links a stubbed answer holds, which shows the bundle registers the component. FR-006 rests
+on the suite's network guard, which fails a test that reaches another site. Port the script and the
 registration. Rebuild the bundle with `npm run build:js:prod` and the stylesheet with
 `invoke build-stylesheet`. Cleaning: named constants, 88 columns, no leading underscore.
 
@@ -74,7 +74,7 @@ registration. Rebuild the bundle with `npm run build:js:prod` and the stylesheet
 
 **Files**: `tests/test_components/test_nav_picker_e2e.py`
 
-Tests (browser, stubbed answers): the address is asked once on load with no `q`, a fixed `page_size`
+Tests (browser, stubbed answers, `page.route` set before `page.goto`): the address is asked once on load with no `q`, a fixed `page_size`
 in the address is sent with every search, a renamed parameter carries the words and `q` is absent,
 renamed keys list the links and Show more later fetches from the renamed key. Fix the script where
 a test shows it wrong.
@@ -90,8 +90,7 @@ a test shows it wrong.
 Tests: with the search in a card header's `end` slot and Show more in its footer, typing narrows
 the list the middle part draws and the footer's button loads the same search's next page (browser).
 Two pickers on a page with different stubbed addresses: typing in one changes nothing in the
-other (browser). The demo page `/components/nav-picker/` answers 200 and carries the four examples,
-and the dropdown example names the project in the query string (test client). Port the demo page and
+other (browser). The demo page `/components/nav-picker/` answers 200 (test client). Port the demo page and
 wiring. Write the documentation: the "Nav picker" section of `docs/components.md` (the four
 components, their props, the shape of the answer, one worked example, the card arrangement),
 `CONTEXT.md` and `CHANGELOG.md`.
@@ -121,8 +120,7 @@ Tests (browser): while an answer is held the loading note is visible and it goes
 answer with no links shows the nothing-found message, and so does one with no `results` key. An
 error status, a network failure and an answer that is not JSON each show the failure note and keep
 the links already listed, and the note goes when the next request starts. The default row is a
-link to `url` reading `label`, reached with Tab and followed with Enter. A label longer than the
-list leaves the row's scroll width within the list's width.
+link to `url` reading `label`, reached with Tab and followed with Enter.
 
 ## Phase 3 — User Story 3: A user loads more links with Show more (P2)
 
@@ -138,8 +136,10 @@ test shows it wrong), rebuilt bundle, `docs/components.md`
 Tests (browser): the button is offered when the answer names a next page and not when it names
 none, absolute and relative next addresses both work, pressing it appends the next page's links
 after the listed ones in order, the button is hidden while a request waits, a new search starts
-from its first page, a failed next page shows the failure note and keeps the list. The Show more
-paragraph of the documentation is checked to describe `next`.
+from its first page, a failed next page shows the failure note and keeps the list, Show more is
+not offered after a new search fails, and a Show more answer held while a new search answers is
+dropped when released. The script clears the next page's address when a search that is not Show
+more fails (D11). A review check, not a test: the documentation describes `next`.
 
 ## Phase 4 — User Story 4: A developer lists the links under headings (P3)
 
