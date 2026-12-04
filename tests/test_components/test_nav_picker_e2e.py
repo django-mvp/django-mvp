@@ -17,7 +17,12 @@ from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
 from demo import urls as demo_urls
-from tests.conftest import requires_browser, urlconf_of, wait_for_alpine
+from tests.conftest import (
+    requires_browser,
+    urlconf_of,
+    wait_for_alpine,
+    wait_until_still,
+)
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -58,10 +63,56 @@ class Server:
     def __init__(self, answer):
         self.answer = answer
         self.requests = []
+        self.held = {}
+        self.fault = {}
+
+    def words(self, url):
+        """The words a request's address carries, or an empty string."""
+        return parse_qs(urlsplit(url).query).get("q", [""])[0]
+
+    def hold(self, *words):
+        """Keep back the answer to each request carrying one of ``words``."""
+        for word in words:
+            self.held[word] = None
+
+    def fail(self, words, how):
+        """Make the request carrying ``words`` fail as ``how`` says.
+
+        Args:
+            words: The words the failing request carries.
+            how: ``"status"``, ``"network"`` or ``"not-json"``.
+        """
+        self.fault[words] = how
+
+    def release(self, page, words):
+        """Answer the request kept back for ``words``, once it has arrived."""
+        while self.held[words] is None:
+            page.evaluate("() => new Promise(done => requestAnimationFrame(done))")
+        route, request = self.held.pop(words)
+        self.respond(route, request)
 
     def handle(self, route, request):
-        """Record the request and fulfil it with the answer for its address."""
+        """Record the request, then keep it back, fail it or answer it."""
         self.requests.append(request.url)
+        words = self.words(request.url)
+        if words in self.held:
+            self.held[words] = (route, request)
+        elif words in self.fault:
+            self.break_down(route, self.fault[words])
+        else:
+            self.respond(route, request)
+
+    def break_down(self, route, how):
+        """Answer a request the way ``how`` says a server fails."""
+        if how == "network":
+            route.abort()
+        elif how == "status":
+            route.fulfill(status=500, content_type="application/json", body="{}")
+        else:
+            route.fulfill(status=200, content_type="text/html", body="<p>oops</p>")
+
+    def respond(self, route, request):
+        """Fulfil a request with the answer for its address."""
         route.fulfill(
             status=200,
             content_type="application/json",
@@ -70,7 +121,7 @@ class Server:
 
     def query(self, index):
         """The query string of the ``index``-th request, as a dict of lists."""
-        return parse_qs(urlsplit(self.requests[index]).query)
+        return parse_qs(urlsplit(self.requests[index]).query, keep_blank_values=True)
 
 
 def open_picker(page, live_server, answer, markup=PICKER):
@@ -156,6 +207,65 @@ class TestAddress:
 
         expect(page.locator("#picker a")).to_have_count(2)
         assert server.query(-1)["page"] == ["2"]
+
+
+SEARCH = "#picker input[type=search]"
+LINKS = "#picker a"
+LOADING, FAILED, NOTHING_FOUND = (
+    f"#picker p[role=status] >> nth={n}" for n in range(3)
+)
+
+
+def by_words(answers, plain):
+    """An answer function: the links for the words in ``answers``, else ``plain``."""
+
+    def answer(url):
+        words = parse_qs(urlsplit(url).query).get("q", [""])[0]
+        return {"results": [link(label) for label in answers.get(words, plain)]}
+
+    return answer
+
+
+class TestTyping:
+    """A person finds a link by typing: the pause, the latest search, clearing."""
+
+    def test_a_burst_of_characters_sends_one_request_with_the_words(
+        self, page, live_server
+    ):
+        server = open_picker(page, live_server, by_words({"app": ["Apples"]}, ["All"]))
+        expect(page.locator(LINKS)).to_have_text("All")
+
+        page.locator(SEARCH).press_sequentially("app")
+
+        expect(page.locator(LINKS)).to_have_text("Apples")
+        assert [server.words(url) for url in server.requests] == ["", "app"]
+
+    def test_a_later_search_wins_over_an_earlier_one_still_held(
+        self, page, live_server
+    ):
+        server = open_picker(
+            page, live_server, by_words({"a": ["Early"], "ab": ["Late"]}, ["All"])
+        )
+        server.hold("a")
+        page.locator(SEARCH).fill("a")
+        expect(page.locator(LOADING)).to_be_visible()
+
+        page.locator(SEARCH).fill("ab")
+        expect(page.locator(LINKS)).to_have_text("Late")
+        server.release(page, "a")
+        wait_until_still(page)
+
+        expect(page.locator(LINKS)).to_have_text("Late")
+
+    def test_clearing_the_box_asks_again_with_no_words(self, page, live_server):
+        server = open_picker(page, live_server, by_words({"ap": ["Apples"]}, ["All"]))
+        page.locator(SEARCH).fill("ap")
+        expect(page.locator(LINKS)).to_have_text("Apples")
+
+        page.locator(SEARCH).fill("")
+
+        expect(page.locator(LINKS)).to_have_text("All")
+        assert "q" not in server.query(-1)
 
 
 class TestPartsApart:
