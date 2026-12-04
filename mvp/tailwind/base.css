@@ -2116,7 +2116,7 @@ offset of its own. */
   .modal-box > .mvp-modal-footer {
     margin-top: 1.5rem;
   }
-  .mvp-modal-close {
+  .modal-box > .mvp-modal-close {
     position: absolute;
     inset-inline-end: 0.5rem;
     top: 0.5rem;
