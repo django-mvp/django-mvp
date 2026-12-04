@@ -99,3 +99,60 @@ class TestRegistration:
         expect(page.locator("#picker a")).to_have_count(2)
         expect(page.locator("#picker a").first).to_have_attribute("href", "/apples/")
 
+
+class TestAddress:
+    """The address is asked as the settings say, with the words under the right name."""
+
+    def test_asks_once_on_load_with_no_words(self, page, live_server):
+        server = open_picker(page, live_server, lambda url: {"results": []})
+
+        expect(page.locator("#picker input[type=search]")).to_be_visible()
+        assert len(server.requests) == 1
+        assert "q" not in server.query(0)
+
+    def test_a_fixed_parameter_goes_with_every_search(self, page, live_server):
+        markup = PICKER.replace(ADDRESS, f"{ADDRESS}?page_size=5")
+        server = open_picker(
+            page, live_server, lambda url: {"results": [link("Apples")]}, markup
+        )
+
+        with page.expect_response(lambda response: "q=ap" in response.url):
+            page.locator("#picker input[type=search]").fill("ap")
+
+        assert server.query(0)["page_size"] == ["5"]
+        assert server.query(-1)["page_size"] == ["5"]
+        assert server.query(-1)["q"] == ["ap"]
+
+    def test_a_renamed_parameter_carries_the_words(self, page, live_server):
+        markup = PICKER.replace("<c-nav-picker ", '<c-nav-picker param="search" ')
+        server = open_picker(page, live_server, lambda url: {"results": []}, markup)
+
+        with page.expect_response(lambda response: "search=ap" in response.url):
+            page.locator("#picker input[type=search]").fill("ap")
+
+        assert server.query(-1)["search"] == ["ap"]
+        assert "q" not in server.query(-1)
+
+    @pytest.mark.parametrize("absolute", [False, True])
+    def test_renamed_keys_list_the_links_and_name_the_next_page(
+        self, page, live_server, absolute
+    ):
+        markup = PICKER.replace(
+            "<c-nav-picker ", '<c-nav-picker results="links" next="more" '
+        )
+        later = f"{ADDRESS}?page=2"
+        if absolute:
+            later = f"{live_server.url}{later}"
+
+        def answer(url):
+            if "page=2" in url:
+                return {"links": [link("Pears")], "more": None}
+            return {"links": [link("Apples")], "more": later}
+
+        server = open_picker(page, live_server, answer, markup)
+        expect(page.locator("#picker a")).to_have_count(1)
+
+        page.locator("#picker button").click()
+
+        expect(page.locator("#picker a")).to_have_count(2)
+        assert server.query(-1)["page"] == ["2"]
