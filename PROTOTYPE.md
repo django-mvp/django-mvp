@@ -17,10 +17,16 @@ Its documentation page is `/components/nav-picker/` on the demo project.
    under `next`, both renamable. An answer that arrives after a later search
    has started is dropped. Fixed parameters such as a page size go in `url`.
    `param` renames `q`. The list is daisyUI's `menu`. The default row is
-   `<a :href="item.url" x-text="item.label">`. Options: `placeholder`,
-   `empty` and a footer slot. Loading, failure and nothing found each show a
-   note.
-   Screens: the "Default" and "In a dropdown" sections.
+   `<a :href="item.url" x-text="item.label">`. Loading, failure and nothing
+   found each show a note.
+
+   The picker is built from parts. `<c-nav-picker>` holds the Alpine
+   component and its settings, and its parts work anywhere inside it:
+   `<c-nav-picker.search>` (`placeholder`), `<c-nav-picker.menu>` (`empty`,
+   and the row in its slot) and `<c-nav-picker.show-more>` (`text`). With
+   nothing inside it, the picker draws the three in that order. Wrapping a
+   card lets the parts sit in the card's own slots.
+   Screens: the "Default", "In a dropdown" and "In a card" sections.
 2. **Show more** fetches the `next` address and adds its links to the list.
    Screen: the "Default" section. Depends on 1.
 3. **Group headings** (`group`, a dotted path into each result). The links are
@@ -46,7 +52,8 @@ None found.
 
 | File | Lands in `main` at | Feature |
 | --- | --- | --- |
-| `mvp/templates/cotton/nav_picker/index.html` | same path | 1 (Show more with 2, the headings with 3, the slot with 4) |
+| `mvp/templates/cotton/nav_picker/index.html`, `search.html`, `menu.html` | same paths | 1 (the headings with 3, the menu's slot with 4) |
+| `mvp/templates/cotton/nav_picker/show_more.html` | same path | 2 |
 | `assets/js/nav_picker.js` | same path | 1 (`more` with 2, `sections` with 3) |
 | `demo/templates/demo/components/nav-picker.html`, `demo/nav_picker.py` | same paths | all |
 
@@ -83,6 +90,10 @@ None. Links come from the server.
 - 2026-12-04: `group` takes a dotted path and the headings are drawn in the
   browser. Show more fetches the server's next page. The page size is a
   parameter the developer puts in `url`.
+- 2026-12-04: The picker is a wrapper with parts (search, menu, Show more)
+  that a developer arranges, such as the search in a card header's actions
+  and Show more in its footer. There's no footer slot: markup outside the
+  picker is the page's own.
 - 2026-12-04: Focusing the search when a dropdown or dialog opens is left to
   the host page, through its own event listeners.
 

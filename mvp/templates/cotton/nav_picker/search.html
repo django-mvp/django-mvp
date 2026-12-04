@@ -1,0 +1,8 @@
+{# @description The nav picker's search box. Place it anywhere inside c-nav-picker. #}
+{# @prop placeholder:text | default:"Search" | description:"Text in the empty search box, also its accessible name." #}
+{# @prop class:text | default:"w-full" | description:"Classes on the search box besides input, such as its width." #}
+<c-vars placeholder="Search" class="w-full" />
+<label class="input input-sm {{ class }}">
+  <c-icon name="search" class="opacity-50" aria-hidden="true" only />
+  <input type="search" x-model="query" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" autocomplete="off" spellcheck="false" {{ attrs }}>
+</label>

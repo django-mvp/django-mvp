@@ -1,16 +1,13 @@
-{# @description A search box over links that a server finds. The server is asked url?q=words as the person types and answers JSON, paginated the way Django REST framework does it. Each row is drawn from an Alpine template that the default slot replaces. It has no frame of its own: put it anywhere, such as a dropdown, a card or a dialog. #}
+{# @description A search over links that a server finds, built from parts. The picker holds the Alpine component, and its parts work anywhere inside it: c-nav-picker.search, c-nav-picker.menu and c-nav-picker.show-more. The server is asked url?q=words as the person types and answers JSON, paginated the way Django REST framework does it. #}
 {# @prop url:text | description:"The address searched. Fixed parameters such as a page size go in it: \"/api/projects/?page_size=5\"." #}
 {# @prop param:text | default:"q" | description:"The query parameter that carries the search words." #}
 {# @prop results:text | default:"results" | description:"The key in the answer that holds the list of links." #}
 {# @prop next:text | default:"next" | description:"The key in the answer that holds the next page's address. Show more fetches it." #}
 {# @prop group:text | description:"A dotted path to the field the links are grouped by, such as \"owner.name\". Each group is listed under its own heading." #}
-{# @prop placeholder:text | default:"Search" | description:"Text in the empty search box." #}
-{# @prop empty:text | default:"Nothing matches" | description:"What shows when the server finds nothing." #}
 {# @prop class:text | description:"Extra classes on the picker." #}
-{# @slot Row markup — An Alpine template for one row, its link included. Directives read item, one entry of the results. The default is <a :href="item.url" x-text="item.label"></a>. #}
-{# @slot:footer — A row under the list, such as a link to every record. #}
-<c-vars url param="q" results="results" next="next" group placeholder="Search" empty="Nothing matches" class footer />
-<div class="flex min-w-0 flex-col gap-2 {{ class }}"
+{# @slot <c-nav-picker.search /><c-nav-picker.menu /><c-nav-picker.show-more class="btn-ghost btn-xs self-start" /> — The parts, in any arrangement and mixed with other markup. Empty, the picker draws those three in that order. #}
+<c-vars url param="q" results="results" next="next" group class />
+<div class="{% if slot.strip %}{{ class }}{% else %}flex min-w-0 flex-col gap-2 {{ class }}{% endif %}"
      x-data="mvpNavPicker"
      data-url="{{ url }}"
      data-param="{{ param }}"
@@ -18,36 +15,11 @@
      data-next="{{ next }}"
      data-group="{{ group }}"
      {{ attrs }}>
-  <label class="input input-sm w-full">
-    <c-icon name="search" class="opacity-50" aria-hidden="true" only />
-    <input type="search" x-model="query" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" autocomplete="off" spellcheck="false">
-  </label>
-  {% comment %}
-    daisyUI's menu with titles: each item holds a heading and its own list,
-    with the nested list's indent removed. A template element may sit in a ul
-    but never in an li, where the menu would draw it as an empty row.
-  {% endcomment %}
-  <ul class="menu menu-sm w-full p-0" x-show="items.length">
-    <template x-for="section in sections" :key="section.name">
-      <li>
-        <h2 class="menu-title" x-show="section.name" x-text="section.name"></h2>
-        <ul class="ms-0 ps-0 before:hidden">
-          <template x-for="item in section.items">
-            <li>
-              {% if slot.strip %}
-                {{ slot }}
-              {% else %}
-                <a :href="item.url" x-text="item.label"></a>
-              {% endif %}
-            </li>
-          </template>
-        </ul>
-      </li>
-    </template>
-  </ul>
-  <p class="px-3 text-sm" x-show="loading" style="display: none"><span class="loading loading-dots loading-sm"></span></p>
-  <p class="px-3 text-sm text-base-content/60" x-show="failed" style="display: none">Could not load results.</p>
-  <p class="px-3 text-sm text-base-content/60" x-show="!loading && !failed && !items.length" style="display: none">{{ empty }}</p>
-  <button type="button" class="btn btn-ghost btn-xs self-start" x-show="nextPage && !loading" style="display: none" @click="more()">Show more</button>
-  {% if footer %}<div class="border-t border-base-300 pt-2">{{ footer }}</div>{% endif %}
+  {% if slot.strip %}
+    {{ slot }}
+  {% else %}
+    <c-nav-picker.search />
+    <c-nav-picker.menu />
+    <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
+  {% endif %}
 </div>

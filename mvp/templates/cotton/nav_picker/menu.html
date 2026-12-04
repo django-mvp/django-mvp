@@ -1,0 +1,31 @@
+{# @description The nav picker's list of links, with a note while loading, on failure and when nothing is found. Place it anywhere inside c-nav-picker. #}
+{# @prop empty:text | default:"Nothing matches" | description:"What shows when the server finds nothing." #}
+{# @prop class:text | description:"Extra classes on the list." #}
+{# @slot Row markup — An Alpine template for one row, its link included. Directives read item, one entry of the results. The default is <a :href="item.url" x-text="item.label"></a>. #}
+<c-vars empty="Nothing matches" class />
+{% comment %}
+  daisyUI's menu with titles: each item holds a heading and its own list,
+  with the nested list's indent removed. A template element may sit in a ul
+  but never in an li, where the menu would draw it as an empty row.
+{% endcomment %}
+<ul class="menu menu-sm w-full flex-nowrap p-0 [&_li]:flex-nowrap {{ class }}" x-show="items.length" {{ attrs }}>
+  <template x-for="section in sections" :key="section.name">
+    <li>
+      <h2 class="menu-title" x-show="section.name" x-text="section.name"></h2>
+      <ul class="ms-0 ps-0 before:hidden">
+        <template x-for="item in section.items">
+          <li>
+            {% if slot.strip %}
+              {{ slot }}
+            {% else %}
+              <a :href="item.url" x-text="item.label"></a>
+            {% endif %}
+          </li>
+        </template>
+      </ul>
+    </li>
+  </template>
+</ul>
+<p class="px-3 text-sm" x-show="loading" style="display: none"><span class="loading loading-dots loading-sm"></span></p>
+<p class="px-3 text-sm text-base-content/60" x-show="failed" style="display: none">Could not load results.</p>
+<p class="px-3 text-sm text-base-content/60" x-show="!loading && !failed && !items.length" style="display: none">{{ empty }}</p>
