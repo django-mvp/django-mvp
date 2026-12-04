@@ -77,12 +77,14 @@ class TestModalParts:
         headings = soup.find("dialog").find_all(["h1", "h2", "h3"])
         assert len(headings) == 1
 
-    def test_actions_sit_at_the_end_of_the_heading_row(self, render_modal):
+    def test_the_end_slot_sits_before_the_close_button(self, render_modal):
         soup = render_modal(
-            actions='<c-slot name="actions"><b id="slot">x</b></c-slot>'
+            attrs="closable", actions='<c-slot name="end"><b id="slot">x</b></c-slot>'
         )
 
-        assert soup.select_one(".mvpl-header .mvp-box-end #slot") is not None
+        end = soup.select_one(".mvpl-header > .ms-auto")
+        assert end.select_one("#slot") is not None
+        assert end.find_all(recursive=False)[-1]["class"][0] == "mvp-modal-close"
 
     def test_the_footer_has_a_start_group_and_an_end_slot(self, render_modal):
         soup = render_modal()
@@ -133,12 +135,24 @@ class TestModalProps:
         assert "modal-top" in soup.find("dialog")["class"]
         assert "w-full" in soup.select_one(".modal-box")["class"]
 
-    def test_closable_draws_a_close_button_in_the_box(self, render_modal):
+    def test_closable_marks_the_dialog_and_leaves_the_corner_to_the_header(
+        self, render_modal
+    ):
         closable = render_modal(attrs="closable")
         plain = render_modal()
 
-        assert closable.select_one(".modal-box > .mvp-modal-close") is not None
-        assert plain.select_one(".modal-box > .mvp-modal-close") is None
+        assert "mvp-modal-closable" in closable.find("dialog")["class"]
+        assert "mvp-modal-closable" not in plain.find("dialog")["class"]
+        assert closable.select_one(".modal-box > .mvp-modal-close") is None
+
+    def test_a_closable_dialog_with_no_header_has_a_corner_button(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' closable><c-modal.body>Hi</c-modal.body></c-modal>"
+        )
+
+        assert soup.select_one(".modal-box > .mvp-modal-close") is not None
 
     def test_open_renders_the_dialog_shown(self, render_modal):
         soup = render_modal(attrs="open")

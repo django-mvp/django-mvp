@@ -307,17 +307,18 @@ root element.
 | Component | Attributes |
 | --- | --- |
 | `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
-| `c-card.header` | `title`, `icon`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `class`; slots: default (heading markup), `badges`, `actions` |
+| `c-card.header` | `title`, `icon`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `class`; slots: default (after the title), `end`. A `c-toolbar` row |
+| `c-toolbar` | `class`; slots: default (the start group), `end` — a row with a group at each end. See [Toolbars](#toolbars) |
 | `c-card.body` | `tight` (remove the body's padding), `class` |
-| `c-card.footer` | `class`; slots: default (the start group), `end` |
+| `c-card.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-icon` | `name` (required); every other attribute reaches the rendered icon element, so `class`, `height` and the rest are set on the tag |
 | `c-mvp.text` | `text`, `size` (default `base`), `align` (`left`/`center`/`right`), `muted`, `tight`, `bold`, `upper`, `class` |
 | `c-mvp.data-field` | `label`, `value`, `help_text` (a tooltip on the label), `missing` (default `–`) — key–value display; links the value when it has a URL |
 | `c-mvp.messages` | Django messages list; `dismissible`, `delay` (auto-dismiss milliseconds, default 2000), `oob` (pass `oob="true"` on the copy an htmx response carries). A message can carry one action, see [A message with an action](#a-message-with-an-action) |
-| `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button in the top corner), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
-| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (heading markup), `actions` |
+| `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button, last in the header's end group, or in the top corner of a dialog with no header), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
+| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (after the title), `end` (before the close button). A `c-toolbar` row |
 | `c-modal.body` | `class` |
-| `c-modal.footer` | `class`; slots: default (the start group), `end` |
+| `c-modal.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-bottom-sheet` | `id` and `title` (required; the title is the dialog's accessible name), `lead` (the line under the title; always drawn, in an element with the id `{id}-lead`, hidden while empty), `icon` (before the title), `full` (open at the full height), `fixed` (keep the resting height), `wide` (the wide size for the centred dialog), `class`; slots `art`, `description` and `actions` — a dialog that rises from the foot of a phone's screen and is centred from the `sm` breakpoint up. See [Sheets](developer/sheets.md) |
 | `c-bottom-sheet.view` | `name` (required) — a panel of a sheet that shows while the sheet's view is its name; an element inside the sheet switches to it with `@click="show('name')"` |
 | `c-bottom-sheet.trigger` | `for` (the sheet's id, required), `href` (the page that offers the same actions), `label` (what the item is called), `view`, `returns` (the id of the element focus returns to), `icon` (default `more`), `id`, `class` — opens a sheet; see [Sheets](developer/sheets.md) |
@@ -364,6 +365,19 @@ fragments spread across the alert's width:
 Anything richer than a sentence — a heading, a paragraph and a list — goes in a `<div>`
 for the same reason.
 
+### Toolbars
+
+`<c-toolbar>` is a row with a group at the start and a group at the end, and anything goes in
+either. The card's and the dialog's headers and footers are toolbars that add the class the
+layout needs, so a row of your own that should line up with them uses it too.
+
+```html
+<c-toolbar>
+  <span>3 selected</span>
+  <c-slot name="end"><c-button size="sm" text="Archive" /></c-slot>
+</c-toolbar>
+```
+
 ### Cards
 
 A card is the parts the caller writes. Each is optional, and a card with none holds its
@@ -372,7 +386,7 @@ content straight on the card's surface.
 ```html
 <c-card>
   <c-card.header title="Orders" icon="cart">
-    <c-slot name="badges"><c-badge size="sm">New</c-badge></c-slot>
+    <c-badge size="sm">New</c-badge>
   </c-card.header>
   <c-card.body>150 new this week.</c-card.body>
   <c-card.footer>
@@ -394,7 +408,8 @@ the body scrolls inside the card.
 `<c-modal>` is built the same way, from `<c-modal.header>`, `<c-modal.body>` and
 `<c-modal.footer>`. The header's title names the dialog. The box stays daisyUI's
 `.modal-box`, capped at the height of the screen, and the body scrolls inside the cap while the
-header, the footer and the close button stay in view.
+header and the footer stay in view. A closable dialog's close button is the last thing in its
+header's end group, after anything the caller puts there.
 
 ```html
 <c-modal id="delete-order" closable>
@@ -421,7 +436,7 @@ and other links inside the card sit above the stretched link and do their own th
 ```html
 <c-card>
   <c-card.header title="Project Atlas" icon="folder" href="{% url 'project-detail' project.pk %}">
-    <c-slot name="actions"><c-button text="Archive" size="sm" ghost /></c-slot>
+    <c-slot name="end"><c-button text="Archive" size="sm" ghost /></c-slot>
   </c-card.header>
   <c-card.body><c-mvp.text muted tight>Last changed yesterday.</c-mvp.text></c-card.body>
 </c-card>

@@ -15,8 +15,8 @@ import pytest
 CARD = """
 <c-card {attrs}>
   <c-card.header {header}>
-    <c-slot name="badges"><i id="badge">New</i></c-slot>
-    <c-slot name="actions"><button id="menu" type="button">Menu</button></c-slot>
+    <i id="badge">New</i>
+    <c-slot name="end"><button id="menu" type="button">Menu</button></c-slot>
   </c-card.header>
   <c-card.body {body}><p id="body">The body</p></c-card.body>
   <c-card.footer>
@@ -52,7 +52,7 @@ class TestCardParts:
         assert soup.select_one(".card > .mvpl-body.card-body #body") is not None
         assert soup.select_one(".card > .mvpl-footer") is not None
 
-    def test_the_header_draws_the_title_badges_and_actions(self, render_card):
+    def test_the_header_draws_the_title_its_slot_and_the_end_group(self, render_card):
         soup = render_card(header='title="Orders" icon="info"')
 
         header = soup.select_one(".mvpl-header")

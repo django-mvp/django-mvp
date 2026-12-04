@@ -1,8 +1,8 @@
-{# @description A dialog on daisyUI's modal box, built from parts: c-modal.header (title, icon, actions), c-modal.body and c-modal.footer, each written only when wanted. A tall body scrolls inside the box while the header and the footer stay in view. It holds no form of its own, so it works inside one. The header's title names the dialog. Set view and the box is laid out by that layout code: place c-layout.sidebar and c-layout.page between the header and the footer, which become the layout's header and footer. Sidebars open, close and become drawers inside the dialog when it is narrow, and Escape closes a drawer before the dialog. This replaces daisy-cotton's modal and keeps its placement, closable and open. #}
+{# @description A dialog on daisyUI's modal box, built from parts: c-modal.header (title, icon, end), c-modal.body and c-modal.footer, each written only when wanted. A tall body scrolls inside the box while the header and the footer stay in view. It holds no form of its own, so it works inside one. The header's title names the dialog. Set view and the box is laid out by that layout code: place c-layout.sidebar and c-layout.page between the header and the footer, which become the layout's header and footer. Sidebars open, close and become drawers inside the dialog when it is narrow, and Escape closes a drawer before the dialog. This replaces daisy-cotton's modal and keeps its placement, closable and open. #}
 {# @prop id:text | required | description:"Dialog id, used by a trigger to open it (showModal()) and close it (close())." #}
 {# @prop size:select['sm','md','lg','xl','full'] | default:"md" | description:"Dialog width; a dialog pinned to the top or the bottom spans the screen. Empty leaves the width to daisyUI and to content_class." #}
 {# @prop placement:select['top','middle','bottom','start','end'] | description:"Where the dialog sits on screen. Leave empty to centre it." #}
-{# @prop closable:boolean | description:"Show a close button in the top corner that closes the dialog, inside a form or out of one." #}
+{# @prop closable:boolean | description:"Show a close button that closes the dialog, inside a form or out of one: last in the header's end group, or in the top corner of a dialog with no header." #}
 {# @prop open:boolean | description:"Render the dialog already shown (<dialog open>). This is not modal: Escape does not close it and focus is not trapped." #}
 {# @prop view:text | description:"A layout code, such as hHh LpR fFf. Setting it lays the dialog out: the content is a c-modal.header, c-layout.sidebar and c-layout.page elements and a c-modal.footer." #}
 {# @prop content_class:text | description:"Extra classes added to the modal box." #}
@@ -18,15 +18,16 @@
   view. The sheet and the search dialog bring their own markup and are not
   stacked. A dialog with a view loses the box's padding and holds one contained
   layout, which grows with its content up to the box's height cap and then
-  scrolls inside it. The close button sits in the box's top corner in both
-  cases, and the header leaves room for it.
+  scrolls inside it. A closable dialog's close button is the last thing in
+  its header's end group; a closable dialog with no header draws it in the
+  box's top corner.
 {% endcomment %}
 <dialog{% if id %} id="{{ id }}"{% endif %}
-        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %} {{ class }}"
+        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %}{% if closable %} mvp-modal-closable{% endif %} {{ class }}"
         {% if open %}open{% endif %}
         {{ attrs }}>
   <div class="modal-box{% if view %} mvp-box-layout{% elif "mvp-modal-header" in slot or "mvp-modal-body" in slot or "mvp-modal-footer" in slot %} hbf{% endif %}{% if size %}{% if placement == "top" or placement == "bottom" %} w-full max-w-none{% else %} w-11/12 {% if size == "sm" %}max-w-md{% elif size == "lg" %}max-w-4xl{% elif size == "xl" %}max-w-6xl{% elif size == "full" %}max-w-none{% else %}max-w-2xl{% endif %}{% endif %}{% endif %} {{ content_class }}">
-    {% if closable %}
+    {% if closable and "mvp-modal-header" not in slot %}
       <button type="button" class="mvp-modal-close btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
     {% endif %}
     {% if view %}

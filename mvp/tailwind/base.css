@@ -2005,14 +2005,9 @@ offset of its own. */
 @layer utilities {
 @layer daisyui.l1.l2 {
   /* The card and the dialog, built from header, body and footer parts
-     (cotton/card, cotton/modal and the rows they share, cotton/mvp/box). */
-  .mvp-box-header {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .mvp-box-title {
+     (cotton/card and cotton/modal). The headers and footers are c-toolbar
+     rows. */
+  .mvp-card-title {
     min-width: 0;
   }
   .mvp-modal-title {
@@ -2023,22 +2018,24 @@ offset of its own. */
     line-height: var(--text-lg--line-height);
     font-weight: 700;
   }
-  .mvp-box-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
 
   /* The sidebar toggles in a heading row show only where the row is the
      header of a card's or dialog's own layout. Anywhere else they would reach
      the layout around the card, such as the shell's. */
-  .mvp-box-header .mvpl-toggle {
+  :is(.mvp-card-header, .mvp-modal-header) .mvpl-toggle {
     display: none !important;
   }
-  .mvpl[data-mvpl-container] > .mvpl-grid > .mvp-box-header > .mvpl-toggle:not([hidden]),
-  .mvpl[data-mvpl-container] > .mvpl-grid > .mvp-box-header > .mvp-box-end > .mvpl-toggle:not([hidden]) {
+  .mvpl[data-mvpl-container] > .mvpl-grid > :is(.mvp-card-header, .mvp-modal-header) > div > .mvpl-toggle:not([hidden]) {
     display: inline-flex !important;
+  }
+
+  /* A dialog's header holds its close button last in the end group, shown
+     when the dialog is closable. */
+  .mvp-modal-header .mvp-modal-close {
+    display: none;
+  }
+  .mvp-modal-closable .mvp-modal-header .mvp-modal-close {
+    display: inline-flex;
   }
 
   /* A card's parts share daisyUI's card padding and type size, which daisyUI
@@ -2125,7 +2122,7 @@ offset of its own. */
     top: 0.5rem;
     z-index: 3;
   }
-  .modal-box:has(> .mvp-modal-close) > .mvp-modal-header {
+  .modal-box:has(> .mvp-modal-close) > .mvp-modal-body {
     padding-inline-end: 2rem;
   }
 
@@ -2147,35 +2144,28 @@ offset of its own. */
   .card.mvp-box-layout > .mvpl {
     flex: 1 1 auto;
   }
-  .mvpl-grid > .mvp-box-header {
+  .mvpl-grid > :is(.mvp-card-header, .mvp-modal-header) {
     min-height: 3.5rem;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-bottom: 1px solid var(--color-base-300);
     background-color: var(--color-base-100);
   }
-  .mvpl-grid > .mvp-box-header > .card-title {
+  .mvpl-grid > .mvp-card-header .card-title {
     font-size: var(--text-base);
   }
-  .mvpl-grid > .mvp-box-header .mvp-box-title-text {
+  .mvpl-grid > :is(.mvp-card-header, .mvp-modal-header) .mvp-title-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .mvpl-grid > .mvp-box-footer {
+  .mvpl-grid > :is(.mvp-card-footer, .mvp-modal-footer) {
     padding: 0.5rem 1rem;
     border-top: 1px solid var(--color-base-300);
     background-color: var(--color-base-100);
   }
   .mvpl-grid > .mvp-modal-footer {
     padding-block: 0.75rem;
-  }
-  .mvp-box-layout > .mvp-modal-close {
-    top: 0.75rem;
-    inset-inline-end: 0.75rem;
-  }
-  .mvp-box-layout:has(> .mvp-modal-close) > .mvpl > .mvpl-grid > .mvp-modal-header {
-    padding-inline-end: 3.25rem;
   }
 }
 }

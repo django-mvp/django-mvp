@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `<c-toolbar>`: a row with one group at the start and one at the end, for anything. See Toolbars in the components guide.
+
 ### Changed
 
 - The header's default actions are now `mvp.actions.theme-cycle`, one button that steps through light, dark and automatic, and `mvp.actions.language-switcher-modal`, a globe button that opens a dialog of languages. They replace `mvp.actions.theme-controller` and `mvp.actions.language-switcher`, which stay available: list them in `layout.navbar.actions` to keep the toggle or dropdown.
+- **Breaking:** the card's and the dialog's headers and footers are built on a new `<c-toolbar>`, a row with a group at the start and an `end` slot. On `<c-card.header>` and `<c-modal.header>` the `actions` slot is renamed `end`, and the `badges` slot is removed: put its content in the default slot, which draws after the title. The headers and footers are `<div>` elements rather than `<header>` and `<footer>`. `<c-mvp.box.header>` and `<c-mvp.box.footer>` are removed.
+- A closable dialog's close button is the last thing in its header's end group, after anything you put there, instead of floating in the box's corner. A closable dialog with no header keeps it in the corner.
 - The language dialog no longer scrolls its grid inside the dialog's body. The body scrolls, so the scrollbar sits at the dialog's edge and the header stays in view.
 
 ## [v0.45.4] - 2026-12-03
