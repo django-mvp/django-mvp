@@ -2103,37 +2103,32 @@ offset of its own. */
     z-index: 2;
   }
 
-  /* A dialog built from parts is stacked by django-mvp-layout's HbF and never
-     outgrows the screen: the box scrolls inside its height cap while the
-     header, the footer and the close button stay in place, so the scrollbar
-     runs the box's full height at its edge. As in a card, the box has no
-     padding and each part pads itself with daisyUI's modal padding. The
-     parts that stay in place take the box's background so nothing shows
-     through. The footer sits where daisyUI's modal-action does. */
+  /* A dialog built from parts is stacked by django-mvp-layout's hbf and never
+     outgrows the screen: the body scrolls inside the box instead of the box,
+     so the header, the footer and the close button stay in view. As in a
+     card, the box has no padding and each part pads itself with daisyUI's
+     modal padding, so the body spans the box and its scrollbar sits at the
+     box's edge. The footer sits where daisyUI's modal-action does. */
   .modal-box.hbf {
     overflow: hidden;
   }
   .modal-box.mvp-modal-parts {
     --mvp-modal-p: 1.5rem;
     padding: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .mvp-modal-parts > .mvp-modal-header,
-  .mvp-modal-parts > .mvp-modal-footer {
-    background-color: inherit;
   }
   .mvp-modal-parts > .mvp-modal-header {
-    padding: var(--mvp-modal-p) var(--mvp-modal-p) 0.5rem;
+    padding: var(--mvp-modal-p) var(--mvp-modal-p) 0;
   }
   .mvp-modal-parts > .mvp-modal-header:last-child {
     padding-bottom: var(--mvp-modal-p);
   }
   .mvp-modal-parts > .mvpl-body {
+    min-height: 0;
+    overflow-y: auto;
     padding: var(--mvp-modal-p);
   }
   .mvp-modal-parts > .mvp-modal-header + .mvpl-body {
-    padding-top: 0;
+    padding-top: 0.5rem;
   }
   .mvp-modal-parts > .mvpl-body:has(+ .mvp-modal-footer) {
     padding-bottom: 0;
@@ -2146,16 +2141,6 @@ offset of its own. */
     inset-inline-end: 0.5rem;
     top: 0.5rem;
     z-index: 3;
-  }
-  /* In a box that scrolls, the close button spans every row and stays in
-     place at the top corner. */
-  .mvp-modal-parts > .mvp-modal-close {
-    position: sticky;
-    grid-area: 1 / 1 / -1 / -1;
-    justify-self: end;
-    align-self: start;
-    inset-inline-end: auto;
-    margin: 0.5rem 0.5rem 0 0;
   }
   .modal-box:has(> .mvp-modal-close) > .mvp-modal-header {
     padding-inline-end: calc(var(--mvp-modal-p, 0rem) + 2rem);
