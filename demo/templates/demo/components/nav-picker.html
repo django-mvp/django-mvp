@@ -1,13 +1,13 @@
 {% extends "demo/components/base.html" %}
 {% block component.docs %}
   <c-components.section title="Default"
-                        description="A search box over a list of links. It has no frame of its own, so put it wherever the list belongs: a sidebar, a dropdown, a card or a dialog. Pass the links with :items. Each row shows the item's label, and the search reads it. Typing narrows the list, the arrow keys move and Enter follows the link. show caps the list before anything is typed.">
+                        description="A search box over links that a server finds. It asks url?q=words as the person types, and once with no words when the page loads. The answer is a paginated list in Django REST framework's shape: the links under results and the next page's address under next, which Show more fetches. Each row links to item.url and shows item.label. Fixed parameters such as the page size go in the url. It has no frame of its own, so put it wherever the list belongs.">
     {% cotton:verbatim %}
-    <c-nav-picker :items="my_projects" name="Projects" placeholder="Find a project" show="5" class="max-w-xs" />
+    <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=5" placeholder="Find a project" class="max-w-xs" />
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a dropdown"
-                        description="The dropdown's panel is the picker's frame, so give it a width and padding through content_class. Opening the panel puts the search in focus. Escape clears the search, then closes the panel. The footer slot holds a row under the list.">
+                        description="The dropdown's panel is the picker's frame, so give it a width and padding through content_class. The footer slot holds a row under the list.">
     {% cotton:verbatim %}
     <c-mvp.dropdown content_class="w-80 p-2">
       <c-slot name="button">
@@ -16,7 +16,7 @@
           <c-icon name="chevron-expand" class="opacity-60" aria-hidden="true" only />
         </button>
       </c-slot>
-      <c-nav-picker :items="my_projects" name="Projects" placeholder="Find a project">
+      <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=6" placeholder="Find a project">
         <c-slot name="footer">
           <ul class="menu menu-sm w-full p-0">
             <li><a href="#in-a-modal"><c-icon name="grid" aria-hidden="true" only />All projects</a></li>
@@ -27,37 +27,39 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a card"
-                        description="The default slot replaces how each row is drawn. It is an Alpine template that reads item, and mark() puts the typed words in bold. search names the fields the search reads, so here it finds descriptions too: try “microscope”. Items with a group field are listed under a heading for each group.">
+                        description="group is a dotted path into each result, and the links are listed under a heading for each value. A page fetched by Show more adds to the headings already there. The default slot is the row: an Alpine template, its link included, that reads item.">
     {% cotton:verbatim %}
     <c-card class="max-w-md">
       <c-card.header title="Projects" icon="folder" />
       <c-card.body>
-        <c-nav-picker :items="grouped_projects" name="Projects" placeholder="Find a project" search="label description">
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate" x-html="mark(item.name)"></span>
-            <span class="truncate text-xs text-base-content/60" x-html="mark(item.description)"></span>
-          </span>
+        <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=8" group="owner.name" placeholder="Find a project">
+          <a :href="item.url" class="flex min-w-0 flex-col items-start gap-0">
+            <span class="w-full truncate" x-text="item.name"></span>
+            <span class="w-full truncate text-xs text-base-content/60" x-text="item.description"></span>
+          </a>
         </c-nav-picker>
       </c-card.body>
     </c-card>
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a modal"
-                        description="url points the picker at any address that searches: it is asked url?q=words as the person types and answers JSON. This one knows 140 projects. Before anything is typed the picker lists the items passed with :items, here the four most recent.">
+                        description="This search knows 140 projects, ten to a page. The row shows a lock on private projects and the owning group in a badge.">
     {% cotton:verbatim %}
     <c-button text="Jump to a project" icon="search" onclick="jump_to.showModal()" />
     <c-modal id="jump_to" closable>
       <c-modal.header title="Jump to a project" icon="search" />
       <c-modal.body>
-        <c-nav-picker :items="recent_projects" url="{% url 'nav-picker-search' %}" name="Projects" placeholder="Type a project or group name" search="label description" empty="No project matches">
-          <span class="flex min-w-0 flex-col">
-            <span class="flex min-w-0 items-center gap-1.5">
-              <span class="truncate" x-html="mark(item.name)"></span>
-              <c-icon name="lock" class="text-xs opacity-60" x-show="item.private" aria-label="Private" only />
+        <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=10" placeholder="Type a project or group name" empty="No project matches">
+          <a :href="item.url" class="flex min-w-0 items-center gap-2">
+            <span class="flex min-w-0 grow flex-col">
+              <span class="flex min-w-0 items-center gap-1.5">
+                <span class="truncate" x-text="item.name"></span>
+                <c-icon name="lock" class="text-xs opacity-60" x-show="item.private" aria-label="Private" only />
+              </span>
+              <span class="truncate text-xs text-base-content/60" x-text="item.description"></span>
             </span>
-            <span class="truncate text-xs text-base-content/60" x-html="mark(item.description)"></span>
-          </span>
-          <span class="badge badge-ghost badge-sm" x-text="item.owner"></span>
+            <span class="badge badge-ghost badge-sm" x-text="item.owner.name"></span>
+          </a>
         </c-nav-picker>
       </c-modal.body>
     </c-modal>

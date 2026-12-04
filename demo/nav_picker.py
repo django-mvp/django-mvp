@@ -44,44 +44,53 @@ def project_link(owner, name):
     return f"{reverse('component-doc', args=['nav-picker'])}?project={owner}/{name}"
 
 
-def as_item(row, group=False):
-    """One project in the shape the picker reads."""
+def as_item(row):
+    """One project in the shape the search answers with."""
     owner, name, description, private = row
-    item = {
+    return {
         "url": project_link(owner, name),
         "label": f"{owner}/{name}",
         "name": name,
-        "owner": owner,
+        "owner": {"name": owner},
         "description": description,
         "private": private,
     }
-    if group:
-        item["group"] = owner
-    return item
 
 
 def nav_picker_context(request):
-    """The project being looked at and the lists each example draws."""
+    """The project being looked at, named by the dropdown example's button."""
     owner, _, name = request.GET.get("project", "").partition("/")
     found = next(
         (row for row in EVERYTHING if (row[0], row[1]) == (owner, name)), MINE[0]
     )
-    return {
-        "project": as_item(found),
-        "my_projects": [as_item(row) for row in MINE],
-        "grouped_projects": [
-            as_item(row, group=True) for row in sorted(MINE, key=lambda row: row[0])
-        ],
-        "recent_projects": [as_item(row) for row in MINE[:4]],
-    }
+    return {"project": as_item(found)}
 
 
 def project_search(request):
-    """Every project whose name or description holds each word of q, as JSON."""
+    """Projects whose name or description holds each word of q, a page at a time.
+
+    Answers the way a Django REST framework list with page number pagination
+    does. mine=1 searches only the projects a person works on, ordered by
+    group.
+    """
     words = request.GET.get("q", "").lower().split()
+    rows = sorted(MINE, key=lambda row: row[0]) if request.GET.get("mine") else EVERYTHING
     found = [
         row
-        for row in EVERYTHING
+        for row in rows
         if all(word in f"{row[0]}/{row[1]} {row[2]}".lower() for word in words)
     ]
-    return JsonResponse({"results": [as_item(row) for row in found[:20]]})
+    size = min(int(request.GET.get("page_size") or 20), 50)
+    page = max(int(request.GET.get("page") or 1), 1)
+    following = None
+    if page * size < len(found):
+        query = request.GET.copy()
+        query["page"] = page + 1
+        following = request.build_absolute_uri(f"{request.path}?{query.urlencode()}")
+    return JsonResponse(
+        {
+            "count": len(found),
+            "next": following,
+            "results": [as_item(row) for row in found[(page - 1) * size : page * size]],
+        }
+    )
