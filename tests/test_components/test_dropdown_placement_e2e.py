@@ -136,3 +136,38 @@ class TestDropdownReportsItsStateToAssistiveTechnology:
         page.keyboard.press("Escape")
 
         expect(trigger).to_have_attribute("aria-expanded", "false")
+
+
+def panel_padding(page):
+    """The open Bottom panel's computed padding, in pixels, on each side."""
+    return page.evaluate("""() => {
+      const trigger = [...document.querySelectorAll('.dropdown > *')]
+        .find(el => el.textContent.trim() === 'Bottom');
+      const style = getComputedStyle(
+        trigger.parentElement.querySelector(':scope > .dropdown-content'));
+      return [style.paddingTop, style.paddingRight, style.paddingBottom,
+              style.paddingLeft];
+    }""")
+
+
+class TestAnOpenPanelKeepsItsOwnPadding:
+    """Moving a panel into the top layer clears the browser's popover padding,
+    and must not clear the padding a page gives the panel through content_class.
+    The page's class is added from the test because the demo's panels hold a
+    menu, which pads itself, so none of them carries a padding utility."""
+
+    def test_a_panel_with_no_padding_class_has_none(self, page, live_server):
+        open_bottom_dropdown_at_the_foot_of_the_window(page, live_server)
+
+        assert panel_padding(page) == ["0px"] * 4
+
+    def test_a_padding_utility_on_the_panel_takes_effect(self, page, live_server):
+        open_bottom_dropdown_at_the_foot_of_the_window(page, live_server)
+        page.evaluate("""() => {
+          const trigger = [...document.querySelectorAll('.dropdown > *')]
+            .find(el => el.textContent.trim() === 'Bottom');
+          trigger.parentElement.querySelector(':scope > .dropdown-content')
+            .classList.add('p-2');
+        }""")
+
+        assert panel_padding(page) == ["8px"] * 4
