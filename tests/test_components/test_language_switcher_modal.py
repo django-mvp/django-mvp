@@ -66,3 +66,12 @@ class TestLanguageSwitcherModal:
             )
         assert 'id="footerLangModal"' in html
         assert "footerLangModal.showModal()" in html
+
+
+class TestLanguageGridScrolling:
+    @pytest.mark.django_db
+    def test_the_grid_has_no_height_cap_or_overflow_of_its_own(self):
+        html = _render()
+        grid = re.search(r'<div class="grid[^"]*"', html).group(0)
+        assert "max-h" not in grid
+        assert "overflow" not in grid

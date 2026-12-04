@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The header's default actions are now `mvp.actions.theme-cycle`, one button that steps through light, dark and automatic, and `mvp.actions.language-switcher-modal`, a globe button that opens a dialog of languages. They replace `mvp.actions.theme-controller` and `mvp.actions.language-switcher`, which stay available: list them in `layout.navbar.actions` to keep the toggle or dropdown.
+- The language dialog no longer scrolls its grid inside the dialog's body. The body scrolls, so the scrollbar sits at the dialog's edge and the header stays in view.
+
 ## [v0.45.4] - 2026-12-03
 
 ## [v0.45.3] - 2026-12-03

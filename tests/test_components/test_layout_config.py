@@ -200,6 +200,27 @@ class TestShellRendersConfig:
         assert theme_pos < lang_pos, "widgets must render in configured order"
 
 
+class TestPackagedHeaderActions:
+    @pytest.mark.django_db
+    def test_the_default_header_draws_the_theme_cycle_and_the_language_dialog(
+        self, client, monkeypatch, settings
+    ):
+        settings.MVP_CONFIG = {}
+        packaged = runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
+        monkeypatch.setitem(
+            MVP_CONFIG["layout"]["navbar"],
+            "actions",
+            packaged["layout"]["navbar"]["actions"],
+        )
+
+        soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
+
+        assert soup.select_one("[data-theme-cycle]") is not None
+        assert soup.select_one("[data-toggle-theme]") is None
+        assert soup.select_one('button[aria-label="Select a language"]') is not None
+        assert soup.select_one("dialog#languageModal") is not None
+
+
 class TestComponentOverrides:
     @pytest.mark.django_db
     def test_collapse_icons_component_override(self):

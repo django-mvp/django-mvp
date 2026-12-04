@@ -20,7 +20,7 @@ MVP_CONFIG = {
 }
 ```
 
-Setting `choices` to a non-empty list changes what `<c-mvp.actions.theme-controller />` renders:
+The header's default control, `<c-mvp.actions.theme-cycle />`, ignores `choices`. Setting `choices` to a non-empty list changes what `<c-mvp.actions.theme-controller />` renders:
 a dropdown of exactly those themes instead of a toggle between `default` and `dark`. `dark`
 goes unused once `choices` is set, and a theme left out of `choices` can no longer be reached
 through the switcher, whatever `dark` says.
@@ -36,12 +36,14 @@ A plain name is shown as written, and a list may mix names and pairs. The label 
 translation. A visitor's stored choice is checked against the names, so renaming a label never
 resets anyone.
 
-`<c-mvp.actions.theme-cycle />` is a second switcher: one button that steps from `default` to
+`<c-mvp.actions.theme-cycle />` is the header's default theme control: one button that steps from `default` to
 `dark`, then to automatic, then back to `default`. Automatic follows the device's light or dark
 setting, and keeps following it while the page is open. The button moves between `default` and
 `dark` whether or not `choices` is set, so it can sit beside the menu. List
-`"mvp.actions.theme-cycle"` in `layout.navbar.end` to put it in the navbar. The sidebar footer
-holds no theme control; the header's actions carry it.
+`"mvp.actions.theme-cycle"` in `layout.navbar.end` to put it in the navbar. It is the default
+theme control in `layout.navbar.actions`; list `"mvp.actions.theme-controller"` there instead
+for the toggle or dropdown. The sidebar footer holds no theme control; the header's actions
+carry it.
 
 A visitor who has never chosen still gets `default`, not automatic, so adding the button
 changes nothing for anyone until they use it.

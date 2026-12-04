@@ -22,7 +22,7 @@
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-        <div class="grid max-h-[60vh] grid-cols-1 gap-2 overflow-y-auto pt-1 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {% for code, name in LANGUAGES %}
             {% get_language_info for code as info %}
             {% if code == CURRENT_LANGUAGE %}

@@ -111,8 +111,8 @@ MVP_CONFIG = {
             # header's end, and again under the sidebar's brand while the sidebar
             # is a drawer, since the header's copy gives way to it there.
             "actions": [
-                "mvp.actions.theme-controller",
-                "mvp.actions.language-switcher",
+                "mvp.actions.theme-cycle",
+                "mvp.actions.language-switcher-modal",
             ],
             # "sidebar_toggle" is whether the header draws its own sidebar
             # toggle below the breakpoint. Off by default: header space is

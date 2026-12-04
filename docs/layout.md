@@ -459,7 +459,7 @@ both through `<c-component :is="...">`:
 
 - `layout.navbar.end` — the widgets that need room, such as a search field. Empty by default.
 - `layout.navbar.actions` — a row of small square buttons after them, each with its icon at
-  0.94rem and 0.25rem between them. The default is the theme control and the language switcher.
+  0.94rem and 0.25rem between them. The default is the theme cycle button and the language dialog.
   A square button listed in `end`, such as a notifications bell, draws its icon at the same size.
 
 ```python
@@ -468,8 +468,8 @@ MVP_CONFIG = {
         "navbar": {
             "end": ["mvp.actions.search", "myapp.notifications-bell"],
             "actions": [
-                "mvp.actions.theme-controller",     # light/dark toggle
-                "mvp.actions.language-switcher",    # i18n language menu
+                "mvp.actions.theme-cycle",              # light, dark and automatic button
+                "mvp.actions.language-switcher-modal",  # i18n language dialog
             ],
         },
     },
@@ -505,9 +505,10 @@ Two i18n language pickers ship as widgets — use whichever fits the slot:
   it opens in place.
 - **`mvp.actions.language-switcher-modal`** — a globe button that opens a centered modal with
   a responsive, tappable grid of languages (one column on phones, two from `sm` up), the
-  active language highlighted. Better for touch and for narrow slots like the
-  narrow slots such as a toolbar, where a dropdown would be cramped. It's the variant the
-  header's actions ship with by default, for that reason.
+  active language highlighted. When there are more languages than fit, the dialog's body
+  scrolls with its scrollbar at the dialog's edge and the header stays in view. Better for
+  touch and for narrow slots such as a toolbar, where a dropdown would be cramped. It's the
+  variant the header's actions ship with by default, for that reason.
 
 Both post to Django's `set_language` view and preserve the current path, so they are
 interchangeable. For a signed-in person they post to django-mvp's `mvp-set-language` view
