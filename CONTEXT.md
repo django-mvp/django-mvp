@@ -381,6 +381,10 @@ c-mvp.brand.icon        — brand icon glyph
 c-mvp.pagination
   c-mvp.pagination.link
   c-mvp.pagination.wrapper — join wrapper around pagination links
+c-nav-picker            — a search over links a server finds, holding the picker's state
+  c-nav-picker.search     — the search box
+  c-nav-picker.menu       — the list of links, with its loading, nothing-found and failure notes
+  c-nav-picker.show-more  — the button that loads the next page
 ```
 
 ### Placeholders

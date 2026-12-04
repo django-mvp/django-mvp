@@ -591,6 +591,61 @@ class, so the dock the shell draws passes it `layout.dock.class`, and a dock you
 yourself takes the class you pass. For items that know their section use `<c-mvp.dock.item>`: see
 [The mobile dock](navigation.md#the-mobile-dock).
 
+### Nav picker
+
+A nav picker is a search box over a list of links that your server finds. It asks an address
+as the person types, and once with no words when the page loads, and lists what comes back.
+Use it in a dropdown, a card, a sidebar or a dialog. It is four components:
+
+| Component | Props | Notes |
+| --- | --- | --- |
+| `c-nav-picker` | `url` (required), `param` (default `q`), `results` (default `results`), `next` (default `next`), `group`, `class` | the root. It holds the picker's state and draws nothing but its content: the three parts and any markup of your own |
+| `c-nav-picker.search` | `placeholder` (default "Search", also the box's accessible name), `class` | the search box |
+| `c-nav-picker.menu` | `empty` (default "Nothing matches"), `class` | the list of links, with a note while it loads, when nothing is found and when the request fails |
+| `c-nav-picker.show-more` | `text` (default "Show more"), `class` (default `btn-ghost btn-xs`) | the button that loads the next page, shown only while the server offers one |
+
+The address is asked as `url?q=words`. Put fixed parameters in `url`, such as
+`/api/projects/?page_size=5`, and they go with every search. `param` renames `q`.
+
+The answer is JSON in the shape Django REST framework gives a paginated list: the links
+under `results` and the address of the next page under `next`, or `null` on the last page.
+`results` and `next` rename those two keys. Each link has a `url` and a `label`:
+
+```json
+{
+  "results": [{"url": "/geo-lab/seismic/", "label": "geo-lab/seismic"}],
+  "next": "/api/projects/?q=lab&page=2"
+}
+```
+
+```html
+<c-nav-picker url="{% url 'project-search' %}?page_size=5" class="flex max-w-xs flex-col gap-2">
+  <c-nav-picker.search class="w-full" />
+  <c-nav-picker.menu />
+  <c-nav-picker.show-more />
+</c-nav-picker>
+```
+
+The parts work anywhere inside the picker, mixed with your own markup, so the picker can
+wrap a whole card and each part sit in one of the card's slots: the search at the end of the
+header, the list in the body and Show more in the footer.
+
+```html
+<c-nav-picker url="{% url 'project-search' %}?page_size=8">
+  <c-card>
+    <c-card.header title="Projects">
+      <c-slot name="end"><c-nav-picker.search placeholder="Find" class="w-40" /></c-slot>
+    </c-card.header>
+    <c-card.body><c-nav-picker.menu /></c-card.body>
+    <c-card.footer><c-nav-picker.show-more text="Show more projects" /></c-card.footer>
+  </c-card>
+</c-nav-picker>
+```
+
+Two pickers on one page are independent: each asks its own address and keeps its own list.
+The demo project's Nav picker page shows the picker in a dropdown, a card and a dialog,
+with a search view to copy in `demo/nav_picker.py`.
+
 ## Widgets you place by name
 
 These are designed to be listed in `MVP_CONFIG`, at `layout.navbar.end`, rather than

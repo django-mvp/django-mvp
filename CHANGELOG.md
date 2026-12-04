@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `<c-nav-picker>`: a search over links that a server finds, built from three parts you place yourself: `<c-nav-picker.search>`, `<c-nav-picker.menu>` and `<c-nav-picker.show-more>`. It asks its `url` as the person types, and once with no words when the page loads, and lists the answer. The parts work apart inside it, for example in the end slot, body and footer of a card. See Nav picker in the components guide.
 - `<c-title>`: an icon, the title and anything after it, such as a badge. The card's and the dialog's headers and the bottom sheet's head draw their titles with it, so they look the same. A dialog's and a bottom sheet's title are now semibold at the card title's size.
 - `<c-toolbar>`: a row with one group at the start and one at the end, for anything. See Toolbars in the components guide.
 
