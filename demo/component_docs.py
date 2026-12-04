@@ -62,6 +62,13 @@ COMPONENTS = [
     ComponentDoc(
         "dropdown", "Dropdown", "list", "A trigger that reveals a floating panel."
     ),
+    ComponentDoc(
+        "nav-picker",
+        "Nav picker",
+        "search",
+        "A search box over a list of links, for a dropdown, a card, a sidebar or a "
+        "dialog.",
+    ),
     ComponentDoc("modal", "Modal", "layout", "A dialog overlay opened via JavaScript."),
     ComponentDoc(
         "sheet",

@@ -24,6 +24,7 @@ import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startDropdowns } from "./dropdown.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
+import { registerNavPicker } from "./nav_picker.js";
 import { registerPageSide } from "./page_side.js";
 import { registerPageSideColumn } from "./page_side_column.js";
 import { startRail } from "./rail.js";
@@ -112,6 +113,9 @@ registerRowActions(Alpine);
 
 // The breadcrumb trail that folds to fit its box (breadcrumbs.js).
 registerBreadcrumbs(Alpine);
+
+// The nav picker's search over links a server finds (nav_picker.js).
+registerNavPicker(Alpine);
 
 // mvp/static/js/formset.js reaches for the global, as does any x-data in a
 // consuming project's own templates.

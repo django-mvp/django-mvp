@@ -1,0 +1,6 @@
+{# @description The nav picker's Show more button, shown while the server has another page. Place it anywhere inside c-nav-picker. #}
+{# @prop text:text | default:"Show more" | description:"The button's label." #}
+{# @prop class:text | default:"btn-ghost btn-xs" | description:"Classes on the button besides btn." #}
+{% load i18n %}
+<c-vars text="" class="btn-ghost btn-xs" />
+<button type="button" class="btn {{ class }}" x-show="nextPage && !loading" style="display: none" @click="more()" {{ attrs }}>{% if text %}{{ text }}{% else %}{% translate "Show more" %}{% endif %}</button>
