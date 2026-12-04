@@ -7,7 +7,7 @@ and footers are now toolbars rather than a shared pair of box rows.
 ## Decision
 
 The package's card is `<c-card>` and its dialog is `<c-modal>`. Both sit at daisy-cotton's own
-paths, `cotton/card/index.html` and `cotton/modal.html`, and replace daisy-cotton's components of
+paths, `cotton/card/index.html` and `cotton/modal/index.html`, and replace daisy-cotton's components of
 the same name for every caller, daisy-cotton's own templates included. `<c-mvp.card>`,
 `<c-mvp.card.wrapper>` and `<c-mvp.modal>` are removed, with no aliases.
 

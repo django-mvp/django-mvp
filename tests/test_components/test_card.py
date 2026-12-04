@@ -118,12 +118,13 @@ class TestCardLayout:
         assert layout.select_one(".mvpl-footer") is not None
         assert "Mail" in layout.get_text()
 
-    def test_the_header_always_draws_a_toggle_for_each_side(
-        self, cotton_render_string_soup
-    ):
-        soup = cotton_render_string_soup("<c-card><c-card.header title='A' /></c-card>")
+    def test_the_header_draws_no_sidebar_toggles(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            "<c-card view='hHh LpR fFf'><c-card.header title='A' />"
+            "<c-layout.page>Mail</c-layout.page></c-card>"
+        )
 
-        assert len(soup.select(".mvpl-header .mvpl-toggle")) == 2
+        assert soup.select(".mvpl-header .mvpl-toggle") == []
 
     def test_height_is_set_on_the_layout(self, cotton_render_string_soup):
         soup = cotton_render_string_soup(

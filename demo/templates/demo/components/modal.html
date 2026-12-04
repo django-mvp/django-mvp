@@ -111,11 +111,13 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="Sections in a sidebar"
-                        description="Set view and the box is laid out by that layout code. Place c-layout.sidebar and c-layout.page between the c-modal.header and the c-modal.footer: the heading row on top, the sidebar beside the body, the actions row below. The box keeps daisyUI's height cap and the body scrolls inside it. On a narrow screen the sidebar becomes a drawer inside the dialog, opened from the heading row, and Escape closes the drawer before the dialog.">
+                        description="Set view and the box is laid out by that layout code. Place c-layout.sidebar and c-layout.page between the c-modal.header and the c-modal.footer: the heading row on top, the sidebar beside the body, the actions row below. The box keeps daisyUI's height cap and the body scrolls inside it. On a narrow screen the sidebar becomes a drawer inside the dialog, opened from the c-layout.toggle placed in the heading row, and Escape closes the drawer before the dialog.">
     {% cotton:verbatim %}
     <c-button text="Open settings" icon="gear" onclick="settings_modal.showModal()" />
     <c-modal id="settings_modal" view="hHh LpR fFf" size="lg" closable x-data="{ section: 'profile' }">
-      <c-modal.header title="Settings" icon="gear" />
+      <c-modal.header title="Settings" icon="gear">
+        <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
+      </c-modal.header>
       <c-layout.sidebar side="left" label="Settings sections" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -159,11 +161,14 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="Two sidebars"
-                        description="A dialog can have both sidebars. Here the folders sit on the left and the chosen file's details on the right. The right sidebar becomes a drawer below its own breakpoint, so on a phone both open from the heading row.">
+                        description="A dialog can have both sidebars. Here the folders sit on the left and the chosen file's details on the right. The right sidebar becomes a drawer below its own breakpoint, so on a phone both open from the toggles placed in the heading row.">
     {% cotton:verbatim %}
     <c-button text="Choose a file" icon="file" onclick="picker_modal.showModal()" />
     <c-modal id="picker_modal" view="hHh LpR fFf" size="xl" closable>
-      <c-modal.header title="Choose a file" icon="folder" />
+      <c-modal.header title="Choose a file" icon="folder">
+        <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
+        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
+      </c-modal.header>
       <c-layout.sidebar side="left" label="Folders" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -208,7 +213,9 @@
     {% cotton:verbatim %}
     <c-button text="New message" icon="envelope" onclick="compose_modal.showModal()" />
     <c-modal id="compose_modal" view="hHh LpR fFf" closable>
-      <c-modal.header title="New message" icon="envelope" />
+      <c-modal.header title="New message" icon="envelope">
+        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
+      </c-modal.header>
       <c-layout.page class="p-4">
         <div class="flex flex-col gap-3">
           <label class="flex flex-col gap-1 text-sm">To<input class="input w-full" value="field-team@example.org" /></label>

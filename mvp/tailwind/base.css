@@ -2019,16 +2019,6 @@ offset of its own. */
     font-weight: 700;
   }
 
-  /* The sidebar toggles in a heading row show only where the row is the
-     header of a card's or dialog's own layout. Anywhere else they would reach
-     the layout around the card, such as the shell's. */
-  :is(.mvp-card-header, .mvp-modal-header) .mvpl-toggle {
-    display: none !important;
-  }
-  .mvpl[data-mvpl-container] > .mvpl-grid > :is(.mvp-card-header, .mvp-modal-header) > div > .mvpl-toggle:not([hidden]) {
-    display: inline-flex !important;
-  }
-
   /* A dialog's header holds its close button last in the end group, shown
      when the dialog is closable. */
   .mvp-modal-header .mvp-modal-close {

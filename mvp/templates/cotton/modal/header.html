@@ -1,4 +1,4 @@
-{# @description A dialog's heading row, a c-toolbar: the title and its icon at the start, and the end group holding whatever the caller puts there, then the close button of a closable dialog. The title names the dialog. In a dialog with a view it is the layout's header, with a toggle for each sidebar. #}
+{# @description A dialog's heading row, a c-toolbar: the title and its icon at the start, and the end group holding whatever the caller puts there, then the close button of a closable dialog. The title names the dialog. In a dialog with a view it is the layout's header. #}
 {# @prop title:text | description:"Heading text, and the dialog's accessible name." #}
 {# @prop icon:text | description:"Leading icon name for the heading." #}
 {# @prop class:text | description:"Extra classes on the row." #}
@@ -7,14 +7,12 @@
 {% load i18n %}
 <c-vars title="" icon="" class:merge="mvpl-header mvp-modal-header" end="" />
 <c-toolbar :attrs="attrs" class="{{ class }}" only>
-  <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
   {% if title or icon %}
     <h2 class="mvp-modal-title">{% if icon %}<c-icon name="{{ icon }}" />{% endif %}{% if title %}<span class="mvp-title-text">{{ title }}</span>{% endif %}</h2>
   {% endif %}
   {{ slot }}
   <c-slot name="end">
     {{ end }}
-    <c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" />
     <button type="button" class="mvp-modal-close btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
   </c-slot>
 </c-toolbar>

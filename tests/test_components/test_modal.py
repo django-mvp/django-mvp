@@ -5,7 +5,7 @@ its own and works inside one, such as the list page's filter form. How the parts
 and scroll is django-mvp-layout's to test: these tests check that the markup carries
 the layout's classes and the parts.
 
-Source: mvp/templates/cotton/modal.html
+Source: mvp/templates/cotton/modal/index.html
 """
 
 import pytest

@@ -18,7 +18,7 @@ the card, the dialog and the bottom sheet are the exceptions. No other component
 - **The card and the dialog override daisy-cotton's.** `<c-card>` and `<c-modal>` are
   this package's, built from header, body and footer parts (`<c-card.header>`,
   `<c-card.body>`, `<c-card.footer>`, `<c-modal.header>`, `<c-modal.body>`,
-  `<c-modal.footer>`). They sit at `cotton/card/` and `cotton/modal.html` in this
+  `<c-modal.footer>`). They sit at `cotton/card/` and `cotton/modal/` in this
   package, ahead of daisy-cotton's in `INSTALLED_APPS`, so every caller, daisy-cotton's own
   templates included, gets them. See
   [ADR 0047](adr/0047-the-card-and-the-modal-override-daisy-cottons.md).

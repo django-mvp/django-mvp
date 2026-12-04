@@ -1,4 +1,4 @@
-{# @description daisyUI's card, built from parts: c-card.header (title, icon, end), c-card.body and c-card.footer, each written only when wanted. With no parts the content sits straight on the card's surface. Set view and the card is laid out by that layout code: place c-layout.sidebar and c-layout.page between the header and the footer, and they become the layout's header and footer, with a toggle for each sidebar in the header. This replaces daisy-cotton's card and keeps its styling options. #}
+{# @description daisyUI's card, built from parts: c-card.header (title, icon, end), c-card.body and c-card.footer, each written only when wanted. With no parts the content sits straight on the card's surface. Set view and the card is laid out by that layout code: place c-layout.sidebar and c-layout.page between the header and the footer, and they become the layout's header and footer. The header draws no sidebar toggles: a card that needs them uses a header of its own. This replaces daisy-cotton's card and keeps its styling options. #}
 {# @prop size:select['xs','sm','md','lg','xl'] | description:"Card size: the padding and type size of every part." #}
 {# @prop border:boolean | description:"Draw the card with a border instead of a shadow." #}
 {# @prop dash:boolean | description:"Draw the card with a dashed border." #}
@@ -18,8 +18,7 @@
 {% if view %}
   {% comment %}
     A card with a view holds one contained layout. The caller's header and
-    footer parts are its header and footer; the toggles in the header show
-    because it sits in the layout's grid. Without a height the card grows
+    footer parts are its header and footer. Without a height the card grows
     with its content.
   {% endcomment %}
   {% layout_uid "card" as layout_id %}

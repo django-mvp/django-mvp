@@ -11,8 +11,9 @@
 
 `<c-card.header>`, `<c-card.footer>`, `<c-modal.header>` and `<c-modal.footer>` are each a
 `<c-toolbar>` that adds the class the layout needs (`mvpl-header` or `mvpl-footer`). The headers add
-only what their box needs: a title and an icon, `href` on the card's header, and the sidebar toggles
-a box with a `view` uses. A closable dialog's close button is the last thing in its header's end
+only what their box needs: a title and an icon, and `href` on the card's header. They draw no sidebar
+toggles: a card or dialog with a `view` that wants them in its header uses a header component of
+the project's own. A closable dialog's close button is the last thing in its header's end
 group, so anything the caller puts there sits to its left. A closable dialog with no header keeps
 the button in the box's top corner.
 
@@ -32,4 +33,6 @@ it. One slot name, `end`, means the same thing on every row.
 - A header's `<c-slot name="actions">` becomes `<c-slot name="end">`, and the content of
   `<c-slot name="badges">` moves into the default slot.
 - The headers and footers are `<div>` elements rather than `<header>` and `<footer>`.
+- A card or dialog with a `view` has no sidebar toggles in its header. Its sidebars still open and
+  close as drawers when it is narrow.
 - A row of a project's own that should line up with a card's or a dialog's uses `<c-toolbar>`.
