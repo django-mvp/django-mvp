@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** the card and the dialog are styled with utility classes in their templates. The `mvp-card-*`, `mvp-modal-*` and `mvp-box-layout` classes are removed, and a closable dialog carries a `data-closable` attribute instead of a class. A stylesheet that targeted those classes should target `.mvpl-header`, `.mvpl-body` and `.mvpl-footer`, or pass classes to the parts.
 - The language dialog no longer scrolls its grid inside the dialog's body. The body scrolls, so the scrollbar sits at the dialog's edge and the header stays in view.
 
+## [v0.45.5] - 2026-12-04
+
 ## [v0.45.4] - 2026-12-03
 
 ## [v0.45.3] - 2026-12-03

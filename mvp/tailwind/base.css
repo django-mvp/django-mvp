@@ -902,12 +902,8 @@
    Those defaults are written for a popover that centres itself on the screen —
    `inset: 0` with `margin: auto` — and Floating UI writes `left`/`top`, so the
    two have to be cleared or the panel ignores every calculation and sits in the
-   middle of the page. `color` and `padding` are cleared for a different reason:
-   the panel inherited its text colour and had no padding of its own until the
-   moment it became a popover, and the browser default would repaint it in the
-   system colour, which in a dark theme is dark text on a dark panel. The colour
-   is read from the theme where the panel sits, the same place its base-100
-   background is read from, so the two always belong together.
+   middle of the page. `color` and `padding` are set in the rule after this one,
+   inside the components layer, for a different reason: see there.
 
    The open state has to be stated because DaisyUI hides `.dropdown-content`
    whenever the wrapper is neither hovered nor focused within, and a panel
@@ -917,8 +913,25 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 0;
-  color: var(--color-base-content);
+}
+
+/* The panel inherited its text colour and had no padding of its own until the
+   moment it became a popover, and the browser's popover defaults would give it
+   padding and repaint it in the system colour, which in a dark theme is dark
+   text on a dark panel. The colour is read from the theme where the panel sits,
+   the same place its base-100 background is read from, so the two always belong
+   together.
+
+   These two sit in the components layer, not unlayered with the rule above.
+   Any author rule beats the browser's defaults, so a layer is enough to clear
+   them, and a layer below the utilities lets a panel's own classes (`p-2`,
+   `text-sm`, given through content_class) take effect. Unlayered, they beat
+   every padding and colour utility on every panel. */
+@layer components {
+  .dropdown-content[popover] {
+    padding: 0;
+    color: var(--color-base-content);
+  }
 }
 
 .dropdown-content[popover]:popover-open {

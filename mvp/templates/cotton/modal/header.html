@@ -6,7 +6,7 @@
 {# @slot:end <c-button size="sm" ghost text="Help" /> — End-aligned, before the close button. #}
 {% load i18n %}
 <c-vars title="" icon="" class="" end="" />
-<c-toolbar :attrs="attrs" class="mvpl-header px-6 pt-6 pb-2 last:pb-6 [.mvpl-grid>&]:min-h-14 [.mvpl-grid>&]:px-3 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-b [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
+<c-toolbar :attrs="attrs" class="mvpl-header px-6 pt-6 last:pb-6 [.mvpl-grid>&]:min-h-14 [.mvpl-grid>&]:px-3 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-b [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
   {% if title or icon %}<c-title :title="title" :icon="icon" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
   <c-slot name="end">
     {{ end }}
