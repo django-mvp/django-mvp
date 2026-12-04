@@ -9194,8 +9194,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       items: config.items || [],
       hrefField: config.href || "url",
       labelField: config.label || "label",
-      searchFields: config.search || ["label", "description"],
-      current: config.current || "",
+      searchFields: config.search || ["label"],
       show: config.show || 0,
       url: config.url || "",
       resultsPath: config.results ?? "results",
@@ -9226,18 +9225,15 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         return [...local, ...this.remote.filter((item) => !seen.has(item[this.hrefField]))];
       },
       // The rows drawn: every match, or before anything is typed the first
-      // `show` of them and the current page, with a heading wherever the
-      // group changes.
+      // `show` of them, with a heading wherever the group changes.
       get rows() {
         let shown = this.matches;
-        if (this.show && !this.expanded && !this.query && shown.length > this.show) {
-          shown = shown.filter((item, index2) => index2 < this.show || this.isCurrent(item));
-        }
+        if (this.show && !this.expanded && !this.query) shown = shown.slice(0, this.show);
         const rows2 = [];
         let group;
         shown.forEach((item, index2) => {
           const heading = item.group || null;
-          if (heading && heading !== group) rows2.push({ key: `group:${heading}`, heading });
+          if (heading && heading !== group) rows2.push({ key: `group:${heading}`, heading, item: {} });
           group = heading;
           rows2.push({ key: `item:${item[this.hrefField]}`, item, index: index2 });
         });
@@ -9246,18 +9242,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       get options() {
         return this.rows.filter((row) => !row.heading).map((row) => row.item);
       },
-      // A tick column only when some row is the page being looked at.
-      get ticks() {
-        return [...this.items, ...this.remote].some((item) => this.isCurrent(item));
-      },
       get hidden() {
         return this.query ? 0 : this.matches.length - this.options.length;
-      },
-      isCurrent(item) {
-        return Boolean(item.current) || this.current !== "" && item[this.hrefField] === this.current;
-      },
-      initials(item) {
-        return String(item[this.labelField] ?? "?").replace(/^.*\//, "").slice(0, 1).toUpperCase();
       },
       // The text with each word typed in bold, safe to put in x-html.
       mark(text) {
@@ -9304,24 +9290,22 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           if (asked === this.request) this.loading = false;
         }
       },
-      // Back to how the picker opens: nothing typed, the rest folded away and
-      // only the current page marked.
+      // Back to how the picker opens: nothing typed, the rest folded away,
+      // no row marked and the list scrolled to its top.
       reset() {
         this.expanded = false;
-        this.active = this.options.findIndex((item) => this.isCurrent(item));
-        this.$nextTick(() => this.reveal());
+        this.active = -1;
+        if (this.$refs.list) this.$refs.list.scrollTop = 0;
       },
       // Scrolls the list, never the page, so the active row is in view.
       reveal() {
         const list = this.$refs.list;
-        const row = list?.querySelector(".is-active");
+        const row = list?.querySelector('[aria-selected="true"]');
         if (!row) return;
-        const top = row.offsetTop;
-        if (top < list.scrollTop) {
-          list.scrollTop = top;
-        } else if (top + row.offsetHeight > list.scrollTop + list.clientHeight) {
-          list.scrollTop = top + row.offsetHeight - list.clientHeight;
-        }
+        const shown = list.getBoundingClientRect();
+        const box = row.getBoundingClientRect();
+        if (box.top < shown.top) list.scrollTop -= shown.top - box.top;
+        else if (box.bottom > shown.bottom) list.scrollTop += box.bottom - shown.bottom;
       },
       move(step) {
         const count = this.options.length;
@@ -9363,8 +9347,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         this.go(item[this.hrefField], false);
       },
       go(href, newTab) {
-        const sent = this.$el.closest(".mvp-nav-picker") || this.$root;
-        const allowed = sent.dispatchEvent(
+        const allowed = this.$root.dispatchEvent(
           new CustomEvent("mvp-nav-picker-go", {
             bubbles: true,
             cancelable: true,

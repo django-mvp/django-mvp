@@ -15,8 +15,6 @@ def nav_picker_config(context):
     The JSON lands in an attribute, so the template's autoescaping turns its
     quotes into entities, which the browser reads back as quotes.
     """
-    request = context.get("request")
-    current = context.get("current") or (request.get_full_path() if request else "")
     show = context.get("show")
     config = {
         "items": list(context.get("items") or []),
@@ -24,8 +22,7 @@ def nav_picker_config(context):
         "results": context.get("results") or "",
         "href": context.get("href") or "url",
         "label": context.get("label") or "label",
-        "search": (context.get("search") or "label description").split(),
-        "current": current,
+        "search": (context.get("search") or "label").split(),
         "show": int(show) if show else 0,
     }
     return json.dumps(config, cls=DjangoJSONEncoder)

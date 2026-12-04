@@ -44,7 +44,7 @@ def project_link(owner, name):
     return f"{reverse('component-doc', args=['nav-picker'])}?project={owner}/{name}"
 
 
-def as_item(row, chosen=None, group=False):
+def as_item(row, group=False):
     """One project in the shape the picker reads."""
     owner, name, description, private = row
     item = {
@@ -54,7 +54,6 @@ def as_item(row, chosen=None, group=False):
         "owner": owner,
         "description": description,
         "private": private,
-        "current": chosen == (owner, name),
     }
     if group:
         item["group"] = owner
@@ -67,15 +66,13 @@ def nav_picker_context(request):
     found = next(
         (row for row in EVERYTHING if (row[0], row[1]) == (owner, name)), MINE[0]
     )
-    chosen = (found[0], found[1])
     return {
-        "project": as_item(found, chosen),
-        "my_projects": [as_item(row, chosen) for row in MINE],
+        "project": as_item(found),
+        "my_projects": [as_item(row) for row in MINE],
         "grouped_projects": [
-            as_item(row, chosen, group=True)
-            for row in sorted(MINE, key=lambda row: row[0])
+            as_item(row, group=True) for row in sorted(MINE, key=lambda row: row[0])
         ],
-        "recent_projects": [as_item(row, chosen) for row in MINE[:4]],
+        "recent_projects": [as_item(row) for row in MINE[:4]],
     }
 
 
