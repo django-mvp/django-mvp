@@ -117,7 +117,7 @@
     {% cotton:verbatim %}
     <c-card class="overflow-hidden">
       <c-card.body tight>
-        <c-menu>
+        <c-menu class="w-full">
           <c-menu.item text="Inbox" icon="email" href="#" />
           <c-menu.item text="Starred" icon="star" href="#" />
           <c-menu.item text="Trash" icon="trash" href="#" />
@@ -134,15 +134,21 @@
     </c-card>
   {% endcotton:verbatim %}
   </c-components.section>
+  <div id="complex-layouts" class="flex flex-col gap-2" style="scroll-margin-top: 6rem">
+    <h2 class="text-2xl font-semibold">Complex layouts</h2>
+    <p class="text-base-content/60">Give c-card a view and place django-mvp-layout's c-layout.sidebar and c-layout.page inside it. c-card.header stays simple and draws no sidebar toggles, so a card that needs them builds its own header: a c-toolbar with the mvpl-header class, a c-title and a c-layout.toggle for each sidebar, as these examples do.</p>
+  </div>
   <c-components.section title="Sidebars"
-                        description="Set view and the card is laid out by that layout code. Place django-mvp-layout's c-layout.sidebar and c-layout.page between the c-card.header and the c-card.footer: the header row becomes the layout's header and the footer stays below. A c-layout.toggle in the header opens each sidebar while it is a drawer. A card with a view grows with its content; this one has a height, so its body scrolls inside it.">
+                        description="Set view and the card is laid out by that layout code. Place django-mvp-layout's c-layout.sidebar and c-layout.page between a header of your own and the c-card.footer: a c-toolbar with the mvpl-header class becomes the layout's header, holding a c-layout.toggle for each sidebar, and the footer stays below. A card with a view grows with its content; this one has a height, so its body scrolls inside it.">
     {% cotton:verbatim %}
     <c-card id="card-inbox" view="hHh LpR fFf" height="30rem">
-      <c-card.header title="Inbox" icon="inbox">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
         <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-        <c-badge size="sm">12 unread</c-badge>
+        <c-title title="Inbox" icon="inbox">
+          <c-badge size="sm">12 unread</c-badge>
+        </c-title>
         <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
-      </c-card.header>
+      </c-toolbar>
       <c-layout.sidebar side="left" label="Folders" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -181,9 +187,10 @@
                         description="collapse=icons on the sidebar closes it to a rail of icons instead of hiding it. Text with mvpl-rail-hide gives way in the rail. persist remembers whether it was open. With no height, the card is as tall as its content.">
     {% cotton:verbatim %}
     <c-card id="card-rail" view="hHh LpR fFf">
-      <c-card.header title="Project Atlas" icon="kanban">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
         <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-      </c-card.header>
+        <c-title title="Project Atlas" icon="kanban" />
+      </c-toolbar>
       <c-layout.sidebar side="left" collapse="icons" label="Project sections" persist="atlas-card" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -208,9 +215,10 @@
                         description="view changes how the areas meet. In lHh lpr lff the sidebar runs the full height of the card, beside the title row and the footer, as an outline beside a document does.">
     {% cotton:verbatim %}
     <c-card id="card-outline" view="lHh lpr lff">
-      <c-card.header title="Methods" icon="journal">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
         <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-      </c-card.header>
+        <c-title title="Methods" icon="journal" />
+      </c-toolbar>
       <c-layout.sidebar side="left" label="Outline" width="12rem" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <p class="px-2 pb-2 pt-2 text-xs font-semibold uppercase text-base-content/60">Outline</p>
@@ -242,12 +250,13 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="A drawer at every width"
-                        description="behavior=overlay keeps the right sidebar a drawer over the body whatever the card's width, opened from the c-layout.toggle placed in the header's end slot. Filters are the usual case.">
+                        description="behavior=overlay keeps the right sidebar a drawer over the body whatever the card's width, opened from the c-layout.toggle at the end of the header. Filters are the usual case.">
     {% cotton:verbatim %}
     <c-card id="card-filters" view="hHh LpR fFf">
-      <c-card.header title="Readings" icon="chart-bar">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
+        <c-title title="Readings" icon="chart-bar" />
         <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
-      </c-card.header>
+      </c-toolbar>
       <c-layout.page>
         <table class="table table-sm">
           <thead><tr><th scope="col">Core</th><th scope="col">Site</th><th scope="col" class="text-end">Conductivity</th></tr></thead>
@@ -278,9 +287,10 @@
     {% cotton:verbatim %}
     <c-mvp.grid md="2">
       <c-card id="card-narrow-1" view="hHh LpR fFf">
-        <c-card.header title="Shared files" icon="folder">
+        <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
           <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-        </c-card.header>
+          <c-title title="Shared files" icon="folder" />
+        </c-toolbar>
         <c-layout.sidebar side="left" label="Folders" breakpoint="sm">
           <div class="flex min-h-full flex-col p-2">
             <c-menu class="w-full">
@@ -298,9 +308,10 @@
         </c-layout.page>
       </c-card>
       <c-card id="card-narrow-2" view="hHh LpR fFf">
-        <c-card.header title="Team" icon="people">
+        <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
           <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-        </c-card.header>
+          <c-title title="Team" icon="people" />
+        </c-toolbar>
         <c-layout.sidebar side="left" label="Groups" breakpoint="sm">
           <div class="flex min-h-full flex-col p-2">
             <c-menu class="w-full">

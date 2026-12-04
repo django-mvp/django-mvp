@@ -110,14 +110,20 @@
     </c-modal>
   {% endcotton:verbatim %}
   </c-components.section>
+  <div id="complex-layouts" class="flex flex-col gap-2" style="scroll-margin-top: 6rem">
+    <h2 class="text-2xl font-semibold">Complex layouts</h2>
+    <p class="text-base-content/60">Give c-modal a view and place django-mvp-layout's c-layout.sidebar and c-layout.page inside it. c-modal.header stays simple and draws no sidebar toggles, so a dialog that needs them builds its own header: a c-toolbar with the mvpl-header class, a c-title, a c-layout.toggle for each sidebar and its own close button, as these examples do.</p>
+  </div>
   <c-components.section title="Sections in a sidebar"
-                        description="Set view and the box is laid out by that layout code. Place c-layout.sidebar and c-layout.page between the c-modal.header and the c-modal.footer: the heading row on top, the sidebar beside the body, the actions row below. The box keeps daisyUI's height cap and the body scrolls inside it. On a narrow screen the sidebar becomes a drawer inside the dialog, opened from the c-layout.toggle placed in the heading row, and Escape closes the drawer before the dialog.">
+                        description="Set view and the box is laid out by that layout code. Place c-layout.sidebar and c-layout.page between a header of your own and the c-modal.footer: the heading row on top, the sidebar beside the body, the actions row below. The box keeps daisyUI's height cap and the body scrolls inside it. On a narrow screen the sidebar becomes a drawer inside the dialog, opened from the c-layout.toggle placed in the heading row, and Escape closes the drawer before the dialog.">
     {% cotton:verbatim %}
     <c-button text="Open settings" icon="gear" onclick="settings_modal.showModal()" />
-    <c-modal id="settings_modal" view="hHh LpR fFf" size="lg" closable x-data="{ section: 'profile' }">
-      <c-modal.header title="Settings" icon="gear">
+    <c-modal id="settings_modal" view="hHh LpR fFf" size="lg" x-data="{ section: 'profile' }">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
         <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-      </c-modal.header>
+        <c-title title="Settings" icon="gear" />
+        <c-slot name="end"><button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Close" onclick="this.closest('dialog').close()">✕</button></c-slot>
+      </c-toolbar>
       <c-layout.sidebar side="left" label="Settings sections" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -164,11 +170,12 @@
                         description="A dialog can have both sidebars. Here the folders sit on the left and the chosen file's details on the right. The right sidebar becomes a drawer below its own breakpoint, so on a phone both open from the toggles placed in the heading row.">
     {% cotton:verbatim %}
     <c-button text="Choose a file" icon="file" onclick="picker_modal.showModal()" />
-    <c-modal id="picker_modal" view="hHh LpR fFf" size="xl" closable>
-      <c-modal.header title="Choose a file" icon="folder">
+    <c-modal id="picker_modal" view="hHh LpR fFf" size="xl">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
         <c-layout.toggle side="left" class="btn btn-ghost btn-sm btn-square" />
-        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
-      </c-modal.header>
+        <c-title title="Choose a file" icon="folder" />
+        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /><button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Close" onclick="this.closest('dialog').close()">✕</button></c-slot>
+      </c-toolbar>
       <c-layout.sidebar side="left" label="Folders" breakpoint="sm">
         <div class="flex min-h-full flex-col p-2">
           <c-menu class="w-full">
@@ -212,10 +219,11 @@
                         description="behavior=overlay on the sidebar keeps the options a drawer over the body at every width, so the message keeps the whole box until they are wanted.">
     {% cotton:verbatim %}
     <c-button text="New message" icon="envelope" onclick="compose_modal.showModal()" />
-    <c-modal id="compose_modal" view="hHh LpR fFf" closable>
-      <c-modal.header title="New message" icon="envelope">
-        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /></c-slot>
-      </c-modal.header>
+    <c-modal id="compose_modal" view="hHh LpR fFf">
+      <c-toolbar class="mvpl-header min-h-14 border-b border-line bg-base-100 px-3 py-2">
+        <c-title title="New message" icon="envelope" />
+        <c-slot name="end"><c-layout.toggle side="right" class="btn btn-ghost btn-sm btn-square" /><button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Close" onclick="this.closest('dialog').close()">✕</button></c-slot>
+      </c-toolbar>
       <c-layout.page class="p-4">
         <div class="flex flex-col gap-3">
           <label class="flex flex-col gap-1 text-sm">To<input class="input w-full" value="field-team@example.org" /></label>
