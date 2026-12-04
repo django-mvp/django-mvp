@@ -26,12 +26,12 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a card"
-                        description="The picker wraps the whole card, so its parts can sit in the card's own slots: the search in the header's actions, the list in the body and Show more in the footer. group is a dotted path into each result, and the links are listed under a heading for each value. The menu's slot is the row: an Alpine template, its link included, that reads item.">
+                        description="The picker wraps the whole card, so its parts can sit in the card's own slots: the search at the end of the header, the list in the body and Show more in the footer. group is a dotted path into each result, and the links are listed under a heading for each value. The menu's slot is the row: an Alpine template, its link included, that reads item.">
     {% cotton:verbatim %}
     <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=8" group="owner.name" class="max-w-md">
       <c-card>
         <c-card.header title="Projects" icon="folder">
-          <c-slot name="actions"><c-nav-picker.search placeholder="Find" class="w-40" /></c-slot>
+          <c-slot name="end"><c-nav-picker.search placeholder="Find" class="w-40" /></c-slot>
         </c-card.header>
         <c-card.body>
           <c-nav-picker.menu>

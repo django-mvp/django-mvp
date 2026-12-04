@@ -92,7 +92,7 @@ None. Links come from the server.
   browser. Show more fetches the server's next page. The page size is a
   parameter the developer puts in `url`.
 - 2026-12-04: The picker is a wrapper with parts (search, menu, Show more)
-  that a developer arranges, such as the search in a card header's actions
+  that a developer arranges, such as the search at the end of a card header
   and Show more in its footer. There's no footer slot: markup outside the
   picker is the page's own.
 - 2026-12-04: No default arrangement: the picker draws only the parts put
