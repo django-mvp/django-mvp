@@ -56,6 +56,11 @@ class TestModalParts:
 
         assert "hbf" in soup.select_one(".modal-box")["class"]
 
+    def test_the_parts_pad_themselves_rather_than_the_box(self, render_modal):
+        soup = render_modal()
+
+        assert "mvp-modal-parts" in soup.select_one(".modal-box")["class"]
+
     def test_each_part_carries_the_layouts_class(self, render_modal):
         soup = render_modal()
 
