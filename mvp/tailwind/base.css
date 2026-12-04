@@ -902,12 +902,8 @@
    Those defaults are written for a popover that centres itself on the screen —
    `inset: 0` with `margin: auto` — and Floating UI writes `left`/`top`, so the
    two have to be cleared or the panel ignores every calculation and sits in the
-   middle of the page. `color` and `padding` are cleared for a different reason:
-   the panel inherited its text colour and had no padding of its own until the
-   moment it became a popover, and the browser default would repaint it in the
-   system colour, which in a dark theme is dark text on a dark panel. The colour
-   is read from the theme where the panel sits, the same place its base-100
-   background is read from, so the two always belong together.
+   middle of the page. `color` and `padding` are set in the rule after this one,
+   inside the components layer, for a different reason: see there.
 
    The open state has to be stated because DaisyUI hides `.dropdown-content`
    whenever the wrapper is neither hovered nor focused within, and a panel
@@ -917,8 +913,25 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 0;
-  color: var(--color-base-content);
+}
+
+/* The panel inherited its text colour and had no padding of its own until the
+   moment it became a popover, and the browser's popover defaults would give it
+   padding and repaint it in the system colour, which in a dark theme is dark
+   text on a dark panel. The colour is read from the theme where the panel sits,
+   the same place its base-100 background is read from, so the two always belong
+   together.
+
+   These two sit in the components layer, not unlayered with the rule above.
+   Any author rule beats the browser's defaults, so a layer is enough to clear
+   them, and a layer below the utilities lets a panel's own classes (`p-2`,
+   `text-sm`, given through content_class) take effect. Unlayered, they beat
+   every padding and colour utility on every panel. */
+@layer components {
+  .dropdown-content[popover] {
+    padding: 0;
+    color: var(--color-base-content);
+  }
 }
 
 .dropdown-content[popover]:popover-open {
@@ -2110,11 +2123,19 @@ offset of its own. */
   .modal-box.hbf {
     overflow: hidden;
   }
+  /* The body scrolls, so it clips whatever it holds at its edges, a field's
+     focus ring included. A quarter rem of padding all round, taken back with a
+     negative margin, gives the ring room without moving the content. */
   .modal-box.hbf > .mvpl-body {
     min-height: 0;
     overflow-y: auto;
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
+    margin: -0.25rem;
+    padding: 0.25rem;
+  }
+  /* The header is set off from the body, as daisyUI's own modal sets off its
+     title with the padding on the text under it. */
+  .modal-box > .mvp-modal-header {
+    margin-bottom: 1rem;
   }
   .modal-box > .mvp-modal-footer {
     margin-top: 1.5rem;
