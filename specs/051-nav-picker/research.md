@@ -41,3 +41,39 @@ JSON and draws its rows in the browser from the developer's template, with no ke
 - **Vocabulary:** `CONTEXT.md` uses "Group" for what one kind found in the site search. The
   specification calls the picker's groupings headings to keep the two apart. The picker's
   attribute stays `group`, as agreed.
+
+## What already exists
+
+| Piece the plan needs | Where the search stopped |
+| --- | --- |
+| The Alpine runtime, the registration point | This repo: `assets/js/index.js` registers every Alpine component. `registerNavPicker(Alpine)` joins them. |
+| The search box | An installed package: daisyUI's `input` with the `search` icon, as the site search draws it. |
+| The list and its headings | An installed package: daisyUI's `menu` with `menu-title`. No new classes. |
+| Show more | An installed package: daisyUI's `btn`. |
+| Fetching, URL building, cancelling a stale answer | The browser: `fetch`, `URL` and `URLSearchParams`. A counter drops overtaken answers. No library. |
+| The pause before asking | New code, three lines: a timer cleared on each keystroke. Alpine's `x-model.debounce` cannot also cancel a pending search when the box is cleared and re-run the first page, so the script owns the timer. |
+| The dropdown, card and modal the demo uses | This repo: `c-mvp.dropdown`, `c-card`, `c-modal`. |
+| The demo's search address | New code, demo only: `demo/nav_picker.py`, a hand-written view answering in Django REST framework's shape. Django REST framework is not a dependency of this package and is not added. |
+| Translating the package's strings | Django: `{% translate %}` in each template. |
+| Testing the script | This repo: Playwright through `tests/conftest.py` (`page`, `live_server`, `wait_for_alpine`, `wait_until_still`). No JavaScript test runner is added. |
+
+## Planning notes, answered
+
+1. **The design reference** (note 1): adopted. Its four items are the five stories.
+2. **The look is ported** (notes 2 and 3): adopted. The files are copied to the same paths and
+   cleaned to the repository's standards. Only the nav picker's files and wiring are taken.
+3. **Shared pieces** (note 4): none, nothing to build for another feature.
+4. **Design rules** (notes 5 to 7): adopted. No custom class names, a minimal truncating row,
+   settings as data attributes, no template tag.
+5. **Existing first** (note 8): answered above, "The site search, read for reuse". The default,
+   the reference's own script, stands.
+6. **No tests in the reference** (note 9): adopted. Behaviour of the script is tested in the
+   browser with the server's answers stubbed, the markup and the demo's address with the test
+   client.
+7. **Translation** (note 10): adopted. The default placeholder, nothing-found message, failure note
+   and Show more label go through `{% translate %}`, and the loading note carries a screen-reader
+   label. The demo stays untranslated.
+8. **Assistive technology** (note 11): adopted in part. The three notes carry `role="status"`,
+   which changes no look. Announcement of a note that toggles with `x-show` varies between screen
+   readers, so the plan makes no stronger claim than that the role is present.
+9. **`CONTEXT.md`** (note 12): adopted. It gains the nav picker and its parts.
