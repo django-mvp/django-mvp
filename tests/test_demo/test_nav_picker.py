@@ -20,3 +20,10 @@ class TestProjectSearch:
         assert first["next"].startswith("http://testserver" + address)
         assert following["results"]
         assert following["results"] != first["results"]
+
+
+class TestNavPickerPage:
+    def test_the_component_page_answers(self, client):
+        response = client.get(reverse("component-doc", kwargs={"slug": "nav-picker"}))
+
+        assert response.status_code == 200

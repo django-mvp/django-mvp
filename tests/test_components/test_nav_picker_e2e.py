@@ -156,3 +156,73 @@ class TestAddress:
 
         expect(page.locator("#picker a")).to_have_count(2)
         assert server.query(-1)["page"] == ["2"]
+
+
+class TestPartsApart:
+    """The parts sit in a card's slots and still work as one picker."""
+
+    CARD = (
+        f'<c-nav-picker url="{ADDRESS}" id="picker"><c-card>'
+        '<c-card.header title="Projects">'
+        '<c-slot name="end"><c-nav-picker.search /></c-slot></c-card.header>'
+        "<c-card.body><c-nav-picker.menu /></c-card.body>"
+        "<c-card.footer><c-nav-picker.show-more /></c-card.footer>"
+        "</c-card></c-nav-picker>"
+    )
+
+    def test_typing_narrows_the_list_and_the_footer_loads_the_next_page(
+        self, page, live_server
+    ):
+        def answer(url):
+            query = parse_qs(urlsplit(url).query)
+            if query.get("q") == ["ap"]:
+                if query.get("page") == ["2"]:
+                    return {"results": [link("Apricots")], "next": None}
+                return {"results": [link("Apples")], "next": f"{ADDRESS}?q=ap&page=2"}
+            return {"results": [link("Apples"), link("Pears")], "next": None}
+
+        server = open_picker(page, live_server, answer, self.CARD)
+        expect(page.locator("#picker a")).to_have_count(2)
+
+        page.locator("#picker input[type=search]").fill("ap")
+        expect(page.locator("#picker a")).to_have_count(1)
+        page.locator("#picker .mvpl-footer button").click()
+
+        expect(page.locator("#picker a")).to_have_count(2)
+        assert server.query(-1)["q"] == ["ap"]
+        assert server.query(-1)["page"] == ["2"]
+
+
+class TestTwoPickers:
+    """Two pickers on one page keep their own lists and their own requests."""
+
+    def test_searching_one_changes_nothing_in_the_other(self, page, live_server):
+        markup = (
+            '<c-nav-picker url="/stub/one/" id="one">'
+            "<c-nav-picker.search /><c-nav-picker.menu /></c-nav-picker>"
+            '<c-nav-picker url="/stub/two/" id="two">'
+            "<c-nav-picker.search /><c-nav-picker.menu /></c-nav-picker>"
+        )
+        asked = {"/stub/one/": [], "/stub/two/": []}
+
+        def handle(route, request):
+            path = urlsplit(request.url).path
+            asked[path].append(request.url)
+            label = "One" if path == "/stub/one/" else "Two"
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({"results": [link(label)], "next": None}),
+            )
+
+        page.route(lambda url: urlsplit(url).path in asked, handle)
+        page.goto(f"{live_server.url}/picker-test/?markup={quote(markup)}")
+        wait_for_alpine(page)
+        expect(page.locator("#two a")).to_have_count(1)
+        before = list(asked["/stub/two/"])
+
+        with page.expect_response(lambda response: "q=on" in response.url):
+            page.locator("#one input[type=search]").fill("on")
+
+        expect(page.locator("#two a")).to_have_text("Two")
+        assert asked["/stub/two/"] == before

@@ -1,0 +1,78 @@
+{% extends "demo/components/base.html" %}
+{% block component.docs %}
+  <c-components.section title="Default"
+                        description="A search over links that a server finds. It asks url?q=words as the person types, and once with no words when the page loads. The answer is a paginated list in Django REST framework's shape: the links under results and the next page's address under next, which Show more fetches. Fixed parameters such as the page size go in the url. The picker holds the Alpine component and draws only what is put inside it: c-nav-picker.search, c-nav-picker.menu and c-nav-picker.show-more, anywhere inside it. Each row is the item's label, cut short with an ellipsis when it is too long.">
+    {% cotton:verbatim %}
+    <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=5" class="flex max-w-xs flex-col gap-2">
+      <c-nav-picker.search class="w-full" />
+      <c-nav-picker.menu />
+      <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
+    </c-nav-picker>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a dropdown"
+                        description="Markup outside the picker, like the link to every project here, is the page's own.">
+    {% cotton:verbatim %}
+    <c-mvp.dropdown text="{{ project.label }}" size="sm" content_class="w-80 p-2">
+      <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=6" class="flex flex-col gap-2">
+        <c-nav-picker.search placeholder="Find a project" class="w-full" />
+        <c-nav-picker.menu />
+        <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
+      </c-nav-picker>
+      <ul class="menu menu-sm mt-2 w-full border-t border-base-300 p-0 pt-2">
+        <li><a href="#in-a-modal"><c-icon name="grid" aria-hidden="true" only />All projects</a></li>
+      </ul>
+    </c-mvp.dropdown>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a card"
+                        description="The picker wraps the whole card, so its parts can sit in the card's own slots: the search at the end of the header, the list in the body and Show more in the footer. group is a dotted path into each result, and the links are listed under a heading for each value. The menu's slot is the row: an Alpine template, its link included, that reads item.">
+    {% cotton:verbatim %}
+    <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=8" group="owner.name" class="max-w-md">
+      <c-card>
+        <c-card.header title="Projects" icon="folder">
+          <c-slot name="end"><c-nav-picker.search placeholder="Find" class="w-40" /></c-slot>
+        </c-card.header>
+        <c-card.body>
+          <c-nav-picker.menu>
+            <a :href="item.url" class="flex min-w-0 flex-col items-start gap-0">
+              <span class="w-full truncate" x-text="item.name"></span>
+              <span class="w-full truncate text-xs text-base-content/60" x-text="item.description"></span>
+            </a>
+          </c-nav-picker.menu>
+        </c-card.body>
+        <c-card.footer>
+          <c-nav-picker.show-more text="Show more projects" class="btn-sm" />
+        </c-card.footer>
+      </c-card>
+    </c-nav-picker>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a modal"
+                        description="This search knows 140 projects, ten to a page. A row drawn by the developer keeps itself inside the list, here with truncate. The row shows a lock on private projects and the owning group in a badge.">
+    {% cotton:verbatim %}
+    <c-button text="Jump to a project" icon="search" onclick="jump_to.showModal()" />
+    <c-modal id="jump_to" closable>
+      <c-modal.header title="Jump to a project" icon="search" />
+      <c-modal.body>
+        <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=10" class="flex flex-col gap-2">
+          <c-nav-picker.search placeholder="Type a project or group name" class="w-full" />
+          <c-nav-picker.menu empty="No project matches">
+            <a :href="item.url" class="flex min-w-0 items-center gap-2">
+              <span class="flex min-w-0 grow flex-col">
+                <span class="flex min-w-0 items-center gap-1.5">
+                  <span class="truncate" x-text="item.name"></span>
+                  <c-icon name="lock" class="text-xs opacity-60" x-show="item.private" aria-label="Private" only />
+                </span>
+                <span class="truncate text-xs text-base-content/60" x-text="item.description"></span>
+              </span>
+              <span class="badge badge-ghost badge-sm" x-text="item.owner.name"></span>
+            </a>
+          </c-nav-picker.menu>
+          <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
+        </c-nav-picker>
+      </c-modal.body>
+    </c-modal>
+  {% endcotton:verbatim %}
+  </c-components.section>
+{% endblock component.docs %}

@@ -27,6 +27,7 @@ from demo.models import (
     ProjectNote,
     ProjectTask,
 )
+from demo.nav_picker import nav_picker_context
 from mvp.ordering import InvalidOrder, save_order
 from mvp.views import (
     InlineFormSet,
@@ -121,6 +122,8 @@ class ComponentDocView(DemoTemplateView):
         context = super().get_context_data(**kwargs)
         context["components"] = COMPONENTS
         context["component"] = self.component
+        if self.component.slug == "nav-picker":
+            context.update(nav_picker_context(self.request))
         if self.component.slug == "formset":
             # <c-mvp.form.formset> needs a real, bound formset — the standalone case
             # (no parent record, unlike the inline formset in the worked example).
