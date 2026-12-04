@@ -655,6 +655,30 @@ Two pickers on one page are independent: each asks its own address and keeps its
 The demo project's Nav picker page shows the picker in a dropdown, a card and a dialog,
 with a search view to copy in `demo/nav_picker.py`.
 
+### Draw each row yourself
+
+The default row is the label as a link, cut short with an ellipsis. When your results
+carry more than a label and an address, put an Alpine template for the whole row, its
+link included, inside `c-nav-picker.menu`. The picker draws it once for every link it
+lists, in place of the default row, under the headings when `group` is set and for the
+links Show more adds. The template reads the result through `item`, one entry of the
+answer's `results`, so every field your server sends is there:
+
+```html
+<c-nav-picker url="{% url 'project-search' %}?page_size=5">
+  <c-nav-picker.search />
+  <c-nav-picker.menu>
+    <a :href="item.url" class="min-w-0">
+      <span class="truncate" x-text="item.label"></span>
+      <span class="text-xs text-base-content/60 truncate" x-text="item.description"></span>
+    </a>
+  </c-nav-picker.menu>
+</c-nav-picker>
+```
+
+A row of your own keeps itself inside the list, with `truncate` for example, because a
+long value would otherwise widen the list.
+
 ## Widgets you place by name
 
 These are designed to be listed in `MVP_CONFIG`, at `layout.navbar.end`, rather than

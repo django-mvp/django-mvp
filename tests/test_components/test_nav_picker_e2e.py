@@ -572,3 +572,78 @@ class TestHeadings:
 
         expect(page.locator(LINKS)).to_have_count(2)
         expect(page.locator("#picker h2")).to_be_hidden()
+
+
+ROW_TEMPLATE = (
+    "<a :href='item.url' class='mine'>"
+    "<b x-text='item.label'></b> <i x-text='item.note'></i></a>"
+)
+
+
+def with_row(markup):
+    """``markup`` with a row template of its own in the menu part's slot."""
+    return markup.replace(
+        "<c-nav-picker.menu />",
+        f"<c-nav-picker.menu>{ROW_TEMPLATE}</c-nav-picker.menu>",
+    )
+
+
+def noted(label, owner=None):
+    """One result carrying a note besides its label and address."""
+    return {**owned(label, owner), "note": f"About {label}"}
+
+
+class TestRowTemplate:
+    """A row template in the menu part draws every link, in place of the default."""
+
+    def test_each_result_is_drawn_once_from_it_with_its_own_values(
+        self, page, live_server
+    ):
+        results = [noted("One"), noted("Two")]
+        open_picker(
+            page, live_server, lambda url: {"results": results}, with_row(PICKER)
+        )
+
+        expect(page.locator("#picker a.mine")).to_have_count(2)
+        expect(page.locator(LINKS)).to_have_count(2)
+        expect(page.locator("#picker a.mine i")).to_have_text(
+            ["About One", "About Two"]
+        )
+        expect(page.locator("#picker a.mine").first).to_have_attribute("href", "/one/")
+        expect(page.locator("#picker span.truncate")).to_have_count(0)
+
+    def test_the_rows_sit_under_their_headings(self, page, live_server):
+        results = [noted("One", "B"), noted("Two", "A"), noted("Three", "B")]
+        open_picker(
+            page,
+            live_server,
+            lambda url: {"results": results},
+            with_row(GROUPED),
+        )
+
+        expect(page.locator(HEADINGS)).to_have_text(["B", "A"])
+        expect(page.locator(LINKS)).to_have_count(3)
+        expect(page.locator(SECTIONS).first.locator("a.mine i")).to_have_text(
+            ["About One", "About Three"]
+        )
+        expect(page.locator(SECTIONS).last.locator("a.mine i")).to_have_text(
+            ["About Two"]
+        )
+
+    def test_links_that_show_more_adds_are_drawn_from_it(self, page, live_server):
+        def answer(url):
+            if "page=2" in url:
+                return {"results": [noted("Three")], "next": None}
+            return {
+                "results": [noted("One"), noted("Two")],
+                "next": f"{ADDRESS}?page=2",
+            }
+
+        open_picker(page, live_server, answer, with_row(PICKER))
+        expect(page.locator("#picker a.mine")).to_have_count(2)
+
+        page.locator(MORE).click()
+
+        expect(page.locator("#picker a.mine")).to_have_count(3)
+        expect(page.locator(LINKS)).to_have_count(3)
+        expect(page.locator("#picker a.mine i").last).to_have_text("About Three")

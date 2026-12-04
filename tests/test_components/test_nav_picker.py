@@ -84,6 +84,27 @@ class TestTheMenu:
         assert all(note["role"] == "status" for note in notes)
 
 
+class TestTheRowTemplate:
+    def test_the_slots_row_is_the_whole_row_and_reads_item(
+        self, cotton_render_string_soup
+    ):
+        row = (
+            "<a :href='item.url' class='mine'>"
+            "<b x-text='item.label'></b><i x-text='item.note'></i></a>"
+        )
+        soup = cotton_render_string_soup(
+            f"<c-nav-picker.menu>{row}</c-nav-picker.menu>"
+        )
+
+        rows = soup.find_all("a", class_="mine")
+
+        assert len(rows) == 1
+        assert rows[0].parent.name == "li"
+        assert rows[0].find("b")["x-text"] == "item.label"
+        assert rows[0].find("i")["x-text"] == "item.note"
+        assert not soup.find("span", class_="truncate")
+
+
 class TestShowMore:
     def test_it_is_a_button_with_the_label_it_is_given(self, cotton_render_string_soup):
         soup = cotton_render_string_soup("<c-nav-picker.show-more text='More' />")
