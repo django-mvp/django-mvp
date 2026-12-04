@@ -395,3 +395,115 @@ class TestTwoPickers:
 
         expect(page.locator("#two a")).to_have_text("Two")
         assert asked["/stub/two/"] == before
+
+
+MORE = "#picker button"
+
+
+def paged(live_server=None, absolute=False):
+    """An answer function: two links and a next page, then one link and none.
+
+    The next page's address carries the words ``more`` so a test can hold or fail
+    it apart from the first page. Any other words answer one link and no next page.
+    """
+    prefix = live_server.url if absolute else ""
+
+    def answer(url):
+        query = parse_qs(urlsplit(url).query)
+        words = query.get("q", [""])[0]
+        if words == "more":
+            return {"results": [link("Cherries")], "next": None}
+        if words:
+            return {"results": [link("Found")], "next": None}
+        return {
+            "results": [link("Apples"), link("Pears")],
+            "next": f"{prefix}{ADDRESS}?q=more&page=2",
+        }
+
+    return answer
+
+
+class TestShowMore:
+    """A person loads more links with Show more."""
+
+    def test_it_is_offered_only_while_the_answer_names_a_next_page(
+        self, page, live_server
+    ):
+        open_picker(page, live_server, paged())
+        expect(page.locator(MORE)).to_be_visible()
+
+        page.locator(SEARCH).fill("ap")
+
+        expect(page.locator(LINKS)).to_have_text(["Found"])
+        expect(page.locator(MORE)).to_be_hidden()
+
+    @pytest.mark.parametrize("absolute", [False, True])
+    def test_it_appends_the_next_page_after_the_links_listed(
+        self, page, live_server, absolute
+    ):
+        server = open_picker(page, live_server, paged(live_server, absolute))
+
+        page.locator(MORE).click()
+
+        expect(page.locator(LINKS)).to_have_text(["Apples", "Pears", "Cherries"])
+        assert server.query(-1)["page"] == ["2"]
+        expect(page.locator(MORE)).to_be_hidden()
+
+    def test_it_is_hidden_while_the_next_page_is_awaited(self, page, live_server):
+        server = open_picker(page, live_server, paged())
+        server.hold("more")
+
+        page.locator(MORE).click()
+
+        expect(page.locator(LOADING)).to_be_visible()
+        expect(page.locator(MORE)).to_be_hidden()
+        server.release(page, "more")
+        expect(page.locator(LINKS)).to_have_count(3)
+
+    def test_a_new_search_starts_from_its_first_page(self, page, live_server):
+        server = open_picker(page, live_server, paged())
+        page.locator(MORE).click()
+        expect(page.locator(LINKS)).to_have_count(3)
+
+        page.locator(SEARCH).fill("ap")
+
+        expect(page.locator(LINKS)).to_have_text(["Found"])
+        assert "page" not in server.query(-1)
+
+    @pytest.mark.parametrize("how", ["status", "network", "not-json"])
+    def test_a_failed_next_page_shows_the_note_and_keeps_the_list(
+        self, page, live_server, how
+    ):
+        server = open_picker(page, live_server, paged())
+        server.fail("more", how)
+
+        page.locator(MORE).click()
+
+        expect(page.locator(FAILED)).to_be_visible()
+        expect(page.locator(LINKS)).to_have_text(["Apples", "Pears"])
+
+    def test_it_is_not_offered_after_a_new_search_fails(self, page, live_server):
+        server = open_picker(page, live_server, paged())
+        expect(page.locator(MORE)).to_be_visible()
+        server.fail("bad", "status")
+
+        page.locator(SEARCH).fill("bad")
+
+        expect(page.locator(FAILED)).to_be_visible()
+        expect(page.locator(LINKS)).to_have_text(["Apples", "Pears"])
+        expect(page.locator(MORE)).to_be_hidden()
+
+    def test_a_next_page_held_while_a_new_search_answers_is_dropped(
+        self, page, live_server
+    ):
+        server = open_picker(page, live_server, paged())
+        server.hold("more")
+        page.locator(MORE).click()
+        expect(page.locator(LOADING)).to_be_visible()
+
+        page.locator(SEARCH).fill("ap")
+        expect(page.locator(LINKS)).to_have_text(["Found"])
+        server.release(page, "more")
+        wait_until_still(page)
+
+        expect(page.locator(LINKS)).to_have_text(["Found"])
