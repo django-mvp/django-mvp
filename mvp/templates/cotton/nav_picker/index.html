@@ -1,0 +1,88 @@
+{# @description A search box over a list of links: type to narrow it, the arrow keys to move, Enter to go. The links come from items, a url that searches, or both, and each row is drawn from an Alpine template the default slot can replace. Put it anywhere: a dropdown, a card, a sidebar, a dialog. #}
+{# @prop items:text | description:"The links known when the page is drawn, as a list of dicts (pass with :items). Searched in the browser." #}
+{# @prop url:text | description:"An address searched as the person types, as url?q=words. It answers JSON: a list, or an object holding the list under results." #}
+{# @prop results:text | default:"results" | description:"Where the list sits in the url's answer. Empty when the answer is the list itself." #}
+{# @prop href:text | default:"url" | description:"The field of each item that holds its link." #}
+{# @prop label:text | default:"label" | description:"The field of each item that holds its name." #}
+{# @prop search:text | default:"label description" | description:"The fields of an item the browser search reads, separated by spaces." #}
+{# @prop current:text | description:"The link of the page being looked at. Defaults to the request's path. An item whose current field is true counts too." #}
+{# @prop show:text | description:"How many links show before anything is typed. A button shows the rest." #}
+{# @prop placeholder:text | default:"Search" | description:"Text in the empty search box." #}
+{# @prop name:text | description:"What the list is, read to a screen reader: \"Projects\"." #}
+{# @prop empty:text | default:"Nothing matches" | description:"What shows when nothing matches. The search text follows it." #}
+{# @prop class:text | description:"Extra classes on the picker." #}
+{# @slot Row markup — One row, drawn for each item. Alpine directives read item, and mark(text) returns the text with the search words in bold. The picker wraps it in the link. #}
+{# @slot:footer — A row under the list, such as a link to every record. #}
+<c-vars items url results="results" href="url" label="label" search="label description" current show placeholder="Search" name empty="Nothing matches" class footer />
+{% load mvp_nav_picker %}
+{% nav_picker_config as config %}
+<div class="mvp-nav-picker {{ class }}"
+     x-data="mvpNavPicker({{ config }})"
+     :class="{ 'mvp-nav-picker-ticks': ticks }"
+     {{ attrs }}>
+  <label class="input input-sm w-full">
+    <i class="bi bi-search opacity-50" aria-hidden="true"></i>
+    <input type="search"
+           x-ref="input"
+           x-model="query"
+           placeholder="{{ placeholder }}"
+           aria-label="{% firstof name placeholder %}"
+           role="combobox"
+           aria-autocomplete="list"
+           aria-expanded="true"
+           :aria-controls="$id('mvp-nav-picker')"
+           :aria-activedescendant="active >= 0 ? $id('mvp-nav-picker') + '-' + active : null"
+           autocomplete="off"
+           spellcheck="false"
+           @keydown="key($event)">
+  </label>
+  <ul class="mvp-nav-picker-list"
+      role="listbox"
+      :id="$id('mvp-nav-picker')"
+      {% if name %}aria-label="{{ name }}"{% endif %}
+      x-ref="list">
+    <template x-for="(row, index) in rows" :key="row.key">
+      <li :role="row.heading ? 'presentation' : 'option'"
+          :id="row.heading ? null : $id('mvp-nav-picker') + '-' + row.index"
+          :aria-selected="row.heading ? null : String(row.index === active)"
+          :class="row.heading ? 'mvp-nav-picker-heading' : ''">
+        <template x-if="row.heading">
+          <span x-text="row.heading"></span>
+        </template>
+        <template x-if="!row.heading">
+          <a :href="row.item[hrefField]"
+             tabindex="-1"
+             class="mvp-nav-picker-row"
+             :class="{ 'is-active': row.index === active, 'is-current': isCurrent(row.item) }"
+             :aria-current="isCurrent(row.item) ? 'page' : null"
+             x-data="{ item: row.item }"
+             @mousemove="active = row.index"
+             @click="click($event, row.item)">
+            <span class="mvp-nav-picker-check" aria-hidden="true"><i class="bi bi-check2" x-show="isCurrent(item)"></i></span>
+            {% if slot.strip %}
+              {{ slot }}
+            {% else %}
+              <span class="mvp-nav-picker-avatar" aria-hidden="true">
+                <template x-if="item.avatar"><img :src="item.avatar" alt=""></template>
+                <template x-if="!item.avatar"><span x-text="initials(item)"></span></template>
+              </span>
+              <span class="mvp-nav-picker-text">
+                <span class="mvp-nav-picker-label" x-html="mark(item[labelField])"></span>
+                <template x-if="item.description">
+                  <span class="mvp-nav-picker-description" x-html="mark(item.description)"></span>
+                </template>
+              </span>
+            {% endif %}
+          </a>
+        </template>
+      </li>
+    </template>
+  </ul>
+  <div class="mvp-nav-picker-note" x-show="loading" x-cloak><span class="loading loading-dots loading-sm"></span></div>
+  <div class="mvp-nav-picker-note" x-show="failed" x-cloak>Could not load results.</div>
+  <div class="mvp-nav-picker-note" x-show="!loading && !failed && query && !matches.length" x-cloak>
+    {{ empty }} “<span x-text="query"></span>”
+  </div>
+  <button type="button" class="btn btn-ghost btn-xs self-start" x-show="hidden > 0" x-cloak @click="expanded = true; $refs.input.focus()" x-text="'Show ' + hidden + ' more'"></button>
+  {% if footer %}<div class="mvp-nav-picker-footer">{{ footer }}</div>{% endif %}
+</div>

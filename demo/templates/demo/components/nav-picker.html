@@ -1,0 +1,66 @@
+{% extends "demo/components/base.html" %}
+{% block component.docs %}
+  <p class="mb-6 text-sm">
+    Looking at <strong class="break-all">{{ project.label }}</strong>. Every link below opens this page about another project, so the picker you used marks it as the current one.
+  </p>
+  <c-components.section title="In a dropdown"
+                        description="A switcher: a button naming the current project opens the picker. The picker has no frame of its own, so the dropdown's panel is its frame. Opening the panel puts the search in focus. Escape clears the search, then closes the panel.">
+    {% cotton:verbatim %}
+    <c-mvp.dropdown content_class="w-80 p-2">
+      <c-slot name="button">
+        <button type="button" tabindex="0" class="btn btn-sm max-w-72 justify-start font-normal">
+          <span class="truncate">{{ project.label }}</span>
+          <i class="bi bi-chevron-expand opacity-60" aria-hidden="true"></i>
+        </button>
+      </c-slot>
+      <c-nav-picker :items="my_projects" name="Projects" placeholder="Find a project">
+        <c-slot name="footer">
+          <a href="#in-a-dialog"><i class="bi bi-grid" aria-hidden="true"></i>All projects</a>
+        </c-slot>
+      </c-nav-picker>
+    </c-mvp.dropdown>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a sidebar"
+                        description="Like GitHub's “Top repositories”: show caps the list before anything is typed, and a button shows the rest. The current project always shows. Typing searches every project.">
+    {% cotton:verbatim %}
+    <aside class="w-full max-w-64">
+      <h4 class="mb-2 text-sm font-semibold">Top projects</h4>
+      <c-nav-picker :items="my_projects" name="Top projects" placeholder="Find a project…" show="5" />
+    </aside>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a card"
+                        description="Items with a group field are drawn under a heading for each group. The line under each name is the item's description, and the search reads it too: try “microscope”.">
+    {% cotton:verbatim %}
+    <c-card class="max-w-md">
+      <h4 class="font-semibold">Projects by group</h4>
+      <c-nav-picker :items="grouped_projects" name="Projects by group" class="mt-2" />
+    </c-card>
+  {% endcotton:verbatim %}
+  </c-components.section>
+  <c-components.section title="In a dialog"
+                        description="url points the picker at any address that searches: it is asked url?q=words as the person types and answers JSON. This one knows 140 projects. Before anything is typed the picker lists the items written into the page, here the four most recent. The default slot replaces how each row is drawn: it is an Alpine template, reading item, and mark() puts the typed words in bold.">
+    {% cotton:verbatim %}
+    <button type="button" class="btn btn-sm w-full sm:w-72 justify-start font-normal" onclick="jump_to.showModal()">
+      <i class="bi bi-search opacity-60" aria-hidden="true"></i>
+      <span class="opacity-70">Jump to a project</span>
+    </button>
+    <c-modal id="jump_to" closable>
+      <c-modal.header title="Jump to a project" icon="search" />
+      <c-modal.body>
+        <c-nav-picker :items="recent_projects" url="{% url 'nav-picker-search' %}" name="Projects" placeholder="Type a project or group name" empty="No project matches">
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="flex min-w-0 items-center gap-1.5">
+              <span class="truncate" x-html="mark(item.name)"></span>
+              <i class="bi bi-lock text-xs opacity-60" x-show="item.private" aria-label="Private"></i>
+            </span>
+            <span class="truncate text-xs opacity-60" x-html="mark(item.description)"></span>
+          </span>
+          <span class="badge badge-ghost badge-sm shrink-0" x-text="item.owner"></span>
+        </c-nav-picker>
+      </c-modal.body>
+    </c-modal>
+  {% endcotton:verbatim %}
+  </c-components.section>
+{% endblock component.docs %}

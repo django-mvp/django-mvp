@@ -2016,3 +2016,131 @@ offset of its own. */
 .mvp-secondary-sidebar > .mvpl-panel {
   padding: 1rem;
 }
+
+/* <c-nav-picker>: a search box over a list of links (assets/js/nav_picker.js). */
+.mvp-nav-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  /* Long names end in an ellipsis rather than widening the column. */
+  contain: inline-size;
+  --mvp-nav-picker-height: 20rem;
+}
+.mvp-nav-picker [x-cloak] {
+  display: none !important;
+}
+.mvp-nav-picker-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--mvp-nav-picker-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mvp-nav-picker-list:empty {
+  display: none;
+}
+.mvp-nav-picker-heading {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+.mvp-nav-picker-heading:not(:first-child) {
+  margin-top: 0.25rem;
+}
+.mvp-nav-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-field);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+.mvp-nav-picker-row.is-active {
+  background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+.mvp-nav-picker-row.is-current .mvp-nav-picker-label {
+  font-weight: 600;
+}
+.mvp-nav-picker-row mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-primary) 70%, transparent);
+  text-underline-offset: 2px;
+}
+/* The tick column, drawn only where the picker marks where you are. */
+.mvp-nav-picker-check {
+  display: none;
+  flex: none;
+  width: 1rem;
+  justify-content: center;
+}
+.mvp-nav-picker.mvp-nav-picker-ticks .mvp-nav-picker-check {
+  display: inline-flex;
+}
+.mvp-nav-picker-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-neutral);
+  color: var(--color-neutral-content);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+.mvp-nav-picker-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mvp-nav-picker-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.mvp-nav-picker-label,
+.mvp-nav-picker-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvp-nav-picker-description {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+.mvp-nav-picker-note {
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+.mvp-nav-picker-footer {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--color-base-300);
+  font-size: 0.875rem;
+}
+.mvp-nav-picker-footer > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-field);
+}
+.mvp-nav-picker-footer > a:hover {
+  background: color-mix(in oklab, var(--color-base-content) 7%, transparent);
+}

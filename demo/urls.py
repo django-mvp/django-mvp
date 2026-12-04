@@ -6,7 +6,7 @@ from django.urls import include, path
 
 from mvp.mounted import mount
 
-from . import views
+from . import nav_picker, views
 from .library.mounted import library
 from .views import (
     E400,
@@ -76,6 +76,11 @@ urlpatterns = [
         "components/list-row/fail/",
         views.ListRowDemoFailView.as_view(),
         name="list-row-demo-fail",
+    ),
+    path(
+        "components/nav-picker/search/",
+        nav_picker.project_search,
+        name="nav-picker-search",
     ),
     path(
         "components/<slug:slug>/",
