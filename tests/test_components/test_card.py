@@ -71,7 +71,7 @@ class TestCardParts:
     def test_a_tight_body_is_marked(self, render_card):
         soup = render_card(body="tight")
 
-        assert "mvp-card-body-tight" in soup.select_one("#body").parent["class"]
+        assert soup.select_one("#body").parent.has_attr("data-tight")
 
     def test_a_card_with_no_parts_holds_its_content_on_the_surface(
         self, cotton_render_string_soup

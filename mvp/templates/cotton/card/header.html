@@ -4,9 +4,9 @@
 {# @prop class:text | description:"Extra classes on the row." #}
 {# @slot <c-badge size="sm">Stable</c-badge> — After the title. #}
 {# @slot:end <c-button size="sm" ghost text="Edit" /> — End-aligned. #}
-<c-vars title="" icon="" class:merge="mvpl-header mvp-card-header" end="" />
-<c-toolbar :attrs="attrs" class="{{ class }}" only>
-  {% if title or icon %}<c-title :title="title" :icon="icon" class="card-title" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
+<c-vars title="" icon="" class="" end="" />
+<c-toolbar :attrs="attrs" class="mvpl-header px-(--card-p) pt-(--card-p) text-(length:--card-fs) last:pb-(--card-p) [&:has(+[data-tight])]:pb-(--card-p) [.mvpl-grid>&]:min-h-14 [.mvpl-grid>&]:px-3 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-b [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
+  {% if title or icon %}<c-title :title="title" :icon="icon" class="card-title [.mvpl-grid>.mvpl-header_&]:[--cardtitle-fs:var(--text-base)]" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
   <c-slot name="end">
     {{ end }}
   </c-slot>

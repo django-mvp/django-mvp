@@ -6,5 +6,5 @@
 {# @slot <c-badge size="sm">Stable</c-badge> — Optional. Drawn after the title. #}
 <c-vars title="" icon="" level="2" class:merge="flex min-w-0 items-center gap-2 font-semibold text-[length:var(--cardtitle-fs,1.125rem)]" />
 {% if slot.strip %}<div class="flex min-w-0 items-center gap-2">{% endif %}
-<h{{ level }} class="{{ class }}" {{ attrs }}>{% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" class="shrink-0" />{% endif %}{% if title %}<span class="mvp-title-text min-w-0">{{ title }}</span>{% endif %}</h{{ level }}>
+<h{{ level }} class="{{ class }}" {{ attrs }}>{% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" class="shrink-0" />{% endif %}{% if title %}<span class="min-w-0 [.mvpl-grid>.mvpl-header_&]:truncate">{{ title }}</span>{% endif %}</h{{ level }}>
 {% if slot.strip %}{{ slot }}</div>{% endif %}

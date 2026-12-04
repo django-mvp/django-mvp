@@ -23,12 +23,12 @@
   box's top corner.
 {% endcomment %}
 <dialog{% if id %} id="{{ id }}"{% endif %}
-        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %}{% if closable %} mvp-modal-closable{% endif %} {{ class }}"
+        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %}{{ class }}"{% if closable %} data-closable{% endif %}
         {% if open %}open{% endif %}
         {{ attrs }}>
-  <div class="modal-box{% if view %} mvp-box-layout{% elif "mvp-modal-header" in slot or "mvp-modal-body" in slot or "mvp-modal-footer" in slot %} hbf{% endif %}{% if size %}{% if placement == "top" or placement == "bottom" %} w-full max-w-none{% else %} w-11/12 {% if size == "sm" %}max-w-md{% elif size == "lg" %}max-w-4xl{% elif size == "xl" %}max-w-6xl{% elif size == "full" %}max-w-none{% else %}max-w-2xl{% endif %}{% endif %}{% endif %} {{ content_class }}">
-    {% if closable and "mvp-modal-header" not in slot %}
-      <button type="button" class="mvp-modal-close btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
+  <div class="modal-box{% if view %} flex flex-col overflow-hidden p-0 [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif " mvpl-header " in slot or "mvpl-body " in slot or " mvpl-footer " in slot %} hbf overflow-hidden p-0{% if closable and " mvpl-header " not in slot %} [&>.mvpl-body]:pe-14{% endif %}{% endif %}{% if size %}{% if placement == "top" or placement == "bottom" %} w-full max-w-none{% else %} w-11/12 {% if size == "sm" %}max-w-md{% elif size == "lg" %}max-w-4xl{% elif size == "xl" %}max-w-6xl{% elif size == "full" %}max-w-none{% else %}max-w-2xl{% endif %}{% endif %}{% endif %} {{ content_class }}">
+    {% if closable and " mvpl-header " not in slot %}
+      <button type="button" class="btn btn-sm btn-circle btn-ghost absolute end-2 top-2 z-[3]" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
     {% endif %}
     {% if view %}
       <c-layout :view="view" container id="{{ id }}-layout">{{ slot }}</c-layout>

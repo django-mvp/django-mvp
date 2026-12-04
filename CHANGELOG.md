@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A closable dialog's close button is the last thing in its header's end group, after anything you put there, instead of floating in the box's corner. A closable dialog with no header keeps it in the corner.
 - The dialog's template moved from `cotton/modal.html` to `cotton/modal/index.html`, beside its parts. django-mvp now requires daisy-cotton 0.3.1 or later, which made the same move.
 - **Breaking:** a card that is a link takes `href` and `label` on `<c-card>` instead of `href` on `<c-card.header>`. The card draws one link over its whole surface, named by `label`, and the header's title is plain text. Move `href` from the header to the card and add `label`, usually the title.
+- **Breaking:** the card and the dialog are styled with utility classes in their templates. The `mvp-card-*`, `mvp-modal-*` and `mvp-box-layout` classes are removed, and a closable dialog carries a `data-closable` attribute instead of a class. A stylesheet that targeted those classes should target `.mvpl-header`, `.mvpl-body` and `.mvpl-footer`, or pass classes to the parts.
 - The language dialog no longer scrolls its grid inside the dialog's body. The body scrolls, so the scrollbar sits at the dialog's edge and the header stays in view.
 
 ## [v0.45.4] - 2026-12-03

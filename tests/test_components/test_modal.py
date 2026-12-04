@@ -46,7 +46,7 @@ class TestModalInsideAForm:
         soup = render_modal(attrs="closable")
 
         buttons = soup.select("#demo button")
-        assert soup.select_one("#demo .mvp-modal-close") is not None
+        assert soup.select_one('#demo .mvpl-header button[aria-label="Close"]') is not None
         assert all(button["type"] == "button" for button in buttons)
 
 
@@ -84,7 +84,7 @@ class TestModalParts:
 
         end = soup.select_one(".mvpl-header > .ms-auto")
         assert end.select_one("#slot") is not None
-        assert end.find_all(recursive=False)[-1]["class"][0] == "mvp-modal-close"
+        assert end.find_all(recursive=False)[-1]["aria-label"] == "Close"
 
     def test_the_footer_has_a_start_group_and_an_end_slot(self, render_modal):
         soup = render_modal()
@@ -141,9 +141,9 @@ class TestModalProps:
         closable = render_modal(attrs="closable")
         plain = render_modal()
 
-        assert "mvp-modal-closable" in closable.find("dialog")["class"]
-        assert "mvp-modal-closable" not in plain.find("dialog")["class"]
-        assert closable.select_one(".modal-box > .mvp-modal-close") is None
+        assert closable.find("dialog").has_attr("data-closable")
+        assert not plain.find("dialog").has_attr("data-closable")
+        assert closable.select_one('.modal-box > button[aria-label="Close"]') is None
 
     def test_a_closable_dialog_with_no_header_has_a_corner_button(
         self, cotton_render_string_soup
@@ -152,7 +152,7 @@ class TestModalProps:
             "<c-modal id='m' closable><c-modal.body>Hi</c-modal.body></c-modal>"
         )
 
-        assert soup.select_one(".modal-box > .mvp-modal-close") is not None
+        assert soup.select_one('.modal-box > button[aria-label="Close"]') is not None
 
     def test_open_renders_the_dialog_shown(self, render_modal):
         soup = render_modal(attrs="open")
@@ -180,7 +180,7 @@ class TestModalLayout:
             "</c-modal>"
         )
 
-        box = soup.select_one(".modal-box.mvp-box-layout")
+        box = soup.select_one(".modal-box")
         layout = box.select_one(".mvpl")
         assert layout.select_one(".mvpl-header") is not None
         assert layout.select_one(".mvpl-footer") is not None

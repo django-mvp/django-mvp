@@ -2,8 +2,8 @@
 {# @prop class:text | description:"Extra classes on the row." #}
 {# @slot <c-badge>Pro</c-badge> — Start-aligned. #}
 {# @slot:end <c-button size="sm" text="Upgrade" /> — End-aligned. #}
-<c-vars class:merge="mvpl-footer mvp-card-footer" end="" />
-<c-toolbar :attrs="attrs" class="{{ class }}" only>
+<c-vars class="" end="" />
+<c-toolbar :attrs="attrs" class="mvpl-footer px-(--card-p) pt-4 pb-(--card-p) text-(length:--card-fs) [.mvpl-grid>&]:px-4 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-t [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
   {{ slot }}
   {% if end %}<c-slot name="end">{{ end }}</c-slot>{% endif %}
 </c-toolbar>

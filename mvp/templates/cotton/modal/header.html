@@ -5,11 +5,12 @@
 {# @slot <c-badge size="sm">Draft</c-badge> — After the title. #}
 {# @slot:end <c-button size="sm" ghost text="Help" /> — End-aligned, before the close button. #}
 {% load i18n %}
-<c-vars title="" icon="" class:merge="mvpl-header mvp-modal-header" end="" />
-<c-toolbar :attrs="attrs" class="{{ class }}" only>
+<c-vars title="" icon="" class="" end="" />
+<c-toolbar :attrs="attrs" class="mvpl-header px-6 pt-6 pb-2 last:pb-6 [.mvpl-grid>&]:min-h-14 [.mvpl-grid>&]:px-3 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-b [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
   {% if title or icon %}<c-title :title="title" :icon="icon" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
   <c-slot name="end">
     {{ end }}
-    <button type="button" class="mvp-modal-close btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
+    {% comment %}Shown only in a closable dialog, which carries data-closable.{% endcomment %}
+    <button type="button" class="btn btn-sm btn-circle btn-ghost hidden [[data-closable]_&]:inline-flex" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
   </c-slot>
 </c-toolbar>

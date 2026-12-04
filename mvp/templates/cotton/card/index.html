@@ -14,30 +14,31 @@
 {% load daisy_cotton mvp_layout %}
 <c-vars size="" border="" dash="" side="" image-full="" figure="" view="" height="" href="" label="" class="" />
 {% comment %}
+  The card sets daisyUI's --card-p and --card-fs for its size on itself, so
+  the header and the footer pad and size their text as the body does.
   Without a border the card keeps the raised look this package has always
-  given it; a bordered card is flat, as daisyUI draws it.
+  given it; a bordered card is flat, as daisyUI draws it. A card with an
+  href draws its link last, over the whole card, and lifts every other
+  control inside above it so it still takes its own click.
 {% endcomment %}
-{% if view %}
-  {% comment %}
-    A card with a view holds one contained layout. The caller's header and
-    footer parts are its header and footer. Without a height the card grows
-    with its content.
-  {% endcomment %}
-  {% layout_uid "card" as layout_id %}
-  <div class="card {% variation size "card" "xs,sm,md,lg,xl" %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %} mvp-box-layout overflow-hidden {{ class }}" {{ attrs }}>
+{% if view %}{% layout_uid "card" as layout_id %}{% endif %}
+<div class="card {% variation size "card" "xs,sm,md,lg,xl" %} {% if size == "xs" %}[--card-p:0.5rem] [--card-fs:0.6875rem]{% elif size == "sm" %}[--card-p:1rem] [--card-fs:0.75rem]{% elif size == "lg" %}[--card-p:2rem] [--card-fs:1rem]{% elif size == "xl" %}[--card-p:2.5rem] [--card-fs:1.125rem]{% else %}[--card-p:1.5rem] [--card-fs:0.875rem]{% endif %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %}{% if view %} overflow-hidden [&>.mvpl]:flex-auto [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif not figure and not image_full %} hbf{% endif %}{% if href %} relative cursor-pointer has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-primary [&>:not(a)_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:relative [&>:not(a)_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:z-[2]{% endif %} {{ class }}" {{ attrs }}>
+  {% if view %}
+    {% comment %}
+      A card with a view holds one contained layout. The caller's header and
+      footer are its header and footer. Without a height the card grows with
+      its content.
+    {% endcomment %}
     <c-layout :view="view" container :id="layout_id" style="{% if height %}height: {{ height }}{% endif %}">{{ slot }}</c-layout>
-    {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
-  </div>
-{% else %}
-  {% comment %}
-    Without a figure the parts are stacked by django-mvp-layout's hbf: the
-    header on top, the footer at the bottom and the body taking the height
-    between them. A figure is laid out by daisyUI's card, above the parts or
-    beside them.
-  {% endcomment %}
-  <div class="card {% variation size "card" "xs,sm,md,lg,xl" %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %}{% if not figure and not image_full %} hbf{% endif %} {{ class }}" {{ attrs }}>
+  {% else %}
+    {% comment %}
+      Without a figure the parts are stacked by django-mvp-layout's hbf: the
+      header on top, the footer at the bottom and the body taking the height
+      between them. A figure is laid out by daisyUI's card, above the parts or
+      beside them.
+    {% endcomment %}
     {% if figure %}<figure>{{ figure }}</figure>{% endif %}
     {{ slot }}
-    {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
-  </div>
-{% endif %}
+  {% endif %}
+  {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
+</div>
