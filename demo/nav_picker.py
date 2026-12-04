@@ -177,7 +177,7 @@ def project_search(request):
         for row in rows
         if all(word in f"{row[0]}/{row[1]} {row[2]}".lower() for word in words)
     ]
-    size = min(int(request.GET.get("page_size") or 20), 50)
+    size = max(min(int(request.GET.get("page_size") or 20), 50), 1)
     page = max(int(request.GET.get("page") or 1), 1)
     following = None
     if page * size < len(found):

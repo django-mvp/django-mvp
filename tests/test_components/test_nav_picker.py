@@ -57,6 +57,16 @@ class TestTheSearchBox:
         assert box["placeholder"] == "Find"
         assert box["aria-label"] == box["placeholder"]
 
+    def test_without_a_placeholder_it_still_has_an_accessible_name(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup("<c-nav-picker.search />")
+
+        box = soup.find("input")
+
+        assert box["aria-label"]
+        assert box["aria-label"] == box["placeholder"]
+
 
 class TestTheMenu:
     def test_it_draws_the_default_row_without_a_slot(self, cotton_render_string_soup):
@@ -73,7 +83,7 @@ class TestTheMenu:
         )
 
         assert soup.find("a", class_="mine")
-        assert not soup.find("span", class_="truncate")
+        assert len(soup.find_all(attrs={"x-text": "item.label"})) == 1
 
     def test_its_three_notes_are_status_messages(self, cotton_render_string_soup):
         soup = cotton_render_string_soup("<c-nav-picker.menu />")
@@ -82,6 +92,15 @@ class TestTheMenu:
 
         assert len(notes) == 3
         assert all(note["role"] == "status" for note in notes)
+
+    def test_the_nothing_found_note_has_a_default_and_takes_its_own_text(
+        self, cotton_render_string_soup
+    ):
+        default = cotton_render_string_soup("<c-nav-picker.menu />")
+        given = cotton_render_string_soup("<c-nav-picker.menu empty='No pages' />")
+
+        assert default.select("p[x-show]")[2].get_text(strip=True)
+        assert given.select("p[x-show]")[2].get_text(strip=True) == "No pages"
 
 
 class TestTheRowTemplate:
@@ -102,7 +121,7 @@ class TestTheRowTemplate:
         assert rows[0].parent.name == "li"
         assert rows[0].find("b")["x-text"] == "item.label"
         assert rows[0].find("i")["x-text"] == "item.note"
-        assert not soup.find("span", class_="truncate")
+        assert not soup.select("a[x-text], span[x-text='item.label']")
 
 
 class TestShowMore:
@@ -110,6 +129,23 @@ class TestShowMore:
         soup = cotton_render_string_soup("<c-nav-picker.show-more text='More' />")
 
         assert soup.find("button").get_text(strip=True) == "More"
+
+    def test_without_a_label_it_still_has_one(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup("<c-nav-picker.show-more />")
+
+        assert soup.find("button").get_text(strip=True)
+
+
+class TestThePickerDrawsOnlyWhatIsPutInside:
+    def test_it_adds_no_markup_of_its_own(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            "<c-nav-picker url='/x/'><c-nav-picker.search /></c-nav-picker>"
+        )
+
+        picker = soup.find(attrs={"x-data": "mvpNavPicker"})
+
+        assert picker.find("input")
+        assert not picker.select("ul, button, h1, h2, h3, p")
 
 
 class TestPartsDrawnAlone:

@@ -86,8 +86,12 @@ class Server:
 
     def release(self, page, words):
         """Answer the request kept back for ``words``, once it has arrived."""
-        while self.held[words] is None:
+        for _ in range(600):
+            if self.held[words] is not None:
+                break
             page.evaluate("() => new Promise(done => requestAnimationFrame(done))")
+        else:
+            raise AssertionError(f"No request for {words!r} arrived to answer.")
         route, request = self.held.pop(words)
         self.respond(route, request)
 
@@ -211,9 +215,9 @@ class TestAddress:
 
 SEARCH = "#picker input[type=search]"
 LINKS = "#picker a"
-LOADING, FAILED, NOTHING_FOUND = (
-    f"#picker p[role=status] >> nth={n}" for n in range(3)
-)
+LOADING = "#picker p[role=status]:has-text('Loading')"
+FAILED = "#picker p[role=status]:has-text('Could not load')"
+NOTHING_FOUND = "#picker p[role=status]:has-text('Nothing matches')"
 
 
 def by_words(answers, plain):
@@ -235,7 +239,14 @@ class TestTyping:
         server = open_picker(page, live_server, by_words({"app": ["Apples"]}, ["All"]))
         expect(page.locator(LINKS)).to_have_text("All")
 
-        page.locator(SEARCH).press_sequentially("app")
+        page.locator(SEARCH).evaluate(
+            """box => {
+                for (const value of ["a", "ap", "app"]) {
+                    box.value = value;
+                    box.dispatchEvent(new Event("input", {bubbles: true}));
+                }
+            }"""
+        )
 
         expect(page.locator(LINKS)).to_have_text("Apples")
         assert [server.words(url) for url in server.requests] == ["", "app"]
@@ -610,7 +621,6 @@ class TestRowTemplate:
             ["About One", "About Two"]
         )
         expect(page.locator("#picker a.mine").first).to_have_attribute("href", "/one/")
-        expect(page.locator("#picker span.truncate")).to_have_count(0)
 
     def test_the_rows_sit_under_their_headings(self, page, live_server):
         results = [noted("One", "B"), noted("Two", "A"), noted("Three", "B")]

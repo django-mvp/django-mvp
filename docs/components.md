@@ -599,7 +599,7 @@ Use it in a dropdown, a card, a sidebar or a dialog. It is four components:
 
 | Component | Props | Notes |
 | --- | --- | --- |
-| `c-nav-picker` | `url` (required), `param` (default `q`), `results` (default `results`), `next` (default `next`), `group`, `class` | the root. It holds the picker's state and draws nothing but its content: the three parts and any markup of your own |
+| `c-nav-picker` | `url` (required), `param` (default `q`), `results` (default `results`), `next` (default `next`), `group`, `class` | the root. It holds the picker's state and wraps its content in one element that carries the settings: the three parts and any markup of your own |
 | `c-nav-picker.search` | `placeholder` (default "Search", also the box's accessible name), `class` | the search box |
 | `c-nav-picker.menu` | `empty` (default "Nothing matches"), `class` | the list of links, with a note while it loads, when nothing is found and when the request fails |
 | `c-nav-picker.show-more` | `text` (default "Show more"), `class` (default `btn-ghost btn-xs`) | the button that loads the next page and lists its links after those already shown. It is shown only while the answer names a next page under `next`, and hidden while a request waits. A new search starts again from its first page |
@@ -655,7 +655,7 @@ Two pickers on one page are independent: each asks its own address and keeps its
 The demo project's Nav picker page shows the picker in a dropdown, a card and a dialog,
 with a search view to copy in `demo/nav_picker.py`.
 
-### Draw each row yourself
+#### Draw each row yourself
 
 The default row is the label as a link, cut short with an ellipsis. When your results
 carry more than a label and an address, put an Alpine template for the whole row, its
