@@ -3,7 +3,7 @@
 {# @slot <span>1 file selected</span> — Start-aligned. #}
 {# @slot:end <c-button type="button" onclick="this.closest('dialog').close()">Cancel</c-button> — End-aligned. A button that only closes the dialog is type="button" and calls close(), so it cannot submit a form around the modal. #}
 <c-vars class="" end="" />
-<c-toolbar :attrs="attrs" class="mvpl-footer px-6 pt-4 pb-6 [.mvpl-grid>&]:px-4 [.mvpl-grid>&]:py-3 [.mvpl-grid>&]:border-t [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
+<c-toolbar :attrs="attrs" data-modal-part="footer" class="mvpl-footer px-6 pt-4 pb-6 [.mvpl-grid>&]:px-4 [.mvpl-grid>&]:py-3 [.mvpl-grid>&]:border-t [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
   {{ slot }}
   {% if end %}<c-slot name="end">{{ end }}</c-slot>{% endif %}
 </c-toolbar>

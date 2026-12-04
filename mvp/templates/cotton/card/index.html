@@ -7,7 +7,7 @@
 {# @prop view:text | description:"A layout code, such as hHh LpR fFf. Setting it lays the card out: the content is a c-card.header, c-layout.sidebar and c-layout.page elements and a c-card.footer." #}
 {# @prop height:text | description:"The card's height when it has a view. Unset, the card is as tall as its content; set, the body scrolls inside it." #}
 {# @prop href:text | description:"Make the whole card a link: a click or tap anywhere on it opens the address, and buttons, menus and links inside the card sit above it and keep working." #}
-{# @prop label:text | description:"The link's name, read by screen readers, when the card has an href. Usually the card's title." #}
+{# @prop label:text | description:"The link's name, read by screen readers. Required with href: without it the link has no name. Usually the card's title." #}
 {# @prop class:text | description:"Extra classes on the card surface." #}
 {# @slot <c-card.header title="Statistics" icon="folder" /><c-card.body>1,248 visitors this week</c-card.body> — The parts. #}
 {# @slot:figure <img src="cover.jpg" alt="…"> — Content in a <figure> before the parts, usually an image. #}
@@ -18,11 +18,12 @@
   the header and the footer pad and size their text as the body does.
   Without a border the card keeps the raised look this package has always
   given it; a bordered card is flat, as daisyUI draws it. A card with an
-  href draws its link last, over the whole card, and lifts every other
-  control inside above it so it still takes its own click.
+  href draws its link first, stretched over the whole card, and lifts
+  every control after it above it so it still takes its own click.
 {% endcomment %}
 {% if view %}{% layout_uid "card" as layout_id %}{% endif %}
-<div class="card {% variation size "card" "xs,sm,md,lg,xl" %} {% if size == "xs" %}[--card-p:0.5rem] [--card-fs:0.6875rem]{% elif size == "sm" %}[--card-p:1rem] [--card-fs:0.75rem]{% elif size == "lg" %}[--card-p:2rem] [--card-fs:1rem]{% elif size == "xl" %}[--card-p:2.5rem] [--card-fs:1.125rem]{% else %}[--card-p:1.5rem] [--card-fs:0.875rem]{% endif %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %}{% if view %} overflow-hidden [&>.mvpl]:flex-auto [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif not figure and not image_full %} hbf{% endif %}{% if href %} relative cursor-pointer has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-primary [&>:not(a)_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:relative [&>:not(a)_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:z-[2]{% endif %} {{ class }}" {{ attrs }}>
+<div class="card {% variation size "card" "xs,sm,md,lg,xl" %} {% if size == "xs" %}[--card-p:0.5rem] [--card-fs:0.6875rem]{% elif size == "sm" %}[--card-p:1rem] [--card-fs:0.75rem]{% elif size == "lg" %}[--card-p:2rem] [--card-fs:1rem]{% elif size == "xl" %}[--card-p:2.5rem] [--card-fs:1.125rem]{% else %}[--card-p:1.5rem] [--card-fs:0.875rem]{% endif %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %}{% if view %} overflow-hidden [&>.mvpl]:flex-auto [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif not figure and not image_full %} hbf{% endif %}{% if href %} relative cursor-pointer has-[>a:focus-visible]:outline-2 has-[>a:focus-visible]:outline-offset-2 has-[>a:focus-visible]:outline-primary [&>a:first-child~*_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:relative [&>a:first-child~*_:is(a[href],button,input,select,textarea,label,summary,[role=button])]:z-[2] [&>a:first-child~:is(a[href],button,input,select,textarea,label,summary,[role=button])]:relative [&>a:first-child~:is(a[href],button,input,select,textarea,label,summary,[role=button])]:z-[2]{% endif %} {{ class }}" {{ attrs }}>
+  {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
   {% if view %}
     {% comment %}
       A card with a view holds one contained layout. The caller's header and
@@ -40,5 +41,4 @@
     {% if figure %}<figure>{{ figure }}</figure>{% endif %}
     {{ slot }}
   {% endif %}
-  {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
 </div>

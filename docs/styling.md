@@ -236,8 +236,8 @@ Themes are pure CSS custom properties, so they apply with no build step in eithe
 tier. The package ships no theme of its own: with nothing configured, pages render
 in daisyUI's `light` and the packaged toggle switches to `dark`. Set the applied
 theme, its dark partner and the switcher's offered set through
-`MVP_CONFIG["theme"]`, and use `<c-mvp.actions.theme-controller />` (included in the
-default navbar config) to let visitors switch between them.
+`MVP_CONFIG["theme"]`, and use `<c-mvp.actions.theme-cycle />` (included in the default navbar config)
+to let visitors switch between them.
 
 See [Theming](theming.md) for why the palette is yours rather than ours, what that
 means for contrast, the full variable reference, why the theme plugin computes

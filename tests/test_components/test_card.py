@@ -1,7 +1,7 @@
 """Tests for ``<c-card>``: daisyUI's card, built from header, body and footer parts.
 
 Each part is written only when wanted, and a card with none holds its content on the
-card's surface. A card given an ``href`` draws one link as its last child, laid over
+card's surface. A card given an ``href`` draws one link as its first child, laid over
 the whole card by the stylesheet, so the browser test in
 ``test_card_e2e.py`` proves a click lands and a control inside still works. How the
 parts stack is django-mvp-layout's to test: these tests check that the markup carries
@@ -136,14 +136,16 @@ class TestCardLayout:
 
 
 class TestCardLink:
-    def test_the_href_draws_the_cards_one_link_last(self, render_card):
+    def test_the_href_draws_the_cards_one_link_first(self, render_card):
+        # First, so the card's last part is still its last child and keeps the
+        # bottom padding a last part takes.
         soup = render_card(attrs='href="/orders/" label="Orders"')
 
         card = soup.select_one(".card")
         links = card.find_all("a", recursive=False)
         assert len(links) == 1
         assert links[0]["href"] == "/orders/"
-        assert card.find_all(recursive=False)[-1] is links[0]
+        assert card.find_all(recursive=False)[0] is links[0]
 
     def test_the_label_names_the_link(self, render_card):
         soup = render_card(attrs='href="/orders/" label="Orders"')

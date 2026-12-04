@@ -13,8 +13,8 @@ the same name for every caller, daisy-cotton's own templates included. `<c-mvp.c
 
 Each is built from parts the caller writes:
 
-- `<c-card>` holds `<c-card.header>` (title, icon, an `end` slot, and `href` for a card that is
-  one link), `<c-card.body>` (`tight` drops its padding) and `<c-card.footer>` (a start group and
+- `<c-card>` holds `<c-card.header>` (title, icon and an `end` slot; `href` and `label` on `<c-card>` make the
+  whole card one link), `<c-card.body>` (`tight` drops its padding) and `<c-card.footer>` (a start group and
   an `end` slot). With no parts the content sits straight on the card's surface. It keeps
   daisy-cotton's styling options: `size`, `border`, `dash`, `side`, `image-full` and the `figure`
   slot.

@@ -154,6 +154,27 @@ class TestModalProps:
 
         assert soup.select_one('.modal-box > button[aria-label="Close"]') is not None
 
+    def test_placement_and_class_stay_two_classes(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' placement='top' class='extra'>Hi</c-modal>"
+        )
+
+        classes = soup.find("dialog")["class"]
+        assert "modal-top" in classes
+        assert "extra" in classes
+
+    def test_a_card_inside_a_dialog_is_not_taken_for_its_parts(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' closable><c-card><c-card.header title='Inner' />"
+            "<c-card.body>Hi</c-card.body></c-card></c-modal>"
+        )
+
+        box = soup.select_one(".modal-box")
+        assert "hbf" not in box["class"]
+        assert box.select_one(':scope > button[aria-label="Close"]') is not None
+
     def test_open_renders_the_dialog_shown(self, render_modal):
         soup = render_modal(attrs="open")
 

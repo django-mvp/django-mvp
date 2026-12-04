@@ -23,11 +23,11 @@
   box's top corner.
 {% endcomment %}
 <dialog{% if id %} id="{{ id }}"{% endif %}
-        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %}{{ class }}"{% if closable %} data-closable{% endif %}
+        class="modal {% variation placement "modal" "top,middle,bottom,start,end" %} {{ class }}"{% if closable %} data-closable{% endif %}
         {% if open %}open{% endif %}
         {{ attrs }}>
-  <div class="modal-box{% if view %} flex flex-col overflow-hidden p-0 [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif " mvpl-header " in slot or "mvpl-body " in slot or " mvpl-footer " in slot %} hbf overflow-hidden p-0{% if closable and " mvpl-header " not in slot %} [&>.mvpl-body]:pe-14{% endif %}{% endif %}{% if size %}{% if placement == "top" or placement == "bottom" %} w-full max-w-none{% else %} w-11/12 {% if size == "sm" %}max-w-md{% elif size == "lg" %}max-w-4xl{% elif size == "xl" %}max-w-6xl{% elif size == "full" %}max-w-none{% else %}max-w-2xl{% endif %}{% endif %}{% endif %} {{ content_class }}">
-    {% if closable and " mvpl-header " not in slot %}
+  <div class="modal-box{% if view %} flex flex-col overflow-hidden p-0 [&>.mvpl]:[--mvpl-sidebar-bg:color-mix(in_oklab,var(--color-base-200)_55%,var(--color-base-100))] [&>.mvpl]:[--mvpl-line:var(--color-base-300)]{% elif "data-modal-part=" in slot %} hbf overflow-hidden p-0{% if closable and 'data-modal-part="header"' not in slot %} [&>.mvpl-body]:pe-14{% endif %}{% endif %}{% if size %}{% if placement == "top" or placement == "bottom" %} w-full max-w-none{% else %} w-11/12 {% if size == "sm" %}max-w-md{% elif size == "lg" %}max-w-4xl{% elif size == "xl" %}max-w-6xl{% elif size == "full" %}max-w-none{% else %}max-w-2xl{% endif %}{% endif %}{% endif %} {{ content_class }}">
+    {% if closable and 'data-modal-part="header"' not in slot %}
       <button type="button" class="btn btn-sm btn-circle btn-ghost absolute end-2 top-2 z-[3]" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
     {% endif %}
     {% if view %}
@@ -40,10 +40,10 @@
     <button type="button" onclick="this.closest('dialog').close()">{% trans "Close" %}</button>
   </div>
 </dialog>
-{# The header's heading names the dialog, unless the caller named it already. #}
+{# The dialog's own header's heading names it, unless the caller named it already. A header of a card inside the dialog is never taken. #}
 <script>(function (d) {
   if (!d || d.hasAttribute("aria-label") || d.hasAttribute("aria-labelledby")) return;
-  var h = d.querySelector(".mvpl-header :is(h1, h2, h3, h4, h5, h6)");
+  var h = d.querySelector(':is(.modal-box > .mvpl-header, .modal-box > .mvpl > .mvpl-grid > .mvpl-header) :is(h1, h2, h3, h4, h5, h6)');
   if (!h) return;
   if (!h.id) h.id = (d.id || "mvp-modal") + "-title";
   d.setAttribute("aria-labelledby", h.id);

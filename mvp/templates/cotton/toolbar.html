@@ -5,5 +5,5 @@
 <c-vars class:merge="flex min-w-0 flex-wrap items-center gap-2" end="" />
 <div class="{{ class }}" {{ attrs }}>
   {% if slot.strip %}<div class="flex min-w-0 max-w-full items-center gap-2">{{ slot }}</div>{% endif %}
-  {% if end %}<div class="ms-auto flex min-w-0 max-w-full items-center gap-2">{{ end }}</div>{% endif %}
+  {% if end.strip %}<div class="ms-auto flex min-w-0 max-w-full items-center gap-2">{{ end }}</div>{% endif %}
 </div>
