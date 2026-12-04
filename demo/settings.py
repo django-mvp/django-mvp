@@ -171,8 +171,8 @@ MVP_CONFIG = {
         "navbar": {
             "end": ["mvp.actions.search"],
             "actions": [
-                "mvp.actions.theme-controller",
-                "mvp.actions.language-switcher",
+                "mvp.actions.theme-cycle",
+                "mvp.actions.language-switcher-modal",
             ],
         },
         "sidebar": {
