@@ -17,14 +17,15 @@ Its documentation page is `/components/nav-picker/` on the demo project.
    under `next`, both renamable. An answer that arrives after a later search
    has started is dropped. Fixed parameters such as a page size go in `url`.
    `param` renames `q`. The list is daisyUI's `menu`. The default row is
-   `<a :href="item.url" x-text="item.label">`. Loading, failure and nothing
+   the item's label linked to `item.url`, cut short with an ellipsis. A row
+   the developer draws keeps itself inside the list. Loading, failure and nothing
    found each show a note.
 
    The picker is built from parts. `<c-nav-picker>` holds the Alpine
    component and its settings, and its parts work anywhere inside it:
    `<c-nav-picker.search>` (`placeholder`), `<c-nav-picker.menu>` (`empty`,
-   and the row in its slot) and `<c-nav-picker.show-more>` (`text`). With
-   nothing inside it, the picker draws the three in that order. Wrapping a
+   and the row in its slot) and `<c-nav-picker.show-more>` (`text`). The
+   picker draws only the parts put inside it. Wrapping a
    card lets the parts sit in the card's own slots.
    Screens: the "Default", "In a dropdown" and "In a card" sections.
 2. **Show more** fetches the `next` address and adds its links to the list.
@@ -94,6 +95,10 @@ None. Links come from the server.
   that a developer arranges, such as the search in a card header's actions
   and Show more in its footer. There's no footer slot: markup outside the
   picker is the page's own.
+- 2026-12-04: No default arrangement: the picker draws only the parts put
+  inside it. The search box has no width of its own; the page sets one.
+- 2026-12-04: The default row truncates its label. A row the developer draws
+  is theirs to keep inside the list.
 - 2026-12-04: Focusing the search when a dropdown or dialog opens is left to
   the host page, through its own event listeners.
 

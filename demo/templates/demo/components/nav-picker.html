@@ -1,17 +1,21 @@
 {% extends "demo/components/base.html" %}
 {% block component.docs %}
   <c-components.section title="Default"
-                        description="A search over links that a server finds. It asks url?q=words as the person types, and once with no words when the page loads. The answer is a paginated list in Django REST framework's shape: the links under results and the next page's address under next, which Show more fetches. Fixed parameters such as the page size go in the url. With nothing inside it, the picker draws its three parts in order: the search box, the list and Show more.">
+                        description="A search over links that a server finds. It asks url?q=words as the person types, and once with no words when the page loads. The answer is a paginated list in Django REST framework's shape: the links under results and the next page's address under next, which Show more fetches. Fixed parameters such as the page size go in the url. The picker holds the Alpine component and draws only what is put inside it: c-nav-picker.search, c-nav-picker.menu and c-nav-picker.show-more, anywhere inside it. Each row is the item's label, cut short with an ellipsis when it is too long.">
     {% cotton:verbatim %}
-    <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=5" class="max-w-xs" />
+    <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=5" class="flex max-w-xs flex-col gap-2">
+      <c-nav-picker.search class="w-full" />
+      <c-nav-picker.menu />
+      <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
+    </c-nav-picker>
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a dropdown"
-                        description="The picker holds the Alpine component, and its parts work anywhere inside it: c-nav-picker.search, c-nav-picker.menu and c-nav-picker.show-more. Markup outside the picker, like the link to every project here, is the page's own.">
+                        description="Markup outside the picker, like the link to every project here, is the page's own.">
     {% cotton:verbatim %}
     <c-mvp.dropdown text="{{ project.label }}" size="sm" content_class="w-80 p-2">
       <c-nav-picker url="{% url 'nav-picker-search' %}?mine=1&page_size=6" class="flex flex-col gap-2">
-        <c-nav-picker.search placeholder="Find a project" />
+        <c-nav-picker.search placeholder="Find a project" class="w-full" />
         <c-nav-picker.menu />
         <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
       </c-nav-picker>
@@ -45,14 +49,14 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="In a modal"
-                        description="This search knows 140 projects, ten to a page. The row shows a lock on private projects and the owning group in a badge.">
+                        description="This search knows 140 projects, ten to a page. A row drawn by the developer keeps itself inside the list, here with truncate. The row shows a lock on private projects and the owning group in a badge.">
     {% cotton:verbatim %}
     <c-button text="Jump to a project" icon="search" onclick="jump_to.showModal()" />
     <c-modal id="jump_to" closable>
       <c-modal.header title="Jump to a project" icon="search" />
       <c-modal.body>
         <c-nav-picker url="{% url 'nav-picker-search' %}?page_size=10" class="flex flex-col gap-2">
-          <c-nav-picker.search placeholder="Type a project or group name" />
+          <c-nav-picker.search placeholder="Type a project or group name" class="w-full" />
           <c-nav-picker.menu empty="No project matches">
             <a :href="item.url" class="flex min-w-0 items-center gap-2">
               <span class="flex min-w-0 grow flex-col">

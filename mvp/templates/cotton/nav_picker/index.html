@@ -5,9 +5,9 @@
 {# @prop next:text | default:"next" | description:"The key in the answer that holds the next page's address. Show more fetches it." #}
 {# @prop group:text | description:"A dotted path to the field the links are grouped by, such as \"owner.name\". Each group is listed under its own heading." #}
 {# @prop class:text | description:"Extra classes on the picker." #}
-{# @slot <c-nav-picker.search /><c-nav-picker.menu /><c-nav-picker.show-more class="btn-ghost btn-xs self-start" /> — The parts, in any arrangement and mixed with other markup. Empty, the picker draws those three in that order. #}
+{# @slot <c-nav-picker.search /><c-nav-picker.menu /><c-nav-picker.show-more /> — The parts, in any arrangement and mixed with other markup. The picker draws nothing else. #}
 <c-vars url param="q" results="results" next="next" group class />
-<div class="{% if slot.strip %}{{ class }}{% else %}flex min-w-0 flex-col gap-2 {{ class }}{% endif %}"
+<div class="{{ class }}"
      x-data="mvpNavPicker"
      data-url="{{ url }}"
      data-param="{{ param }}"
@@ -15,11 +15,5 @@
      data-next="{{ next }}"
      data-group="{{ group }}"
      {{ attrs }}>
-  {% if slot.strip %}
-    {{ slot }}
-  {% else %}
-    <c-nav-picker.search />
-    <c-nav-picker.menu />
-    <c-nav-picker.show-more class="btn-ghost btn-xs self-start" />
-  {% endif %}
+  {{ slot }}
 </div>

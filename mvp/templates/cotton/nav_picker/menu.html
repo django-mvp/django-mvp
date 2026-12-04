@@ -1,7 +1,7 @@
 {# @description The nav picker's list of links, with a note while loading, on failure and when nothing is found. Place it anywhere inside c-nav-picker. #}
 {# @prop empty:text | default:"Nothing matches" | description:"What shows when the server finds nothing." #}
 {# @prop class:text | description:"Extra classes on the list." #}
-{# @slot Row markup — An Alpine template for one row, its link included. Directives read item, one entry of the results. The default is <a :href="item.url" x-text="item.label"></a>. #}
+{# @slot Row markup — An Alpine template for one row, its link included. Directives read item, one entry of the results. The default is <a :href="item.url" class="min-w-0"><span class="truncate" x-text="item.label"></span></a>, the label cut short with an ellipsis. A row of your own keeps itself inside the list, with truncate for example. #}
 <c-vars empty="Nothing matches" class />
 {% comment %}
   daisyUI's menu with titles: each item holds a heading and its own list,
@@ -18,7 +18,7 @@
             {% if slot.strip %}
               {{ slot }}
             {% else %}
-              <a :href="item.url" x-text="item.label"></a>
+              <a :href="item.url" class="min-w-0"><span class="truncate" x-text="item.label"></span></a>
             {% endif %}
           </li>
         </template>
