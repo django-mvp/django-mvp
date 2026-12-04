@@ -91,8 +91,8 @@ two do not clash (`research.md`).
 ## D9: The default row keeps its label within the list
 
 The design reference cuts a long label short with an ellipsis. The specification states the
-behaviour behind it, that the label stays on one line within the list's width, so the test checks
-the behaviour and not a class. A row the developer draws is theirs to keep inside the list.
+behaviour behind it, that the label stays on one line within the list's width, so the check is of
+the behaviour and not of a class. It is made by eye, against the design reference (D12). A row the developer draws is theirs to keep inside the list.
 
 **ADR:** none — local to the default row
 
