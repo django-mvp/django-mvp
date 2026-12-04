@@ -306,8 +306,8 @@ root element.
 
 | Component | Attributes |
 | --- | --- |
-| `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
-| `c-card.header` | `title`, `icon`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `class`; slots: default (after the title), `end`. A `c-toolbar` row |
+| `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `label` (the link's name), `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
+| `c-card.header` | `title`, `icon`, `class`; slots: default (after the title), `end`. A `c-toolbar` row |
 | `c-toolbar` | `class`; slots: default (the start group), `end` — a row with a group at each end. See [Toolbars](#toolbars) |
 | `c-card.body` | `tight` (remove the body's padding), `class` |
 | `c-card.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
@@ -428,21 +428,21 @@ before it closes the dialog.
 
 ### A card that is a link
 
-Give `c-card.header` an `href` and its title becomes the card's one link, stretched over
-the whole card: a click or tap anywhere on the card opens the address, and a keyboard or
-screen-reader user reaches one link, named by the title. Buttons, menus, form controls
-and other links inside the card sit above the stretched link and do their own thing.
+Give `c-card` an `href` and the whole card becomes one link: a click or tap anywhere on
+the card opens the address, and a keyboard or screen-reader user reaches one link, named
+by `label`. Buttons, menus, form controls and other links inside the card sit above it
+and do their own thing.
 
 ```html
-<c-card>
-  <c-card.header title="Project Atlas" icon="folder" href="{% url 'project-detail' project.pk %}">
+<c-card href="{% url 'project-detail' project.pk %}" label="Project Atlas">
+  <c-card.header title="Project Atlas" icon="folder">
     <c-slot name="end"><c-button text="Archive" size="sm" ghost /></c-slot>
   </c-card.header>
   <c-card.body><c-mvp.text muted tight>Last changed yesterday.</c-mvp.text></c-card.body>
 </c-card>
 ```
 
-The title is the link's name, so a card with an `href` and no `title` draws no link.
+The link has no visible text of its own, so give it a `label`, usually the card's title.
 
 ### A message with an action
 

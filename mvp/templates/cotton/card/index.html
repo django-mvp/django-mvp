@@ -6,11 +6,13 @@
 {# @prop image-full:boolean | description:"Let the figure fill the card and place the parts over it." #}
 {# @prop view:text | description:"A layout code, such as hHh LpR fFf. Setting it lays the card out: the content is a c-card.header, c-layout.sidebar and c-layout.page elements and a c-card.footer." #}
 {# @prop height:text | description:"The card's height when it has a view. Unset, the card is as tall as its content; set, the body scrolls inside it." #}
+{# @prop href:text | description:"Make the whole card a link: a click or tap anywhere on it opens the address, and buttons, menus and links inside the card sit above it and keep working." #}
+{# @prop label:text | description:"The link's name, read by screen readers, when the card has an href. Usually the card's title." #}
 {# @prop class:text | description:"Extra classes on the card surface." #}
 {# @slot <c-card.header title="Statistics" icon="folder" /><c-card.body>1,248 visitors this week</c-card.body> — The parts. #}
 {# @slot:figure <img src="cover.jpg" alt="…"> — Content in a <figure> before the parts, usually an image. #}
 {% load daisy_cotton mvp_layout %}
-<c-vars size="" border="" dash="" side="" image-full="" figure="" view="" height="" class="" />
+<c-vars size="" border="" dash="" side="" image-full="" figure="" view="" height="" href="" label="" class="" />
 {% comment %}
   Without a border the card keeps the raised look this package has always
   given it; a bordered card is flat, as daisyUI draws it.
@@ -24,6 +26,7 @@
   {% layout_uid "card" as layout_id %}
   <div class="card {% variation size "card" "xs,sm,md,lg,xl" %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %} mvp-box-layout overflow-hidden {{ class }}" {{ attrs }}>
     <c-layout :view="view" container :id="layout_id" style="{% if height %}height: {{ height }}{% endif %}">{{ slot }}</c-layout>
+    {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
   </div>
 {% else %}
   {% comment %}
@@ -35,5 +38,6 @@
   <div class="card {% variation size "card" "xs,sm,md,lg,xl" %}{% if border %} card-border{% endif %}{% if dash %} card-dash{% endif %} {% responsive side "card-side" %}{% if image_full %} image-full{% endif %}{% if not border and not dash %} bg-base-100 shadow-sm{% endif %}{% if not figure and not image_full %} hbf{% endif %} {{ class }}" {{ attrs }}>
     {% if figure %}<figure>{{ figure }}</figure>{% endif %}
     {{ slot }}
+    {% if href %}<a href="{{ href }}" class="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none"><span class="sr-only">{{ label }}</span></a>{% endif %}
   </div>
 {% endif %}

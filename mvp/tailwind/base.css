@@ -2062,30 +2062,20 @@ offset of its own. */
     padding: 0;
   }
 
-  /* A card whose header title is a link: the link grows an ::after over the
+  /* A card with an href: its link is the card's last child, laid over the
      whole card, and every other link, button or form control inside the card
      is lifted above it so it still takes its own click. The card shows the
      keyboard focus the link itself does not draw. */
-  .card:has(> .mvp-card-header .card-link) {
+  .card:has(> a[href]) {
     position: relative;
     cursor: pointer;
   }
-  .card:has(> .mvp-card-header .card-link:focus-visible) {
+  .card:has(> a[href]:focus-visible) {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
-  .card-link:focus-visible {
-    outline: none;
-  }
-  .card-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-  }
-  .card:has(> .mvp-card-header .card-link)
-    :is(a[href], button, input, select, textarea, label, summary, [role="button"]):not(.card-link) {
+  .card:has(> a[href])
+    > :not(a) :is(a[href], button, input, select, textarea, label, summary, [role="button"]) {
     position: relative;
     z-index: 2;
   }

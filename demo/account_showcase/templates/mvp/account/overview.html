@@ -1,8 +1,8 @@
 {% extends "mvp/account/overview.html" %}
 {% block account.cards %}
   {{ block.super }}
-  <c-card>
-    <c-card.header title="Component Library" icon="overview" href="{% url 'layout' %}" />
+  <c-card href="{% url 'layout' %}" label="Component Library">
+    <c-card.header title="Component Library" icon="overview" />
     <c-card.body>
       <c-mvp.text>
         Every component the shell is built from, with its markup.

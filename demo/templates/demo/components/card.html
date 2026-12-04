@@ -23,10 +23,10 @@
   {% endcotton:verbatim %}
   </c-components.section>
   <c-components.section title="Link"
-                        description="Give the header an href and its title becomes the one link, stretched over the whole card: a click or tap anywhere opens it, a keyboard user tabs to it once, and buttons and menus inside keep working.">
+                        description="Give the card an href and a label and the whole card becomes one link: a click or tap anywhere opens it, a keyboard user tabs to it once, and buttons and menus inside keep working.">
     {% cotton:verbatim %}
-    <c-card id="linked_card">
-      <c-card.header title="Project Atlas" icon="folder" href="/components/card/#opened">
+    <c-card id="linked_card" href="/components/card/#opened" label="Project Atlas">
+      <c-card.header title="Project Atlas" icon="folder">
         <c-slot name="end"><c-button id="linked_card_button" text="Archive" size="sm" ghost onclick="this.dataset.pressed = 'yes'" /></c-slot>
       </c-card.header>
       <c-card.body>
