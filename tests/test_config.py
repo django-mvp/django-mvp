@@ -128,8 +128,8 @@ class TestNavbarDefaults:
     ):
         assert packaged["end"] == []
         assert packaged["actions"] == [
-            "mvp.actions.theme-controller",
-            "mvp.actions.language-switcher",
+            "mvp.actions.theme-cycle",
+            "mvp.actions.language-switcher-modal",
         ]
 
     def test_the_header_no_longer_has_a_sticky_or_site_name_setting(self, packaged):

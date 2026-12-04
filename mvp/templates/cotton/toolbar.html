@@ -1,0 +1,9 @@
+{# @description A row with one group at the start and one at the end. Anything goes in either group. The card's and the dialog's headers and footers are built on it. #}
+{# @prop class:text | description:"Extra classes on the row." #}
+{# @slot <span>3 selected</span> — Start-aligned. #}
+{# @slot:end <c-button size="sm" text="Save" /> — End-aligned. #}
+<c-vars class:merge="flex min-w-0 flex-wrap items-center gap-2" end="" />
+<div class="{{ class }}" {{ attrs }}>
+  {% if slot.strip %}<div class="flex min-w-0 max-w-full items-center gap-2">{{ slot }}</div>{% endif %}
+  {% if end.strip %}<div class="ms-auto flex min-w-0 max-w-full items-center gap-2">{{ end }}</div>{% endif %}
+</div>

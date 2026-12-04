@@ -1,7 +1,7 @@
 """Real-browser test for the link a ``<c-card>`` can take (issue #685).
 
-The title's link is stretched over the card by a stylesheet rule, and the
-controls inside are lifted above it by another. Only a browser shows that a
+The card's link is laid over the whole card, and a stylesheet rule lifts the
+controls inside above it. Only a browser shows that a
 click lands on the right one, so this renders the demo's Link section.
 """
 

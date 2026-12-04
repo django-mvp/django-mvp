@@ -67,8 +67,8 @@ class TestModalHeaderAndBody:
         expect(page.locator("#info_modal .modal-box")).to_be_visible()
         return page.evaluate("""() => {
           const box = document.querySelector('#info_modal .modal-box');
-          const header = box.querySelector(':scope > .mvp-modal-header');
-          const body = box.querySelector(':scope > .mvp-modal-body');
+          const header = box.querySelector(':scope > .mvpl-header');
+          const body = box.querySelector(':scope > .mvpl-body');
           return {
             gap: body.firstElementChild.getBoundingClientRect().top
               - header.getBoundingClientRect().bottom,
@@ -81,7 +81,8 @@ class TestModalHeaderAndBody:
     ):
         laid_out = self.open_info_modal(page, live_server)
 
-        assert laid_out["gap"] >= 12, laid_out
+        # Half a rem, the space a card leaves under its header, less rounding.
+        assert laid_out["gap"] >= 7, laid_out
 
     def test_the_body_leaves_room_for_a_focus_ring_at_its_top(
         self, page, live_server

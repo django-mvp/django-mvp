@@ -61,7 +61,7 @@ site overrides the project setting for that one tag only.
 | `layout.sidebar.boost` | bool | `False` | Navigate sidebar links without a full page load |
 | `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "resizable": False, "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
 | `layout.navbar.end` | list of component names | `[]` | Widgets at the trailing edge of the header, at every width |
-| `layout.navbar.actions` | list of component names | `["mvp.actions.theme-controller", "mvp.actions.language-switcher"]` | A row of square buttons after them; drawn under the sidebar's brand while the sidebar is a drawer |
+| `layout.navbar.actions` | list of component names | `["mvp.actions.theme-cycle", "mvp.actions.language-switcher-modal"]` | A row of square buttons after them; drawn under the sidebar's brand while the sidebar is a drawer |
 | `layout.navbar.mobile.sidebar_toggle` | bool | `False` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; the mobile dock carries one already |
 | `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header and dock background](layout.md#header-and-dock-background) |
 | `layout.dock.class` | CSS classes | `"mvp-dock-bg"` | The mobile dock's background |
@@ -259,8 +259,8 @@ Bundled widgets:
 "navbar": {
     "end": [],                  # widgets, drawn at every width
     "actions": [                # square buttons after them
-        "mvp.actions.theme-controller",
-        "mvp.actions.language-switcher",
+        "mvp.actions.theme-cycle",
+        "mvp.actions.language-switcher-modal",
     ],
     "mobile": {
         "sidebar_toggle": False,  # the header's own sidebar toggle, below the breakpoint

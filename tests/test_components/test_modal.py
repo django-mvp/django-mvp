@@ -5,7 +5,7 @@ its own and works inside one, such as the list page's filter form. How the parts
 and scroll is django-mvp-layout's to test: these tests check that the markup carries
 the layout's classes and the parts.
 
-Source: mvp/templates/cotton/modal.html
+Source: mvp/templates/cotton/modal/index.html
 """
 
 import pytest
@@ -46,7 +46,7 @@ class TestModalInsideAForm:
         soup = render_modal(attrs="closable")
 
         buttons = soup.select("#demo button")
-        assert soup.select_one("#demo .mvp-modal-close") is not None
+        assert soup.select_one('#demo .mvpl-header button[aria-label="Close"]') is not None
         assert all(button["type"] == "button" for button in buttons)
 
 
@@ -77,12 +77,14 @@ class TestModalParts:
         headings = soup.find("dialog").find_all(["h1", "h2", "h3"])
         assert len(headings) == 1
 
-    def test_actions_sit_at_the_end_of_the_heading_row(self, render_modal):
+    def test_the_end_slot_sits_before_the_close_button(self, render_modal):
         soup = render_modal(
-            actions='<c-slot name="actions"><b id="slot">x</b></c-slot>'
+            attrs="closable", actions='<c-slot name="end"><b id="slot">x</b></c-slot>'
         )
 
-        assert soup.select_one(".mvpl-header .mvp-box-end #slot") is not None
+        end = soup.select_one(".mvpl-header > .ms-auto")
+        assert end.select_one("#slot") is not None
+        assert end.find_all(recursive=False)[-1]["aria-label"] == "Close"
 
     def test_the_footer_has_a_start_group_and_an_end_slot(self, render_modal):
         soup = render_modal()
@@ -133,12 +135,45 @@ class TestModalProps:
         assert "modal-top" in soup.find("dialog")["class"]
         assert "w-full" in soup.select_one(".modal-box")["class"]
 
-    def test_closable_draws_a_close_button_in_the_box(self, render_modal):
+    def test_closable_marks_the_dialog_and_leaves_the_corner_to_the_header(
+        self, render_modal
+    ):
         closable = render_modal(attrs="closable")
         plain = render_modal()
 
-        assert closable.select_one(".modal-box > .mvp-modal-close") is not None
-        assert plain.select_one(".modal-box > .mvp-modal-close") is None
+        assert closable.find("dialog").has_attr("data-closable")
+        assert not plain.find("dialog").has_attr("data-closable")
+        assert closable.select_one('.modal-box > button[aria-label="Close"]') is None
+
+    def test_a_closable_dialog_with_no_header_has_a_corner_button(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' closable><c-modal.body>Hi</c-modal.body></c-modal>"
+        )
+
+        assert soup.select_one('.modal-box > button[aria-label="Close"]') is not None
+
+    def test_placement_and_class_stay_two_classes(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' placement='top' class='extra'>Hi</c-modal>"
+        )
+
+        classes = soup.find("dialog")["class"]
+        assert "modal-top" in classes
+        assert "extra" in classes
+
+    def test_a_card_inside_a_dialog_is_not_taken_for_its_parts(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-modal id='m' closable><c-card><c-card.header title='Inner' />"
+            "<c-card.body>Hi</c-card.body></c-card></c-modal>"
+        )
+
+        box = soup.select_one(".modal-box")
+        assert "hbf" not in box["class"]
+        assert box.select_one(':scope > button[aria-label="Close"]') is not None
 
     def test_open_renders_the_dialog_shown(self, render_modal):
         soup = render_modal(attrs="open")
@@ -166,7 +201,7 @@ class TestModalLayout:
             "</c-modal>"
         )
 
-        box = soup.select_one(".modal-box.mvp-box-layout")
+        box = soup.select_one(".modal-box")
         layout = box.select_one(".mvpl")
         assert layout.select_one(".mvpl-header") is not None
         assert layout.select_one(".mvpl-footer") is not None

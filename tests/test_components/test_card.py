@@ -1,8 +1,8 @@
 """Tests for ``<c-card>``: daisyUI's card, built from header, body and footer parts.
 
 Each part is written only when wanted, and a card with none holds its content on the
-card's surface. A header given an ``href`` makes its title the one link, stretched
-over the whole card by a stylesheet effect, so the browser test in
+card's surface. A card given an ``href`` draws one link as its first child, laid over
+the whole card by the stylesheet, so the browser test in
 ``test_card_e2e.py`` proves a click lands and a control inside still works. How the
 parts stack is django-mvp-layout's to test: these tests check that the markup carries
 the layout's classes and the parts.
@@ -15,8 +15,8 @@ import pytest
 CARD = """
 <c-card {attrs}>
   <c-card.header {header}>
-    <c-slot name="badges"><i id="badge">New</i></c-slot>
-    <c-slot name="actions"><button id="menu" type="button">Menu</button></c-slot>
+    <i id="badge">New</i>
+    <c-slot name="end"><button id="menu" type="button">Menu</button></c-slot>
   </c-card.header>
   <c-card.body {body}><p id="body">The body</p></c-card.body>
   <c-card.footer>
@@ -52,7 +52,7 @@ class TestCardParts:
         assert soup.select_one(".card > .mvpl-body.card-body #body") is not None
         assert soup.select_one(".card > .mvpl-footer") is not None
 
-    def test_the_header_draws_the_title_badges_and_actions(self, render_card):
+    def test_the_header_draws_the_title_its_slot_and_the_end_group(self, render_card):
         soup = render_card(header='title="Orders" icon="info"')
 
         header = soup.select_one(".mvpl-header")
@@ -71,7 +71,7 @@ class TestCardParts:
     def test_a_tight_body_is_marked(self, render_card):
         soup = render_card(body="tight")
 
-        assert "mvp-card-body-tight" in soup.select_one("#body").parent["class"]
+        assert soup.select_one("#body").parent.has_attr("data-tight")
 
     def test_a_card_with_no_parts_holds_its_content_on_the_surface(
         self, cotton_render_string_soup
@@ -118,12 +118,13 @@ class TestCardLayout:
         assert layout.select_one(".mvpl-footer") is not None
         assert "Mail" in layout.get_text()
 
-    def test_the_header_always_draws_a_toggle_for_each_side(
-        self, cotton_render_string_soup
-    ):
-        soup = cotton_render_string_soup("<c-card><c-card.header title='A' /></c-card>")
+    def test_the_header_draws_no_sidebar_toggles(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            "<c-card view='hHh LpR fFf'><c-card.header title='A' />"
+            "<c-layout.page>Mail</c-layout.page></c-card>"
+        )
 
-        assert len(soup.select(".mvpl-header .mvpl-toggle")) == 2
+        assert soup.select(".mvpl-header .mvpl-toggle") == []
 
     def test_height_is_set_on_the_layout(self, cotton_render_string_soup):
         soup = cotton_render_string_soup(
@@ -135,31 +136,43 @@ class TestCardLayout:
 
 
 class TestCardLink:
-    def test_the_title_is_the_cards_one_link(self, render_card):
-        soup = render_card(header='title="Orders" href="/orders/"')
+    def test_the_href_draws_the_cards_one_link_first(self, render_card):
+        # First, so the card's last part is still its last child and keeps the
+        # bottom padding a last part takes.
+        soup = render_card(attrs='href="/orders/" label="Orders"')
 
-        links = soup.select(".card-title a")
+        card = soup.select_one(".card")
+        links = card.find_all("a", recursive=False)
         assert len(links) == 1
         assert links[0]["href"] == "/orders/"
-        assert links[0].get_text(strip=True) == "Orders"
+        assert card.find_all(recursive=False)[0] is links[0]
 
-    def test_the_icon_is_not_part_of_the_links_name(self, render_card):
-        soup = render_card(header='title="Orders" icon="info" href="/orders/"')
+    def test_the_label_names_the_link(self, render_card):
+        soup = render_card(attrs='href="/orders/" label="Orders"')
 
-        link = soup.select_one(".card-title a")
-        assert link.find("i") is None
+        link = soup.select_one(".card > a")
+        assert link.get_text(strip=True) == "Orders"
 
     def test_other_links_and_buttons_stay_outside_the_card_link(self, render_card):
-        soup = render_card(header='title="Orders" href="/orders/"')
+        soup = render_card(attrs='href="/orders/" label="Orders"')
 
-        card_link = soup.select_one(".card-title a")
+        card_link = soup.select_one(".card > a")
         assert card_link.find(id="menu") is None
         assert card_link.find(id="inner") is None
-        assert soup.select_one(".card #menu") is not None
         assert soup.select_one(".card #inner")["href"] == "/other/"
 
-    def test_a_card_with_no_href_draws_its_title_as_plain_text(self, render_card):
-        soup = render_card(header='title="Orders"')
+    def test_the_header_title_is_plain_text(self, render_card):
+        soup = render_card(attrs='href="/orders/" label="Orders"')
 
         assert soup.select_one(".card-title a") is None
         assert "Orders" in soup.select_one(".card-title").get_text()
+
+    def test_a_card_with_no_href_draws_no_link(self, render_card):
+        soup = render_card()
+
+        assert soup.select_one(".card > a") is None
+
+    def test_a_card_with_a_view_takes_an_href(self, render_card):
+        soup = render_card(attrs='view="hHh lpr fFf" href="/orders/" label="Orders"')
+
+        assert soup.select_one(".card > a")["href"] == "/orders/"

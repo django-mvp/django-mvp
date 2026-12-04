@@ -1,14 +1,13 @@
-{# @description A card's heading row: the title and its icon, badges after it and actions at the end. With href the title is the one link, stretched over the whole card: a click or tap anywhere on it opens the address, and buttons, menus and links inside the card sit above it and keep working. In a card with a view it is the layout's header, with a toggle for each sidebar. #}
+{# @description A card's heading row, a c-toolbar: a c-title (the icon, the title and what follows it) at the start and the end group after them. In a card with a view it is the layout's header. #}
 {# @prop title:text | description:"Heading text." #}
 {# @prop icon:text | description:"Leading icon name for the heading." #}
-{# @prop href:text | description:"Make the whole card a link. Needs a title, which becomes the link and its name." #}
 {# @prop class:text | description:"Extra classes on the row." #}
-{# @slot Heading markup — Drawn inside the heading after the title, for an icon or text styled your own way. #}
-{# @slot:badges <c-badge size="sm">Stable</c-badge> — Just after the title. #}
-{# @slot:actions <c-button size="sm" ghost text="Edit" /> — End-aligned. #}
-<c-vars title="" icon="" href="" class="" badges="" actions="" />
-<c-mvp.box.header kind="card" :title="title" :icon="icon" :href="href" :class="class" :attrs="attrs" only>
-  {{ slot }}
-  {% if badges %}<c-slot name="badges">{{ badges }}</c-slot>{% endif %}
-  {% if actions %}<c-slot name="actions">{{ actions }}</c-slot>{% endif %}
-</c-mvp.box.header>
+{# @slot <c-badge size="sm">Stable</c-badge> — After the title. #}
+{# @slot:end <c-button size="sm" ghost text="Edit" /> — End-aligned. #}
+<c-vars title="" icon="" class="" end="" />
+<c-toolbar :attrs="attrs" class="mvpl-header px-(--card-p) pt-(--card-p) text-(length:--card-fs) last:pb-(--card-p) [&:has(+[data-tight])]:pb-(--card-p) [.mvpl-grid>&]:min-h-14 [.mvpl-grid>&]:px-3 [.mvpl-grid>&]:py-2 [.mvpl-grid>&]:border-b [.mvpl-grid>&]:border-(--mvpl-line) [.mvpl-grid>&]:bg-base-100 {{ class }}" only>
+  {% if title or icon %}<c-title :title="title" :icon="icon" class="card-title [.mvpl-grid>.mvpl-header_&]:[--cardtitle-fs:var(--text-base)]" only>{{ slot }}</c-title>{% else %}{{ slot }}{% endif %}
+  <c-slot name="end">
+    {{ end }}
+  </c-slot>
+</c-toolbar>

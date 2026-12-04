@@ -325,8 +325,8 @@ page's template, extending the same name, and adding to its card block — no me
 {% load i18n %}
 {% block account.cards %}
   {{ block.super }}
-  <c-card>
-    <c-card.header title="{% trans "Your Things" %}" icon="overview" href="{% url 'yourapp:things' %}" />
+  <c-card href="{% url 'yourapp:things' %}" label="{% trans "Your Things" %}">
+    <c-card.header title="{% trans "Your Things" %}" icon="overview" />
     <c-card.body><c-mvp.text>{% trans "Keep track of what you own." %}</c-mvp.text></c-card.body>
   </c-card>
 {% endblock account.cards %}

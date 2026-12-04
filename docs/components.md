@@ -18,7 +18,7 @@ the card, the dialog and the bottom sheet are the exceptions. No other component
 - **The card and the dialog override daisy-cotton's.** `<c-card>` and `<c-modal>` are
   this package's, built from header, body and footer parts (`<c-card.header>`,
   `<c-card.body>`, `<c-card.footer>`, `<c-modal.header>`, `<c-modal.body>`,
-  `<c-modal.footer>`). They sit at `cotton/card/` and `cotton/modal.html` in this
+  `<c-modal.footer>`). They sit at `cotton/card/` and `cotton/modal/` in this
   package, ahead of daisy-cotton's in `INSTALLED_APPS`, so every caller, daisy-cotton's own
   templates included, gets them. See
   [ADR 0047](adr/0047-the-card-and-the-modal-override-daisy-cottons.md).
@@ -306,18 +306,20 @@ root element.
 
 | Component | Attributes |
 | --- | --- |
-| `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
-| `c-card.header` | `title`, `icon`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `class`; slots: default (heading markup), `badges`, `actions` |
+| `c-card` | `size`, `border`, `dash`, `side`, `image-full`, `figure`, `view`, `height`, `href` (make the whole card a link, see [A card that is a link](#a-card-that-is-a-link)), `label` (the link's name), `class` — daisyUI's card, built from the parts the caller writes. See [Cards](#cards) |
+| `c-card.header` | `title`, `icon`, `class`; slots: default (after the title), `end`. A `c-toolbar` row starting with a `c-title` |
+| `c-toolbar` | `class`; slots: default (the start group), `end` — a row with a group at each end. See [Toolbars](#toolbars) |
+| `c-title` | `title`, `icon`, `level` (`2`), `class`; slot: default (after the title) — an icon, the title and what follows it. See [Titles](#titles) |
 | `c-card.body` | `tight` (remove the body's padding), `class` |
-| `c-card.footer` | `class`; slots: default (the start group), `end` |
+| `c-card.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-icon` | `name` (required); every other attribute reaches the rendered icon element, so `class`, `height` and the rest are set on the tag |
 | `c-mvp.text` | `text`, `size` (default `base`), `align` (`left`/`center`/`right`), `muted`, `tight`, `bold`, `upper`, `class` |
 | `c-mvp.data-field` | `label`, `value`, `help_text` (a tooltip on the label), `missing` (default `–`) — key–value display; links the value when it has a URL |
 | `c-mvp.messages` | Django messages list; `dismissible`, `delay` (auto-dismiss milliseconds, default 2000), `oob` (pass `oob="true"` on the copy an htmx response carries). A message can carry one action, see [A message with an action](#a-message-with-an-action) |
-| `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button in the top corner), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
-| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (heading markup), `actions` |
+| `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button, last in the header's end group, or in the top corner of a dialog with no header), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
+| `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (after the title), `end` (before the close button). A `c-toolbar` row starting with a `c-title` |
 | `c-modal.body` | `class` |
-| `c-modal.footer` | `class`; slots: default (the start group), `end` |
+| `c-modal.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
 | `c-bottom-sheet` | `id` and `title` (required; the title is the dialog's accessible name), `lead` (the line under the title; always drawn, in an element with the id `{id}-lead`, hidden while empty), `icon` (before the title), `full` (open at the full height), `fixed` (keep the resting height), `wide` (the wide size for the centred dialog), `class`; slots `art`, `description` and `actions` — a dialog that rises from the foot of a phone's screen and is centred from the `sm` breakpoint up. See [Sheets](developer/sheets.md) |
 | `c-bottom-sheet.view` | `name` (required) — a panel of a sheet that shows while the sheet's view is its name; an element inside the sheet switches to it with `@click="show('name')"` |
 | `c-bottom-sheet.trigger` | `for` (the sheet's id, required), `href` (the page that offers the same actions), `label` (what the item is called), `view`, `returns` (the id of the element focus returns to), `icon` (default `more`), `id`, `class` — opens a sheet; see [Sheets](developer/sheets.md) |
@@ -364,6 +366,32 @@ fragments spread across the alert's width:
 Anything richer than a sentence — a heading, a paragraph and a list — goes in a `<div>`
 for the same reason.
 
+### Titles
+
+`<c-title>` draws a title the way the card, the dialog and the bottom sheet do: an optional
+icon, the title text, then anything after it, such as a badge or a count. What follows the
+title sits beside the heading, not inside it, so a screen reader does not read it as part of
+the heading. `level` sets the heading level, `2` by default.
+
+```html
+<c-title title="Release 2.4" icon="star">
+  <c-badge variant="success" size="sm">Stable</c-badge>
+</c-title>
+```
+
+### Toolbars
+
+`<c-toolbar>` is a row with a group at the start and a group at the end, and anything goes in
+either. The card's and the dialog's headers and footers are toolbars that add the class the
+layout needs, so a row of your own that should line up with them uses it too.
+
+```html
+<c-toolbar>
+  <span>3 selected</span>
+  <c-slot name="end"><c-button size="sm" text="Archive" /></c-slot>
+</c-toolbar>
+```
+
 ### Cards
 
 A card is the parts the caller writes. Each is optional, and a card with none holds its
@@ -372,7 +400,7 @@ content straight on the card's surface.
 ```html
 <c-card>
   <c-card.header title="Orders" icon="cart">
-    <c-slot name="badges"><c-badge size="sm">New</c-badge></c-slot>
+    <c-badge size="sm">New</c-badge>
   </c-card.header>
   <c-card.body>150 new this week.</c-card.body>
   <c-card.footer>
@@ -394,7 +422,8 @@ the body scrolls inside the card.
 `<c-modal>` is built the same way, from `<c-modal.header>`, `<c-modal.body>` and
 `<c-modal.footer>`. The header's title names the dialog. The box stays daisyUI's
 `.modal-box`, capped at the height of the screen, and the body scrolls inside the cap while the
-header, the footer and the close button stay in view.
+header and the footer stay in view. A closable dialog's close button is the last thing in its
+header's end group, after anything the caller puts there.
 
 ```html
 <c-modal id="delete-order" closable>
@@ -413,21 +442,21 @@ before it closes the dialog.
 
 ### A card that is a link
 
-Give `c-card.header` an `href` and its title becomes the card's one link, stretched over
-the whole card: a click or tap anywhere on the card opens the address, and a keyboard or
-screen-reader user reaches one link, named by the title. Buttons, menus, form controls
-and other links inside the card sit above the stretched link and do their own thing.
+Give `c-card` an `href` and the whole card becomes one link: a click or tap anywhere on
+the card opens the address, and a keyboard or screen-reader user reaches one link, named
+by `label`. Buttons, menus, form controls and other links inside the card sit above it
+and do their own thing.
 
 ```html
-<c-card>
-  <c-card.header title="Project Atlas" icon="folder" href="{% url 'project-detail' project.pk %}">
-    <c-slot name="actions"><c-button text="Archive" size="sm" ghost /></c-slot>
+<c-card href="{% url 'project-detail' project.pk %}" label="Project Atlas">
+  <c-card.header title="Project Atlas" icon="folder">
+    <c-slot name="end"><c-button text="Archive" size="sm" ghost /></c-slot>
   </c-card.header>
   <c-card.body><c-mvp.text muted tight>Last changed yesterday.</c-mvp.text></c-card.body>
 </c-card>
 ```
 
-The title is the link's name, so a card with an `href` and no `title` draws no link.
+The link has no visible text of its own, so give it a `label`, usually the card's title.
 
 ### A message with an action
 
@@ -574,9 +603,9 @@ unmet.
 | Component | Notes |
 | --- | --- |
 | `c-mvp.actions.theme-controller` | light/dark theme toggle (`size`, `valign`, `halign`, `compact`). `compact` renders the two-theme switcher as one square icon button instead of the icon/checkbox/icon row, for narrow slots like the sidebar footer — it has no effect when `theme.choices` is configured, since that branch is already a square icon button |
-| `c-mvp.actions.theme-cycle` | one square icon button that steps through `theme.default`, `theme.dark` and automatic, which follows the device's setting (`size`). Moves between the same two themes whether or not `theme.choices` is set. See [Theming](theming.md) |
+| `c-mvp.actions.theme-cycle` | the header's default theme control: one square icon button that steps through `theme.default`, `theme.dark` and automatic, which follows the device's setting (`size`). Moves between the same two themes whether or not `theme.choices` is set. See [Theming](theming.md) |
 | `c-mvp.actions.language-switcher` | i18n language dropdown (needs `set_language` URL); renders only when `LocaleMiddleware` is installed **and** `set_language` reverses. Posts to `mvp-set-language` for a signed-in person, which also saves the choice as their preference |
-| `c-mvp.actions.language-switcher-modal` | the same switcher as a modal, better for narrow slots like the sidebar footer where a dropdown would be cramped — the variant the fixed sidebar footer uses (`id`, `size`); same preconditions as the dropdown switcher |
+| `c-mvp.actions.language-switcher-modal` | the same switcher as a modal, the header's default, better for narrow slots like the sidebar footer where a dropdown would be cramped — the variant the fixed sidebar footer uses (`id`, `size`); same preconditions as the dropdown switcher |
 | `c-mvp.actions.search` | the site search for the navbar: `c-mvp.search.field` (a pill with the Ctrl K hint, wide screens), `c-mvp.search.button` (narrow screens, `mvp-mobile-only`) and `c-mvp.search.dialog` (id `mvp-search`, a `role="search"` form with a combobox input and a listbox of results). Needs the search mounted (`mvp.search.urls`): drawn without it, the page raises `NoReverseMatch` |
 | `c-mvp.actions.login` | log-in button (needs `login` URL); renders only when anonymous and `account_login` or `login` reverses, and carries the current page as `next` so signing in returns the visitor there (not on the sign-in or sign-out page, or allauth's `account_signup` page) — used in the navbar and in the fixed sidebar footer (`variant`, `full`) |
 | `c-mvp.user.sidebar-menu` | account dropdown; part of the fixed sidebar footer. Its default slot lands between the account-centre entry and log out, so extra `<c-menu.item>` children land in the middle of the menu |
