@@ -601,7 +601,7 @@ Use it in a dropdown, a card, a sidebar or a dialog. It is four components:
 | --- | --- | --- |
 | `c-nav-picker` | `url` (required), `param` (default `q`), `results` (default `results`), `next` (default `next`), `group`, `class` | the root. It holds the picker's state and wraps its content in one element that carries the settings: the three parts and any markup of your own |
 | `c-nav-picker.search` | `placeholder` (default "Search", also the box's accessible name), `class` | the search box |
-| `c-nav-picker.menu` | `empty` (default "Nothing matches"), `class` | the list of links, with a note while it loads, when nothing is found and when the request fails |
+| `c-nav-picker.menu` | `empty` (default "Nothing matches"), `class` | the list of links, with a note while it loads, when nothing is found and when the request fails, announced to screen readers from a status region that is always in the page |
 | `c-nav-picker.show-more` | `text` (default "Show more"), `class` (default `btn-ghost btn-xs`) | the button that loads the next page and lists its links after those already shown. It is shown only while the answer names a next page under `next`, and hidden while a request waits. A new search starts again from its first page |
 
 The address is asked as `url?q=words`. Put fixed parameters in `url`, such as

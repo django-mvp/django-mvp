@@ -48,7 +48,7 @@ Ported means copied from the design reference and cleaned. No file is redrawn.
 |---|---|---|
 | `mvp/templates/cotton/nav_picker/index.html` | ported | none expected |
 | `mvp/templates/cotton/nav_picker/search.html` | ported | the default placeholder through `{% translate %}` |
-| `mvp/templates/cotton/nav_picker/menu.html` | ported | the failure note, the default nothing-found message and the loading label through `{% translate %}`. `role="status"` on the three notes |
+| `mvp/templates/cotton/nav_picker/menu.html` | ported | the failure note, the default nothing-found message and the loading label through `{% translate %}`. The three notes in one always-rendered `role="status"` region |
 | `mvp/templates/cotton/nav_picker/show_more.html` | ported | the default label through `{% translate %}` |
 | `assets/js/nav_picker.js` | ported | named constants, no leading-underscore names, line length 88 |
 | `assets/js/index.js` | edited | import and `registerNavPicker(Alpine)` |
