@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.46.0] - 2026-12-05
+
 ### Added
 
 - `<c-nav-picker>`: a search over links that a server finds, built from three parts you place yourself: `<c-nav-picker.search>`, `<c-nav-picker.menu>` and `<c-nav-picker.show-more>`. It asks its `url` as the person types, and once with no words when the page loads, and lists the answer. The parts work apart inside it, for example in the end slot, body and footer of a card. See Nav picker in the components guide.
