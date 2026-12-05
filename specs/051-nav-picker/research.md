@@ -73,7 +73,8 @@ JSON and draws its rows in the browser from the developer's template, with no ke
 7. **Translation** (note 10): adopted. The default placeholder, nothing-found message, failure note
    and Show more label go through `{% translate %}`, and the loading note carries a screen-reader
    label. The demo stays untranslated.
-8. **Assistive technology** (note 11): adopted in part. The three notes carry `role="status"`,
-   which changes no look. Announcement of a note that toggles with `x-show` varies between screen
-   readers, so the plan makes no stronger claim than that the role is present.
+8. **Assistive technology** (note 11): adopted in part. The three notes sit in one
+   always-rendered `role="status"` region, which changes no look. A live region that enters the
+   page with its text already inside is often not announced, so the region itself is never hidden
+   and only the notes inside it toggle with `x-show`.
 9. **`CONTEXT.md`** (note 12): adopted. It gains the nav picker and its parts.

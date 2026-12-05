@@ -93,7 +93,9 @@ class TestTheMenu:
 
         assert len(notes) == 3
         assert len(regions) == 1
-        assert all(note.find_parent(attrs={"role": "status"}) is regions[0] for note in notes)
+        assert all(
+            note.find_parent(attrs={"role": "status"}) is regions[0] for note in notes
+        )
         assert not any(note.has_attr("role") for note in notes)
         assert "x-show" not in regions[0].attrs
         assert "hidden" not in regions[0].attrs

@@ -55,7 +55,7 @@ with `x-model="query"`, with `placeholder` and `aria-label` equal. The menu part
 default row without a slot and the slot's markup in its place with one. Show more renders its
 label. The picker with one part renders no list and no button. Port the four templates. Cleaning:
 the default placeholder, nothing-found message, failure note, the loading note's label and the
-Show more label through `{% translate %}`, `role="status"` on the three notes, `{% load i18n %}`.
+Show more label through `{% translate %}`, the three notes in one always-rendered `role="status"` region, `{% load i18n %}`.
 
 ### Group 2
 
