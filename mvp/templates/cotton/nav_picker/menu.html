@@ -27,6 +27,9 @@
     </li>
   </template>
 </ul>
-<p class="px-3 text-sm" role="status" x-show="loading" style="display: none"><span class="loading loading-dots loading-sm"></span><span class="sr-only">{% translate "Loading" %}</span></p>
-<p class="px-3 text-sm text-base-content/60" role="status" x-show="failed" style="display: none">{% translate "Could not load results." %}</p>
-<p class="px-3 text-sm text-base-content/60" role="status" x-show="!loading && !failed && !items.length" style="display: none">{% if empty %}{{ empty }}{% else %}{% translate "Nothing matches" %}{% endif %}</p>
+{# The notes sit in a live region that is always in the page: one that arrives with its text inside is often not announced. #}
+<div role="status">
+  <p class="px-3 text-sm" x-show="loading" style="display: none"><span class="loading loading-dots loading-sm"></span><span class="sr-only">{% translate "Loading" %}</span></p>
+  <p class="px-3 text-sm text-base-content/60" x-show="failed" style="display: none">{% translate "Could not load results." %}</p>
+  <p class="px-3 text-sm text-base-content/60" x-show="!loading && !failed && !items.length" style="display: none">{% if empty %}{{ empty }}{% else %}{% translate "Nothing matches" %}{% endif %}</p>
+</div>

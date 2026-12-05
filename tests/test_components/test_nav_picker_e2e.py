@@ -215,9 +215,9 @@ class TestAddress:
 
 SEARCH = "#picker input[type=search]"
 LINKS = "#picker a"
-LOADING = "#picker p[role=status]:has-text('Loading')"
-FAILED = "#picker p[role=status]:has-text('Could not load')"
-NOTHING_FOUND = "#picker p[role=status]:has-text('Nothing matches')"
+LOADING = "#picker [role=status] p:has-text('Loading')"
+FAILED = "#picker [role=status] p:has-text('Could not load')"
+NOTHING_FOUND = "#picker [role=status] p:has-text('Nothing matches')"
 
 
 def by_words(answers, plain):

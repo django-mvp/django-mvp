@@ -85,13 +85,18 @@ class TestTheMenu:
         assert soup.find("a", class_="mine")
         assert len(soup.find_all(attrs={"x-text": "item.label"})) == 1
 
-    def test_its_three_notes_are_status_messages(self, cotton_render_string_soup):
+    def test_its_three_notes_sit_in_one_status_region(self, cotton_render_string_soup):
         soup = cotton_render_string_soup("<c-nav-picker.menu />")
 
         notes = soup.select("p[x-show]")
+        regions = soup.select("[role=status]")
 
         assert len(notes) == 3
-        assert all(note["role"] == "status" for note in notes)
+        assert len(regions) == 1
+        assert all(note.find_parent(attrs={"role": "status"}) is regions[0] for note in notes)
+        assert not any(note.has_attr("role") for note in notes)
+        assert "x-show" not in regions[0].attrs
+        assert "hidden" not in regions[0].attrs
 
     def test_the_nothing_found_note_has_a_default_and_takes_its_own_text(
         self, cotton_render_string_soup
