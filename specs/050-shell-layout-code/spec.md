@@ -357,7 +357,7 @@ sidebars come back as left. Narrow the window and check the breadcrumbs and loca
 **Templates and markup**
 
 - **FR-021**: The region blocks of `mvp/base.html` (`app.header`, `app.navbar`, `app.navbar.start`,
-  `app.navbar.center`, `app.navbar.end`, `app.breadcrumbs`, `app.header.tray`, `app.sidebar`,
+  `app.navbar.center`, `app.navbar.end`, `app.breadcrumbs`, `app.header.tray`, `app.header.below`, `app.sidebar`,
   `app.sidebar.header`, `app.sidebar.body`, `app.sidebar.footer`, `app.main`, `app.messages`,
   `app.footer`, `app.dock`) MUST keep their meaning, each replacing its region outright when filled.
 - **FR-022**: The shell MUST use django-mvp-layout's `HbF` stacking class for the left sidebar's

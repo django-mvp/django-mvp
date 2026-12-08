@@ -925,13 +925,14 @@ the sidebar carries the area's menu.
 | `app.sidebar.header` | the sidebar's top strip: brand icon, title, collapse toggle |
 | `app.sidebar.body` | the sidebar's menu, and the back link inside a mounted app |
 | `app.sidebar.footer` | the sidebar's [fixed footer](#sidebar-footer) |
-| `app.header` | the header: the navbar, then the tray |
+| `app.header` | the header: the navbar, then the tray, then the below strip |
 | `app.navbar` | the navbar row. The tray is left alone |
 | `app.navbar.start` | the navbar's leading region: sidebar toggle, site icon, breadcrumbs |
 | `app.breadcrumbs` | the steps of the [breadcrumb trail](#a-trail-from-a-template). Left empty, the trail the view declared |
 | `app.navbar.center` | nothing by default. Its content sits in the middle of the row |
 | `app.navbar.end` | nothing by default. Its content is added before the [configured widgets](#navbar-widgets) |
 | `app.header.tray` | the header's tray: the [local navigation](#local-navigation) of a view that sets `local_menu`, otherwise nothing. A full-width row below the navbar |
+| `app.header.below` | nothing by default. Its content runs the header's full width under the navbar and the tray, and the navbar keeps its own padding. See [A strip under the navbar](#a-strip-under-the-navbar) |
 | `app.main` / `content` | the main area / page content |
 | `app.secondary_sidebar` | the content of the [right sidebar](#the-right-sidebar). Empty by default, which draws no right sidebar |
 | `app.messages` | the message toasts, drawn after `content` |
@@ -1180,6 +1181,23 @@ every page built on it follows `page_width`, not only form pages.
 The space above the title is the same on every page built on `page_view.html`: `1rem`
 on a small screen and `2rem` from `md` up.
 
+### A strip under the navbar
+
+Fill `{% block app.header.below %}` for a strip that runs the header's full width under the
+navbar: a status line, a notice, a progress bar. The block is empty by default, so a page that
+leaves it alone draws the header it always did. Unlike the tray, it adds no side padding and
+does not remove the navbar's bottom padding, so what you put there reaches both edges.
+
+```html
+{% extends "mvp/base.html" %}
+
+{% block app.header.below %}
+  <div role="status" class="bg-warning text-warning-content px-3 py-1 text-sm">
+    The site is read-only while we upgrade.
+  </div>
+{% endblock app.header.below %}
+```
+
 ### Header slots versus header blocks
 
 `<c-app.header>` has a default slot and three named ones:
@@ -1189,18 +1207,17 @@ on a small screen and `2rem` from `md` up.
 | `above` | Above the navbar, inside the header region | Restating `<c-app.header>` in the `app.header` block |
 | default | The navbar row. Left empty, the header draws `<c-app.navbar />` itself | `{% block app.navbar %}` |
 | `tray` | Below the navbar, full width, inside the header region | `{% block app.header.tray %}` |
-| `below` | Below the tray, same region | Restating `<c-app.header>` in the `app.header` block |
+| `below` | Below the tray, same region | `{% block app.header.below %}` |
 
 `<c-app.navbar>` has four slots. `start`, `center` and `end` are fed by the
 `app.navbar.start`, `app.navbar.center` and `app.navbar.end` blocks, and `breadcrumbs` by
 the `app.breadcrumbs` block.
 
 So `app.header.tray` feeds the `tray` slot specifically, not `below`. The two
-render in the same region and differ only in order. To reach `above` or
-`below`, override `app.header` and write the component out with the slots you
-want. Restating `app.header` replaces the whole block, including the layout's
+render in the same region and differ only in order. To reach `above`, override
+`app.header` and write the component out with the slots you want. Restating `app.header` replaces the whole block, including the layout's
 header area, so write `<c-layout.header>` around the header yourself, and carry
-the navbar and tray blocks along with it or anything a page put in them stops
+the navbar, tray and below blocks along with it or anything a page put in them stops
 being reachable:
 
 ```html
@@ -1217,6 +1234,9 @@ being reachable:
       {% endblock app.navbar %}
       <c-slot name="tray">
         {% block app.header.tray %}{% endblock app.header.tray %}
+      </c-slot>
+      <c-slot name="below">
+        {% block app.header.below %}{% endblock app.header.below %}
       </c-slot>
     </c-app.header>
   </c-layout.header>
