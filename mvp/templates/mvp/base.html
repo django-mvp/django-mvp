@@ -169,6 +169,10 @@
                       {% endif %}
                     {% endblock app.header.tray %}
                   </c-slot>
+                  <c-slot name="below">
+                    {% block app.header.below %}
+                    {% endblock app.header.below %}
+                  </c-slot>
                 </c-app.header>
               </c-layout.header>
             {% endblock app.header %}

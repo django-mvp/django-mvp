@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `{% block app.header.below %}` in the base template: an empty block that fills the header's `below` slot, so a page can put a full-width strip under the navbar without restating the whole `app.header` block. The navbar keeps its padding. See A strip under the navbar in the layout guide.
+
 ## [v0.46.0] - 2026-12-05
 
 ### Added

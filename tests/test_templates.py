@@ -534,6 +534,22 @@ class TestShellNavbarBlocks:
         drawn = [element["data-filled"] for element in header.select("[data-filled]")]
         assert drawn == ["navbar", "tray"]
 
+    def test_a_filled_below_block_runs_the_header_width_under_the_navbar(self):
+        header = shell_soup(fill("app.header.below", "below")).select_one(
+            ".mvp-header"
+        )
+
+        filled = header.select_one("[data-filled='below']")
+
+        assert filled is not None
+        assert filled.find_previous(class_="navbar") is not None
+        assert header.select_one(".mvp-header-tray") is None
+
+    def test_an_empty_below_block_leaves_the_header_as_it_was(self):
+        header = shell_soup().select_one(".mvp-header")
+
+        assert header.select_one("[data-filled]") is None
+
     def test_the_header_draws_a_navbar_when_called_with_nothing_inside(self):
         soup = render_component("<c-app.header />")
 
