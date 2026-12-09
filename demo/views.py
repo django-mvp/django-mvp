@@ -384,11 +384,6 @@ layout_demo = LayoutPageView.as_view(
             "default": "An empty footer, under the page.",
             "filled": REPLACES,
         },
-        {
-            "name": "app.dock",
-            "default": "The dock: a bar of links along the bottom of a narrow window.",
-            "filled": REPLACES + " Leave it empty for a page with no dock.",
-        },
     ],
 )
 layout_sidebar_demo = LayoutPageView.as_view(
@@ -471,13 +466,13 @@ DEMO_THEMES = [
     {
         "name": "mvp-steel",
         "palette": "Same as mvp",
-        "sets": ["Header and dock: steel surfaces, white text"],
+        "sets": ["Header: steel surfaces, white text"],
     },
     {
         "name": "mvp-dark-deep",
         "palette": "Same as mvp-dark",
         "sets": [
-            "Header and dock: base-100",
+            "Header: base-100",
             "Sidebar: a colour darker than the page, light current item",
         ],
     },
@@ -489,13 +484,13 @@ DEMO_THEMES = [
     {
         "name": "retro",
         "palette": "daisyUI's retro",
-        "sets": ["Header and dock: primary"],
+        "sets": ["Header: primary"],
     },
     {
         "name": "business",
         "palette": "daisyUI's business",
         "sets": [
-            "Header and dock: base-100",
+            "Header: base-100",
             "Sidebar: light current item",
         ],
     },

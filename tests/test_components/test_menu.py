@@ -137,19 +137,3 @@ class TestSidebarContainerTakesItsNameFromContext:
         soup = BeautifulSoup(html, "html.parser")
 
         assert soup.select_one("nav[aria-label='Reports'] > ul.menu") is not None
-
-
-class TestDockItemForwardsAttrs:
-    def test_button_variant_forwards_attrs(self):
-        html = render_to_string(
-            "menus/dock/item.html",
-            {
-                "label": "Log episode",
-                "icon": "plus",
-                "url": None,
-                "selected": False,
-                "toggle": None,
-                "attrs": {"x-on:click": "modalOpen = true"},
-            },
-        )
-        assert 'x-on:click="modalOpen = true"' in html

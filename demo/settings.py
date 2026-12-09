@@ -289,7 +289,6 @@ EASY_ICONS = {
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
-        "dock": "mvp.renderers.MobileFooterNavRenderer",
         "local": "mvp.renderers.LocalNavigationRenderer",
     },
     "log_url_failures": DEBUG,

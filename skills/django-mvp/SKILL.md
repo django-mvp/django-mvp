@@ -42,13 +42,13 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | A page behind an MVP view | override the `page.*` blocks | overriding `content`, which the packaged page template has already filled |
 | The sidebar footer | override `templates/cotton/app/sidebar/footer.html` | `MVP_CONFIG["layout"]["sidebar"]["footer"]` — no longer read |
 | Icons | an `EASY_ICONS` default renderer, the `mvp.utils.BS5_ICONS` pack, your own names on top | assuming a name you have not registered resolves — an unknown name raises unless `EASY_ICONS_FAIL_SILENTLY` |
-| Menu renderers | `sidebar` → `SidebarRenderer`, `dock` → `MobileFooterNavRenderer` (deprecated: declare the dock in a template with `c-mvp.dock.item`) | `adminlte` → `AdminLTERenderer` |
+| Menu renderers | `sidebar` → `SidebarRenderer` | `adminlte` → `AdminLTERenderer` |
 | CRUD link visibility | `show_<action>_action` | `has_<action>_permission` — renamed in 0.16, and a view that still sets one raises `ImproperlyConfigured` |
 | Authorising a CRUD action | a permission mixin on the target view | the `show_*` flags, which only draw the link |
 | Form rendering | crispy-forms with the `daisyui` pack from django-mvp-forms, on every install | a `form_renderer` attribute — no such setting exists |
 | Table pages | django-mvp-tables, `MVPTableView` from `mvp_tables.views` | `mvp.integrations` — removed; the table page moved to that package |
 | List search and sort | `SearchFilter` and `SortFilter` from `mvp.filters` on the view's filterset | `search_fields`, `order_by` or django-filter's `FilterView` on the view — each raises `ImproperlyConfigured` |
-| Menu classes | `AppMenu`, `MobileFooterMenu` (deprecated), `MenuGroup`, `MenuCollapse` from `mvp.menus` | — |
+| Menu classes | `AppMenu`, `MenuGroup`, `MenuCollapse` from `mvp.menus` | — |
 
 ## Where to look
 
@@ -57,7 +57,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | [`../../docs/getting-started.md`](../../docs/getting-started.md) | Installing the package: apps, context processors, form settings, error handlers, first page |
 | [`../../docs/configuration.md`](../../docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar |
 | [`../../docs/layout.md`](../../docs/layout.md) | Changing the shell: which block wraps what, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](../../docs/layout.md#page-title)) |
-| [`../../docs/navigation.md`](../../docs/navigation.md) | Declaring the sidebar or dock menu, choosing renderers, or asking why an item is not highlighted |
+| [`../../docs/navigation.md`](../../docs/navigation.md) | Declaring the sidebar menu, adding a dock of your own, choosing renderers, or asking why an item is not highlighted |
 | [`../../docs/icons.md`](../../docs/icons.md) | Registering icon names, changing icon set, or an icon is not drawing |
 | [`../../docs/views.md`](../../docs/views.md) | Building template, home, list, detail, create, update or delete views — attributes, hooks, context keys |
 | [`../../docs/formsets.md`](../../docs/formsets.md) | A parent record and its related rows, or a formset with no parent |
@@ -127,7 +127,6 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]
 
 FLEX_MENUS = {"renderers": {
     "sidebar": "mvp.renderers.SidebarRenderer",
-    "dock": "mvp.renderers.MobileFooterNavRenderer",
 }}
 
 EASY_ICONS = {"default": {
@@ -172,7 +171,7 @@ AppMenu.extend([
 ```
 
 **4. A page.** Extend the base template and fill the content block. The sidebar, header,
-main region, footer and mobile dock are assembled for you.
+main region and footer are assembled for you.
 
 ```html
 <!-- your_app/templates/dashboard.html -->

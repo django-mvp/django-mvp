@@ -146,9 +146,9 @@ and every shipped theme sets it.
 | Property | Controls |
 | --- | --- |
 | `color-scheme` | Whether the browser renders its own UI (scrollbars, form controls, the built-in date picker) as `light` or `dark`, so native chrome doesn't clash with the theme. |
-| `--root-bg` | The page's own background, `base-200` unless a theme says otherwise. The header and the mobile dock paint from it. See [Keeping the page on another surface](#keeping-the-page-on-another-surface). |
+| `--root-bg` | The page's own background, `base-200` unless a theme says otherwise. The header paints from it. See [Keeping the page on another surface](#keeping-the-page-on-another-surface). |
 | `--color-base-100` | Raised: what sits above the page. Cards, inputs, modals, dropdowns and tables. |
-| `--color-base-200` | The page: the page background, the header and the mobile dock. |
+| `--color-base-200` | The page: the page background, the header. |
 | `--color-base-300` | Sunk: what sits below the page. The sidebar, wells, stripes and placeholders. |
 | `--color-line` | Optional. A colour that shows on all three surfaces, for edges, rules and the default button. See [A line colour](#a-line-colour). |
 | `--color-base-content` | The default text and icon color on top of the base surfaces. |
@@ -221,27 +221,25 @@ This also means you can override one of the shipped themes by name. Writing your
 `[data-theme="dracula"]` block replaces the packaged Dracula theme everywhere in your
 project, without touching the package.
 
-## Coloring the header, the dock and the sidebar
+## Coloring the header and the sidebar
 
-The header, the mobile dock and the sidebar paint themselves from the same properties as
+The header and the sidebar paint themselves from the same properties as
 everything else, and set their text color from them:
 
 | Region | Class | Its background | Its text |
 | --- | --- | --- | --- |
 | Header | `.mvp-header` | `--root-bg`, the page's own background | `--color-base-content` |
-| Mobile dock | `.mvp-dock` | `--root-bg` | `--color-base-content` |
 | Sidebar, with its header and footer strips | `.mvp-sidebar` | `--color-base-300` | `--color-base-content` |
 
-A theme that says nothing about them keeps the header and dock on the page's background and
+A theme that says nothing about them keeps the header on the page's background and
 the sidebar sunk below it. Every prebuilt theme renders that way.
 
 A theme recolors a region by giving those properties other values inside it. The selector is
 the theme's own, followed by the region's class:
 
 ```css
-/* The header and dock raised above the page. */
-[data-theme="sunrise"] .mvp-header,
-[data-theme="sunrise"] .mvp-dock {
+/* The header raised above the page. */
+[data-theme="sunrise"] .mvp-header {
   --root-bg: var(--color-base-100);
 }
 
@@ -260,8 +258,7 @@ properties on the region is what reaches them:
 
 ```css
 /* A dark header on a light page. */
-[data-theme="sunrise"] .mvp-header,
-[data-theme="sunrise"] .mvp-dock {
+[data-theme="sunrise"] .mvp-header {
   --root-bg: oklch(35% 0.06 250);
   --color-base-100: oklch(35% 0.06 250);
   --color-base-200: oklch(30% 0.06 250);
@@ -290,7 +287,7 @@ Three things to know when writing one of these blocks:
   one, because both are resolved on the same element.
 - **A region can hold a whole theme.** Any theme written for `[data-theme="<name>"]`, from
   DaisyUI's theme generator or from a prebuilt theme's file, works with the region's class
-  added to the selector. Add `--root-bg` for the header and dock, since a theme file does
+  added to the selector. Add `--root-bg` for the header, since a theme file does
   not usually set it.
 
 A prebuilt theme can be added to by name in the same way, without redefining its palette:
@@ -303,7 +300,7 @@ A prebuilt theme can be added to by name in the same way, without redefining its
 
 The classes are part of the package's interface, as are `.mvp-sidebar-header` and
 `.mvp-sidebar-footer` for the sidebar's two strips. They stay on the regions when a project
-passes [a background class of its own](layout.md#header-and-dock-background), which
+passes [a background class of its own](layout.md#header-background), which
 replaces the packaged one and so stops that region following the theme.
 
 ## A line colour
@@ -328,7 +325,7 @@ Coloured buttons and alerts set their own fill and never read it, so only the de
 
 ## Keeping the page on another surface
 
-`--root-bg` moves the page. The header, the mobile dock and the filter panel's column follow
+`--root-bg` moves the page. The header and the filter panel's column follow
 it, and everything else keeps its meaning. To put a theme's page back on `base-100`, as it was
 before the colours had fixed meanings, and the sidebar on `base-200`:
 
@@ -375,7 +372,7 @@ The package checks nothing about the value. Work out its contrast against every 
 it on, as with any other colour in a theme.
 
 A text value belongs to the theme that set it. A region can set one of its own, in the block that
-[recolors the region](#coloring-the-header-the-dock-and-the-sidebar). Set the text value in any
+[recolors the region](#coloring-the-header-and-the-sidebar). Set the text value in any
 block that changes the fill, because a text value already in force keeps applying there. Part of a
 page drawn with a `data-theme` of its own starts without one, so it doesn't pick up the page's
 value.

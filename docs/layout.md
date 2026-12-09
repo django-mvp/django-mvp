@@ -10,7 +10,7 @@ django-mvp renders a complete application shell around your content. The shell i
 ├── <c-app.sidebar>            the left sidebar: brand row, AppMenu, footer
 ├── <c-layout.page>            your {% block content %} + flash messages (<c-app.main>)
 └── <c-layout.footer>          <c-app.footer>
-<c-app.dock>                   mobile bottom navigation, beside the layout
+{% block app.dock %}           empty; a project's own dock goes here
 ```
 
 The shell is driven by `settings.MVP_CONFIG["layout"]` — similar in spirit to
@@ -131,7 +131,7 @@ stacking class that keeps the sidebar's footer in view while its menu scrolls.
 
 `layout.sidebar.breakpoint` sets the viewport width at which the sidebar becomes a
 persistent panel. Below the breakpoint it is a drawer over the page, opened by the
-dock's sidebar item (or the navbar hamburger, if [you turn it on](#the-navbar-toggle-on-mobile))
+navbar hamburger (see [the navbar toggle on mobile](#the-navbar-toggle-on-mobile))
 and closed by tapping outside it. `layout.sidebar.behavior = "overlay"` keeps it a drawer at every
 width.
 
@@ -406,14 +406,14 @@ carries `mvpl-rail-hide`, so a collapsed rail keeps the icon alone.
 
 ### The navbar toggle on mobile
 
-Below the breakpoint the header does not draw its own sidebar toggle. The mobile dock
-ships an item that opens the sidebar, and header space on a phone is worth more to the
-trail. A project without a dock, or one that has emptied it, turns the header's toggle
-back on:
+Below the breakpoint the header draws its own sidebar toggle, because the shell draws no
+dock and the toggle is then the only way to open the sidebar. A project whose own dock
+carries a sidebar toggle (see [Adding a dock](navigation.md#adding-a-dock)) turns the
+header's off, which gives header space on a phone back to the trail:
 
 ```python
 MVP_CONFIG = {
-    "layout": {"navbar": {"mobile": {"sidebar_toggle": True}}},
+    "layout": {"navbar": {"mobile": {"sidebar_toggle": False}}},
 }
 ```
 
@@ -564,25 +564,24 @@ own sits just under the header like this:
 To use a different fallback, set the property in your own stylesheet; the packaged `4rem` has no
 specificity, so your `:root` rule wins until the script writes the measured value.
 
-## Header and dock background
+## Header background
 
-The header and the mobile dock are solid by default, in the page's own background colour. An app
-installed on a phone draws the status bar and the home indicator over the top and bottom edges of
-the page, and a solid background keeps the header and the dock readable underneath them.
+The header is solid by default, in the page's own background colour. An app installed on a
+phone draws the status bar over the top edge of the page, and a solid background keeps the
+header readable underneath it.
 
-Their default classes, `mvp-header-bg` and `mvp-dock-bg`, read the colour from the applied theme,
-so a theme can give either one a colour of its own. The sidebar's `mvp-sidebar-bg` does the same.
-See [Coloring the header, the dock and the sidebar](theming.md#coloring-the-header-the-dock-and-the-sidebar).
+Its default class, `mvp-header-bg`, reads the colour from the applied theme, so a theme can
+give it a colour of its own. The sidebar's `mvp-sidebar-bg` does the same.
+See [Coloring the header and the sidebar](theming.md#coloring-the-header-and-the-sidebar).
 
-`layout.navbar.class` sets the header's background classes and `layout.dock.class` sets the
-dock's. Each replaces the default rather than adding to it, so a region given a class here no
-longer follows the theme. For the translucent, blurred look both used to have:
+`layout.navbar.class` sets the header's background classes. It replaces the default rather
+than adding to it, so a header given a class here no longer follows the theme. For the
+translucent, blurred look the header used to have:
 
 ```python
 MVP_CONFIG = {
     "layout": {
         "navbar": {"class": "backdrop-blur"},
-        "dock": {"class": "bg-transparent backdrop-blur"},
     },
 }
 ```
@@ -603,10 +602,6 @@ versus header blocks](#header-slots-versus-header-blocks) for the blocks to carr
   </c-layout.header>
 {% endblock %}
 ```
-
-The dock is daisy-cotton's `<c-dock>`, which has no default class of its own. The shell's
-dock template passes it `layout.dock.class`; a `<c-dock>` you write yourself takes the class
-you give it. [The mobile dock](navigation.md#the-mobile-dock) shows how to declare one.
 
 ## Announcement banner
 
@@ -684,13 +679,6 @@ and the page area stretches to match it. Below the breakpoint the sidebar is a d
 positioned out of the document flow, and contributes no height at all. A page that relied on
 inheriting one worked on a desktop and rendered into nothing on a phone.
 
-The mobile dock moves into the flow on a filled page, so it sits below your
-content instead of over it. Everywhere else the dock is fixed to the bottom of
-the viewport, and the page ends a dock's height higher below the sidebar's
-breakpoint, so its last inch is still reachable. A filled page does not scroll, so a fixed dock would
-permanently cover the bottom 4rem — on the demo map, Leaflet's zoom controls and
-attribution. Nothing to configure: `fill` carries this too.
-
 ### Dropping the footer
 
 A page given over to one widget often has nothing for a footer to say, and every
@@ -702,18 +690,6 @@ row it takes is a row the content does not get. Override the block with nothing:
 ```
 
 The demo map page does exactly this.
-
-### Dropping the dock
-
-The dock is the only navigation below the sidebar breakpoint, so leave it alone
-unless navigation is genuinely unwanted on that page. A landing page that also
-drops the sidebar is the usual case: the dock's menu button would open a sidebar
-that is not there. Override the block with nothing:
-
-```html
-{% block app.dock %}
-{% endblock %}
-```
 
 ## Side panel
 
@@ -838,7 +814,7 @@ which is drawn only when there is a panel.
 
 ## Printing
 
-A printed page carries the content alone. The sidebar, the navbar and the dock are left off, and
+A printed page carries the content alone. The sidebar and the navbar are left off, and
 the content takes the full width of the paper, whatever the sidebar's state on screen.
 
 Print uses a white page and black text in every theme, including a dark one. Brand colours such
@@ -866,12 +842,12 @@ The configured breakpoint is the line between them.
 | --- | --- | --- |
 | `mvp-desktop-only` | desktop — at and above the configured breakpoint | on mobile. With `behavior="overlay"` there is no desktop, so it is shown at every width rather than hidden at every width |
 | `mvp-mobile-only` | mobile — below the configured breakpoint | on desktop, and at every width with `behavior="overlay"`, so it never doubles up with the unconditionally shown `mvp-desktop-only` region |
-| `mvp-dock-only` | mobile — below the configured breakpoint | on desktop. With `behavior="overlay"` it keeps showing at every width, unlike `mvp-mobile-only`: it has no unconditionally-shown desktop counterpart to avoid doubling up with, and the sidebar is a drawer at every width in that mode |
+| `mvp-dock-only` | mobile — below the configured breakpoint | on desktop. With `behavior="overlay"` it keeps showing at every width, unlike `mvp-mobile-only`: it has no unconditionally-shown desktop counterpart to avoid doubling up with, and the sidebar is a drawer at every width in that mode. It wraps a dock a project adds; see [Adding a dock](navigation.md#adding-a-dock) |
 
 **They set `display: flex` when shown.** An element that needs a different display box should wrap one of them rather than combine it with a display utility: the package's rules sit outside Tailwind's utility layer and win against it whatever the specificity, so `class="mvp-mobile-only hidden"` resolves to `flex`.
 
 Any descendant of the wrapper can carry one — the header's widget lists, its own copy of the
-sidebar-toggle button and site icon, and the mobile dock are all built from these.
+sidebar-toggle button and site icon are built from these.
 
 ## The body portal
 
@@ -937,7 +913,7 @@ the sidebar carries the area's menu.
 | `app.secondary_sidebar` | the content of the [right sidebar](#the-right-sidebar). Empty by default, which draws no right sidebar |
 | `app.messages` | the message toasts, drawn after `content` |
 | `app.footer` | the footer |
-| `app.dock` | the mobile dock |
+| `app.dock` | empty by default; a project's own [dock](navigation.md#adding-a-dock) goes here |
 
 **Which blocks hold their area.** The layout draws its header, page and footer areas around
 the blocks that fill them, and a left sidebar around `app.sidebar`. `app.main` sits inside the

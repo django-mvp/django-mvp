@@ -8,11 +8,11 @@ explains the setting or component in full.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | A menu item doesn't show up at all. | The app's `menus.py` was never imported, or the item was built with no `parent` and attached to flex-menus' own root instead of `AppMenu`. | Confirm the app is in `INSTALLED_APPS` and the file is named `menus.py` — its own app config already autodiscovers it — or import it yourself from `AppConfig.ready()`. Run `python manage.py render_menu --name AppMenu` to see the registered tree. |
-| The sidebar renders, but the menu inside it is empty. | `FLEX_MENUS["renderers"]["sidebar"]` is unset, so nothing turns the tree into markup. | Register `"sidebar": "mvp.renderers.SidebarRenderer"` and `"dock": "mvp.renderers.MobileFooterNavRenderer"`. |
+| The sidebar renders, but the menu inside it is empty. | `FLEX_MENUS["renderers"]["sidebar"]` is unset, so nothing turns the tree into markup. | Register `"sidebar": "mvp.renderers.SidebarRenderer"`. |
 | The renderer is registered and the menu is *still* empty. | An item whose `view_name` won't reverse is dropped, and a container left with no visible children hides itself too — so one bad URL name can blank a whole section. | Set `FLEX_MENUS["log_url_failures"] = True` to log each reversal failure, then fix the URL names. |
 | A page's sidebar item never highlights, even on that page. | Active-state matching is exact string equality between the item's resolved URL and `request.path` — no prefix matching. A detail page's URL differs from its list item's, and an item built with `params` carries a querystring `request.path` never has. | Add a dedicated item for the path, or rely on the parent highlighting instead. |
 
-See [Navigation](navigation.md) for menu classes, `extra_context` keys, and the mobile dock.
+See [Navigation](navigation.md) for menu classes, and `extra_context` keys.
 
 ## Icons
 
@@ -98,8 +98,8 @@ when a page rendered it.
 ## Templates and styling
 
 **Rewriting the shell's layout inside a page template.** That composition is the shell's
-own job. Extend `mvp/base.html` and fill `{% block content %}` — the sidebar, header,
-footer and mobile dock render themselves. See [Your first page](getting-started.md#your-first-page).
+own job. Extend `mvp/base.html` and fill `{% block content %}` — the sidebar, header
+and footer render themselves. See [Your first page](getting-started.md#your-first-page).
 
 **A component of your own shows `{% trans "…" %}` on the page instead of the text.** The
 component gives a `<c-vars>` attribute a default written with a template tag, and its

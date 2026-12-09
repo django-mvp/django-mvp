@@ -8,15 +8,10 @@
  */
 
 /* Each base colour has one meaning: base-100 is raised, base-200 is the page and
-   base-300 is sunk. The header and dock paint from the page's background and the
+   base-300 is sunk. The header paints from the page's background and the
    sidebar from base-300, so a theme recolours one by setting those properties
    under its class. A project's own class replaces these. See docs/theming.md. */
 @utility mvp-header-bg {
-  background-color: var(--root-bg);
-  color: var(--color-base-content);
-}
-
-@utility mvp-dock-bg {
   background-color: var(--root-bg);
   color: var(--color-base-content);
 }
@@ -251,9 +246,9 @@
   }
 }
 
-/* Safelist: the header's and dock's classes are named in mvp/config.py, which a
+/* Safelist: the header's classes are named in mvp/config.py, which a
    project's own build does not scan. */
-@source inline("mvp-{header,dock}-bg");
+@source inline("mvp-header-bg");
 
 /* Drawer-state variants: style a layout sidebar and its contents by whether it
    is open or a rail, as daisyUI's variants of the same names do for its drawer.
@@ -380,96 +375,6 @@
 [data-mvp-breakpoint]:has(.mvp-page-fill) > .mvpl > .mvpl-grid > .mvpl-page > main,
 .mvp-page-fill {
   min-height: 0;
-}
-
-/* The mobile dock joins the column instead of floating over it.
-   DaisyUI docks are `position: fixed` at the bottom of the viewport, which
-   works everywhere else because the page scrolls underneath and its last
-   inch is reachable by scrolling. A filled page does not scroll, so a fixed
-   dock permanently covers the bottom 4rem of the content — on the demo map
-   that is Leaflet's zoom controls and attribution, unreachable.
-
-   In the flow it is a flex item like the header and the footer, so
-   <c-app.main>'s flex-1 gets the height that is actually left over and the
-   content ends where the dock begins. `relative` rather than `static` so
-   anything a project positions absolutely inside a dock item still anchors
-   to it. */
-[data-mvp-breakpoint]:has(.mvp-page-fill) .dock {
-  position: relative;
-}
-
-/* The current dock item reads at a glance and not by colour alone: the primary
-   colour, a heavier label and a bar above the icon. Its icon can also be a
-   filled one (c-dock.item's current-icon). The bar is an overline in place of
-   daisyUI's underline, so it sits on the edge the thumb is furthest from.
-   Icons are sized up from the body text so each item reads as a button. */
-.dock > * {
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
-}
-
-.dock > * > :is(svg, i) {
-  width: 1.25rem;
-  height: 1.25rem;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.dock > .dock-active {
-  color: var(--color-primary-text, var(--color-primary));
-}
-
-.dock > .dock-active .dock-label {
-  font-weight: 600;
-}
-
-.dock > *::after {
-  top: 0;
-  bottom: auto;
-  width: 2.5rem;
-}
-
-.dock > .dock-active::after {
-  background-color: var(--color-primary);
-}
-
-/* The dock is fixed over the bottom of the page, so wherever it shows the page
-   ends a dock's height higher and its footer scrolls clear of it. A page that
-   fills the screen puts the dock in its column instead (above), so it needs no
-   room. The room is the height of daisyUI's default dock size. The dock's own
-   wrapper, mvp-dock-only, is hidden from the sidebar's breakpoint up, and the
-   room goes with it. */
-[data-mvp-breakpoint]:has(.dock):not(:has(.mvp-page-fill)) > .mvpl {
-  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
-}
-
-@media (min-width: 640px) {
-  [data-mvp-breakpoint="sm"]:has(.mvp-dock-only .dock) > .mvpl {
-    padding-bottom: unset;
-  }
-}
-
-@media (min-width: 768px) {
-  [data-mvp-breakpoint="md"]:has(.mvp-dock-only .dock) > .mvpl {
-    padding-bottom: unset;
-  }
-}
-
-@media (min-width: 1024px) {
-  [data-mvp-breakpoint="lg"]:has(.mvp-dock-only .dock) > .mvpl {
-    padding-bottom: unset;
-  }
-}
-
-@media (min-width: 1280px) {
-  [data-mvp-breakpoint="xl"]:has(.mvp-dock-only .dock) > .mvpl {
-    padding-bottom: unset;
-  }
-}
-
-@media (min-width: 1536px) {
-  [data-mvp-breakpoint="2xl"]:has(.mvp-dock-only .dock) > .mvpl {
-    padding-bottom: unset;
-  }
 }
 
 /* An indicator badge clears the header instead of hiding behind it (#287).
@@ -814,10 +719,10 @@
    actions at once) — the one explicit rule below states that exception.
 
    mvp-dock-only follows the same "hidden at/above the breakpoint" rule as
-   mvp-mobile-only, without that exception: the dock has no unconditionally-
-   shown wide counterpart to avoid doubling up with, so under `never` it
-   keeps its default and stays visible at every width — the sidebar is an
-   overlay at every width in that mode, and the dock is what a project in
+   mvp-mobile-only, without that exception: a dock a project builds has no
+   unconditionally-shown wide counterpart to avoid doubling up with, so under
+   `never` it keeps its default and stays visible at every width — the sidebar
+   is an overlay at every width in that mode, and the dock is what a project in
    that mode has instead of a persistent one (#372). */
 .mvp-desktop-only,
 .mvp-mobile-only,

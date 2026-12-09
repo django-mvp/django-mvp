@@ -1,6 +1,6 @@
 """How a page prints.
 
-The sidebar and dock are left off and the content fills the paper.
+The sidebar is left off and the content fills the paper.
 """
 
 import re
@@ -33,7 +33,6 @@ def _printed(page, url, width):
           const main = document.querySelector('main').getBoundingClientRect();
           return {
             sidebar: shown('.mvp-sidebar'),
-            dock: shown('.dock'),
             mainLeft: Math.round(main.left),
             mainWidth: Math.round(main.width),
             pageWidth: document.documentElement.clientWidth,
@@ -57,11 +56,10 @@ class TestPrintingAPage:
     both asserted, each loaded on screen first and only then switched to print."""
 
     @at_every_print_width
-    def test_the_sidebar_and_dock_are_left_off(self, page, live_server, width):
+    def test_the_sidebar_is_left_off(self, page, live_server, width):
         printed = _printed(page, f"{live_server.url}{PRINT_PAGE}", width)
 
         assert not printed["sidebar"]
-        assert not printed["dock"]
 
     @at_every_print_width
     def test_the_content_takes_the_whole_page_width(self, page, live_server, width):

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the mobile dock is gone. `MobileFooterMenu`, `DockMenu`, `MobileFooterNavRenderer`, the `"dock"` entry in `FLEX_MENUS["renderers"]`, `cotton/app/dock.html`, the `menus/dock/` templates, `<c-mvp.dock.item>`, `layout.dock` in `MVP_CONFIG` and the `mvp-dock-bg` class are removed. The shell draws no dock, and `{% block app.dock %}` is empty for a project to fill with daisy-cotton's `<c-dock>`. See Adding a dock in the navigation guide. A project that listed the `"dock"` renderer or appended to `MobileFooterMenu` should drop both and declare its dock in that block.
+
+### Changed
+
+- `layout.navbar.mobile.sidebar_toggle` now defaults to `True`: the header's toggle is the only way to open the sidebar below the breakpoint now that the shell draws no dock. A project whose own dock carries a sidebar toggle sets it to `False`.
+
 ### Fixed
 
 - A list row's actions menu uses normal-size items in the mouse dropdown. It uses large items only when it sits in the bottom sheet on a touch screen.

@@ -195,21 +195,18 @@ wants it:
 
 ```python
 # host project's menus.py
-from mvp.menus import AppMenu, MobileFooterMenu
+from mvp.menus import AppMenu
 
 from .mounted import library
 
 AppMenu.append(library.menu_item())
-MobileFooterMenu.append(library.menu_item(name="library-dock"))
 ```
 
-`MobileFooterMenu` is [deprecated](navigation.md#the-menu-driven-dock-is-deprecated). A dock
-declared in a template holds the app's pages with a `<c-mvp.dock.item>` whose `section` names the
-app's URL namespace.
+A project's own [dock](navigation.md#adding-a-dock) can link the app's pages too.
 
 `menu_item()` returns an entry that points at the app's landing page, with the app's name as its
 label and its icon. It is marked as the current page on **every** page of the app, not only the
-landing page, so the dock keeps the app highlighted while a person moves around inside it. It is
+landing page, so the sidebar keeps the app highlighted while a person moves around inside it. It is
 not current on the host's own pages.
 
 Pass `name=` to choose the entry's name in the menu, and any other keyword argument to add to its
@@ -229,7 +226,6 @@ On a page served through the mount:
   is all the sidebar shows.
 - **The title names the app**: `Detail | Library | Example` for a page titled "Detail", and
   ` | Library | Example` for a page with no title of its own.
-- **The mobile dock is unchanged.**
 - **Error pages name no app.** A 404 raised inside the app renders the ordinary error page, with
   no app in the title and no sidebar.
 
@@ -263,7 +259,7 @@ method everything asks, and its default is `bool(check(request))` when `check` i
 Everyone the check excludes loses the app in two ways:
 
 - **The host's menu entry is absent.** `library.menu_item()` is drawn for staff and left out of
-  every menu, the sidebar and the dock alike, for anyone else.
+  every menu for anyone else.
 - **Its pages are refused**, the way Django's access mixins refuse. An anonymous visitor is sent
   to the sign-in page (`LOGIN_URL`) and returns to the page they asked for. A signed-in person
   the check excludes gets a 403 answered by the project's own `403.html`. It is never a 404.

@@ -221,8 +221,7 @@ class MountedApp:
 
         The entry points at the app's landing page and carries the app's name
         and icon as its label and icon. It is current on every page of the app,
-        not only the landing page, in whichever menu it is drawn: the sidebar
-        or the mobile dock.
+        not only the landing page, in whichever menu it is drawn.
 
         Args:
             name: The entry's name in the menu. Defaults to one made from the

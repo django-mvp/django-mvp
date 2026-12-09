@@ -521,14 +521,6 @@ def menu_hrefs(response):
     return [a["href"] for a in links]
 
 
-def dock_links(response):
-    """Every ``(text, href)`` in the mobile dock."""
-    soup = BeautifulSoup(response.content, "html.parser")
-    return [
-        (a.get_text(" ", strip=True), a["href"]) for a in soup.select(".dock a[href]")
-    ]
-
-
 @pytest.mark.django_db
 @pytest.mark.urls("tests.urls_mounted")
 class TestMountedPageSidebar:
@@ -561,9 +553,6 @@ class TestMountedPageSidebar:
         assert b"data-back-link" not in response.content
         assert "Mounted Index" not in menu_labels(response)
 
-    def test_dock_is_the_same_on_an_app_page_as_on_a_host_page(self, client):
-        assert dock_links(client.get("/mounted/")) == dock_links(client.get("/layout/"))
-
     def test_error_page_inside_the_app_draws_no_back_link(self, client):
         response = client.get("/mounted/missing/")
 
@@ -575,7 +564,7 @@ HostMenu = Menu("MountedHostTestMenu", children=[testapp_mounted.menu_item()])
 
 
 def render_host_menu(request, renderer):
-    """Draw ``HostMenu`` the way a host's sidebar or dock draws its own menu."""
+    """Draw ``HostMenu`` the way a host's sidebar draws its own menu."""
     template = Template("{% load flex_menu %}{% render_menu menu renderer=renderer %}")
     context = Context({"request": request, "menu": HostMenu, "renderer": renderer})
     return BeautifulSoup(template.render(context), "html.parser")
@@ -608,22 +597,12 @@ class TestMountedAppMenuItem:
 
         assert "menu-active" in link["class"]
 
-    def test_dock_entry_is_current_on_a_detail_page(self, client):
-        request = client.get("/mounted/detail/").wsgi_request
-
-        link = render_host_menu(request, "dock").select_one("a")
-
-        assert "dock-active" in link["class"]
-        assert link["aria-current"] == "page"
-
     def test_entry_is_not_current_on_a_host_page(self, client):
         request = client.get("/layout/").wsgi_request
 
         sidebar = render_host_menu(request, "sidebar").select_one("a")
-        dock = render_host_menu(request, "dock").select_one("a")
 
         assert "menu-active" not in sidebar["class"]
-        assert "dock-active" not in dock["class"]
 
     def test_entry_is_not_current_for_another_apps_page(self, client):
         other = named_app("Other")

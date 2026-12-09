@@ -29,7 +29,7 @@ This matters more than it reads. The 1.0.0 gate is a claim that the Essential go
 
 *Delivered · needs verification · advances G1, G5*
 
-Sidebar, navbar, content area, footer and mobile dock render around every page, with the collapse behaviour, breakpoint and navbar widgets chosen from project settings rather than assembled by hand.
+Sidebar, navbar, content area and footer render around every page, with the collapse behaviour, breakpoint and navbar widgets chosen from project settings rather than assembled by hand.
 
 The shell also publishes its resolved layout state ([#346](https://github.com/django-mvp/django-mvp/issues/346)), so a project's own markup reacts to the sidebar's position and the configured breakpoint instead of re-deriving either, and responsive visibility comes from the stylesheet rather than from classes assembled at render time.
 
@@ -47,7 +47,7 @@ Serves G2 and G5.
 
 *Delivered · needs verification · advances G1, G3*
 
-Sidebar and mobile-dock navigation is declared in Python, with active states, icons and badges resolved for the developer instead of hand-written per template.
+Sidebar navigation is declared in Python, with active states, icons and badges resolved for the developer instead of hand-written per template.
 
 Serves G1 and G3.
 

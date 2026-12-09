@@ -191,9 +191,8 @@
   --color-primary-content: #171f1d;
 }
 
-/* The accent across the top and, on a phone, the bottom. */
-[data-theme="mvp-steel"] .mvp-header,
-[data-theme="mvp-steel"] .mvp-dock {
+/* The accent across the top. */
+[data-theme="mvp-steel"] .mvp-header {
   --root-bg: #375b78;
   --color-base-100: #375b78;
   --color-base-200: #2e4d66;
@@ -204,8 +203,7 @@
 }
 
 /* A sidebar darker than the page, and a header one step up from it. */
-[data-theme="mvp-dark-deep"] .mvp-header,
-[data-theme="mvp-dark-deep"] .mvp-dock {
+[data-theme="mvp-dark-deep"] .mvp-header {
   --root-bg: var(--color-base-100);
 }
 
@@ -229,15 +227,13 @@
   --color-primary-content: #2e3440;
 }
 
-[data-theme="retro"] .mvp-header,
-[data-theme="retro"] .mvp-dock {
+[data-theme="retro"] .mvp-header {
   --root-bg: var(--color-primary);
   --color-base-100: var(--color-primary);
   --color-base-content: var(--color-primary-content);
 }
 
-[data-theme="business"] .mvp-header,
-[data-theme="business"] .mvp-dock {
+[data-theme="business"] .mvp-header {
   --root-bg: var(--color-base-100);
 }
 

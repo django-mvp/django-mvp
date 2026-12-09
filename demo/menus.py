@@ -1,7 +1,4 @@
-"""The demo site's sidebar menu, built with the AppMenu system.
-
-The dock is declared in ``templates/cotton/app/dock.html``.
-"""
+"""The demo site's sidebar menu, built with the AppMenu system."""
 
 from django.urls import reverse_lazy
 from flex_menu import Menu, MenuItem

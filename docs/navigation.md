@@ -1,11 +1,9 @@
 # Navigation
 
-django-mvp renders three menus from Python definitions, using
+django-mvp renders two menus from Python definitions, using
 [django-flex-menus](https://github.com/SamuelJennings/django-flex-menus):
 
 - **`AppMenu`** — the sidebar navigation.
-- **`MobileFooterMenu`** — the bottom dock on small screens (pre-populated with a
-  sidebar toggle).
 - **`AccountCenterMenu`** — the [Account Center](account-center.md)'s own navigation,
   drawn in the sidebar on its pages. Ships with the entries for its landing page and the
   preferences page; extend it
@@ -21,7 +19,7 @@ registered under `FLEX_MENUS["renderers"]` in settings.
 
 ```python
 from flex_menu import MenuItem
-from mvp.menus import AppMenu, MobileFooterMenu, MenuCollapse, MenuGroup
+from mvp.menus import AppMenu, MenuCollapse, MenuGroup
 ```
 
 | Class | From | What it is |
@@ -30,7 +28,6 @@ from mvp.menus import AppMenu, MobileFooterMenu, MenuCollapse, MenuGroup
 | `MenuGroup` | `mvp.menus` | `MenuItem` subclass. A non-clickable section heading with its children listed below it. |
 | `MenuCollapse` | `mvp.menus` | `MenuItem` subclass. An expandable group. Sets `extra_context["collapsible"] = True` for you. |
 | `AppMenu` | `mvp.menus` | The sidebar menu instance. Ships empty. |
-| `MobileFooterMenu` | `mvp.menus` | The mobile dock menu instance. Ships with the sidebar-toggle item. |
 | `AccountCenterMenu` | `mvp.menus` | The Account Center's own navigation. Ships with the entries for its landing page and the preferences page. |
 
 `MenuItem`, `MenuGroup` and `MenuCollapse` share one constructor:
@@ -48,7 +45,7 @@ MenuItem(
 )
 ```
 
-`AppMenu` and `MobileFooterMenu` are `Menu` instances —
+`AppMenu` and `AccountCenterMenu` are `Menu` instances —
 `Menu(name, children=None, check=True, extra_context=None)`. A `Menu` always attaches
 itself to the global root and never carries a URL.
 
@@ -134,8 +131,7 @@ the item's `name` when absent, so an item with no `label` shows its identifier.
 
 These three keys aren't read the same way everywhere. An item with a URL draws all
 three. A `MenuCollapse` draws its `label` and `icon`, and a `MenuGroup` heading draws its
-`label` alone. Neither draws a `badge`. In the mobile dock, `icon` and `label` render
-but `badge` does not.
+`label` alone. Neither draws a `badge`.
 
 A `MenuGroup` draws a divider line above its heading, which sets it apart from the items
 before it. Where the headings alone set the groups apart, pass `"divider": False` and the
@@ -224,106 +220,50 @@ is a tuple, so `AppMenu.children.extend([...])` raises `AttributeError`. Assigni
 `AppMenu.children = [...]` replaces the whole list, and `AppMenu.pop("name")` detaches
 one child.
 
-## The mobile dock
+## Adding a dock
 
-Below the sidebar breakpoint the shell draws a bottom navigation bar, the dock. Declare it
-in a template with `<c-dock>` and `<c-mvp.dock.item>`, by overriding `cotton/app/dock.html` in
-your own app (listed above `mvp`, see [Why the order matters](getting-started.md#why-the-order-matters)):
+The shell draws no dock. It leaves `{% block app.dock %}` empty, below the page, for a
+project that wants a bottom navigation bar on small screens. Extend `mvp/base.html` and fill
+the block with daisy-cotton's `<c-dock>` and `<c-dock.item>`, inside a `mvp-dock-only`
+wrapper that hides the dock from the sidebar breakpoint up:
 
 ```html
-{# templates/cotton/app/dock.html #}
+{# templates/base.html #}
+{% extends "mvp/base.html" %}
 {% load i18n %}
-<div class="mvp-dock-only">
-  <c-dock class="mvp-dock {{ mvp_config.layout.dock.class }}" aria-label="{% translate "Main" %}">
-    <c-mvp.dock.item label="{% translate "Home" %}"
-                 icon="home"
-                 current-icon="home-filled"
-                 href="{% url "home" %}"
-                 section="home" />
-    <c-mvp.dock.item label="{% translate "Datasets" %}"
-                 icon="dataset"
-                 current-icon="dataset-filled"
-                 href="{% url "dataset-list" %}"
-                 section="dataset-list dataset" />
-    <c-mvp.dock.item label="{% translate "Menu" %}"
-                 icon="menu"
-                 toggle />
-  </c-dock>
-</div>
+{% block app.dock %}
+  <div class="mvp-dock-only">
+    <c-dock aria-label="{% translate "Main" %}">
+      <c-dock.item label="{% translate "Home" %}"
+                   icon="home"
+                   href="{% url "home" %}"
+                   :active="request.resolver_match.view_name == 'home'" />
+      <c-dock.item label="{% translate "Datasets" %}"
+                   icon="dataset"
+                   href="{% url "dataset-list" %}" />
+      <button type="button"
+              data-mvpl-toggle="left"
+              data-mvpl-layout="mvp-app"
+              aria-label="{% translate "Menu" %}">
+        <c-icon name="menu" aria-hidden="true" only />
+        <span class="dock-label">{% translate "Menu" %}</span>
+      </button>
+    </c-dock>
+  </div>
+{% endblock app.dock %}
 ```
 
 The wrapper's `mvp-dock-only` class hides the dock from the sidebar breakpoint up, whatever
-`layout.sidebar.breakpoint` is. The item with `toggle` opens and closes the
-sidebar, so a dock that has one needs no sidebar toggle in the header.
+`layout.sidebar.breakpoint` is. See [Responsive visibility classes](layout.md#responsive-visibility).
 
-### Which item is current
+The header draws its own sidebar toggle below the breakpoint by default. A dock that carries
+a toggle of its own, like the button above, makes the header's a second one: set
+`MVP_CONFIG["layout"]["navbar"]["mobile"]["sidebar_toggle"] = False` to leave it out. See
+[The navbar toggle on mobile](layout.md#the-navbar-toggle-on-mobile).
 
-An item with a `section` is current on every page of that section. `section` is the URL
-namespaces and view names the item holds, separated by spaces. The item is current when the
-page's view is named in it, or when the page's view sits in a namespace named in it, however
-deeply nested. So the Datasets item above stays current on the dataset list and on every
-page of a dataset, its tabs included, because those views sit in the `dataset` namespace.
-
-`active` still marks an item current, for anything a section cannot express, such as the
-signed-in person's own profile. It marks the item current whatever `section` says.
-
-An item that links and is current is announced as the current page. A toggle item that is
-current is shown the same way and announces nothing.
-
-### The current item's icon and look
-
-`current-icon` is an [icon name](icons.md) drawn in place of `icon` while the item is
-current, as phone tab bars draw a filled icon. An item without one keeps its icon. The names
-in the example above are your own aliases for a filled glyph, declared like any other icon:
-
-```python
-EASY_ICONS = {
-    "default": {
-        "icons": {
-            "home-filled": "bi bi-house-fill",
-            "dataset-filled": "bi bi-database-fill",
-        },
-    },
-}
-```
-
-The stylesheet draws the current item in the primary colour, with a heavier label and a bar
-above the icon, so it reads at a glance and not by colour alone. It sizes the dock's icons up
-from the body text so each item reads as a button, and it leaves room at the bottom of the
-page for the dock below the breakpoint, so the page footer scrolls clear of it. A page that
-fills the screen (`mvp-page-fill`) puts the dock in its column and needs no room.
-
-### The menu-driven dock is deprecated
-
-Building the dock from a menu is deprecated. `MobileFooterMenu` (a `DockMenu`, the
-flex-menus `Menu` that warns when it is processed), `MobileFooterNavRenderer`
-and the menu path of `cotton/app/dock.html`, which draws the dock from `MobileFooterMenu`
-when you do not override it, each raise an `MVPDeprecationWarning` naming the template way
-above. Nothing is removed yet, and a project that keeps the menu keeps a working dock:
-
-```python
-from mvp.menus import MobileFooterMenu
-
-MobileFooterMenu.extend([
-    MenuItem(name="home", view_name="home",
-             extra_context={"label": "Home", "icon": "home"}),
-])
-```
-
-`MobileFooterMenu` ships with one item that toggles the sidebar. Three item shapes
-render, in this order of precedence: a `toggle` key produces a button that opens and closes the
-shell's left sidebar (the shipped `sidebar_toggle` item sets it to `True`), a resolvable URL produces a navigation link, and neither produces an inert
-placeholder button. An `attrs` key is handed straight to the rendered element, the same
-pass-through every other component supports.
-
-To move off it, override `cotton/app/dock.html` as above with one `<c-mvp.dock.item>` for each
-item you appended, and drop the `"dock"` entry from `FLEX_MENUS["renderers"]` once nothing
-else renders with it.
-
-The dock's sidebar item is the only sidebar control below the breakpoint: the header's own
-toggle is left out there by default. A project that drops the item, or has no dock, sets
-`MVP_CONFIG["layout"]["navbar"]["mobile"]["sidebar_toggle"] = True` to keep the toggle in the
-header. See [The navbar toggle on mobile](layout.md#the-navbar-toggle-on-mobile).
+daisyUI's dock is fixed to the bottom of the viewport, so it covers the last inch of the
+page. Give the page bottom room as tall as the dock, for example with padding on the
+`main` region below the breakpoint, so the footer scrolls clear of it.
 
 ## Rendering menus elsewhere
 
@@ -336,16 +276,15 @@ Any registered menu can be rendered with a flex-menus renderer:
 
 An unknown menu name raises `TemplateSyntaxError`.
 
-Renderers shipped by django-mvp (`mvp.renderers`): `SidebarRenderer`,
-`MobileFooterNavRenderer` and `LocalNavigationRenderer`. Register them (plus any of your
-own) in settings — the app shell expects the `"sidebar"` and `"dock"` keys, and a page that
+Renderers shipped by django-mvp (`mvp.renderers`): `SidebarRenderer` and
+`LocalNavigationRenderer`. Register them (plus any of your own) in settings — the app
+shell expects the `"sidebar"` key, and a page that
 sets `local_menu` also needs `"local"` (see [Local navigation](#local-navigation)):
 
 ```python
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
-        "dock": "mvp.renderers.MobileFooterNavRenderer",
         "local": "mvp.renderers.LocalNavigationRenderer",
     },
     # Optional. When true, a menu item whose view_name cannot be reversed logs a
@@ -359,7 +298,7 @@ the renderers you did register. An unstyled or blank region is a different probl
 (see common mistakes, below).
 
 The sidebar renderer maps menu nodes onto daisy-cotton's `<c-menu>`, `<c-menu.item>`,
-`<c-menu.title>` and `<c-menu.submenu>`, and the dock renderer onto the dock components. A
+`<c-menu.title>` and `<c-menu.submenu>`. A
 custom renderer or template override changes the markup without touching your Python
 menu definitions. The sidebar writes each label in a `<span>` so the icon rail can hide
 it. A template of your own that draws sidebar rows does the same, as

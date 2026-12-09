@@ -1,4 +1,4 @@
-"""A theme colours the header, the dock and the sidebar (#515, FS-026 US-4).
+"""A theme colours the header and the sidebar (#515, FS-026 US-4).
 
 Each region paints itself from daisyUI's theme properties, so a theme recolours
 one by giving those properties other values inside it. Whether that works is a
@@ -19,7 +19,6 @@ from tests.conftest import requires_browser
 pytestmark = [pytest.mark.e2e, requires_browser]
 
 DESKTOP = {"width": 1280, "height": 800}
-MOBILE = {"width": 390, "height": 844}
 
 GROUND = "rgb(1, 2, 3)"
 INK = "rgb(250, 240, 230)"
@@ -43,17 +42,12 @@ def _computed(page, selector, prop):
 
 
 @pytest.mark.django_db
-class TestTheHeaderAndDockFollowThePage:
+class TestTheHeaderFollowsThePage:
     def test_the_header_takes_the_pages_background(self, page, live_server):
         _open(page, live_server, DESKTOP, f"[data-theme] {{ --root-bg: {GROUND}; }}")
 
         assert _computed(page, "html", "backgroundColor") == GROUND
         assert _computed(page, ".mvp-header", "backgroundColor") == GROUND
-
-    def test_the_dock_takes_the_pages_background(self, page, live_server):
-        _open(page, live_server, MOBILE, f"[data-theme] {{ --root-bg: {GROUND}; }}")
-
-        assert _computed(page, ".mvp-dock", "backgroundColor") == GROUND
 
 
 @pytest.mark.django_db
@@ -82,18 +76,6 @@ class TestAThemeColoursOneRegion:
         assert _computed(page, ".mvp-header", "color") == INK
         assert _computed(page, ".mvp-header .btn-ghost", "color") == INK
         assert _computed(page, "main", "color") != INK
-
-    def test_the_dock_alone_takes_a_colour_set_inside_it(self, page, live_server):
-        _open(
-            page,
-            live_server,
-            MOBILE,
-            f"[data-theme] .mvp-dock {{ --root-bg: {GROUND};"
-            f" --color-base-content: {INK}; }}",
-        )
-
-        assert _computed(page, ".mvp-dock", "backgroundColor") == GROUND
-        assert _computed(page, ".mvp-dock", "color") == INK
 
     def test_the_whole_sidebar_takes_a_colour_set_inside_it(self, page, live_server):
         _open(

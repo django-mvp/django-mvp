@@ -5,8 +5,8 @@ Checked in a real browser.
 The governed region (mvp/templates/cotton/app/navbar.html) is the header's
 sidebar toggle button and site icon. django-mvp-layout hides each while its
 sidebar is in sight, and the header's own ``mvp-desktop-only`` class takes the
-toggle away below the breakpoint unless ``layout.navbar.mobile.sidebar_toggle``
-is on. Equivalence across breakpoints and collapse modes is not expressible
+toggle away below the breakpoint when ``layout.navbar.mobile.sidebar_toggle``
+is off. Equivalence across breakpoints and collapse modes is not expressible
 from rendered HTML, so these tests assert the **computed visibility** of each
 element, which is indifferent to how visibility is achieved.
 
@@ -190,9 +190,27 @@ class TestSidebarEchoRegion:
 
 class TestMobileSidebarToggleSetting:
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
-    def test_hidden_below_the_breakpoint_by_default(
+    def test_drawn_below_the_breakpoint_by_default(
         self, page, regions_server, monkeypatch, bp, px
     ):
+        _goto(
+            page,
+            regions_server,
+            monkeypatch,
+            bp=bp,
+            collapse="offcanvas",
+            viewport=px - 1,
+        )
+
+        assert _display(_toggle(page)) != "none"
+
+    @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
+    def test_hidden_below_the_breakpoint_when_switched_off(
+        self, page, regions_server, monkeypatch, bp, px
+    ):
+        monkeypatch.setitem(
+            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", False
+        )
         _goto(
             page,
             regions_server,
@@ -205,24 +223,6 @@ class TestMobileSidebarToggleSetting:
         assert _display(_toggle(page)) == "none"
         # the site icon is a separate control and keeps its own rule
         assert _display(_site_icon(page)) != "none"
-
-    @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
-    def test_drawn_below_the_breakpoint_when_switched_on(
-        self, page, regions_server, monkeypatch, bp, px
-    ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", True
-        )
-        _goto(
-            page,
-            regions_server,
-            monkeypatch,
-            bp=bp,
-            collapse="offcanvas",
-            viewport=px - 1,
-        )
-
-        assert _display(_toggle(page)) != "none"
 
     def test_a_closed_desktop_sidebar_can_still_be_reopened(
         self, page, regions_server, monkeypatch

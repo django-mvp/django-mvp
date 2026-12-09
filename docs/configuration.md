@@ -62,9 +62,8 @@ site overrides the project setting for that one tag only.
 | `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "resizable": False, "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
 | `layout.navbar.end` | list of component names | `[]` | Widgets at the trailing edge of the header, at every width |
 | `layout.navbar.actions` | list of component names | `["mvp.actions.theme-cycle", "mvp.actions.language-switcher-modal"]` | A row of square buttons after them; drawn under the sidebar's brand while the sidebar is a drawer |
-| `layout.navbar.mobile.sidebar_toggle` | bool | `False` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; the mobile dock carries one already |
-| `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header and dock background](layout.md#header-and-dock-background) |
-| `layout.dock.class` | CSS classes | `"mvp-dock-bg"` | The mobile dock's background |
+| `layout.navbar.mobile.sidebar_toggle` | bool | `True` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; turn it off when a dock of your own carries one |
+| `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header background](layout.md#header-background) |
 | `search.kinds` | list of kind names | `[]` | The registered search kinds to search, in the order their groups are shown. Empty searches every registered kind, in registration order; see [Search](developer/search.md#choose-which-kinds-are-searched) |
 | `page_title.layout` | layout name, or a dict of layout names by page type | `{"page": "default", "form": "default", "detail": "default", "delete": "default", "list": "inline", "table": "compact"}` | The layout every page's title is drawn in; see [`page_title.layout`](#page_titlelayout) |
 | `icon_stylesheet` | URL, static file path or `None` | Bootstrap Icons 1.13.1 on jsDelivr | The stylesheet that draws the icon set; see [Where the icons come from](icons.md#where-the-icons-come-from) |
@@ -276,10 +275,10 @@ drawn under the sidebar's brand instead of in the header. See
 [Navbar widgets](layout.md#navbar-widgets).
 
 **`mobile.sidebar_toggle`** is whether the header draws its own sidebar toggle
-below the breakpoint. It defaults to `False`: header space is scarce on a
-phone, and [the mobile dock](navigation.md#the-mobile-dock) ships a sidebar
-toggle of its own. A project that empties the dock or has no use for it sets
-`"sidebar_toggle": True` to keep the toggle in the header. At and above the
+below the breakpoint. It defaults to `True`: the shell draws no dock, so the
+header's toggle is the only way to open the sidebar on a phone. A project whose
+own [dock](navigation.md#adding-a-dock) carries a sidebar toggle sets
+`"sidebar_toggle": False` to leave the header's out. At and above the
 breakpoint the header's toggle is unaffected, and under `behavior="overlay"`
 it is always drawn.
 
@@ -287,9 +286,8 @@ Whether the header stays in view as the page scrolls is the layout code's:
 an upper-case `H` in `layout.view` pins it. See
 [Header position](layout.md#header-position).
 
-`class` is the header's background, and `layout.dock.class` is the mobile
-dock's. Both default to a class that paints the page background and lets a theme
-change it; see [Header and dock background](layout.md#header-and-dock-background).
+`class` is the header's background. It defaults to a class that paints the page
+background and lets a theme change it; see [Header background](layout.md#header-background).
 
 ## `layout.sidebar.breakpoint`
 
@@ -325,7 +323,7 @@ for it to apply to.
   the sidebar header nor the header draws a toggle there, and a collapsed
   state the visitor saved on an earlier visit is ignored, so the sidebar is
   always open. Below the breakpoint nothing changes: the sidebar is still an
-  drawer, opened from the dock or the header's toggle and closed from
+  drawer, opened from the header's toggle and closed from
   its header. Under `behavior="overlay"` the value has no effect.
 
 See [Sidebar collapse mode](layout.md#sidebar-collapse-mode) for how this
