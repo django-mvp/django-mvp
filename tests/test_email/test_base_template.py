@@ -1,4 +1,4 @@
-"""The base email template, and a sender that is not django-mvp's using it (FS-044).
+"""The base email template, and a sender that is not django-mvp's using it (FS-021).
 
 The base template is a template, not a Python module, so there is nothing for
 this module to mirror.

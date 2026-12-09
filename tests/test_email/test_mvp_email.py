@@ -1,4 +1,6 @@
-"""Tests for mvp.templatetags.mvp_email: the site's address and name inside an email (FS-044).
+"""Tests for mvp.templatetags.mvp_email: the site's address and name in an email.
+
+Spec: FS-021.
 
 The tags' module cannot be mirrored as ``tests/test_templatetags/`` because
 ``tests/test_templatetags.py`` already holds that name, so these tests sit with

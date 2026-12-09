@@ -1,4 +1,4 @@
-"""The demo's sample emails: named the way a third-party sender names its templates (FS-044).
+"""The demo's sample emails, named the way a third-party sender names them (FS-021).
 
 The demo's templates are the worked example of overriding a package's email, so
 each carries the templates a sender looks for.

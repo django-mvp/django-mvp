@@ -18,7 +18,7 @@
   {% comment %}
     Alpine behaviour is `mvpFormset` in mvp/static/js/formset.js; `total`
     (monotonic, seeds TOTAL_FORMS) and `visible` (not marked for removal,
-    checked against max_num) are its two counters. See contracts/formset-component.md.
+    checked against max_num) are its two counters.
   {% endcomment %}
   <div class="space-y-4 {{ class }}"
        x-data="mvpFormset({{ formset.total_form_count|unlocalize }}, {{ formset.max_num|unlocalize }})"

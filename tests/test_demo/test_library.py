@@ -1,4 +1,4 @@
-"""Tests for the demo's ``library`` app, mounted at ``library/`` (FS-032, R10).
+"""Tests for the demo's ``library`` app, mounted at ``library/`` (FS-014, R10).
 
 It exists so the running demo shows the host's menu entry being current inside
 a mounted app.

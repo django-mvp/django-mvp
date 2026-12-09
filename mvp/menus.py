@@ -137,7 +137,8 @@ AppMenu = Menu("AppMenu", children=[], extra_context={"label": _("Main navigatio
 
 #: The Account Center's own navigation, drawn in the sidebar on its pages by
 #: the mounted-app mechanism. Ships with only the entries for its own landing page
-#: and its preferences page (FS-028) — everything else belongs to whichever app adds to it.
+#: and its preferences page (FS-013) — everything else belongs to whichever
+#: app adds to it.
 AccountCenterMenu = Menu(
     "AccountCenterMenu",
     children=[

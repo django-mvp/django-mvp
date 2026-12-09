@@ -14,11 +14,11 @@ Auditing the package's own templates against the map also surfaced
 ``icon="account_center"`` in mvp/templates/cotton/mvp/user/sidebar_menu.html:
 at the time, not a gap, because that item rendered only when
 django-accounts-center was installed, and that package registered the icon
-itself. FS-028 closed the gap the other way — the Account Center is
+itself. FS-013 closed the gap the other way — the Account Center is
 shell surface now, so BS5_ICONS carries ``account_center`` and ``overview``
 directly (mvp/utils.py). django-accounts-center's own pack still wins for a
 project with both installed, under easy-icons' last-wins merge order
-(decision D8 in specs/028-move-account-center/decisions.md) — SUPPLIED_BY_A_COMPANION_PACKAGE
+(FS-013) — SUPPLIED_BY_A_COMPANION_PACKAGE
 below is what is left of that history, kept because it still names a real
 exemption for any *other* icon a companion package might one day be the
 only definer of.
@@ -120,9 +120,9 @@ class TestBS5IconsData:
 #: Names a shipped mvp template references where a companion package's own
 #: icon pack can win the glyph even though BS5_ICONS also defines the name.
 #: "account_center" is the case on record: BS5_ICONS has carried it directly
-#: since FS-028, but a project running django-accounts-center too still sees
-#: that package's glyph, under easy-icons' last-wins pack order (decision D8,
-#: specs/028-move-account-center/decisions.md). Redundant with `expanded` for
+#: since FS-013, but a project running django-accounts-center too still sees
+#: that package's glyph, under easy-icons' last-wins pack order
+#: (FS-013). Redundant with `expanded` for
 #: that one name today, kept as the record of the overlap and as the seam
 #: for a future name BS5_ICONS does not define itself.
 SUPPLIED_BY_A_COMPANION_PACKAGE = frozenset({"account_center"})
