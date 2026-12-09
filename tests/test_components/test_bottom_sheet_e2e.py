@@ -1,4 +1,4 @@
-"""The sheet in a real browser (FS-047).
+"""The sheet in a real browser (FS-018).
 
 Placement, focus, scrolling and the keyboard offset are computed, so only a
 browser settles them. Wording, widths and spacing are ruled by eye and not

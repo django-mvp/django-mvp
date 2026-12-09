@@ -31,7 +31,7 @@ class AccountCenterView(LoginRequiredMixin, MVPTemplateView):
     shipping its own copy of that template, extending the same name, and
     adding to the block through ``{{ block.super }}`` — Django resolves a
     same-name ``{% extends %}`` to the next template in the loader path, so
-    several apps chain (FR-018, FR-019, FR-020). This view declares no
+    several apps chain (FS-013). This view declares no
     attribute, no registry and no template tag for it.
     """
 
@@ -42,7 +42,7 @@ class AccountCenterView(LoginRequiredMixin, MVPTemplateView):
 
 
 #: The Account Center as a mounted app: ``mvp/urls.py`` mounts it at
-#: ``account/``. Its landing name stays un-namespaced (FS-028), so the
+#: ``account/``. Its landing name stays un-namespaced (FS-013), so the
 #: declaration carries no ``app_name``. Sign-in and sign-out stay outside it.
 class AccountCenterApp(MountedApp):
     """The Account Center, declared the way any package declares its app."""

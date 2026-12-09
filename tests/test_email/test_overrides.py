@@ -1,4 +1,4 @@
-"""A project replaces the email base template and each piece by writing a template at the same path (FS-044)."""
+"""A project replaces the email base template and each piece by writing a template at the same path (FS-021)."""
 
 import pytest
 from bs4 import BeautifulSoup

@@ -1,4 +1,4 @@
-"""App config for the third-party email sender the email tests stand in for (FS-044)."""
+"""App config for the third-party email sender the email tests stand in for (FS-021)."""
 
 from django.apps import AppConfig
 

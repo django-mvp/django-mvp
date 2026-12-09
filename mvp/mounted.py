@@ -297,7 +297,7 @@ class MountedApp:
             app = cls.claiming_menu(request)
         if app is not None and not app.has_permission(request):
             # A refused request shows no app anywhere, a project's own 403 page
-            # included (FS-032).
+            # included (FS-014).
             app = None
         request._mounted_app = app  # type: ignore[attr-defined]
         return app  # type: ignore[no-any-return]
@@ -307,7 +307,7 @@ class MountedApp:
         """Return what the shell draws for ``request``: the app to name and the menu.
 
         A main app is named nowhere. One that refuses the request is not drawn
-        either, and the page falls back to ``AppMenu`` (FS-032).
+        either, and the page falls back to ``AppMenu`` (FS-014).
 
         Args:
             request: The request being served.

@@ -1,4 +1,4 @@
-"""Tests for mvp.email.brand: the colours and logos an email is drawn in (FS-044)."""
+"""Tests for mvp.email.brand: the colours and logos an email is drawn in (FS-021)."""
 
 import math
 

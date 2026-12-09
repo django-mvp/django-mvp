@@ -1,4 +1,4 @@
-"""App config for the stand-in for an installed app that adds its own preferences (FS-045)."""
+"""App config for the stand-in for an installed app that adds its own preferences (FS-013)."""
 
 from django.apps import AppConfig
 
