@@ -297,7 +297,7 @@ class Project(models.Model):
     """A parent record carrying two related models.
 
     One of them — ``ProjectNote`` — reaches it by two relations. Backs the
-    demo's two-set page (FS-025) and the ``InlineFormSet`` tests it shares
+    demo's two-set page (FS-004) and the ``InlineFormSet`` tests it shares
     fixtures with.
     """
 
@@ -319,7 +319,7 @@ class Project(models.Model):
 class ProjectTask(models.Model):
     """A task belonging to a project.
 
-    One of the two row sets on the demo's two-set page (FS-025).
+    One of the two row sets on the demo's two-set page (FS-004).
     """
 
     project = models.ForeignKey(
@@ -353,7 +353,7 @@ class ProjectTask(models.Model):
 class ProjectNote(models.Model):
     """A note reachable from ``Project`` by two relations.
 
-    The demo's worked example (FS-025) of a declaration that must name
+    The demo's worked example (FS-004) of a declaration that must name
     ``fk_name`` and its own ``fields`` explicitly, and exercises a
     per-relation prefix default in the ``InlineFormSet`` tests it shares
     fixtures with.

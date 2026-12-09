@@ -1,13 +1,13 @@
 """Tests for HtmxMixin and HtmxFormMixin (mvp/views/htmx.py).
 
-Covers all user stories from specs/020-htmx-form-mixin/:
+Covers FS-004 US-3 (specs/004-form-pages/spec.md):
 
-  HtmxMixin  — base context injection (htmx_enabled)
-  US1 — Submit a Form Without a Full Page Reload
-  US2 — Wire Up HTMX Enhancement with Minimal Configuration
-  US3 — Return an HX-Redirect Header on Success
-  US4 — Emit HTMX Response Triggers on Success
-  US5 — Select the Success Component from the Client Side
+  - HtmxMixin's base context injection (htmx_enabled)
+  - submitting a form without a full page reload
+  - wiring up htmx enhancement with minimal configuration
+  - returning an HX-Redirect header on success
+  - emitting htmx response triggers on success
+  - selecting the success component from the client side
 
 Source: mvp/views/htmx.py
 """

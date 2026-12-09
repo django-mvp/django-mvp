@@ -2,7 +2,7 @@
 
 Source: demo/settings.py, demo/templates/demo/theme_customization.html
 
-This is FS-026 US-3's demo evidence (SC-002, SC-005): the page a reader checks
+This is FS-002 US-2's demo evidence: the page a reader checks
 docs/theming.md against. No theme definition is requested from a host
 outside the project.
 

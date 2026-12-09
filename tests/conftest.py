@@ -244,7 +244,7 @@ def _browser_is_installed():
     step and downloading the browser is another, so a CI runner that has the
     dependency but has never run ``playwright install`` errors at launch
     instead of skipping. That gap is why the end-to-end formset tests had
-    never run anywhere (specs/024-formset-pages/decisions.md D42).
+    never run anywhere (FS-004).
     """
     if importlib.util.find_spec("playwright") is None:
         return False

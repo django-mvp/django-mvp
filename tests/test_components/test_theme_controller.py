@@ -1,5 +1,5 @@
 """Tests for the theme controller: the pre-paint guard in ``mvp/base.html``
-that sets ``data-theme`` before first paint (FS-026 US1), and — later, T005
+that sets ``data-theme`` before first paint (FS-002 US-4), and — later, T005
 onward — the fall-through behaviour and the themed switcher component.
 
 Assertions target rendered markup (Article XIII): the pre-paint guard cannot

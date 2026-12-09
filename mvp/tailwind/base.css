@@ -958,7 +958,7 @@ html {
     outline-offset: -2px;
   }
 
-  /* On a filled page (FS-042 FR-011) the page does not scroll, so the panel is the height of its
+  /* On a filled page (FS-003) the page does not scroll, so the panel is the height of its
      row and does not stick; its own content scrolls. */
   .mvp-page-fill & {
     align-self: stretch;

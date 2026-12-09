@@ -8,14 +8,14 @@
  * formdata — a field nobody set stays out of the address. An entry is dropped
  *   when its value is empty, or when it is "unknown" from a <select>: that is
  *   the empty choice of Django's NullBooleanSelect. A search for the word
- *   "unknown" is typed, not chosen, so it is kept (FS-041 FR-028).
+ *   "unknown" is typed, not chosen, so it is kept (FS-005).
  *
  * focusin/focusout — a toolbar field that holds several values, or whatever
  *   widget the developer chose, is a [data-mvp-toolbar-field] wrapper naming
  *   its field. Its value is remembered when focus enters it, and the form is
  *   submitted when focus leaves it with a different value, so a list that
  *   opens applies once, on closing, and not at all when nothing changed
- *   (FS-041 FR-021, FR-027). The check waits a task: a widget may move focus
+ *   (FS-005 US-3). The check waits a task: a widget may move focus
  *   inside itself through a moment where nothing in it has focus.
  */
 (() => {

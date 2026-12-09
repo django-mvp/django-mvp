@@ -1,4 +1,4 @@
-"""Tests for `<c-mvp.page.side>` (FS-042, FR-002 to FR-006).
+"""Tests for `<c-mvp.page.side>` (FS-003 US-2, US-3).
 
 The panel's landmark, its name and every option it takes are markup that a
 project's own CSS and templates depend on (Article XIII), so each is asserted

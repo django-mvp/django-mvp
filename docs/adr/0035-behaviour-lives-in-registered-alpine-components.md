@@ -8,7 +8,7 @@ An Alpine component with real behaviour lives in its own module under `assets/js
 
 "Real behaviour" means anything beyond binding a value or toggling a flag: focus management, event listeners on `window` or `document`, media queries, `inert`, timers, or cleanup in `destroy()`.
 
-This applies to the whole package from FS-042 on. `layout.js` and `dropdown.js` already follow it, and `page_side.js` is the first component written to it.
+This applies to the whole package from FS-003 on. `layout.js` and `dropdown.js` already follow it, and `page_side.js` is the first component written to it.
 
 ## Why
 

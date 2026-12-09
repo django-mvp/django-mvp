@@ -2,12 +2,12 @@
 and MVPUpdateView — the mixin is on both by default (mvp/views/edit.py), so
 there is no separate entrance point into row-set editing to test through.
 
-Covers User Story 1 (specs/025-multiple-related-sets): a row set declared as
+Covers FS-004 US-2 (specs/004-form-pages/spec.md): a row set declared as
 its own class, one set end to end — the parent's form and one related
 model's rows rendered, validated and saved together on one page.
 
 Source: mvp/views/inline.py
-Spec: specs/025-multiple-related-sets/spec.md
+Spec: specs/004-form-pages/spec.md
 """
 
 from pathlib import Path
@@ -1027,11 +1027,8 @@ class TestRefusedSubmissionKeepsObjectDerivedPartsOnTheStoredRecord:
         assert breadcrumbs[1]["text"] == "Original"
 
 
-# Guards carried over from FS-024, restored against the new surface: the
-# declaration classes replaced the `inline_*` attributes, but FR-009's single
-# transaction, the remove control and the create page's refusal path are
-# unchanged requirements, and the rewrite of this file left each of them with
-# no test (D15).
+# Guards for FS-004 US-2, against the declaration classes: the single
+# transaction, the remove control and the create page's refusal path.
 
 
 class _SimulatedRowFailure(Exception):

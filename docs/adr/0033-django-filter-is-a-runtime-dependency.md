@@ -8,7 +8,7 @@
 adds `django_filters` to its own `INSTALLED_APPS`. The package never edits a project's settings.
 
 A list view takes every search, sort and filter it offers from one django-filter filterset
-(FS-041). The search and the sort are the package's own filters, `mvp.filters.SearchFilter` and
+(FS-005). The search and the sort are the package's own filters, `mvp.filters.SearchFilter` and
 `mvp.filters.SortFilter`, and the list view builds the filterset itself. The guarded module
 `mvp.integrations.django_filters` and its `MVPFilteredListView` are removed: there is nothing
 left to guard.
