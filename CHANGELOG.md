@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A list row's actions menu uses normal-size items in the mouse dropdown. It uses large items only when it sits in the bottom sheet on a touch screen.
+
 ## [v0.47.0] - 2026-12-08
 
 ### Added

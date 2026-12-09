@@ -90,6 +90,9 @@ a dropdown holding the menu for a mouse, and a button that opens the row's sheet
 `{id}-sheet`, for a touch screen. The menu is drawn once and moves between the two. A
 page that runs no scripts shows the dropdown everywhere, so the menu stays reachable.
 
+The menu's items are normal size in the dropdown and large in the sheet, where a finger needs
+the room. You do not set the size: the row sizes the menu by where it sits.
+
 With no actions the row is a plain `c-list.row`: no menu control, no sheet and no script.
 
 ### Properties of `c-mvp.list.row`
