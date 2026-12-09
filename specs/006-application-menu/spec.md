@@ -174,7 +174,7 @@ across all of the app's pages. The processed tree is cached on the request per m
 label, badge or heading outside a collapsible group carries `mvpl-rail-hide`, which hides it in
 the icon rail. Leaf items carry `is-drawer-close:tooltip` with `data-tip="{{ label }}"`, so the
 rail shows the label on hover. Both kinds of collapsible section share one class, so the rail's
-rules for fly-outs treat them alike, and the icon and label are drawn by one component for both.
+rules for fly-outs treat them alike, and the icon and label are drawn by one component, `<c-app.sidebar.label>`, for both.
 `assets/js/nav_branch.js` toggles a linked section, and `assets/js/rail.js` places tooltips and
 fly-outs beside their item. While a fly-out shows, the sidebar is drawn above its resize handle.
 
@@ -248,7 +248,7 @@ refused request draws no app menu and falls back to `AppMenu`.
 
 - `mvp/menus.py`, `mvp/renderers.py` (`SidebarRenderer`)
 - `mvp/templates/menus/sidebar/`, `mvp/templates/cotton/app/sidebar/index.html`,
-  `mvp/templates/cotton/app/sidebar/back.html`
+  `mvp/templates/cotton/app/sidebar/back.html`, `mvp/templates/cotton/app/sidebar/label.html`
 - `assets/js/nav_branch.js`, `assets/js/rail.js`, the menu and rail rules in `mvp/tailwind/base.css`
 - `mvp/mounted.py` (`MountedApp.menu_item`, `MountedApp.shell`), `mvp/context_processors.py`
 - Tests: `tests/test_menus.py`, `tests/test_renderers.py`, `tests/test_mounted.py`
