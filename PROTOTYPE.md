@@ -17,6 +17,40 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 - Icon rail (`mvp/tailwind/base.css`, rail block): the link stays as the icon and opens the group's page. The toggle is hidden, and hovering or focusing the row shows the same fly-out the `<details>` groups use.
 - Demo: Layout and Components link to their own pages. Their "App" and "Overview" children are gone, because the heading now does that job. Error Pages stays unlinked, to show the old behaviour beside the new. The demo sidebar collapses to the icon rail on this branch, so the rail can be checked.
 
+## The features
+
+**One new way, for a developer: a collapsible sidebar group can link to a page of its own.** No spec describes the sidebar menu today. `specs/022-daisyui-migration/plan.md` only mentions `MenuCollapse`, and `docs/navigation.md` documents it.
+
+Stories:
+
+1. A developer gives a `MenuCollapse` a `view_name` or `url`, and its heading draws as a link with a toggle button inside the same row.
+2. A reader opens the group's page from its heading, and shows or hides the pages under it with the toggle without leaving the page, by mouse, touch or keyboard.
+3. A reader arriving on the group's page, or any page under it, finds the group open. The row is highlighted only on the group's own page.
+4. On the icon rail, the group's icon opens its page and hovering it shows the pages under it in the usual fly-out.
+5. A `MenuCollapse` without a link draws and behaves as before.
+
+Depends on **django-flex-menus** allowing a `MenuItem` that has both a link and children. Today `MenuItem.__init__` raises `ValueError` for that (`flex_menu/menu.py`, the "cannot have both a URL/view_name and children" check), and its docstrings state the rule twice. That release comes first. django-mvp then raises its lower bound and drops the workaround in `MenuCollapse.__init__`.
+
+**Not a feature: the icon-rail fly-out fix**, https://github.com/django-mvp/django-mvp/issues/834. It is independent of this work and can merge first. This branch carries the same fix.
+
+## The shared pieces
+
+- The toggle's caret copies daisyUI's `summary::after` disclosure caret (`.mvp-nav-branch-toggle::after` in `base.css`). It is the only place that draws it by hand. If daisy-cotton gains a linked submenu (`c-menu.submenu` with an `href`), the template should use that instead: `cotton_components` lists nothing that does this today.
+- The rail block now names `.mvp-nav-branch` next to `details` in five selectors. The rebuild can give both kinds of group one class instead.
+
+## Duplication to remove
+
+- `parent.html` draws the icon and label twice, once for each kind of collapsible group. One small include or Cotton component can draw both.
+
+## The data model
+
+None. `MenuCollapse` gains a link, and `SidebarRenderer` gains a `current` flag in its context.
+
+## What it replaces
+
+- The demo's "App" entry under Layout and "Overview" entry under Components, now reached from their headings.
+- Nothing is removed from the package. A `MenuCollapse` without a link is untouched.
+
 ## Screens (port 8002)
 
 - `/components/`: Components highlighted with its chevron inside the highlight, group open. Desktop and phone (open the drawer from the dock's Menu).
@@ -42,6 +76,9 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 - `mvp/tailwind/base.css`: the `.mvp-nav-branch*` rules at the end, and the rail selectors that now also name `.mvp-nav-branch`
 - `assets/js/nav_branch.js`, wired in `assets/js/index.js`
 - `mvp/renderers.py` (`current`)
+- `demo/menus.py`: the Layout and Components groups' links
+
+All of it belongs to the one feature above. Compare `/`, `/components/` and `/components/text/` at 390 and 1280 px wide, signed out, with the sidebar open and collapsed to the rail.
 
 ## Decisions
 
