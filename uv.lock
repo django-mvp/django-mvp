@@ -825,7 +825,7 @@ requires-dist = [
     { name = "django-crispy-forms", specifier = ">=2.7,<3.0" },
     { name = "django-easy-icons", specifier = ">=0.6,<0.7" },
     { name = "django-filter", specifier = ">=26.1,<27" },
-    { name = "django-flex-menus", specifier = ">=0.4.5,<0.5" },
+    { name = "django-flex-menus", specifier = ">=0.4.7,<0.5" },
     { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.11.1,<0.12" },
     { name = "django-mvp-layout", specifier = ">=0.4.0,<0.5" },
     { name = "django-object-preferences", specifier = ">=0.3.1,<0.4" },
