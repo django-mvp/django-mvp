@@ -27,6 +27,7 @@ from .menus import LibraryMenu
 class LibraryApp(MountedApp):
     name = _("Library")
     icon = "book"
+    description = _("The books in the collection and the reading lists made from them.")
     menu = LibraryMenu
     urls = "library.urls"
     landing = "library:catalogue"
@@ -38,6 +39,7 @@ The package declares the class and nothing else. The host creates the instance i
 | --- | --- |
 | `name` | What people call the app. Shown in the page title and on the host's menu entry. Use a lazy translation. |
 | `icon` | An [icon name](icons.md) for the host's menu entry. |
+| `description` | Optional. One short sentence saying what the app is for, for anything that lists or describes mounted apps. Use a lazy translation. Empty by default, and django-mvp itself does not show it anywhere. |
 | `menu` | The app's own [flex-menus](navigation.md) `Menu`. It is drawn in the sidebar on the app's pages. |
 | `urls` | The app's URLs: a dotted module path or a list of patterns, exactly what `include()` takes. |
 | `landing` | The URL name of the app's first page. The host's menu entry points here. |

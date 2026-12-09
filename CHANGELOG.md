@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `<c-app.sidebar.label>` draws an entry's icon and label in the sidebar menu, for linked and unlinked sections alike.
 - `AccountCenterMenu` keeps its entries in an order of sections: the landing page first, then `personal` with no heading, then `access` ("Access"), `integrations` ("Integrations") and `account` ("Account"). Name the section when you add an entry, as in `AccountCenterMenu.append(entry, section="access")`, and it goes at the end of that section, under its heading, whatever else is installed. `append`, `extend`, `insert` and `insert_after` all take `section`. An entry added without one goes in `personal`. The "Preferences" entry is in `personal`. A project adds sections of its own with `AccountCenterMenu.add_section("subscription", "Subscription")`, which goes in front of `account` unless given `before=` or `after=`. See Where the entry appears in the Account Center guide.
 - The demo's Account Center has placeholder pages in every section of its menu, so the sections can be seen in the sidebar.
+- `MountedApp` takes an optional `description`: one short, translatable sentence saying what the app is for, set as a class attribute or passed when the instance is created, like `name`. Anything that lists or describes mounted apps can show it. It is empty by default, and an app that leaves it unset behaves as before. See the attribute table in the mounted apps guide.
 
 ### Removed
 
