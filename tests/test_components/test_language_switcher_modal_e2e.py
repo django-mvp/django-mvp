@@ -29,7 +29,7 @@ def _open_dialog_after_click(page, live_server, width, region, drawer):
     page.set_viewport_size({"width": width, "height": 800})
     page.goto(f"{live_server.url}{PAGE}")
     if drawer:
-        page.locator("nav.dock button[data-mvpl-toggle='left']").click()
+        page.locator(".navbar-start button[data-mvpl-toggle='left']").click()
     page.locator(GLOBE.format(region=region)).click()
     page.locator(OPEN_DIALOGS).wait_for(state="visible")
     return errors

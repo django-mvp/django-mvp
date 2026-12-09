@@ -62,8 +62,7 @@ PACKAGE_TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "mvp" / "templa
 # A literal icon="name" attribute. Deliberately excludes anything starting
 # with "{" — a template variable (icon="{{ page.icon }}") names nothing this
 # map can check statically — and a leading ":" — Cotton's :icon="expr" binds
-# a template expression, not a literal name (mvp/templates/menus/dock/item.html
-# passes the item's own icon straight through as :icon="icon").
+# a template expression, not a literal name.
 ICON_ATTR_RE = re.compile(r'(?<!:)icon="([^"{][^"]*)"')
 
 

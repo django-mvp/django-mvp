@@ -29,7 +29,7 @@ the card, the dialog and the bottom sheet are the exceptions. No other component
   `templates/cotton/bottom_sheet/…`.
 
 - **The app shell's components are `<c-app.…>`.** `<c-app.sidebar>`,
-  `<c-app.header>`, `<c-app.navbar>`, `<c-app.main>`, `<c-app.footer>` and `<c-app.dock>`
+  `<c-app.header>`, `<c-app.navbar>`, `<c-app.main>` and `<c-app.footer>`
   live under `mvp/templates/cotton/app/` and carry no `mvp.` prefix. A project overrides
   one at `templates/cotton/app/…`.
 
@@ -37,9 +37,6 @@ the card, the dialog and the bottom sheet are the exceptions. No other component
   expects a project to replace it when it wants icons looked up by name. This package's
   icon is that replacement, so it has to sit at the same name to reach every caller,
   daisy-cotton's own components included.
-- **A dock item that knows its section is `<c-mvp.dock.item>`.** It draws daisy-cotton's
-  `<c-dock.item>`, marked current on every page of its `section`, with an optional
-  `current-icon`. See [The mobile dock](navigation.md#the-mobile-dock).
 - **The basic components use daisy-cotton's bare names.** `<c-button>`, `<c-alert>`
   and the rest of [the sixteen](#basic-components-from-daisy-cotton) are daisy-cotton's.
   This package ships no template for any of them.
@@ -206,10 +203,10 @@ no attributes by design. The shell places them; a page never writes them by hand
 | `c-app.sidebar` | the layout's left sidebar: brand row + `AppMenu` + fixed footer; slots: `header`, `body`, `footer`, each replacing that region when filled; attrs: `collapse`, `bg`, `brand-url`, `menu`, `title`, `boost`. `boost` sets `hx-boost` on the sidebar root, so every link inside it — menu items, the brand link, the footer actions — navigates with htmx instead of a full page load; off by default, because it changes how the page's own scripts see navigation |
 | `c-app.sidebar.header` | the sidebar's top strip: the brand mark (`c-mvp.brand.mark`), the collapse toggle and, while the sidebar is a drawer, the header's actions; attrs: `link` (`/`), `bg`, `title` (from config) |
 | `c-app.sidebar.footer` | the pinned strip at the sidebar's foot: user menu (or log-in button), theme control, language control; attr: `bg` (from the sidebar). Override the template to change it |
-| `c-app.main`, `c-app.footer`, `c-app.dock` | content area, and the containing block for [absolutely positioned page content](layout.md#positioning-inside-the-main-area); footer (`class`), mobile bottom nav rendered from `MobileFooterMenu` |
+| `c-app.main`, `c-app.footer` | content area, and the containing block for [absolutely positioned page content](layout.md#positioning-inside-the-main-area); footer (`class`) |
 
-`c-app.sidebar` and `c-app.dock` render menus by name through django-flex-menus, so
-changing what's in them is a menu change, not a template change.
+`c-app.sidebar` renders its menu by name through django-flex-menus, so
+changing what's in it is a menu change, not a template change.
 
 ## Layout primitives
 
@@ -586,10 +583,8 @@ package's own trail, which folds the steps that do not fit into a "…" menu. It
 same `items` list, or `<c-mvp.breadcrumbs.item>` steps as its content, and an optional
 `icon` on a step. Place it in a card, a sidebar or any other box and it fits that box. See
 [Breadcrumbs](layout.md#breadcrumbs), which also lists what makes a good trail.
-`<c-dock>` has no default
-class, so the dock the shell draws passes it `layout.dock.class`, and a dock you write
-yourself takes the class you pass. For items that know their section use `<c-mvp.dock.item>`: see
-[The mobile dock](navigation.md#the-mobile-dock).
+The shell draws no dock. To add
+one, see [Adding a dock](navigation.md#adding-a-dock).
 
 ### Nav picker
 

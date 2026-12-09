@@ -13,14 +13,8 @@ from django.test import RequestFactory, override_settings
 from django.urls import include, path
 from flex_menu import Menu, MenuItem
 
-from mvp.menus import (
-    AccountCenterMenu,
-    MenuCollapse,
-    MenuGroup,
-    MobileFooterMenu,
-)
+from mvp.menus import AccountCenterMenu, MenuCollapse, MenuGroup
 from mvp.renderers import SidebarRenderer
-from mvp.warnings import MVPDeprecationWarning
 
 
 def _urlconf():
@@ -91,14 +85,6 @@ class TestAContainerWithNoChildrenIsHidden:
 
         assert "EmptySection" not in html
         assert "Home" in html
-
-
-class TestTheMobileFooterMenuIsDeprecated:
-    def test_processing_it_warns_and_names_the_template_way(self):
-        request = RequestFactory().get("/")
-
-        with pytest.warns(MVPDeprecationWarning, match="c-mvp.dock.item"):
-            MobileFooterMenu.process(request)
 
 
 class TestAccountMenuContribution:

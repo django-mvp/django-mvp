@@ -1,7 +1,7 @@
 """The library app's declaration.
 
 The demo mounts it in ``demo/urls.py`` with ``mount("library/", library)`` and
-adds its entries to ``AppMenu`` and the dock in ``demo/menus.py``.
+adds its entries to ``AppMenu`` in ``demo/menus.py``.
 """
 
 from mvp.mounted import MountedApp

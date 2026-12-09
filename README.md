@@ -40,7 +40,7 @@ the box. **Things should just work.**
 
 ## What you get
 
-- **A complete app shell** — sidebar, navbar, content area, footer, and mobile dock
+- **A complete app shell** — sidebar, navbar, content area and footer
   navigation, rendered around every page and configured from Django settings
   (pydata-sphinx-theme style): sidebar collapse breakpoint, offcanvas, icon-rail or
   no collapse, and navbar widgets are all `MVP_CONFIG` keys.
@@ -63,7 +63,7 @@ the box. **Things should just work.**
 - **One site search** — a navbar field and dialog, opened with Ctrl K, that searches
   every kind of result a project registers (its models, its pages, a package's
   content) and shows one group per kind. Each kind decides what a visitor may see.
-- **Menus in Python** — sidebar and mobile-dock navigation via
+- **Menus in Python** — sidebar navigation via
   [django-flex-menus](https://github.com/SamuelJennings/django-flex-menus), with active
   states, icons and badges handled for you.
 - **Icons by name** — every icon resolves through
@@ -207,7 +207,6 @@ EASY_ICONS = {
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
-        "dock": "mvp.renderers.MobileFooterNavRenderer",
     },
 }
 

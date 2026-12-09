@@ -137,4 +137,4 @@ class TestNavbarDefaults:
         assert "site_name" not in packaged["mobile"]
 
     def test_the_mobile_sidebar_toggle_stays(self, packaged):
-        assert packaged["mobile"] == {"sidebar_toggle": False}
+        assert packaged["mobile"] == {"sidebar_toggle": True}

@@ -115,24 +115,19 @@ MVP_CONFIG = {
                 "mvp.actions.language-switcher-modal",
             ],
             # "sidebar_toggle" is whether the header draws its own sidebar
-            # toggle below the breakpoint. Off by default: header space is
-            # scarce on a phone and the mobile dock ships a sidebar toggle of
-            # its own. Turn it on for a project that has no dock. It changes
-            # nothing at or above the breakpoint, and under the "overlay"
-            # behavior the toggle is always drawn.
-            "mobile": {"sidebar_toggle": False},
+            # toggle below the breakpoint. On by default, because the shell
+            # draws no dock and the header's toggle is then the only way to open
+            # the sidebar on a phone. Turn it off for a project whose own dock
+            # carries a sidebar toggle. It changes nothing at or above the
+            # breakpoint, and under the "overlay" behavior the toggle is always
+            # drawn.
+            "mobile": {"sidebar_toggle": True},
             # Classes for the header's background, at every screen size. The
             # default matches the page, so the header stays solid where an
             # installed app on a phone draws the status bar over it. The
             # translucent look this replaced was "backdrop-blur". A theme
             # recolours it by setting daisyUI's properties on .mvp-header.
             "class": "mvp-header-bg",
-        },
-        "dock": {
-            # Classes for the mobile dock's background, for the same reason.
-            # The translucent look this replaced was "bg-transparent backdrop-blur".
-            # A theme recolours it by setting daisyUI's properties on .mvp-dock.
-            "class": "mvp-dock-bg",
         },
     },
     "page_title": {

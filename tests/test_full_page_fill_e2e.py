@@ -52,7 +52,6 @@ def _layout(page, url, viewport):
           };
           const height = sel => (box(sel) || {}).height ?? null;
           const style = getComputedStyle(document.querySelector('.mvpl-page'));
-          const dock = document.querySelector('.dock');
           return {
             viewport: window.innerHeight,
             documentHeight: document.documentElement.scrollHeight,
@@ -63,11 +62,6 @@ def _layout(page, url, viewport):
             mainHeight: height('main'),
             mapHeight: height('#map'),
             map: box('#map'),
-            dock: box('.dock'),
-            dockPosition: dock ? getComputedStyle(dock).position : null,
-            // Not offsetParent: that is null for any position:fixed element,
-            // so it reports the fixed dock we are comparing against as absent.
-            dockIsVisible: dock ? dock.checkVisibility() : false,
             footerCount: document.querySelectorAll('footer').length,
           };
         }
@@ -107,48 +101,13 @@ class TestThePageAreaHoldsTheContent:
         assert layout["flexDirection"] == "column"
         assert 0 < layout["mainHeight"] <= layout["pageHeight"]
 
-    def test_the_page_area_ends_where_the_dock_begins(self, page, live_server):
-        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
-
-        assert layout["dockIsVisible"], "no dock rendered — this proves nothing"
-        assert layout["map"]["bottom"] <= layout["dock"]["top"]
-
-    def test_the_page_area_reaches_the_window_bottom_without_the_dock(
+    def test_the_page_area_reaches_the_window_bottom(
         self, page, live_server
     ):
         layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["desktop"])
 
-        assert not layout["dockIsVisible"]
         assert layout["documentHeight"] == layout["viewport"]
         assert layout["mapHeight"] > layout["viewport"] * 0.8
-
-
-class TestTheDockJoinsTheColumn:
-    def test_the_dock_is_in_the_flow(self, page, live_server):
-        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
-
-        assert layout["dockIsVisible"], "no dock rendered — this proves nothing"
-        assert layout["dockPosition"] == "relative"
-
-    def test_the_dock_does_not_cover_the_content(self, page, live_server):
-        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
-
-        overlap = layout["map"]["bottom"] - layout["dock"]["top"]
-        assert overlap <= 0, (
-            f"the dock covers the bottom {overlap}px of the map — content "
-            "under a fixed dock on a page that cannot scroll is unreachable"
-        )
-
-    def test_the_dock_still_reaches_the_bottom_of_the_viewport(self, page, live_server):
-        layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["mobile"])
-
-        assert layout["dock"]["bottom"] == layout["viewport"]
-
-    def test_an_ordinary_page_keeps_its_fixed_dock(self, page, live_server):
-        layout = _layout(page, f"{live_server.url}{ORDINARY_PAGE}", VIEWPORTS["mobile"])
-
-        assert layout["dockIsVisible"]
-        assert layout["dockPosition"] == "fixed"
 
 
 class TestOrdinaryPagesAreUntouched:

@@ -1,6 +1,0 @@
-{# @description Bottom dock navigation rendered from MobileFooterMenu. The menu path is deprecated: a project declares its own dock with c-dock and c-mvp.dock.item. #}
-{% load flex_menu i18n %}
-{# mvp-dock-only keys off the drawer's resolved data-mvp-breakpoint attribute #}
-{# (mvp/tailwind/base.css) rather than a hardcoded breakpoint, so it can't #}
-{# leave a band where neither the dock nor the desktop widgets show. #}
-<div class="mvp-dock-only">{% render_menu "MobileFooterMenu" renderer="dock" %}</div>

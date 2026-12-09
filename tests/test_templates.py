@@ -396,17 +396,19 @@ def render_shell(source):
 
 @pytest.mark.django_db
 class TestShellDockBlock:
-    def test_a_page_keeps_the_dock_by_default(self):
+    def test_the_shell_draws_no_dock_by_default(self):
         page = render_shell('{% extends "mvp/base.html" %}')
 
-        assert 'class="mvp-dock-only"' in page
+        assert 'class="dock' not in page
+        assert "mvp-dock-only" not in page
 
-    def test_a_page_that_empties_the_block_has_no_dock(self):
+    def test_a_page_that_fills_the_block_gets_its_content(self):
         page = render_shell(
-            '{% extends "mvp/base.html" %}{% block app.dock %}{% endblock %}'
+            '{% extends "mvp/base.html" %}'
+            '{% block app.dock %}<nav id="own-dock"></nav>{% endblock %}'
         )
 
-        assert 'class="mvp-dock-only"' not in page
+        assert '<nav id="own-dock"></nav>' in page
 
 
 def render_component(markup, **context):

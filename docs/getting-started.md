@@ -68,7 +68,7 @@ TEMPLATES = [
 ```
 
 Without `django.template.context_processors.request`, menu rendering raises `KeyError:
-'request'` — the sidebar and dock read `request` from the template context directly.
+'request'` — the sidebar reads `request` from the template context directly.
 Without `mvp.context_processors.mvp_config`, every settings-driven option resolves to
 nothing: no theme applied on first paint, no sidebar breakpoint, empty navbar widget
 lists.
@@ -185,7 +185,7 @@ another provider.
 
 ## Configure menu renderers
 
-The sidebar and mobile dock render menus through
+The sidebar renders its menu through
 [django-flex-menus](https://github.com/SamuelJennings/django-flex-menus) — register
 django-mvp's renderers in settings:
 
@@ -193,7 +193,6 @@ django-mvp's renderers in settings:
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
-        "dock": "mvp.renderers.MobileFooterNavRenderer",
         "local": "mvp.renderers.LocalNavigationRenderer",
     },
 }
@@ -227,7 +226,7 @@ without the `crispy_forms` entry above, `{% load crispy_forms_tags %}` still rai
 ## Your first page
 
 Templates extend `mvp/base.html`, which renders the full app shell (sidebar, navbar,
-content area, footer, mobile dock):
+content area, footer):
 
 ```html
 {% extends "mvp/base.html" %}
@@ -240,7 +239,7 @@ content area, footer, mobile dock):
 ```
 
 Fill `block content`. Don't recompose the shell's `<c-layout>` in your own template. The sidebar,
-header, main region, footer and dock are assembled by the shell, and hand-composing them
+header, main region and footer are assembled by the shell, and hand-composing them
 means every layout setting stops reaching the page.
 
 The packaged page templates — `page_view.html` and the list, detail, form, delete and
@@ -338,7 +337,7 @@ handler500 = "mvp.views.server_error"
 
 Each handler renders an unqualified template name (`400.html`, `403.html`, `404.html`,
 `500.html`). The packaged copies extend `mvp/error_base.html`, which replaces the entire
-shell — an error page has no sidebar, navbar or dock. Restyle one by putting a template
+shell — an error page has no sidebar or navbar. Restyle one by putting a template
 of the same name in an app listed above `mvp` and extending the same base:
 
 ```html

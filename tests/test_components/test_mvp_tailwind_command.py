@@ -81,6 +81,6 @@ class TestMVPTailwindCommand:
         preset = Path(_run("--paths").strip().splitlines()[0])
         packaged = runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
         layout = packaged["layout"]
-        named = set(layout["navbar"]["class"].split() + layout["dock"]["class"].split())
+        named = set(layout["navbar"]["class"].split())
 
         assert named <= safelisted_classes(preset.read_text(encoding="utf-8"))

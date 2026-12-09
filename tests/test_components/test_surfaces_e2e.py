@@ -119,11 +119,6 @@ class TestAStockThemeWithNoExtraCss:
 
         assert len(painted) == 3
 
-    def test_the_dock_is_on_the_page(self, page, live_server):
-        _open(page, live_server, PREVIEW_PAGE, PHONE, "light")
-
-        assert _fill(page, ".mvp-dock") == _surface(page, "base-200")
-
     def test_a_default_button_shows_on_every_surface(self, page, live_server):
         _open(page, live_server, PREVIEW_PAGE, WIDE, "light")
         _append(page, '<button id="on-page" class="btn">Default</button>')

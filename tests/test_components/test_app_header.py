@@ -99,22 +99,16 @@ class TestTheSidebarToggleOnMobile:
         assert toggle is not None
         return toggle
 
-    def test_the_toggle_gives_way_below_the_breakpoint_by_default(self, header):
-        assert "mvp-desktop-only" in self._toggle(header).get("class", [])
+    def test_the_toggle_is_not_tied_to_the_desktop_by_default(self, header):
+        assert "mvp-desktop-only" not in self._toggle(header).get("class", [])
 
-    def test_the_toggle_is_not_tied_to_the_desktop_when_the_setting_is_on(
+    def test_the_toggle_gives_way_below_the_breakpoint_when_the_setting_is_off(
         self, header, monkeypatch
     ):
         monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", True
+            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", False
         )
-        assert "mvp-desktop-only" not in self._toggle(header).get("class", [])
-
-    def test_the_dock_still_carries_a_toggle_when_the_header_gives_its_own_up(
-        self, client
-    ):
-        soup = _soup(client, PAGE_WITH_TRAIL)
-        assert soup.find(class_="dock").select_one("button[data-mvpl-toggle='left']")
+        assert "mvp-desktop-only" in self._toggle(header).get("class", [])
 
 
 @pytest.mark.django_db
