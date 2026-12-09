@@ -537,7 +537,9 @@ class TestShellNavbarBlocks:
         assert drawn == ["navbar", "tray"]
 
     def test_a_filled_below_block_runs_the_header_width_under_the_navbar(self):
-        header = shell_soup(fill("app.header.below", "below")).select_one(".mvp-header")
+        header = shell_soup(fill("app.header.below", "below")).select_one(
+            ".mvp-header"
+        )
 
         filled = header.select_one("[data-filled='below']")
 

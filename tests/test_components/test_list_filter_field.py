@@ -149,7 +149,9 @@ class TestToolbarFieldHidesItsValue:
     def test_a_toggle_not_set_is_off(self, render, db):
         soup = render(_field("is_featured"))
 
-        assert not soup.find("input", attrs={"name": "is_featured"}).has_attr("checked")
+        assert not soup.find("input", attrs={"name": "is_featured"}).has_attr(
+            "checked"
+        )
 
 
 class TestToolbarFieldButtons:
@@ -227,11 +229,11 @@ class TestToolbarFieldEmptyChoice:
     def test_a_filter_that_names_its_empty_choice_offers_it_first(self, render, db):
         items = self._items(render(_field("phase")))
 
-        assert items == ["Every status"] + [
-            label for _, label in Product.STATUS_CHOICES
-        ]
+        assert items == ["Every status"] + [label for _, label in Product.STATUS_CHOICES]
 
-    def test_a_filter_left_at_the_default_offers_one_empty_item_first(self, render, db):
+    def test_a_filter_left_at_the_default_offers_one_empty_item_first(
+        self, render, db
+    ):
         items = self._items(render(_field("status")))
 
         assert len(items) == len(Product.STATUS_CHOICES) + 1
@@ -267,8 +269,6 @@ class TestToolbarFieldSize:
         assert "input-sm" in box["class"]
 
     def test_a_switch_is_drawn_at_the_size_given(self, render_sized, db):
-        switch = render_sized(_field("is_featured")).find(
-            "input", attrs={"name": "is_featured"}
-        )
+        switch = render_sized(_field("is_featured")).find("input", attrs={"name": "is_featured"})
 
         assert "toggle-sm" in switch["class"]

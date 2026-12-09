@@ -241,7 +241,8 @@ class TestTitleLayoutComponent:
         settings.COTTON_DIR = "components"
 
         assert (
-            title_layout_component("fixture_configured_dir") == "fixture_configured_dir"
+            title_layout_component("fixture_configured_dir")
+            == "fixture_configured_dir"
         )
 
     def test_a_component_in_another_directory_is_not_found(self):

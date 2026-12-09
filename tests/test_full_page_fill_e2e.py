@@ -101,7 +101,9 @@ class TestThePageAreaHoldsTheContent:
         assert layout["flexDirection"] == "column"
         assert 0 < layout["mainHeight"] <= layout["pageHeight"]
 
-    def test_the_page_area_reaches_the_window_bottom(self, page, live_server):
+    def test_the_page_area_reaches_the_window_bottom(
+        self, page, live_server
+    ):
         layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["desktop"])
 
         assert layout["documentHeight"] == layout["viewport"]

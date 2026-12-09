@@ -68,6 +68,7 @@ class TestRequestAwareTags:
         assert "q=widget" in html
 
 
+
 class TestRequestAwareTagsUnderCottonIsolation:
     """The string renderers build their context the way a view does.
 
@@ -90,7 +91,6 @@ class TestRequestAwareTagsUnderCottonIsolation:
     ):
         soup = cotton_render_string_soup('<c-mvp.pagination.link :page="2" text="2" />')
         assert "page=2" in soup.find("a")["href"]
-
 
 class TestBeautifulSoupGuard:
     def test_fails_with_install_instructions_when_missing(self, monkeypatch):
