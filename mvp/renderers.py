@@ -52,6 +52,11 @@ class SidebarRenderer(BaseRenderer):
             in_group = bool(ancestor.extra_context.get("collapsible"))
             ancestor = ancestor.parent
         context["in_group"] = in_group
+        # A linked group is marked as the current page only when its own page
+        # is open; flex_menu also marks it selected for any child's page.
+        context["current"] = bool(item.selected) and not any(
+            child.selected for child in item.visible_children
+        )
         return context
 
 

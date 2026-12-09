@@ -178,6 +178,8 @@ MVP_CONFIG = {
         "sidebar": {
             "title": "DjangoMVP",
             "resizable": True,
+            # PROTOTYPE: the icon rail, so the linked groups can be judged there too.
+            "collapse": "icons",
         },
         "secondary_sidebar": {
             "resizable": True,

@@ -19,19 +19,12 @@ AppMenu.extend(
         ),
         MenuCollapse(
             name="layout",
+            view_name="layout",
             extra_context={
                 "label": "Layout",
                 "icon": "layout",
             },
             children=[
-                MenuItem(
-                    name="layout-app",
-                    view_name="layout",
-                    extra_context={
-                        "label": "App",
-                        "icon": "layout",
-                    },
-                ),
                 MenuItem(
                     name="layout-sidebar",
                     view_name="layout-sidebar",
@@ -84,19 +77,12 @@ AppMenu.extend(
         ),
         MenuCollapse(
             name="custom-components",
+            view_name="custom-components",
             extra_context={
                 "label": "Components",
                 "icon": "code-slash",
             },
             children=[
-                MenuItem(
-                    name="components-overview",
-                    view_name="custom-components",
-                    extra_context={
-                        "label": "Overview",
-                        "icon": "grid",
-                    },
-                ),
                 *[
                     MenuItem(
                         name=f"component-{component.slug}",

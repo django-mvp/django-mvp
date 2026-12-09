@@ -123,8 +123,13 @@ class MenuCollapse(MenuGroup):
         )
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, view_name=None, url=None, **kwargs):
+        # PROTOTYPE: flex_menu refuses an item with both a link and children,
+        # so the link is set after its check. The real build lifts the rule in
+        # django-flex-menus instead.
         super().__init__(*args, **kwargs)
+        self.view_name = view_name
+        self._url = url
         # A fresh dict rather than a write into the one that arrived: callers
         # reuse context literals across items, and the flag belongs to this
         # item alone.

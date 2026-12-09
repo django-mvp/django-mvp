@@ -1,5 +1,29 @@
-{% load flex_menu %}
-{% if collapsible %}
+{% load flex_menu i18n %}
+{% if collapsible and url %}
+  {# A group with a page of its own: one highlighted row holding the link and, inside the same row, the button that shows or hides the pages under it. #}
+  <li class="mvp-nav-branch">
+    <div class="mvp-nav-branch-row{% if current %} menu-active{% endif %}">
+      <a href="{{ url }}"
+         class="mvp-nav-branch-link"
+         {% if current %}aria-current="page"{% endif %}
+         aria-label="{{ label }}">
+        {% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" only />{% endif %}
+        <span{% if not in_group %} class="mvpl-rail-hide"{% endif %}>{{ label }}</span>
+      </a>
+      <button type="button"
+              class="mvp-nav-branch-toggle{% if not in_group %} mvpl-rail-hide{% endif %}{% if selected %} is-open{% endif %}"
+              aria-expanded="{% if selected %}true{% else %}false{% endif %}"
+              aria-controls="mvp-nav-{{ item.name }}"
+              aria-label="{% blocktrans %}Show the pages in {{ label }}{% endblocktrans %}"></button>
+    </div>
+    <ul id="mvp-nav-{{ item.name }}"
+        class="menu-dropdown{% if selected %} menu-dropdown-show{% endif %}">
+      {% for child in children %}
+        {% render_item child renderer=renderer %}
+      {% endfor %}
+    </ul>
+  </li>
+{% elif collapsible %}
   {# daisy-cotton's submenu takes no aria-label, so the group is drawn here. #}
   <li>
     <details{% if selected %} open{% endif %}>
