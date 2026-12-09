@@ -1533,6 +1533,12 @@ html {
   }
 }
 
+/* A row's menu has normal items in the mouse dropdown and large ones in the touch
+   screen's sheet, where a finger needs the room. The script moves the menu into the sheet. */
+[data-mvp-row-sheet-body] > [data-mvp-row-menu] {
+  @apply menu-lg;
+}
+
 /* Row actions (FS-048): a row narrows on a swipe to show the buttons built under it.
    The script sets --mvp-row-x (px, negative while open) and the state classes
    is-open, is-dragging, is-hinting, is-committing, is-folded and is-full. */
