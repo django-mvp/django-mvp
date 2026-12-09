@@ -409,7 +409,7 @@
   overflow-y: auto;
   scrollbar-width: none;
 
-  [data-tip]:not(.mvp-nav-branch ul *) {
+  [data-tip]:not(details ul *, .mvp-nav-branch ul *) {
     &::before,
     &::after {
       position: fixed;
@@ -457,7 +457,7 @@
     display: none;
   }
 
-  :is(.mvp-nav-branch, .mvp-nav-branch > details) > ul {
+  :is(details, .mvp-nav-branch) > ul {
     position: fixed;
     inset-inline-start: var(--mvp-rail-item-end);
     top: var(--mvp-rail-item-top);
@@ -471,32 +471,27 @@
     z-index: 50;
   }
 
-  :is(.mvp-nav-branch, .mvp-nav-branch > details) > ul::before {
+  :is(details, .mvp-nav-branch) > ul::before {
     display: none;
   }
 
-  .mvp-nav-branch:is(:hover, :focus-within) {
-    > ul,
-    > details > ul {
-      display: block;
-    }
+  li:is(:hover, :focus-within) > details > ul,
+  .mvp-nav-branch:is(:hover, :focus-within) > ul {
+    display: block;
   }
 
-  /* The panel is a stacking context (z-index 20) and the sidebar's resize
-     handle sits beside it at 21, so a fly-out drawn from inside the panel
-     went under the handle. The pointer crossing the handle on its way to the
-     fly-out left the item, and the fly-out closed. While a fly-out shows, the
-     panel is lifted above the handle. */
+  /* The panel (z-index 20) sits under the resize handle (21), so a fly-out
+     drawn from it went under the handle and closed as the pointer crossed it.
+     While a fly-out shows, the panel is lifted above the handle. */
   &:has(
-      .mvp-nav-branch:is(:hover, :focus-within) > ul,
-      .mvp-nav-branch:is(:hover, :focus-within) > details > ul
+      li:is(:hover, :focus-within) > details > ul,
+      .mvp-nav-branch:is(:hover, :focus-within) > ul
     ) {
     z-index: 22;
   }
 
-  /* A group with a page of its own keeps its link as the rail icon and loses
-     its toggle, because the fly-out shows the pages under it. Placed after the
-     generic :is(a, button, ...) rule so the hide wins. */
+  /* A linked section keeps its link as the rail icon and loses its toggle,
+     since the fly-out shows its pages. After the generic button rule so it wins. */
   .mvp-nav-branch-toggle.mvpl-rail-hide {
     display: none;
   }
@@ -506,7 +501,7 @@
      in it (#582). Showing the content without opening the group leaves the
      state the reader chose in the open sidebar alone. daisyUI animates a
      group opening in place, which would hold the fly-out back for as long. */
-  .mvp-nav-branch:is(:hover, :focus-within) > details::details-content {
+  li:is(:hover, :focus-within) > details::details-content {
     content-visibility: visible;
     transition: none;
   }
@@ -514,7 +509,7 @@
   /* Inside the fly-out, restore full-width rows.
      [role="button"] is listed so this matches the specificity of the
      centring rule above, which otherwise wins and centres every row. */
-  .mvp-nav-branch ul :is(a, button, summary, [role="button"]) {
+  :is(details, .mvp-nav-branch) > ul :is(a, button, summary, [role="button"]) {
     justify-content: flex-start;
   }
 
@@ -1950,12 +1945,9 @@ offset of its own. */
   padding: 1rem;
 }
 
-/* A sidebar group with a page of its own (menus/sidebar/parent.html): one
-   highlighted row holding the group's link and, inside that same row, the
-   button that shows or hides the pages under it. The row carries daisyUI's
-   hover and menu-active colours, so the link and the toggle read as one
-   entry. The toggle draws daisyUI's own disclosure caret, so a linked group
-   and a plain one look the same from across the room. */
+/* A sidebar section with a page of its own (menus/sidebar/parent.html): one
+   row holding the link and the toggle, which carries daisyUI's hover and
+   menu-active colours so the two read as one entry. */
 .mvp-sidebar .menu .mvp-nav-branch > .mvp-nav-branch-row {
   display: flex;
   align-items: stretch;
@@ -2013,9 +2005,8 @@ offset of its own. */
   rotate: 45deg;
 }
 
-/* daisyUI paints a menu row in the active colour while it is pressed, and
-   pressing the toggle presses the row it sits in. A press on the toggle keeps
-   the row's hover colour instead, so only the link flashes like a link. */
+/* daisyUI paints a pressed row in the active colour, and pressing the toggle
+   presses its row. Keep the hover colour instead: only the link flashes. */
 .mvp-sidebar .menu .mvp-nav-branch-row:not(.menu-active):has(> .mvp-nav-branch-toggle:active) {
   color: var(--color-base-content);
   background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
