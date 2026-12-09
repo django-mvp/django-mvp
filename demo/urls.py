@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from mvp.mounted import mount
+from mvp.utils import app_is_installed
 
 from . import nav_picker, views
 from .library.mounted import library
@@ -173,3 +174,8 @@ handler400 = "mvp.views.error.bad_request"
 handler403 = "mvp.views.error.permission_denied"
 handler404 = "mvp.views.error.not_found"
 handler500 = "mvp.views.error.server_error"
+
+# The placeholder Account Center pages, only where the app that adds them to the
+# menu is installed: the demo site, not the test suite.
+if app_is_installed("demo.account_showcase"):
+    urlpatterns.append(path("account/demo/", include("demo.account_showcase.urls")))

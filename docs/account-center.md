@@ -213,12 +213,65 @@ AccountCenterMenu.append(
         name="notifications",
         view_name="yourapp:notifications",
         extra_context={"label": "Notifications", "icon": "bell"},
-    )
+    ),
+    section="personal",
 )
 ```
 
 Import this module the same way `AppMenu` picks up an app's own entries — autodiscovery,
 or an explicit import in `AppConfig.ready()`. See [Navigation](navigation.md).
+
+### Where the entry appears
+
+The menu keeps its entries in an order of sections, so an entry's place doesn't depend on what
+else is installed or which app loaded first. The landing page's entry is always first, on its own.
+After it come the sections. Four ship with the menu, in this order, and are always there for an
+app to rely on:
+
+| Section | Heading | For |
+|---|---|---|
+| `personal` | none | The person's profile and how the site behaves for them. django-mvp's own "Preferences" entry is here, and so are notification settings. |
+| `access` | Access | How the person gets into the account: email addresses, password, connected accounts, two-factor authentication, sessions. |
+| `integrations` | Integrations | Services and assistants that act for the person, and the tokens they use. |
+| `account` | Account | The person's data and the account itself: exporting it, deleting it. Always last. |
+
+Name the section when you add the entry, as `section="personal"` does above. `append` and
+`extend` both take it. An entry joins the end of its section, and entries in one section keep the
+order they were added in, which for entries added from apps' `menus.py` modules is the order of
+`INSTALLED_APPS`.
+
+Each section except `personal` is drawn under its heading, and a section with nothing the request
+can see draws no heading. Two apps that add to `access` share one "Access" heading, so add plain
+`MenuItem` entries to a section rather than a `MenuGroup` of your own. The menu's own children are
+still the entries themselves, so `AccountCenterMenu.get(name, maxlevel=1)` finds one wherever it
+is drawn.
+
+An entry added without a section goes to `personal`. `insert_after` places an entry straight after
+the one it names, in that entry's section, and `insert` puts it in the section of the entry before
+the position it is given. Both take `section` too.
+
+### Sections of your own
+
+A project isn't limited to the four. Anything only some sites have, such as a subscription or a
+person's activity, gets a section from the package or project that provides it. `add_section`
+adds one with its heading:
+
+```python
+from mvp.menus import AccountCenterMenu
+
+AccountCenterMenu.add_section("subscription", "Subscription")
+AccountCenterMenu.append(plan_entry, section="subscription")
+```
+
+A new section goes in front of `account`, so deleting the account stays at the bottom. Give
+`before=` or `after=` with another section's name to put it somewhere else. Naming a section the
+menu doesn't have yet when you add an entry adds it the same way, headed with its name
+capitalised. Adding a section that already exists changes nothing, so two apps can both declare
+one they share. `add_section` raises `ValueError` only when the section it is told to go next to
+doesn't exist. `AccountCenterMenu.sections` lists the sections' names in order.
+
+`AccountCenterMenu` is an instance of `mvp.menus.AccountMenu`, the `Menu` subclass that keeps
+the sections.
 
 ### A page against the layout
 

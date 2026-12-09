@@ -6,8 +6,8 @@ django-mvp renders two menus from Python definitions, using
 - **`AppMenu`** — the sidebar navigation.
 - **`AccountCenterMenu`** — the [Account Center](account-center.md)'s own navigation,
   drawn in the sidebar on its pages. Ships with the entries for its landing page and the
-  preferences page; extend it
-  the same way as `AppMenu`.
+  preferences page; extend it the same way as `AppMenu`, naming the section the entry belongs
+  in. See [Where the entry appears](account-center.md#where-the-entry-appears).
 
 A package that runs inside another django-mvp project brings a menu of its own too, drawn in
 the sidebar on that package's pages. See [Mounted apps](mounted-apps.md).
@@ -28,7 +28,7 @@ from mvp.menus import AppMenu, MenuCollapse, MenuGroup
 | `MenuGroup` | `mvp.menus` | `MenuItem` subclass. A non-clickable section heading with its children listed below it. |
 | `MenuCollapse` | `mvp.menus` | `MenuItem` subclass. An expandable group. Sets `extra_context["collapsible"] = True` for you. |
 | `AppMenu` | `mvp.menus` | The sidebar menu instance. Ships empty. |
-| `AccountCenterMenu` | `mvp.menus` | The Account Center's own navigation. Ships with the entries for its landing page and the preferences page. |
+| `AccountCenterMenu` | `mvp.menus` | The Account Center's own navigation. Ships with the entries for its landing page and the preferences page, and keeps every entry in an order of sections, which a project can add to. |
 
 `MenuItem`, `MenuGroup` and `MenuCollapse` share one constructor:
 
