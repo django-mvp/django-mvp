@@ -86,6 +86,187 @@ class TestSidebarRenderer:
         assert "mvp-rail-only" not in html
 
 
+class TestSidebarRendererLinkedSections:
+    """A section that is a page of its own, and sections nested inside sections."""
+
+    @staticmethod
+    def entry(name, path, label=None):
+        return MenuItem(
+            name=name, url=path, extra_context={"label": label or name.title()}
+        )
+
+    @classmethod
+    def menu(cls):
+        """A linked section, a plain one, and a linked chain three levels deep."""
+        return [
+            MenuCollapse(
+                name="reports",
+                url="/reports/",
+                extra_context={"label": "Reports", "icon": "home"},
+                children=[cls.entry("sales", "/reports/sales/")],
+            ),
+            MenuCollapse(
+                name="plain",
+                extra_context={"label": "Plain", "icon": "home"},
+                children=[cls.entry("plain-child", "/plain/child/")],
+            ),
+            MenuCollapse(
+                name="outer",
+                url="/outer/",
+                extra_context={"label": "Outer"},
+                children=[
+                    MenuCollapse(
+                        name="middle",
+                        url="/outer/middle/",
+                        extra_context={"label": "Middle"},
+                        children=[
+                            MenuGroup(
+                                name="inner-group",
+                                extra_context={"label": "Inner group"},
+                                children=[
+                                    MenuCollapse(
+                                        name="inner",
+                                        extra_context={"label": "Inner"},
+                                        children=[
+                                            cls.entry("leaf", "/outer/middle/leaf/")
+                                        ],
+                                    )
+                                ],
+                            )
+                        ],
+                    )
+                ],
+            ),
+        ]
+
+    @classmethod
+    def render(cls, path="/", items=None):
+        menu = Menu("LinkedSectionsMenu", children=items or cls.menu())
+        request = RequestFactory().get(path)
+        html = SidebarRenderer().render(menu.process(request))
+        return BeautifulSoup(html, "html.parser")
+
+    @staticmethod
+    def toggle(soup, label):
+        """The button that opens the section called ``label``."""
+        link = soup.find("a", string=lambda text: text and text.strip() == label)
+        link = link or soup.select_one(f'a[aria-label="{label}"]')
+        return link.parent.find("button")
+
+    @staticmethod
+    def link(soup, label):
+        return soup.select_one(f'a[aria-label="{label}"]')
+
+    @staticmethod
+    def row(soup, label):
+        return TestSidebarRendererLinkedSections.link(soup, label).parent
+
+    def test_the_heading_is_a_link_and_a_toggle_sits_in_the_same_row(self):
+        soup = self.render()
+
+        link = self.link(soup, "Reports")
+        toggle = self.toggle(soup, "Reports")
+
+        assert link["href"] == "/reports/"
+        assert toggle.parent is link.parent
+
+    def test_the_toggle_names_the_list_it_opens_and_is_named_itself(self):
+        soup = self.render()
+
+        toggle = self.toggle(soup, "Reports")
+        controlled = soup.find(id=toggle["aria-controls"])
+
+        assert toggle["aria-expanded"] == "false"
+        assert toggle.get("aria-label")
+        assert [a["href"] for a in controlled.select("a")] == ["/reports/sales/"]
+
+    def test_every_toggle_controls_a_list_of_its_own(self):
+        soup = self.render()
+
+        controls = [button["aria-controls"] for button in soup.select("button")]
+
+        assert len(controls) == len(set(controls)) == 3
+
+    def test_a_linked_section_with_no_visible_child_is_a_plain_link(self):
+        hidden = MenuItem(name="sales", url="/reports/sales/", check=lambda r: False)
+        soup = self.render(
+            items=[
+                MenuCollapse(
+                    name="reports",
+                    url="/reports/",
+                    extra_context={"label": "Reports"},
+                    children=[hidden],
+                )
+            ]
+        )
+
+        assert soup.select_one('a[href="/reports/"]')
+        assert soup.select_one("button") is None
+        assert soup.select_one("ul ul") is None
+
+    def test_a_linked_section_is_closed_away_from_its_pages(self):
+        soup = self.render("/elsewhere/")
+
+        assert self.toggle(soup, "Reports")["aria-expanded"] == "false"
+        assert self.link(soup, "Reports").get("aria-current") is None
+
+    def test_on_its_own_page_the_section_is_open_and_its_row_highlighted(self):
+        soup = self.render("/reports/")
+
+        assert self.toggle(soup, "Reports")["aria-expanded"] == "true"
+        assert self.link(soup, "Reports")["aria-current"] == "page"
+        assert "menu-active" in self.row(soup, "Reports")["class"]
+
+    def test_on_a_page_under_it_the_section_is_open_and_its_row_is_not_highlighted(
+        self,
+    ):
+        soup = self.render("/reports/sales/")
+
+        assert self.toggle(soup, "Reports")["aria-expanded"] == "true"
+        assert self.link(soup, "Reports").get("aria-current") is None
+        assert "menu-active" not in self.row(soup, "Reports")["class"]
+        assert soup.select_one('a[href="/reports/sales/"]')["aria-current"] == "page"
+
+    def test_every_section_above_the_current_page_is_open(self):
+        soup = self.render("/outer/middle/leaf/")
+
+        assert self.toggle(soup, "Outer")["aria-expanded"] == "true"
+        assert self.toggle(soup, "Middle")["aria-expanded"] == "true"
+        assert soup.select_one("details[open] > summary[aria-label='Inner']")
+
+    def test_each_level_is_drawn_inside_the_list_of_the_one_above(self):
+        soup = self.render("/outer/middle/leaf/")
+
+        outer = soup.find(id=self.toggle(soup, "Outer")["aria-controls"])
+        middle = soup.find(id=self.toggle(soup, "Middle")["aria-controls"])
+
+        assert outer.select_one("button") is self.toggle(soup, "Middle")
+        assert middle.select_one("details summary[aria-label='Inner']")
+        assert middle.select_one('a[href="/outer/middle/leaf/"]')
+
+    def test_a_group_inside_a_section_draws_its_heading_under_it(self):
+        soup = self.render("/outer/middle/leaf/")
+
+        middle = soup.find(id=self.toggle(soup, "Middle")["aria-controls"])
+
+        assert middle.select_one("li.menu-title")
+
+    def test_a_section_without_a_link_is_still_a_details_element(self):
+        soup = self.render("/plain/child/")
+
+        summary = soup.select_one("details[open] > summary[aria-label='Plain']")
+
+        assert summary
+        assert summary.select_one("a") is None
+        assert summary.parent.select_one("button") is None
+
+    def test_a_section_without_a_link_stays_closed_away_from_its_pages(self):
+        soup = self.render("/elsewhere/")
+
+        assert soup.select_one("details > summary[aria-label='Plain']")
+        assert soup.select_one("details[open]") is None
+
+
 class TestLocalNavigationRenderer:
     """One row of tabs for a record's own pages, the current page marked."""
 
