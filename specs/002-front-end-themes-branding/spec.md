@@ -58,7 +58,7 @@ block scoped to `[data-theme="<name>"]` in a file they load.
    **Then** error `mvp.E012` names it.
 6. **Given** a theme name that matches no theme block, **When** a page is drawn, **Then** the page
    renders in the default theme and nothing reports the name.
-7. **Given** a theme that sets properties on `.mvp-header`, `.mvp-sidebar` or `.mvp-dock`, **When**
+7. **Given** a theme that sets properties on `.mvp-header` or `.mvp-sidebar`, **When**
    a page is drawn in that theme, **Then** those regions take them.
 
 ### US-3 — A developer puts the project's brand on the site
@@ -147,7 +147,7 @@ against an installed theme file). The package adds optional properties a theme m
 `--root-bg` (page background, `base-200` by default), `--color-line`, `--color-primary-text`,
 `--color-secondary-text`, `--color-accent-text`, `--font-sans`, `--font-serif`, `--font-mono` and
 `--font-heading`. Each base colour keeps one meaning: `base-100` raised, `base-200` the page,
-`base-300` sunk (docs/adr/0039-each-base-colour-has-one-meaning.md). The header and dock paint from
+`base-300` sunk (docs/adr/0039-each-base-colour-has-one-meaning.md). The header paints from
 `--root-bg` and the sidebar from `--color-base-300`. `layout.navbar.class` replaces the header's
 `mvp-header-bg` class (FS-001), after which the header no longer follows the theme.
 
