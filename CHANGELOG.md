@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A `MenuCollapse` given a `view_name` or `url` is a link to a page of its own, with a toggle in the same row that shows or hides the pages under it. The toggle is a button with `aria-expanded` and `aria-controls`. The section is open on its own page and on any page under it, and its row is highlighted only on its own page. Pressing the toggle never turns the row the colour of the current page. Sections nest to any depth, and on the icon rail a linked section's icon opens its page and its pages show in a fly-out. See Sections that link to a page in the navigation guide.
+- `<c-app.sidebar.label>` draws an entry's icon and label in the sidebar menu, for linked and unlinked sections alike.
 - `AccountCenterMenu` keeps its entries in an order of sections: the landing page first, then `personal` with no heading, then `access` ("Access"), `integrations` ("Integrations") and `account` ("Account"). Name the section when you add an entry, as in `AccountCenterMenu.append(entry, section="access")`, and it goes at the end of that section, under its heading, whatever else is installed. `append`, `extend`, `insert` and `insert_after` all take `section`. An entry added without one goes in `personal`. The "Preferences" entry is in `personal`. A project adds sections of its own with `AccountCenterMenu.add_section("subscription", "Subscription")`, which goes in front of `account` unless given `before=` or `after=`. See Where the entry appears in the Account Center guide.
 - The demo's Account Center has placeholder pages in every section of its menu, so the sections can be seen in the sidebar.
 
@@ -18,10 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- django-flex-menus 0.4.7 or later is required. It allows a menu item to have a link and children, which a linked `MenuCollapse` needs.
+- The demo's Layout and Components headings link to their own pages, so their "App" and "Overview" entries are gone.
 - `layout.navbar.mobile.sidebar_toggle` now defaults to `True`: the header's toggle is the only way to open the sidebar below the breakpoint now that the shell draws no dock. A project whose own dock carries a sidebar toggle sets it to `False`.
 
 ### Fixed
 
+- On the icon rail, a section's fly-out no longer closes while the pointer moves onto it across the sidebar's resize handle. The sidebar is drawn above the handle while a fly-out shows.
 - A list row's actions menu uses normal-size items in the mouse dropdown. It uses large items only when it sits in the bottom sheet on a touch screen.
 
 ## [v0.47.0] - 2026-12-08

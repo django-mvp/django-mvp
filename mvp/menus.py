@@ -113,6 +113,11 @@ class MenuCollapse(MenuGroup):
     ``MenuGroup``, and this class exists so a project never has to know that
     key's name. Like a group, it is left out while it has no visible children.
 
+    Give it a ``view_name`` or ``url`` and its heading is also a link to a page
+    of its own, with a toggle button in the same row that shows or hides the
+    children. Such a section stays in the menu as a plain link when every child
+    is hidden, and is left out when its link does not reverse.
+
     Example::
 
         MenuCollapse(

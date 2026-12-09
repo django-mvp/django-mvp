@@ -1,0 +1,7 @@
+{# @description An entry's icon and label in the sidebar menu. The label is hidden on the icon rail, unless the entry sits inside a section. #}
+{# @prop icon:text | description:"Name of the icon drawn before the label. Nothing is drawn when empty." #}
+{# @prop label:text | description:"The entry's label." #}
+{# @prop in_group:boolean | description:"True inside a section, whose fly-out on the icon rail needs the label." #}
+<c-vars icon label in_group />
+{% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" only />{% endif %}
+<span{% if not in_group %} class="mvpl-rail-hide"{% endif %}>{{ label }}</span>

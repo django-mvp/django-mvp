@@ -6,7 +6,10 @@ The application menu is the navigation drawn in the shell's left sidebar. A deve
 in Python as a tree of django-flex-menus items appended to `AppMenu`, with labels, icons, badges
 and visibility checks, and the shell renders that tree on every page through `SidebarRenderer`.
 A user of the site sees the pages they may reach, grouped under headings or in sections that
-open and close, with the page they are on marked as current.
+open and close, nested as deep as the developer arranged them, with the page they are on marked
+as current. A section can also be a page in its own right: its heading opens that page, and a
+toggle in the same row shows or hides the pages under it. On the shell's icon rail, a section's
+pages open in a fly-out beside its icon.
 
 The sidebar that holds the menu (its header, footer, width, breakpoint and how it collapses) is
 the shell's, described in FS-001. A mounted app's own menu replaces `AppMenu` on that app's
@@ -54,6 +57,18 @@ declare, anywhere else with `{% render_menu %}`, and point the sidebar at a diff
 11. **Given** `FLEX_MENUS["renderers"]` without a `"sidebar"` key, **When** a page is drawn,
     **Then** resolving the renderer raises `ValueError` listing the renderers that are
     registered.
+12. **Given** a `MenuCollapse` with a `view_name` or `url` as well as children, **When** a page is
+    drawn, **Then** its heading is a link to that page, and a toggle button inside the same row
+    shows or hides its children. The toggle carries `aria-expanded`, `aria-controls` naming the
+    list it opens, and an accessible name that says which section it opens.
+13. **Given** a linked `MenuCollapse` whose children are all hidden, **When** a page is drawn,
+    **Then** it is drawn as a plain link, with no toggle. **Given** one whose `view_name` does not
+    reverse, **Then** it is left out with everything under it.
+14. **Given** a `MenuCollapse` inside another `MenuCollapse`, or a `MenuGroup` inside a
+    `MenuCollapse`, at any depth, **When** a page is drawn, **Then** each level is indented under
+    the one above it, and each section opens and closes on its own.
+15. **Given** a `MenuCollapse` without a link, **When** a page is drawn, **Then** it is drawn and
+    behaves exactly as in scenario 5, whatever linked sections sit beside it.
 
 ### US-2 — A user moves around the site with the sidebar menu
 
@@ -79,6 +94,28 @@ When the sidebar is collapsed to an icon rail, each entry still names itself.
 6. **Given** a screen reader, **When** the user lists landmarks, **Then** the menu is a `<nav>`
    named by the menu's `label` ("Main navigation" for `AppMenu`), and every link and section
    summary has an accessible name.
+7. **Given** a linked section, **When** the user presses its heading, **Then** the section's own
+   page opens. **When** they press its toggle by mouse or touch, or with Enter or Space from the
+   keyboard, **Then** the pages under it show or hide without leaving the page, and the toggle's
+   `aria-expanded` follows.
+8. **Given** a user on a linked section's own page, **When** the page is drawn, **Then** the
+   section is open and its row is highlighted, link and toggle together, with the link carrying
+   `aria-current="page"`. **Given** a user on a page under it, **Then** the section is open and
+   its row is not highlighted.
+9. **Given** a linked section, **When** the user points at its toggle, **Then** the row may show
+   its hover colour. **When** they press the toggle, **Then** the row never takes the current
+   page's colour: only pressing the link does that.
+10. **Given** a user on a page several sections deep, **When** the page is drawn, **Then** every
+    section above it is open, each level indented under its parent, so the current page is in
+    view without opening anything.
+11. **Given** the sidebar collapsed to its icon rail, **When** the user points at or tabs onto a
+    section, linked or not, **Then** a fly-out beside the rail lists the pages under it with their
+    labels, nested sections included. A linked section's icon opens its own page, and its toggle
+    is not shown on the rail.
+12. **Given** a fly-out showing on the rail, **When** the user moves the pointer from the section's
+    icon onto the fly-out, crossing the sidebar's resize handle on the way, **Then** the fly-out
+    stays open until the pointer has left both the icon and the fly-out. **Given** focus inside the
+    fly-out, **Then** it stays open while focus is inside it.
 
 ## Behaviour
 
@@ -89,14 +126,15 @@ When the sidebar is collapsed to an icon rail, each entry still names itself.
 | `AppMenu` | `Menu("AppMenu")` with `extra_context={"label": _("Main navigation")}`. Ships empty. |
 | `AccountCenterMenu` | The Account Center's own navigation (FS-013). Ships with entries for `account-center` and `account-preferences`. Extended the same way as `AppMenu`. |
 | `MenuGroup` | `MenuItem` subclass: a labelled, non-clickable section heading with its children below it. Hidden when it has no URL and no visible children. |
-| `MenuCollapse` | `MenuGroup` subclass that sets `extra_context["collapsible"] = True` on a fresh copy of the dict it was given. |
+| `MenuCollapse` | `MenuGroup` subclass that sets `extra_context["collapsible"] = True` on a fresh copy of the dict it was given. Given a `view_name` or `url`, it is also a link to its own page. |
 
-`MenuItem` and `Menu` come from `flex_menu`. Every item takes `name`, `view_name`, `url`
-(string or `callable(request, *args, **kwargs)`), `params`, `children`, `check` (bool or
-`callable(request, **kwargs) -> bool`) and `extra_context`. An item has a URL or children,
-never both: both raises `ValueError` at import. A bare `MenuItem(...)` with no `parent`
-attaches to flex-menus' global root, not to `AppMenu`; attach with `AppMenu.append(item)` or
-`AppMenu.extend([...])`. `AppMenu.children` is a tuple.
+`MenuItem` and `Menu` come from `flex_menu`. Every item takes `name`, `view_name`, `url` (string or
+`callable(request, *args, **kwargs)`), `params`, `children`, `check` (bool or `callable(request,
+**kwargs) -> bool`) and `extra_context`. An item may have a URL, children, or both
+(django-flex-menus 0.4.7 and later). An item with a URL stays in the menu when all its children are
+hidden, and an item whose URL does not reverse is left out with its children. A bare `MenuItem(...)`
+with no `parent` attaches to flex-menus' global root, not to `AppMenu`; attach with
+`AppMenu.append(item)` or `AppMenu.extend([...])`. `AppMenu.children` is a tuple.
 
 flex-menus' app config autodiscovers a `menus` module in every installed app. An import error
 in it propagates and stops startup.
@@ -112,12 +150,13 @@ in it propagates and stops startup.
 
 ### Current item
 
-flex-menus marks an item current when its `view_name` equals the request's resolved
-`view_name`. An item with a literal or callable `url` is compared by path, ignoring the query
-string, fragment and a trailing slash. A parent is current when any visible child is, all the way
-up. `MountedApp.menu_item()` builds an entry whose current state is "this request belongs to that
-app", so it stays current across all of the app's pages. The processed tree is cached on the
-request per menu name.
+flex-menus marks an item current when its `view_name` equals the request's resolved `view_name`. An
+item with a literal or callable `url` is compared by path, ignoring the query string, fragment and a
+trailing slash. A parent is current when any visible child is, all the way up. `SidebarRenderer`
+adds `current` to each item's context, true only when the item's own page is the one being viewed,
+which is what tells a linked section's own page from a page under it. `MountedApp.menu_item()`
+builds an entry whose current state is "this request belongs to that app", so it stays current
+across all of the app's pages. The processed tree is cached on the request per menu name.
 
 ### Rendering
 
@@ -128,12 +167,17 @@ request per menu name.
 | Depth 0 | `menus/sidebar/container.html` | `<nav aria-label="{{ label }}">` around a `<c-menu>` |
 | Leaf | `menus/sidebar/item.html` | `<c-menu.item>` with `href`, `active`, `icon`, the label in a `<span>`, and `<c-badge size="sm">` when `badge` is set |
 | Parent, `collapsible` | `menus/sidebar/parent.html` | `<li><details>` (open when current) with an `<summary aria-label>` |
+| Parent, `collapsible` with a link | `menus/sidebar/parent.html` | `<li>` holding one row with the link and a toggle `<button>`, then the child list, open when current; the row highlighted when `current` |
 | Parent, group | `menus/sidebar/parent.html` | an empty `<li>` divider (unless `divider` is `False`) then `<c-menu.title>` |
 
 `SidebarRenderer.get_context_data()` adds `in_group`, true when any ancestor is collapsible. A
 label, badge or heading outside a collapsible group carries `mvpl-rail-hide`, which hides it in
 the icon rail. Leaf items carry `is-drawer-close:tooltip` with `data-tip="{{ label }}"`, so the
-rail shows the label on hover.
+rail shows the label on hover. Both kinds of collapsible section share one class, and the rail's
+rules for fly-outs also match a bare `<details>` group, so a section a project draws itself keeps
+its fly-out. The icon and label are drawn by one component, `<c-app.sidebar.label>`, for both.
+`assets/js/nav_branch.js` toggles a linked section, and `assets/js/rail.js` places tooltips and
+fly-outs beside their item. While a fly-out shows, the sidebar is drawn above its resize handle.
 
 The project registers the renderer in settings:
 
@@ -179,7 +223,17 @@ refused request draws no app menu and falls back to `AppMenu`.
 - The menu is declared in Python, not templates, so apps can each add their own entries and a
   check can hide an entry per request; the markup is entirely the renderer's templates, so a
   template override changes the look without touching any menu declaration.
-- A collapsible section is a `<details>` element, so it opens and closes with no JavaScript.
+- A collapsible section without a link is a `<details>` element, so it opens and closes with no
+  JavaScript. A linked section needs a toggle that is not its link, which takes a few lines of
+  script. Without JavaScript its link still works, and it is drawn open whenever it holds the
+  current page.
+- A linked section's toggle sits inside its highlighted row, not beside it, so link and toggle
+  read as one entry. Pressing the toggle keeps the row in its hover colour: the current page's
+  colour means "you are here", and pressing the toggle goes nowhere.
+- The toggle draws the same disclosure caret as a `<details>` section, so linked and unlinked
+  sections look alike.
+- A rail fly-out stays open while the pointer travels to it, so a section's pages can be reached
+  from the rail at all.
 - A group with no visible children hides itself, so a section can be declared before its first
   page exists.
 
@@ -195,7 +249,8 @@ refused request draws no app menu and falls back to `AppMenu`.
 
 - `mvp/menus.py`, `mvp/renderers.py` (`SidebarRenderer`)
 - `mvp/templates/menus/sidebar/`, `mvp/templates/cotton/app/sidebar/index.html`,
-  `mvp/templates/cotton/app/sidebar/back.html`
+  `mvp/templates/cotton/app/sidebar/back.html`, `mvp/templates/cotton/app/sidebar/label.html`
+- `assets/js/nav_branch.js`, `assets/js/rail.js`, the menu and rail rules in `mvp/tailwind/base.css`
 - `mvp/mounted.py` (`MountedApp.menu_item`, `MountedApp.shell`), `mvp/context_processors.py`
 - Tests: `tests/test_menus.py`, `tests/test_renderers.py`, `tests/test_mounted.py`
 - Docs: `docs/navigation.md`, `docs/mounted-apps.md`

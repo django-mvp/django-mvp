@@ -10,7 +10,7 @@ so each gets an assertion.
 import pytest
 from bs4 import BeautifulSoup
 from django.test import RequestFactory, override_settings
-from django.urls import include, path
+from django.urls import include, path, reverse
 from flex_menu import Menu, MenuItem
 
 from mvp.menus import AccountCenterMenu, MenuCollapse, MenuGroup
@@ -57,6 +57,50 @@ class TestMenuCollapse:
     def test_works_without_any_context(self):
         item = MenuCollapse(name="reports")
         assert item.extra_context == {"collapsible": True}
+
+
+class TestAMenuCollapseThatLinksToAPage:
+    """A section may be a page in its own right (FS-006 US-1 scenarios 12 and 13)."""
+
+    @staticmethod
+    def section(**kwargs):
+        children = kwargs.pop(
+            "children", [MenuItem(name="sales", url="/reports/sales/")]
+        )
+        return MenuCollapse(
+            name="reports",
+            extra_context={"label": "Reports"},
+            children=children,
+            **kwargs,
+        )
+
+    @staticmethod
+    def processed(item, path="/"):
+        menu = Menu("LinkedSectionMenu", children=[item])
+        return menu.process(RequestFactory().get(path)).children
+
+    def test_a_url_is_kept_beside_the_children(self):
+        (item,) = self.processed(self.section(url="/reports/"))
+
+        assert item.url == "/reports/"
+        assert [child.name for child in item.visible_children] == ["sales"]
+
+    def test_a_view_name_is_resolved_beside_the_children(self):
+        (item,) = self.processed(self.section(view_name="home"))
+
+        assert item.url == reverse("home")
+        assert [child.name for child in item.visible_children] == ["sales"]
+
+    def test_it_stays_when_every_child_is_hidden(self):
+        hidden = MenuItem(name="sales", url="/reports/sales/", check=lambda r: False)
+
+        (item,) = self.processed(self.section(url="/reports/", children=[hidden]))
+
+        assert item.visible
+        assert not item.visible_children
+
+    def test_it_is_left_out_when_its_view_name_does_not_reverse(self):
+        assert self.processed(self.section(view_name="no-such-view")) == ()
 
 
 def _sidebar_html(*items):

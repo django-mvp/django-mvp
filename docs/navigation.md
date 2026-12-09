@@ -24,9 +24,9 @@ from mvp.menus import AppMenu, MenuCollapse, MenuGroup
 
 | Class | From | What it is |
 | --- | --- | --- |
-| `MenuItem` | `flex_menu` | One node: a link (has a URL) **or** a container (has children), never both. |
+| `MenuItem` | `flex_menu` | One node: a link, a container of children, or both (django-flex-menus 0.4.7 and later). |
 | `MenuGroup` | `mvp.menus` | `MenuItem` subclass. A non-clickable section heading with its children listed below it. |
-| `MenuCollapse` | `mvp.menus` | `MenuItem` subclass. An expandable group. Sets `extra_context["collapsible"] = True` for you. |
+| `MenuCollapse` | `mvp.menus` | `MenuGroup` subclass. An expandable section. Sets `extra_context["collapsible"] = True` for you. Given a `view_name` or `url`, its heading is also a link to a page of its own. |
 | `AppMenu` | `mvp.menus` | The sidebar menu instance. Ships empty. |
 | `AccountCenterMenu` | `mvp.menus` | The Account Center's own navigation. Ships with the entries for its landing page and the preferences page, and keeps every entry in an order of sections, which a project can add to. |
 
@@ -39,7 +39,7 @@ MenuItem(
     url="",             # str, or callable(request, *args, **kwargs) -> str.
     params=None,        # dict. Query params appended to a *static* url= string only.
     parent=None,        # MenuItem. Omitted attaches to flex-menus' global root.
-    children=None,      # list[MenuItem]. Mutually exclusive with view_name/url.
+    children=None,      # list[MenuItem]. May be given along with view_name/url.
     check=True,         # bool, or callable(request, **kwargs) -> bool.
     extra_context=None, # dict. Keys handed to the renderer templates.
 )
@@ -213,7 +213,56 @@ AppMenu.extend([
 
 A `MenuGroup` or `MenuCollapse` with no visible children is left out of the menu, whether it
 was declared empty or every child is hidden by its `check`. You can declare a section before
-its first page exists, and it appears once a page is added to it.
+its first page exists, and it appears once a page is added to it. A `MenuCollapse` with a link
+is the exception: it stays, drawn as a plain link with no toggle.
+
+A `MenuCollapse` can nest inside another `MenuCollapse` to any depth. Each level is indented
+under the one above it, opens and closes on its own, and is open on arrival when the current
+page is under it.
+
+## Sections that link to a page
+
+Give a `MenuCollapse` a `view_name` or `url` and its heading becomes a link to a page of its
+own. A toggle button in the same row shows or hides the pages under it, so the link and the
+toggle read as one entry:
+
+```python
+# myapp/menus.py
+AppMenu.extend([
+    MenuCollapse(
+        name="reports",
+        view_name="report-index",
+        extra_context={"label": "Reports", "icon": "graph-up"},
+        children=[
+            MenuItem(name="sales", view_name="report-sales",
+                     extra_context={"label": "Sales"}),
+            MenuCollapse(
+                name="exports",
+                view_name="report-exports",
+                extra_context={"label": "Exports"},
+                children=[
+                    MenuItem(name="csv", view_name="report-csv",
+                             extra_context={"label": "CSV"}),
+                ],
+            ),
+        ],
+    ),
+])
+```
+
+- The toggle carries `aria-expanded` and `aria-controls`, and is named for the section it
+  opens. Press it with the mouse, a finger, or Enter or Space.
+- On the section's own page the section is open and its row is highlighted, link and toggle
+  together. On a page under it the section is open and the row is not highlighted. Pressing
+  the toggle never turns the row the colour of the current page.
+- A linked section whose children are all hidden is drawn as a plain link with no toggle. One
+  whose `view_name` does not reverse is left out with everything under it.
+- Without JavaScript the link still works, and the section is drawn open whenever it holds the
+  current page. A `MenuCollapse` with no link is a `<details>` element and needs no script.
+- On the [icon rail](layout.md#sidebar-collapse-mode) a linked section's icon opens its own page
+  and its toggle is hidden. Pointing at or tabbing onto the section, linked or not, opens a
+  fly-out beside the rail with the pages under it, nested sections included. The fly-out stays
+  open while the pointer moves onto it.
 
 Use `AppMenu.extend([...])` or `AppMenu.append(item)` to attach items. `AppMenu.children`
 is a tuple, so `AppMenu.children.extend([...])` raises `AttributeError`. Assigning
@@ -399,5 +448,5 @@ the menu's own, for the one call that needs it.
   where the app defines `"users:list"`), or the pattern needs arguments. Pass those
   arguments as keyword arguments to `{% render_menu %}` — they are filtered down to
   the ones the pattern captures.
-- **`ValueError` at import.** An item was given both a URL and children. Make it a
-  container and add the link as its first child.
+- **A linked section shows no toggle.** Every one of its children is hidden, so it is drawn as a
+  plain link. Check each child's `check`.

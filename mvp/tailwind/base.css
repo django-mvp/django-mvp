@@ -409,7 +409,7 @@
   overflow-y: auto;
   scrollbar-width: none;
 
-  [data-tip]:not(details ul *) {
+  [data-tip]:not(details ul *, .mvp-nav-branch ul *) {
     &::before,
     &::after {
       position: fixed;
@@ -457,7 +457,7 @@
     display: none;
   }
 
-  details > ul {
+  :is(details, .mvp-nav-branch) > ul {
     position: fixed;
     inset-inline-start: var(--mvp-rail-item-end);
     top: var(--mvp-rail-item-top);
@@ -471,12 +471,29 @@
     z-index: 50;
   }
 
-  details > ul::before {
+  :is(details, .mvp-nav-branch) > ul::before {
     display: none;
   }
 
-  li:is(:hover, :focus-within) > details > ul {
+  li:is(:hover, :focus-within) > details > ul,
+  .mvp-nav-branch:is(:hover, :focus-within) > ul {
     display: block;
+  }
+
+  /* The panel (z-index 20) sits under the resize handle (21), so a fly-out
+     drawn from it went under the handle and closed as the pointer crossed it.
+     While a fly-out shows, the panel is lifted above the handle. */
+  &:has(
+      li:is(:hover, :focus-within) > details > ul,
+      .mvp-nav-branch:is(:hover, :focus-within) > ul
+    ) {
+    z-index: 22;
+  }
+
+  /* A linked section keeps its link as the rail icon and loses its toggle,
+     since the fly-out shows its pages. After the generic button rule so it wins. */
+  .mvp-nav-branch-toggle.mvpl-rail-hide {
+    display: none;
   }
 
   /* A closed <details> hides everything but its <summary>, so a group left
@@ -492,7 +509,7 @@
   /* Inside the fly-out, restore full-width rows.
      [role="button"] is listed so this matches the specificity of the
      centring rule above, which otherwise wins and centres every row. */
-  details > ul :is(a, button, summary, [role="button"]) {
+  :is(details, .mvp-nav-branch) > ul :is(a, button, summary, [role="button"]) {
     justify-content: flex-start;
   }
 
@@ -1926,4 +1943,78 @@ offset of its own. */
 /* The shell's right sidebar, filled by a page's app.secondary_sidebar block. */
 .mvp-secondary-sidebar > .mvpl-panel {
   padding: 1rem;
+}
+
+/* A sidebar section with a page of its own (menus/sidebar/parent.html): one
+   row holding the link and the toggle, which carries daisyUI's hover and
+   menu-active colours so the two read as one entry. */
+.mvp-sidebar .menu .mvp-nav-branch > .mvp-nav-branch-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.mvp-nav-branch-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-block: 0.375rem;
+  padding-inline: 0.75rem;
+  border-radius: inherit;
+  color: inherit;
+}
+
+.mvp-nav-branch-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  margin: 0.25rem;
+  margin-inline-start: 0;
+  border-radius: calc(var(--radius-field, 0.5rem) * 0.75);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .mvp-nav-branch-toggle:hover {
+    background-color: color-mix(in oklab, currentColor 12%, transparent);
+  }
+}
+
+.mvp-nav-branch-toggle::after {
+  content: "";
+  display: block;
+  width: 0.375rem;
+  height: 0.375rem;
+  translate: 0 -1px;
+  rotate: -135deg;
+  box-shadow: inset 2px 2px;
+  pointer-events: none;
+  transition-property: rotate, translate;
+  transition-duration: 0.2s;
+}
+
+.mvp-nav-branch-toggle.is-open::after {
+  translate: 0 1px;
+  rotate: 45deg;
+}
+
+/* daisyUI paints a pressed row in the active colour, and pressing the toggle
+   presses its row. Keep the hover colour instead: only the link flashes. */
+.mvp-sidebar .menu .mvp-nav-branch-row:not(.menu-active):has(> .mvp-nav-branch-toggle:active) {
+  color: var(--color-base-content);
+  background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  background-image: none;
+  box-shadow: none;
+}
+
+:is(.mvp-nav-branch-link, .mvp-nav-branch-toggle):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }

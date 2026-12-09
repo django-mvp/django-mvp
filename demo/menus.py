@@ -19,19 +19,12 @@ AppMenu.extend(
         ),
         MenuCollapse(
             name="layout",
+            view_name="layout",
             extra_context={
                 "label": "Layout",
                 "icon": "layout",
             },
             children=[
-                MenuItem(
-                    name="layout-app",
-                    view_name="layout",
-                    extra_context={
-                        "label": "App",
-                        "icon": "layout",
-                    },
-                ),
                 MenuItem(
                     name="layout-sidebar",
                     view_name="layout-sidebar",
@@ -40,21 +33,23 @@ AppMenu.extend(
                         "icon": "sidebar-left",
                     },
                 ),
-                MenuItem(
+                MenuCollapse(
                     name="layout-header",
                     view_name="layout-header",
                     extra_context={
                         "label": "Header",
                         "icon": "navbar",
                     },
-                ),
-                MenuItem(
-                    name="layout-title",
-                    view_name="layout-title",
-                    extra_context={
-                        "label": "Page Title",
-                        "icon": "navbar",
-                    },
+                    children=[
+                        MenuItem(
+                            name="layout-title",
+                            view_name="layout-title",
+                            extra_context={
+                                "label": "Page Title",
+                                "icon": "navbar",
+                            },
+                        ),
+                    ],
                 ),
                 MenuItem(
                     name="layout-side",
@@ -84,19 +79,12 @@ AppMenu.extend(
         ),
         MenuCollapse(
             name="custom-components",
+            view_name="custom-components",
             extra_context={
                 "label": "Components",
                 "icon": "code-slash",
             },
             children=[
-                MenuItem(
-                    name="components-overview",
-                    view_name="custom-components",
-                    extra_context={
-                        "label": "Overview",
-                        "icon": "grid",
-                    },
-                ),
                 *[
                     MenuItem(
                         name=f"component-{component.slug}",
