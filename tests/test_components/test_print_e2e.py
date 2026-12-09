@@ -16,7 +16,9 @@ A4_WIDTH = PRINT_WIDTHS["a4"]
 
 MAP_PAGE = "/layout/full-page/"
 
-at_every_print_width = pytest.mark.parametrize("width", PRINT_WIDTHS.values(), ids=list(PRINT_WIDTHS))
+at_every_print_width = pytest.mark.parametrize(
+    "width", PRINT_WIDTHS.values(), ids=list(PRINT_WIDTHS)
+)
 
 
 def _printed(page, url, width):
@@ -75,9 +77,7 @@ class TestPrintingAPage:
         page.goto(f"{live_server.url}{PRINT_PAGE}")
         page.emulate_media(media="print")
         page.set_viewport_size({"width": A4_WIDTH, "height": 1123})
-        page.wait_for_function(
-            f"document.documentElement.clientWidth === {A4_WIDTH}"
-        )
+        page.wait_for_function(f"document.documentElement.clientWidth === {A4_WIDTH}")
 
         root = page.evaluate("""
             () => {

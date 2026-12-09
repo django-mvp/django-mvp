@@ -122,6 +122,7 @@ non-mirror-paths = [
     "tests/test_full_page_fill_e2e.py",
     "tests/test_list_filters_e2e.py",
     "tests/test_install_page_e2e.py",
+    "tests/test_nav_branch_e2e.py",
 ]
 
 [tool.deptry]

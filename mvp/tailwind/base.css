@@ -475,8 +475,11 @@
     display: none;
   }
 
-  .mvp-nav-branch:is(:hover, :focus-within) > :is(ul, details > ul) {
-    display: block;
+  .mvp-nav-branch:is(:hover, :focus-within) {
+    > ul,
+    > details > ul {
+      display: block;
+    }
   }
 
   /* The panel is a stacking context (z-index 20) and the sidebar's resize
@@ -484,7 +487,10 @@
      went under the handle. The pointer crossing the handle on its way to the
      fly-out left the item, and the fly-out closed. While a fly-out shows, the
      panel is lifted above the handle. */
-  &:has(.mvp-nav-branch:is(:hover, :focus-within) > :is(ul, details > ul)) {
+  &:has(
+      .mvp-nav-branch:is(:hover, :focus-within) > ul,
+      .mvp-nav-branch:is(:hover, :focus-within) > details > ul
+    ) {
     z-index: 22;
   }
 

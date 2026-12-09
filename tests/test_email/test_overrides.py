@@ -39,7 +39,10 @@ def render(source):
 
 class TestEmailTemplateOverrides:
     def test_a_project_base_template_replaces_the_packages(self, project_templates):
-        project_templates("mvp/email/base.html", "<main>PROJECT-BASE{% block body %}{% endblock %}</main>")
+        project_templates(
+            "mvp/email/base.html",
+            "<main>PROJECT-BASE{% block body %}{% endblock %}</main>",
+        )
 
         html = render(CHILD)
 

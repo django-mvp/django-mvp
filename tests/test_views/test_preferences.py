@@ -135,9 +135,7 @@ class TestSaving:
 
         assert response.status_code == 302
         assert response.url == reverse(URL_NAME)
-        assert [m.level_tag for m in get_messages(response.wsgi_request)] == [
-            "success"
-        ]
+        assert [m.level_tag for m in get_messages(response.wsgi_request)] == ["success"]
         assert stored(user) == {"timezone": "Asia/Tokyo", "language": "de"}
 
     def test_the_next_page_uses_what_was_saved(self, signed_in):
@@ -154,9 +152,7 @@ class TestSaving:
         response = signed_in.get(reverse(URL_NAME))
 
         soup = BeautifulSoup(response.content, "html.parser")
-        selected = {
-            option["value"] for option in soup.select("option[selected]")
-        }
+        selected = {option["value"] for option in soup.select("option[selected]")}
         assert {"Asia/Tokyo", "de"} <= selected
 
     def test_an_invalid_submission_saves_nothing_and_marks_the_field(

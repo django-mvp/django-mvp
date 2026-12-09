@@ -3,9 +3,12 @@
 The markup each renderer draws is asserted on the rendered menu, with no browser.
 """
 
+import pytest
 from bs4 import BeautifulSoup
+from django.contrib.auth.models import AnonymousUser, User
 from django.test import RequestFactory
 from flex_menu import Menu, MenuItem
+from flex_menu.renderers import get_renderer
 
 from mvp.menus import MenuCollapse, MenuGroup
 from mvp.renderers import LocalNavigationRenderer, SidebarRenderer
@@ -86,6 +89,174 @@ class TestSidebarRenderer:
         assert "mvp-rail-only" not in html
 
 
+class TestTheMenuAsADeveloperDeclaresIt:
+    """What a declared menu draws: order, parts of an entry, checks and failures."""
+
+    @staticmethod
+    def render(items, path="/", user=None, label="Main navigation"):
+        menu = Menu("DeclaredMenu", extra_context={"label": label}, children=items)
+        request = RequestFactory().get(path)
+        request.user = user or AnonymousUser()
+        html = SidebarRenderer().render(menu.process(request))
+        return BeautifulSoup(html, "html.parser")
+
+    @staticmethod
+    def entry(name, path, **extra):
+        return MenuItem(name=name, url=path, extra_context=extra or None)
+
+    def test_entries_are_listed_in_the_order_they_were_added(self):
+        soup = self.render(
+            [
+                self.entry("b", "/b/"),
+                self.entry("a", "/a/"),
+                self.entry("c", "/c/"),
+            ]
+        )
+
+        assert [a["href"] for a in soup.select("a")] == ["/b/", "/a/", "/c/"]
+
+    def test_an_entry_shows_its_icon_label_and_badge(self):
+        soup = self.render(
+            [self.entry("p", "/p/", label="Products", icon="home", badge="3")]
+        )
+
+        link = soup.select_one('a[href="/p/"]')
+
+        assert link.select_one("svg, i")
+        assert "Products" in link.get_text()
+        assert link.select_one(".badge").get_text(strip=True) == "3"
+
+    def test_an_entry_with_no_label_shows_its_name(self):
+        soup = self.render([self.entry("product-list", "/p/")])
+
+        assert soup.select_one("a").get_text(strip=True) == "product-list"
+
+    def test_a_group_heading_is_not_a_link(self):
+        soup = self.render(
+            [
+                MenuGroup(
+                    name="group",
+                    extra_context={"label": "Group"},
+                    children=[self.entry("p", "/p/")],
+                )
+            ]
+        )
+
+        assert soup.select_one("li.menu-title").select_one("a") is None
+        assert [a["href"] for a in soup.select("a")] == ["/p/"]
+
+    def test_a_failed_check_leaves_out_the_entry_and_everything_under_it(self):
+        soup = self.render(
+            [
+                MenuCollapse(
+                    name="hidden",
+                    check=lambda request: False,
+                    extra_context={"label": "Hidden"},
+                    children=[self.entry("inside", "/inside/")],
+                ),
+                self.entry("shown", "/shown/"),
+            ]
+        )
+
+        assert [a["href"] for a in soup.select("a")] == ["/shown/"]
+        assert soup.select_one("details") is None
+
+    def test_a_check_on_the_user_hides_an_entry_from_an_anonymous_visitor(self):
+        def signed_in(request):
+            return request.user.is_authenticated
+
+        items = [MenuItem(name="mine", url="/mine/", check=signed_in)]
+
+        assert self.render(items).select_one("a") is None
+        assert self.render(items, user=User()).select_one("a")
+
+    def test_an_entry_that_does_not_reverse_is_left_out_and_logged(
+        self, caplog, settings
+    ):
+        settings.FLEX_MENUS = {**settings.FLEX_MENUS, "log_url_failures": True}
+        broken = MenuItem(name="broken", view_name="no-such-view")
+
+        with caplog.at_level("WARNING", logger="flex_menu.menu"):
+            soup = self.render([broken, self.entry("fine", "/fine/")])
+
+        assert [a["href"] for a in soup.select("a")] == ["/fine/"]
+        assert any(r.name == "flex_menu.menu" for r in caplog.records)
+
+    def test_an_entry_that_does_not_reverse_is_left_out_without_logging_when_off(
+        self, caplog, settings
+    ):
+        settings.FLEX_MENUS = {**settings.FLEX_MENUS, "log_url_failures": False}
+
+        with caplog.at_level("WARNING", logger="flex_menu.menu"):
+            soup = self.render([MenuItem(name="broken", view_name="no-such-view")])
+
+        assert soup.select_one("a") is None
+        assert not caplog.records
+
+    @pytest.mark.parametrize("container", [MenuGroup, MenuCollapse])
+    def test_a_container_whose_children_are_all_hidden_is_left_out(self, container):
+        hidden = MenuItem(name="inside", url="/inside/", check=lambda request: False)
+
+        soup = self.render(
+            [
+                container(
+                    name="section",
+                    extra_context={"label": "Section"},
+                    children=[hidden],
+                ),
+                self.entry("shown", "/shown/"),
+            ]
+        )
+
+        assert [a["href"] for a in soup.select("a")] == ["/shown/"]
+        assert soup.select_one("details, li.menu-title") is None
+
+    def test_a_renderer_missing_from_the_settings_names_the_ones_there_are(
+        self, settings
+    ):
+        settings.FLEX_MENUS = {
+            "renderers": {"local": "mvp.renderers.LocalNavigationRenderer"}
+        }
+
+        with pytest.raises(ValueError, match="local"):
+            get_renderer("sidebar")
+
+    def test_the_page_an_entry_points_at_is_highlighted_and_marked_current(self):
+        soup = self.render(
+            [self.entry("one", "/one/"), self.entry("two", "/two/")], path="/two/"
+        )
+
+        current = soup.select_one('a[href="/two/"]')
+        other = soup.select_one('a[href="/one/"]')
+
+        assert current["aria-current"] == "page"
+        assert "menu-active" in current["class"]
+        assert not other.has_attr("aria-current")
+        assert "menu-active" not in other["class"]
+
+    def test_the_menu_is_a_navigation_landmark_named_by_the_menus_label(self):
+        soup = self.render([self.entry("one", "/one/")], label="Site pages")
+
+        assert soup.select_one("nav")["aria-label"] == "Site pages"
+
+    def test_every_link_and_section_summary_has_an_accessible_name(self):
+        soup = self.render(
+            [
+                self.entry("one", "/one/", label="One", icon="home"),
+                MenuCollapse(
+                    name="section",
+                    extra_context={"label": "Section", "icon": "home"},
+                    children=[self.entry("two", "/two/", label="Two")],
+                ),
+            ]
+        )
+
+        named = soup.select("a, summary")
+
+        assert len(named) == 3
+        assert all(element.get("aria-label") for element in named)
+
+
 class TestSidebarRendererLinkedSections:
     """A section that is a page of its own, and sections nested inside sections."""
 
@@ -149,9 +320,7 @@ class TestSidebarRendererLinkedSections:
     @staticmethod
     def toggle(soup, label):
         """The button that opens the section called ``label``."""
-        link = soup.find("a", string=lambda text: text and text.strip() == label)
-        link = link or soup.select_one(f'a[aria-label="{label}"]')
-        return link.parent.find("button")
+        return soup.select_one(f'a[aria-label="{label}"]').parent.find("button")
 
     @staticmethod
     def link(soup, label):

@@ -221,10 +221,14 @@ class TestEmailBrandCheck:
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W002")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W002")
+        ]
         assert "nosuchtheme" in messages[0].msg
 
-    def test_an_unreadable_colour_is_a_warning_naming_the_theme_and_property(self, project_css, monkeypatch):
+    def test_an_unreadable_colour_is_a_warning_naming_the_theme_and_property(
+        self, project_css, monkeypatch
+    ):
         from mvp.config import MVP_CONFIG
 
         monkeypatch.setitem(MVP_CONFIG["theme"], "default", "brandx")
@@ -232,7 +236,9 @@ class TestEmailBrandCheck:
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W003")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W003")
+        ]
         assert "brandx" in messages[0].msg
         assert "primary" in messages[0].msg
 
@@ -250,7 +256,9 @@ class TestEmailBrandCheck:
         class UnreadableBrand:
             @staticmethod
             def problems():
-                raise ValueError("Missing staticfiles manifest entry for 'brand/email/logo.png'")
+                raise ValueError(
+                    "Missing staticfiles manifest entry for 'brand/email/logo.png'"
+                )
 
         monkeypatch.setattr("mvp.checks.EmailBrand", UnreadableBrand)
 
@@ -277,12 +285,16 @@ class TestEmailLogoCheck:
         (tmp_path / "brand").mkdir()
         return tmp_path / "brand"
 
-    def test_a_project_logo_with_the_packages_png_is_a_warning_naming_the_command(self, project_static):
+    def test_a_project_logo_with_the_packages_png_is_a_warning_naming_the_command(
+        self, project_static
+    ):
         (project_static / "logo.svg").write_text(self.LOGO_SVG)
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W004")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W004")
+        ]
         assert "mvp_email_logos" in messages[0].hint
 
     def test_a_project_png_means_no_warning(self, project_static):

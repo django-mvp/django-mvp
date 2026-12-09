@@ -447,6 +447,7 @@ class TestListViewInlineCreate:
         assert "create_form" in ctx
         assert isinstance(ctx["create_form"], ProductForm)
 
+
 def _render_empty_list_view(rf, show_create_action):
     """Instantiate, dispatch and fully render an empty MVPListView, as HTML."""
     view_cls = type(
@@ -741,6 +742,7 @@ class TestTheSortIsNeverAFilter:
 
         assert context["sort_label"] == ""
 
+
 class TestListResultCount:
     def _context(self, rf, query="", **attrs):
         view_cls = type(
@@ -866,9 +868,7 @@ class TestListPageToolbar:
         assert soup.find("form", id="createForm").find_parent("form") is None
         assert soup.find("form", id="filterForm").find_parent("form") is None
 
-    def test_page_actions_is_in_the_toolbar_and_holds_the_add_action(
-        self, rf, cat
-    ):
+    def test_page_actions_is_in_the_toolbar_and_holds_the_add_action(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(
@@ -883,9 +883,7 @@ class TestListPageToolbar:
         assert override.find_parent(class_="page-title") is None
         assert soup.find("a", href="/products/create/") is None
 
-    def test_a_page_can_keep_the_add_action_and_put_its_own_after_it(
-        self, rf, cat
-    ):
+    def test_a_page_can_keep_the_add_action_and_put_its_own_after_it(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(
@@ -1015,7 +1013,9 @@ class TestListPageCountRow:
         soup = _filtered_list_page(rf, "?q=lamp")
 
         _summary, row = self._row(soup)
-        result = soup.find("a", href=reverse("product-delete", kwargs={"pk": product.pk}))
+        result = soup.find(
+            "a", href=reverse("product-delete", kwargs={"pk": product.pk})
+        )
         assert result.find_parent(class_="mvp-list-status") is None
         assert self._position(soup, row) < self._position(soup, result)
 
@@ -1357,6 +1357,7 @@ class TestListPageFilterPanel:
         assert button.find_parent(class_="mvp-list-toolbar") is not None
         assert button.find(class_="badge").get_text(strip=True) == "1"
 
+
 LIST_PAGE_BLOCKS = [
     "page.actions",
     "page.toolbar",
@@ -1505,7 +1506,6 @@ class TestFilterDisplay:
         assert view.get_filter_params(filterset, "name") == ["name_0", "name_1"]
 
 
-
 class ProductListFilter(django_filters.FilterSet):
     q = SearchFilter(fields=["name"])
     status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES)
@@ -1540,7 +1540,9 @@ class TestListFilterset:
         _product(cat, "Lamp", status="draft")
         _product(cat, "Chair", status="published")
         _product(cat2, "Lamp shade", status="draft")
-        view = self._view(rf, f"?q=lamp&category={cat.pk}", filterset_class=ProductListFilter)
+        view = self._view(
+            rf, f"?q=lamp&category={cat.pk}", filterset_class=ProductListFilter
+        )
 
         context = view.get(view.request)
 
@@ -1559,9 +1561,7 @@ class TestListFilterset:
 
         assert view.get_filterset() is view.get_filterset()
 
-    def test_the_filterset_holds_only_what_the_views_own_queryset_allows(
-        self, rf, cat
-    ):
+    def test_the_filterset_holds_only_what_the_views_own_queryset_allows(self, rf, cat):
         _product(cat, "Lamp mine", is_featured=True)
         _product(cat, "Lamp other", is_featured=False)
 
@@ -1647,7 +1647,9 @@ class TestListFilterset:
         for name in ["Beta", "Alpha", "Gamma"]:
             _product(cat, name, status="draft")
         default = [p.name for p in Product.objects.all()]
-        view = self._view(rf, "?o=-price&status=draft", filterset_class=ProductListFilter)
+        view = self._view(
+            rf, "?o=-price&status=draft", filterset_class=ProductListFilter
+        )
 
         context = view.get(view.request)
 
@@ -1703,6 +1705,7 @@ class TestRemovedSettings:
         )
 
         assert issubclass(view_cls, MVPListView)
+
 
 class FancySelect(forms.Select):
     """A widget a developer chose for a choice filter, in place of its default."""
@@ -1888,8 +1891,7 @@ class TestToolbarPlacement:
         field = self._field(rf, "category", f"?category={cat2.pk}")
 
         assert [(key, selected) for key, _label, selected in field["choices"]] == [
-            (str(category.pk), category == cat2)
-            for category in Category.objects.all()
+            (str(category.pk), category == cat2) for category in Category.objects.all()
         ]
 
     def test_the_sort_marks_the_option_chosen(self, rf, db):
