@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `AccountCenterMenu` keeps its entries in an order of sections: the landing page first, then `personal` with no heading, then `access` ("Access"), `integrations` ("Integrations") and `account` ("Account"). Name the section when you add an entry, as in `AccountCenterMenu.append(entry, section="access")`, and it goes at the end of that section, under its heading, whatever else is installed. `append`, `extend`, `insert` and `insert_after` all take `section`. An entry added without one goes in `personal`. The "Preferences" entry is in `personal`. A project adds sections of its own with `AccountCenterMenu.add_section("subscription", "Subscription")`, which goes in front of `account` unless given `before=` or `after=`. See Where the entry appears in the Account Center guide.
+- The demo's Account Center has placeholder pages in every section of its menu, so the sections can be seen in the sidebar.
+
 ### Removed
 
 - **Breaking:** the mobile dock is gone. `MobileFooterMenu`, `DockMenu`, `MobileFooterNavRenderer`, the `"dock"` entry in `FLEX_MENUS["renderers"]`, `cotton/app/dock.html`, the `menus/dock/` templates, `<c-mvp.dock.item>`, `layout.dock` in `MVP_CONFIG` and the `mvp-dock-bg` class are removed. The shell draws no dock, and `{% block app.dock %}` is empty for a project to fill with daisy-cotton's `<c-dock>`. See Adding a dock in the navigation guide. A project that listed the `"dock"` renderer or appended to `MobileFooterMenu` should drop both and declare its dock in that block.

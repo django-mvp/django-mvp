@@ -147,3 +147,166 @@ class TestAGroupsDividerAboveItsHeading:
         assert not _divider_before_heading(html, "AdminSection")
         assert "AdminSection" in html
         assert 'href="/users/"' in html
+
+
+class TestAccountCenterSections:
+    """``AccountCenterMenu`` keeps its top-level entries in its sections' order:
+    the landing page, then ``personal``, ``access``, ``integrations`` and
+    ``account``, whatever order the entries were added in."""
+
+    @pytest.fixture
+    def added(self):
+        """Entries a test adds, detached afterwards to leave the menu as shipped."""
+        entries = []
+        sections, labels = AccountCenterMenu.sections, dict(AccountCenterMenu._labels)
+        yield entries
+        for entry in entries:
+            entry.parent = None
+        AccountCenterMenu._sections = list(sections)
+        AccountCenterMenu._labels = labels
+
+    @staticmethod
+    def _entry(name, added):
+        entry = MenuItem(name=name, url=f"/{name}/")
+        added.append(entry)
+        return entry
+
+    @staticmethod
+    def _names():
+        return [child.name for child in AccountCenterMenu.children]
+
+    @staticmethod
+    def _drawn():
+        """The processed menu as drawn: a name per entry, a list per heading."""
+        processed = AccountCenterMenu.process(RequestFactory().get("/elsewhere/"))
+        return [
+            (child.extra_context["label"], [c.name for c in child.visible_children])
+            if child.name.startswith("section-")
+            else child.name
+            for child in processed.visible_children
+        ]
+
+    def test_an_entry_is_placed_by_its_section_not_when_it_was_added(self, added):
+        AccountCenterMenu.append(self._entry("delete", added), section="account")
+        AccountCenterMenu.append(
+            self._entry("assistant", added), section="integrations"
+        )
+        AccountCenterMenu.append(self._entry("password", added), section="access")
+        AccountCenterMenu.append(self._entry("profile", added), section="personal")
+
+        assert self._names() == [
+            "overview",
+            "preferences",
+            "profile",
+            "password",
+            "assistant",
+            "delete",
+        ]
+
+    def test_a_headed_section_draws_its_entries_under_its_heading(self, added):
+        AccountCenterMenu.append(self._entry("email", added), section="access")
+        AccountCenterMenu.append(self._entry("notifications", added))
+        AccountCenterMenu.append(self._entry("password", added), section="access")
+        AccountCenterMenu.append(self._entry("delete", added), section="account")
+
+        assert self._drawn() == [
+            "overview",
+            "preferences",
+            "notifications",
+            ("Access", ["email", "password"]),
+            ("Account", ["delete"]),
+        ]
+        # The menu itself stays flat: an entry is still one of its children.
+        assert AccountCenterMenu.get("email", maxlevel=1) is not None
+
+    def test_a_section_with_nothing_visible_draws_no_heading(self, added):
+        AccountCenterMenu.append(
+            MenuItem(name="hidden", url="/hidden/", check=lambda request, **kw: False),
+            section="integrations",
+        )
+        added.append(AccountCenterMenu.get("hidden"))
+
+        assert self._drawn() == ["overview", "preferences"]
+
+    def test_entries_in_one_section_keep_the_order_they_came_in(self, added):
+        AccountCenterMenu.extend(
+            [self._entry("first", added), self._entry("second", added)],
+            section="access",
+        )
+        AccountCenterMenu.append(self._entry("third", added), section="access")
+
+        assert self._names() == ["overview", "preferences", "first", "second", "third"]
+
+    def test_an_entry_appended_without_a_section_joins_personal(self, added):
+        AccountCenterMenu.append(self._entry("password", added), section="access")
+        AccountCenterMenu.append(self._entry("unplaced", added))
+
+        assert self._names() == ["overview", "preferences", "unplaced", "password"]
+
+    def test_an_entry_inserted_after_another_joins_its_section(self, added):
+        AccountCenterMenu.append(self._entry("email", added), section="access")
+        AccountCenterMenu.insert_after(self._entry("password", added), named="email")
+        AccountCenterMenu.append(self._entry("profile", added))
+
+        assert self._names() == [
+            "overview",
+            "preferences",
+            "profile",
+            "email",
+            "password",
+        ]
+
+    def test_an_entry_inserted_at_a_position_joins_the_one_before(self, added):
+        AccountCenterMenu.append(self._entry("email", added), section="access")
+        AccountCenterMenu.insert(self._entry("profile", added), 2)
+
+        assert self._names() == ["overview", "preferences", "profile", "email"]
+
+    def test_the_landing_page_entry_stays_first(self, added):
+        AccountCenterMenu.insert(self._entry("early", added), 0)
+
+        assert self._names()[:2] == ["overview", "early"]
+
+    def test_a_new_section_goes_in_front_of_account(self, added):
+        AccountCenterMenu.append(self._entry("plan", added), section="subscription")
+        AccountCenterMenu.append(self._entry("delete", added), section="account")
+
+        assert AccountCenterMenu.sections == (
+            "personal",
+            "access",
+            "integrations",
+            "subscription",
+            "account",
+        )
+        assert self._drawn()[-2:] == [
+            ("Subscription", ["plan"]),
+            ("Account", ["delete"]),
+        ]
+
+    def test_a_project_places_its_own_section_and_heading(self, added):
+        AccountCenterMenu.add_section("activity", "Your activity", after="personal")
+        AccountCenterMenu.append(self._entry("following", added), section="activity")
+        AccountCenterMenu.append(self._entry("email", added), section="access")
+
+        assert AccountCenterMenu.sections[:3] == ("personal", "activity", "access")
+        assert self._drawn()[2:] == [
+            ("Your activity", ["following"]),
+            ("Access", ["email"]),
+        ]
+
+    def test_adding_a_section_twice_keeps_its_first_place(self, added):
+        AccountCenterMenu.add_section("activity", after="personal")
+        AccountCenterMenu.add_section("activity")
+
+        assert AccountCenterMenu.sections == (
+            "personal",
+            "activity",
+            "access",
+            "integrations",
+            "account",
+        )
+
+    def test_a_section_placed_next_to_one_that_does_not_exist_is_refused(self):
+        with pytest.raises(ValueError, match="personal, access, integrations, account"):
+            AccountCenterMenu.add_section("activity", after="settings")
+        assert "activity" not in AccountCenterMenu.sections

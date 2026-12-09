@@ -70,6 +70,20 @@ Before any account-management app is installed, the developer signs in and out t
 5. **Given** `allauth.account` in `INSTALLED_APPS`, **When** `mvp.urls` is loaded, **Then** it registers neither `account_login` nor `account_logout`, so allauth's views answer those names whatever the include order.
 6. **Given** `DEBUG = False`, **When** the pages are requested, **Then** they still work: they are not gated on `DEBUG`.
 
+### US-6 — A developer puts an entry in a section of the Account Center menu
+
+An installed app's developer names the section an entry belongs in when adding it, such as `AccountCenterMenu.append(entry, section="access")`. The entry appears under that section's heading, in the same place whatever else the project has installed and whatever order the apps are listed in, without knowing the name of any other app's entry. A project adds sections of its own.
+
+**Acceptance scenarios**
+
+1. **Given** entries added for the `account`, `integrations`, `access` and `personal` sections, in that order, **When** the menu is read, **Then** they appear as the landing page, then the `personal`, `access`, `integrations` and `account` entries.
+2. **Given** entries in `access` and `account`, **When** the menu is drawn, **Then** each set is under its section's heading and the `personal` entries have none. **Given** a section whose entries are all hidden from the request, **Then** its heading is not drawn.
+3. **Given** several entries added to one section, **When** the menu is read, **Then** they keep the order they were added in.
+4. **Given** an entry appended without a section, **When** the menu is read, **Then** it is in `personal`. **Given** an entry inserted after another, or at a position, without a section, **Then** it joins the section of the entry before it.
+5. **Given** an entry inserted ahead of the landing page, **When** the menu is read, **Then** the landing page's entry is still first.
+6. **Given** a section name the menu doesn't have yet, **When** an entry is added with it, **Then** that section is added in front of `account`, headed with its name, and the entry is in it.
+7. **Given** a project that adds a section with its own heading after `personal`, **When** the menu is drawn, **Then** that section's entries come under that heading, between the `personal` entries and Access.
+
 ## Behaviour
 
 ### URLs registered by `mvp.urls`
@@ -96,7 +110,21 @@ Before any account-management app is installed, the developer signs in and out t
 
 ### Menu
 
-`mvp.menus.AccountCenterMenu` is a `flex_menu.Menu` labelled "Account navigation" that ships with two entries: `overview` (`account-center`, icon `account_center`) and `preferences` (`account-preferences`, icon `settings`). An app appends `MenuItem`s to it. Entries carry `label` and `icon` in `extra_context` and may carry a `check`. Unresolvable entries are dropped. A page is drawn inside the area when it is served through the mount, or when an `AccountCenterMenu` entry marks it current (FS-014).
+`mvp.menus.AccountCenterMenu` is an `AccountMenu`, a `flex_menu.Menu` labelled "Account navigation". It ships with two entries: `overview` (`account-center`, icon `account_center`), always first, and `preferences` (`account-preferences`, icon `settings`) in the `personal` section. Entries carry `label` and `icon` in `extra_context` and may carry a `check`. Unresolvable entries are dropped. A page is drawn inside the area when it is served through the mount, or when an `AccountCenterMenu` entry marks it current (FS-014).
+
+After the landing page's entry, the menu keeps its entries in an order of sections. Four ship with it and are always there:
+
+| Section | Heading | For |
+|---|---|---|
+| `personal` | none | Profile, preferences, notification settings |
+| `access` | Access | Email addresses, password, connected accounts, two-factor authentication, sessions |
+| `integrations` | Integrations | Services and assistants that act for the person |
+| `account` | Account | Exporting the person's data, deleting the account. Always last |
+
+- `append`, `extend`, `insert` and `insert_after` take `section`. An entry goes at the end of its section. Without one, `append` and `extend` use `personal`, and `insert` and `insert_after` use the section of the entry before.
+- `add_section(name, label=None, *, before=None, after=None)` adds a section, in front of `account` unless placed. The heading defaults to the name capitalised. Adding an existing section changes nothing. Naming an unknown section when adding an entry adds it the same way. `add_section` raises `ValueError` only when `before` or `after` names a section that doesn't exist, or both are given.
+- `sections` lists the section names in order.
+- The menu's own children stay flat, so `get(name, maxlevel=1)` finds any entry. Only the copy processed for a request puts each headed section's visible entries into a group under its heading, and a section with no visible entries draws no heading.
 
 ### The shell's user menu
 
@@ -151,6 +179,9 @@ A user model without exactly one `PreferencesField` raises `ImproperlyConfigured
 - **The language switcher writes the preference.** Otherwise the stored preference would undo a switcher choice on the next sign-in or in another browser. Django's view cannot save a preference, so a small view saves it and then calls Django's view.
 - **The theme stays in the browser.** The theme switch keeps its choice in `localStorage`, and preferences are for signed-in people only.
 - **Every user model carries preferences**, so an installed app can rely on the field being there (docs/adr/0042-every-user-model-carries-preferences.md).
+- **The Account Center menu has sections, and each draws its heading.** Entries used to appear in `INSTALLED_APPS` order, and placing one meant knowing another app's entry name. Shipped headings mean entries from several packages share one heading rather than each package inventing a group. The grouping follows GitHub's settings sidebar: personal settings with no heading, then "Access" and "Integrations".
+- **No separate Security section.** Two-factor authentication, passkeys and sessions are about getting into the account, so they belong in Access. A second section would split one subject.
+- **The shipped sections are a floor, not a limit.** Things only some sites have, such as a subscription or a person's activity, are sections the package or project providing them adds. New sections go in front of `account` so deleting the account stays last.
 
 ## Out of scope
 
