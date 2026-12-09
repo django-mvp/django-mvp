@@ -6,8 +6,7 @@ Both are dispatched through real HTTP requests (the test client against
 the pages render and accept a submission through the actual routing.
 
 Source: demo/views.py (``ProjectCreateView``, ``ProductOrderLinesRowsOnlyView``)
-Spec: specs/025-multiple-related-sets/spec.md — User Story 5, FR-025;
-specs/025-multiple-related-sets/tasks.md — T059
+Spec: specs/025-multiple-related-sets/spec.md — User Story 5, FR-025
 """
 
 import pytest
