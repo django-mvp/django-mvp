@@ -14,7 +14,7 @@ the value it wrote arrived where the contract says it should.
 import pytest
 
 from mvp.config import MVP_CONFIG
-from tests.conftest import requires_browser
+from tests.conftest import requires_browser, wait_for_transitions
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -85,6 +85,8 @@ class TestAThemeColoursOneRegion:
             f"[data-theme] .mvp-sidebar {{ --color-base-300: {GROUND};"
             f" --color-base-content: {INK}; }}",
         )
+        # A linked section's row eases its text colour, and its link reads it.
+        wait_for_transitions(page)
 
         for part in (".mvp-sidebar", ".mvp-sidebar-header", ".mvp-sidebar-footer"):
             assert _computed(page, part, "backgroundColor") == GROUND, part
