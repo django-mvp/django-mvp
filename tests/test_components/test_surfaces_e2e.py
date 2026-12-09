@@ -1,6 +1,7 @@
-"""The three base colours keep one meaning each, read in a real browser (#626, FS-002 US-2).
+"""The three base colours keep one meaning each, in a real browser (FS-002 US-2).
 
-Source: mvp/tailwind/base.css, specs/002-front-end-themes-branding/spec.md, docs/theming.md
+Source: mvp/tailwind/base.css, docs/theming.md
+Spec: specs/002-front-end-themes-branding/spec.md
 
 base-100 is raised, base-200 is the page and base-300 is sunk. Whether a page
 honours that is a question about the cascade and about what the browser paints,

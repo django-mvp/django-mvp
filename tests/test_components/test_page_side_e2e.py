@@ -230,7 +230,10 @@ class TestSideColumn:
 
 @pytest.mark.django_db(transaction=True)
 class TestTallSideColumn:
-    """A sticky panel taller than the space moves with the page until an end is in view (FS-003 US-3)."""
+    """A sticky panel taller than the space moves with the page until an end is in view.
+
+    FS-003 US-3.
+    """
 
     def test_the_aside_has_no_scrollbar_of_its_own(self, page, live_server):
         open_tall_page(page, live_server)
