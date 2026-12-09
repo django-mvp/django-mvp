@@ -480,6 +480,15 @@
     display: block;
   }
 
+  /* The panel is a stacking context (z-index 20) and the sidebar's resize
+     handle sits beside it at 21, so a fly-out drawn from inside the panel
+     went under the handle. The pointer crossing the handle on its way to the
+     fly-out left the item, and the fly-out closed. While a fly-out shows, the
+     panel is lifted above the handle. */
+  &:has(li:is(:hover, :focus-within) > details > ul, .mvp-nav-branch:is(:hover, :focus-within) > ul) {
+    z-index: 22;
+  }
+
   /* A group with a page of its own keeps its link as the rail icon and loses
      its toggle, because the fly-out shows the pages under it. Placed after the
      generic :is(a, button, ...) rule so the hide wins. */
@@ -1997,6 +2006,16 @@ offset of its own. */
 .mvp-nav-branch-toggle.is-open::after {
   translate: 0 1px;
   rotate: 45deg;
+}
+
+/* daisyUI paints a menu row in the active colour while it is pressed, and
+   pressing the toggle presses the row it sits in. A press on the toggle keeps
+   the row's hover colour instead, so only the link flashes like a link. */
+.mvp-sidebar .menu .mvp-nav-branch-row:not(.menu-active):has(> .mvp-nav-branch-toggle:active) {
+  color: var(--color-base-content);
+  background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  background-image: none;
+  box-shadow: none;
 }
 
 :is(.mvp-nav-branch-link, .mvp-nav-branch-toggle):focus-visible {

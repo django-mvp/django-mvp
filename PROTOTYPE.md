@@ -13,6 +13,7 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 - `assets/js/nav_branch.js`: one document-level click listener toggles `aria-expanded`, `.is-open` and `menu-dropdown-show`.
 - `mvp/renderers.py`: `SidebarRenderer` adds `current`, true only when the group's own page is open. flex_menu's `selected` is also true for any child page.
 - State on load: the group is open when its own page or any page under it is current. The row is highlighted only on its own page.
+- Pressing the toggle leaves the row in its hover colour. daisyUI paints a pressed row in the active colour, and pressing the toggle presses its row, so the whole entry flashed black. Only the link flashes now.
 - Icon rail (`mvp/tailwind/base.css`, rail block): the link stays as the icon and opens the group's page. The toggle is hidden, and hovering or focusing the row shows the same fly-out the `<details>` groups use.
 - Demo: Layout and Components link to their own pages. Their "App" and "Overview" children are gone, because the heading now does that job. Error Pages stays unlinked, to show the old behaviour beside the new. The demo sidebar collapses to the icon rail on this branch, so the rail can be checked.
 
@@ -22,6 +23,10 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 - `/components/text/`: a child page. The group is open and the row is not highlighted.
 - `/`: Layout and Components closed. Their toggles open the groups without leaving the page.
 - Desktop: collapse the sidebar to the rail, then hover Components or Layout for the fly-out.
+
+## Fixed here that is also broken on main
+
+- On the icon rail, a group's fly-out closed as the pointer crossed the sidebar's resize handle on its way to it. The panel is a stacking context at z-index 20 and the handle sits at 21, so the fly-out was drawn under the handle. While a fly-out shows, the panel is now lifted to 22. This affects the `<details>` groups on main too.
 
 ## Faked or skipped
 
@@ -41,3 +46,5 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 ## Decisions
 
 - 2026-12-09, Sam: the toggle belongs inside the highlighted area, not outside it as in sphinx-daisyui.
+- 2026-12-09, Sam: hovering the chevron may highlight the whole row, but pressing it must not turn the row the active colour.
+- 2026-12-09, Sam: a rail fly-out has to stay open while the pointer moves onto it.
