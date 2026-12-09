@@ -173,8 +173,9 @@ across all of the app's pages. The processed tree is cached on the request per m
 `SidebarRenderer.get_context_data()` adds `in_group`, true when any ancestor is collapsible. A
 label, badge or heading outside a collapsible group carries `mvpl-rail-hide`, which hides it in
 the icon rail. Leaf items carry `is-drawer-close:tooltip` with `data-tip="{{ label }}"`, so the
-rail shows the label on hover. Both kinds of collapsible section share one class, so the rail's
-rules for fly-outs treat them alike, and the icon and label are drawn by one component, `<c-app.sidebar.label>`, for both.
+rail shows the label on hover. Both kinds of collapsible section share one class, and the rail's
+rules for fly-outs also match a bare `<details>` group, so a section a project draws itself keeps
+its fly-out. The icon and label are drawn by one component, `<c-app.sidebar.label>`, for both.
 `assets/js/nav_branch.js` toggles a linked section, and `assets/js/rail.js` places tooltips and
 fly-outs beside their item. While a fly-out shows, the sidebar is drawn above its resize handle.
 
