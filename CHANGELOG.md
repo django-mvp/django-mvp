@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.48.0] - 2026-12-09
+
 ### Added
 
 - A `MenuCollapse` given a `view_name` or `url` is a link to a page of its own, with a toggle in the same row that shows or hides the pages under it. The toggle is a button with `aria-expanded` and `aria-controls`. The section is open on its own page and on any page under it, and its row is highlighted only on its own page. Pressing the toggle never turns the row the colour of the current page. Sections nest to any depth, and on the icon rail a linked section's icon opens its page and its pages show in a fly-out. See Sections that link to a page in the navigation guide.
