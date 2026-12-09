@@ -19,19 +19,16 @@ A `MenuCollapse` with a `view_name` or `url` draws its heading as a link, with a
 
 ## The work
 
-**No new feature.** Sam, 2026-12-09: a sidebar menu change is added to the specification that already covers the sidebar, never given a new one. `specs/050-shell-layout-code/spec.md` describes the shell and its sidebars (User Story 1, a developer configures the shell; User Story 3, a reader moves around it, the icon rail included). The run that builds this adds its stories and scenarios to that specification.
+**No new feature.** Sam, 2026-12-09: all sidebar menu work belongs to the application menu specification, `specs/006-application-menu/spec.md` (FS-006). The sidebar itself (opening, closing, collapse modes) stays with FS-001.
 
-Stories added to `specs/050-shell-layout-code`:
+The stories are added to FS-006 in https://github.com/django-mvp/django-mvp/pull/841 (draft, specification first, the build follows on the same branch):
 
-1. A developer gives a `MenuCollapse` a `view_name` or `url`, and its heading draws as a link with a toggle button inside the same row.
-2. A reader opens the group's page from its heading, and shows or hides the pages under it with the toggle without leaving the page, by mouse, touch or keyboard.
-3. A reader arriving on the group's page, or any page under it, finds the group open. The row is highlighted only on the group's own page.
-4. On the icon rail, the group's icon opens its page and hovering it shows the pages under it in the usual fly-out.
-5. A `MenuCollapse` without a link draws and behaves as before.
+- US-1, scenarios 12 to 15: a `MenuCollapse` with a `view_name` or `url`; all children hidden or the link not reversing; nesting at any depth; unlinked sections unchanged.
+- US-2, scenarios 7 to 12: the heading opens the page; the toggle by mouse, touch and keyboard; the row highlighted only on the section's own page; pressing the toggle never takes the current page's colour; nested sections open down to the current page; rail fly-outs, nested levels included, that stay open while the pointer moves onto them.
 
-Built as one change in django-mvp, together with the icon-rail fly-out fix, https://github.com/django-mvp/django-mvp/issues/834, which touches the same rail rules. One pull request closes https://github.com/django-mvp/django-mvp/issues/803 and https://github.com/django-mvp/django-mvp/issues/834.
+One pull request closes https://github.com/django-mvp/django-mvp/issues/803 and https://github.com/django-mvp/django-mvp/issues/834.
 
-Depends on **django-flex-menus** allowing a `MenuItem` that has both a link and children. Today `MenuItem.__init__` raises `ValueError` for that (`flex_menu/menu.py`, the "cannot have both a URL/view_name and children" check), and its docstrings state the rule twice. That change is released as django-flex-menus 0.4.7 first. django-mvp then raises its lower bound to 0.4.7 and drops the workaround in `MenuCollapse.__init__`.
+django-flex-menus 0.4.7 (https://github.com/django-mvp/django-flex-menus/pull/78, released in https://github.com/django-mvp/django-flex-menus/pull/79) allows an item with both a link and children. django-mvp raises its lower bound to 0.4.7 and drops the workaround in `MenuCollapse.__init__`.
 
 `.github/skills/sidebar-menu/SKILL.md` documents `MenuCollapse` and is left to Sam: changes under `.github/` are his.
 
