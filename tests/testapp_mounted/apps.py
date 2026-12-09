@@ -1,4 +1,4 @@
-"""App config for the mounted-app fixture (FS-032)."""
+"""App config for the mounted-app fixture (FS-014)."""
 
 from django.apps import AppConfig
 

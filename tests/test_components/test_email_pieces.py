@@ -1,4 +1,4 @@
-"""The pieces an email body is written with: ``c-mvp.email.*`` (FS-044).
+"""The pieces an email body is written with: ``c-mvp.email.*`` (FS-021).
 
 Each piece is rendered inside a body extending the base email template, the way
 an email uses it. Pixel values are never pinned: a test compares one rendering

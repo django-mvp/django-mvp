@@ -23,21 +23,21 @@ INSTALLED_APPS = [app for app in INSTALLED_APPS if app != "demo.account_showcase
 # demo/settings.py because it exists only to be exercised by the test suite.
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_account"]
 
-# The mounted-app fixture (FS-032, tests/testapp_mounted/): two pages and a menu
+# The mounted-app fixture (FS-014, tests/testapp_mounted/): two pages and a menu
 # of its own, mounted through test URLconfs the way a host project would.
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_mounted"]
 
-# The stand-in for a third-party package that sends email (FS-044,
+# The stand-in for a third-party package that sends email (FS-021,
 # tests/testapp_email/): proves a project's override of its HTML template gives
 # its email the project's look with the package's code unchanged.
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_email"]
 
 # An installed app that adds its own preference group to the user model
-# (FS-045, tests/testapp_preferences/): proves the group appears on the
+# (FS-013, tests/testapp_preferences/): proves the group appears on the
 # preferences page and saves with the others with no wiring in django-mvp.
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_preferences"]
 
-# An indexed model for the search's model kind (FS-046, tests/testapp_search/).
+# An indexed model for the search's model kind (FS-016, tests/testapp_search/).
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_search"]
 
 # django-mvp layout config the test suite asserts on. Defined here — NOT read

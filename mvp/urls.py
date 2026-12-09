@@ -13,7 +13,7 @@ package's pages behind a prefix it picked for one of them. The Account
 Center's pages live under ``account/``. The installable-app files sit at the
 root, where a service worker has to be served from to control every page.
 
-The landing page's URL name is left un-namespaced, ``account-center`` (FS-028):
+The landing page's URL name is left un-namespaced, ``account-center`` (FS-013):
 the shell's own user menu already reverses that bare name, and namespacing it
 would break every page already written against it. Do not add an ``app_name``
 here.

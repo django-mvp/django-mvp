@@ -8,10 +8,10 @@ const WIDE_QUERY = "(min-width: 40rem)";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-// The custom property the box reads as its bottom offset (FS-047).
+// The custom property the box reads as its bottom offset (FS-018).
 const KEYBOARD_PROPERTY = "--mvp-sheet-keyboard";
 
-// The gesture's numbers (FS-047). Speeds are in px/s, distances in px or rem.
+// The gesture's numbers (FS-018). Speeds are in px/s, distances in px or rem.
 const FLICK_VELOCITY = 500;
 const VELOCITY_WINDOW_MS = 100;
 const SAMPLES_KEPT = 30;

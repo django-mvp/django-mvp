@@ -1,4 +1,4 @@
-"""What a person reading the email in a mail client relies on (FS-044).
+"""What a person reading the email in a mail client relies on (FS-021).
 
 The base template is a template, not a Python module, so there is nothing for
 this module to mirror. Each test reads the rendered HTML for a behaviour mail

@@ -1,4 +1,4 @@
-"""App config for the indexed model the search tests use (FS-046)."""
+"""App config for the indexed model the search tests use (FS-016)."""
 
 from django.apps import AppConfig
 
