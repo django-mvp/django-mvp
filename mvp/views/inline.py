@@ -9,11 +9,15 @@ the view behaves exactly as it would without this module.
 The prior art for this is django-extra-views (MIT, Andrew Ingram), which has
 solved the parent-and-rows page through a class-based view for far longer than
 this package has existed. The save flow is written here rather than inherited
-from it, for the reasons set out in specs/024-formset-pages/research.md (R10).
+from it because its save is not atomic (the parent is committed before the rows
+are saved), it mutates a class-level ``form_kwargs`` dictionary in place, and
+it reassigns ``model`` from the related model to the parent at construction.
+Here the parent and every row set commit in one transaction, and ``model`` and
+``inline_model`` each keep their one meaning.
 
 The declaration surface is named after django.contrib.admin's inlines and
-inlineformset_factory's parameters (specs/025-multiple-related-sets/research.md
-R7) rather than reproducing django-extra-views' surface.
+inlineformset_factory's parameters (``extra``, ``max_num``, ``can_delete``,
+``fk_name``), the names most Django developers already know.
 
 Spec: specs/025-multiple-related-sets/spec.md
 """
