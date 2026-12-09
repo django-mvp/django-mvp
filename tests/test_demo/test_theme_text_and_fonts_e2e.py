@@ -1,6 +1,6 @@
 """A theme's text values and fonts, read back as computed styles in a real browser.
 
-Source: mvp/tailwind/base.css, specs/026-ship-prebuilt-daisyui/spec.md US-6 and US-7
+Source: mvp/tailwind/base.css, specs/002-front-end-themes-branding/spec.md US-2
 
 Each test puts a plain, unlayered theme on a demo page the way a project's own
 stylesheet does, draws the elements it asks about, and reads what the browser

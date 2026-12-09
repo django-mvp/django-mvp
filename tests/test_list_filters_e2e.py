@@ -1,4 +1,4 @@
-"""A user narrows a list from the toolbar and the filter panel, in a real browser (FS-041 US-3, US-4; FS-042 US-3).
+"""A user narrows a list from the toolbar and the filter panel, in a real browser (FS-005 US-3; FS-003 US-3).
 
 What these tests settle happens only in a browser: a pick or a toggle that
 submits the form, the address a GET form builds once list_view.js has

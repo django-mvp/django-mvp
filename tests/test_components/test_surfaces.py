@@ -1,6 +1,6 @@
 """No rendered page paints a surface that ignores the base colours' meanings (#626).
 
-Source: docs/theming.md, specs/026-ship-prebuilt-daisyui/spec.md FR-036
+Source: docs/theming.md, specs/002-front-end-themes-branding/spec.md
 
 base-100 is raised and base-300 is sunk, so either may be named. base-200 is the
 page, and a part of a page that names it vanishes into the page behind it. A

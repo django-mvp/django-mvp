@@ -1,4 +1,4 @@
-"""Tests for `<c-mvp.page.layout>` (FS-042, FR-001, FR-012, SC-002).
+"""Tests for `<c-mvp.page.layout>` (FS-003 US-2).
 
 The layout draws a page's title, content and side panel. With no panel it
 draws the title and the content and nothing else, exactly as a page without

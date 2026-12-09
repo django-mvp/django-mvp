@@ -1,4 +1,4 @@
-"""Tests for the two demo pages FS-025 US5 adds: a page carrying two row
+"""Tests for the two demo pages that show FS-004 US-2: a page carrying two row
 sets, and a rows-only page.
 
 Both are dispatched through real HTTP requests (the test client against
@@ -6,7 +6,7 @@ Both are dispatched through real HTTP requests (the test client against
 the pages render and accept a submission through the actual routing.
 
 Source: demo/views.py (``ProjectCreateView``, ``ProductOrderLinesRowsOnlyView``)
-Spec: specs/025-multiple-related-sets/spec.md — User Story 5, FR-025
+Spec: specs/004-form-pages/spec.md — US-2
 """
 
 import pytest

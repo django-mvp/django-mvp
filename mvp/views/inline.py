@@ -19,7 +19,7 @@ The declaration surface is named after django.contrib.admin's inlines and
 inlineformset_factory's parameters (``extra``, ``max_num``, ``can_delete``,
 ``fk_name``), the names most Django developers already know.
 
-Spec: specs/025-multiple-related-sets/spec.md
+Spec: specs/004-form-pages/spec.md
 """
 
 from django.contrib import messages

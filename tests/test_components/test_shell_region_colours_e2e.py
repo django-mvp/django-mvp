@@ -1,4 +1,4 @@
-"""A theme colours the header and the sidebar (#515, FS-026 US-4).
+"""A theme colours the header and the sidebar (#515, FS-002 US-2).
 
 Each region paints itself from daisyUI's theme properties, so a theme recolours
 one by giving those properties other values inside it. Whether that works is a

@@ -1,12 +1,12 @@
 """Tests for NextURLMixin and the form view redirect priority chain.
 
-Covers all five user stories defined in specs/008-safe-post-submit-redirect/:
+Covers the redirect chain of FS-004 (specs/004-form-pages/spec.md, US-1 and US-4):
 
-  US1 — Chain Form Views with a URL Destination
-  US2 — Redirected Back to the Right Place
-  US3 — CRUD Action Shorthand Destinations
-  US4 — Open-Redirect Protection (logging + rejection)
-  US5 — Graceful Fallback (success_url → resoluve_crud_url("list"))
+  - chaining form views with a URL destination
+  - being redirected back to the right place
+  - CRUD action shorthand destinations
+  - open-redirect protection (logging + rejection)
+  - graceful fallback (success_url → resolve_crud_url("list"))
 
 Source: mvp/views/edit.py
 """

@@ -1,4 +1,4 @@
-"""The header's height is published for whatever has to clear it (FS-042).
+"""The header's height is published for whatever has to clear it (FS-001).
 
 Whether an anchor, a focused control or a sticky panel ends up under the
 header is computed layout, so only a browser can settle it. The tests add

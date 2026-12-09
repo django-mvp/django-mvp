@@ -1,4 +1,4 @@
-"""The side panel's column in a real browser (FS-042, FR-007, FR-011).
+"""The side panel's column in a real browser (FS-003 US-3).
 
 Whether a panel sticks under the header, moves with the page, takes focus or
 sits on the reading side is computed layout, so only a browser can settle it.
@@ -230,7 +230,7 @@ class TestSideColumn:
 
 @pytest.mark.django_db(transaction=True)
 class TestTallSideColumn:
-    """A sticky panel taller than the space moves with the page until an end is in view (FS-042 FR-007)."""
+    """A sticky panel taller than the space moves with the page until an end is in view (FS-003 US-3)."""
 
     def test_the_aside_has_no_scrollbar_of_its_own(self, page, live_server):
         open_tall_page(page, live_server)
@@ -806,7 +806,7 @@ class TestSideDrawer:
 
 @pytest.mark.django_db(transaction=True)
 class TestSideDrawerSlide:
-    """The drawer slides in from the side it sits on, at either end (FS-042 US2)."""
+    """The drawer slides in from the side it sits on, at either end (FS-003 US-3)."""
 
     @pytest.fixture(autouse=True)
     def side_test_urls(self, settings):
