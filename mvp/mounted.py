@@ -12,6 +12,7 @@ subclass in its own ``mounted.py``::
     class LiteratureApp(MountedApp):
         name = _("Literature")
         icon = "book"
+        description = _("The papers and books the project cites.")
         menu = LiteratureMenu
         urls = "literature.urls"
         landing = "literature:index"
@@ -90,6 +91,9 @@ class MountedApp:
         name: What people call the app. Shown in the page title and the host's
             menu entry. Usually a lazy translation.
         icon: The icon name for the host's menu entry.
+        description: One short sentence saying what the app is for, for
+            anything that lists or describes mounted apps. Usually a lazy
+            translation. Empty by default, and nothing in django-mvp shows it.
         menu: The app's own ``flex_menu`` :class:`~flex_menu.Menu`, drawn in
             the sidebar on the app's pages.
         urls: The app's URLs, as a dotted module path or a list of patterns,
@@ -127,6 +131,7 @@ class MountedApp:
 
     name: Any = ""
     icon: str = ""
+    description: Any = ""
     menu: Menu = None  # type: ignore[assignment]
     urls: str | list[Any] = []
     landing: str = ""

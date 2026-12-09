@@ -10,7 +10,7 @@ A package can also be the whole site: mounted with `main=True`, its menu becomes
 
 ### US-1 — A developer packages an app so other projects can mount it
 
-The package's developer subclasses `MountedApp` in a module of its own, usually `mounted.py`. They set `name`, `icon`, `menu`, `urls` and `landing`, and optionally `check`. The app's URL module sets `app_name`, and its menu is an ordinary flex-menus `Menu`. The package never writes into `AppMenu` or any other menu of the host.
+The package's developer subclasses `MountedApp` in a module of its own, usually `mounted.py`. They set `name`, `icon`, `menu`, `urls` and `landing`, and optionally `description` and `check`. The app's URL module sets `app_name`, and its menu is an ordinary flex-menus `Menu`. The package never writes into `AppMenu` or any other menu of the host.
 
 **Acceptance scenarios**
 
@@ -18,6 +18,7 @@ The package's developer subclasses `MountedApp` in a module of its own, usually 
 2. **Given** a host that creates an instance with a keyword naming a class attribute, such as `LibraryApp(name="Journal")`, **When** the instance is created, **Then** that instance carries the new value and the class keeps its own.
 3. **Given** a keyword that names no attribute of the class, or names a method, **When** the instance is created, **Then** a `TypeError` names it.
 4. **Given** `check` set to a plain function on the class, **When** the app is asked whether a request may see it, **Then** the function is called with the request alone. **Given** `check = False`, **Then** no one may see it.
+5. **Given** a subclass that sets `description`, or a host that passes `description=` to the instance, **When** the instance is created, **Then** it carries that description. **Given** neither, **Then** `description` is empty and the app's menu entry is the same as one with a description.
 
 ### US-2 — A developer mounts an app in their project
 
@@ -64,6 +65,7 @@ A person who opens a page of a mounted app sees the app's own menu in the sideba
 |---|---|---|
 | `name` | — | What people call the app. Shown in the page title and on the host's menu entry. A lazy translation. |
 | `icon` | — | Icon name for the host's menu entry. |
+| `description` | `""` | One short sentence saying what the app is for, for anything that lists or describes mounted apps. A lazy translation. Nothing in the package shows it. |
 | `menu` | — | The app's flex-menus `Menu`, drawn in the sidebar on its pages. |
 | `urls` | — | A dotted module path or a list of patterns: exactly what `include()` takes. |
 | `landing` | — | URL name of the app's first page. The host's entry points here. |

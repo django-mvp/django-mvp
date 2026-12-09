@@ -180,6 +180,28 @@ class TestClassDeclaration:
 
         assert normalised_title(response) == "Detail | Journal | example.com"
 
+    def test_description_is_empty_when_unset(self):
+        assert MountedApp.description == ""
+        assert MountedFixtureApp().description == ""
+
+    def test_a_subclass_declares_a_description(self):
+        class DescribedApp(MountedFixtureApp):
+            description = "Papers and books the project cites."
+
+        assert DescribedApp().description == "Papers and books the project cites."
+
+    def test_a_host_instance_sets_a_description_without_changing_the_class(self):
+        host = MountedFixtureApp(description="Journal articles.")
+
+        assert host.description == "Journal articles."
+        assert MountedFixtureApp.description == ""
+
+    def test_a_description_leaves_the_menu_entry_unchanged(self):
+        described = MountedFixtureApp(description="Journal articles.").menu_item()
+        plain = MountedFixtureApp().menu_item()
+
+        assert described.extra_context == plain.extra_context
+
     def test_an_unknown_keyword_raises_a_type_error_naming_it(self):
         with pytest.raises(TypeError, match="colour"):
             MountedFixtureApp(colour="red")
