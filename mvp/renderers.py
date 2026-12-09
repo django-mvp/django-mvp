@@ -38,12 +38,15 @@ class SidebarRenderer(BaseRenderer):
         fly-out needs the labels of what is inside it, so the templates leave
         the class off whenever ``in_group`` is true.
 
+        ``current`` is true only when the item's own page is the one being
+        viewed, which is when a linked section's row is highlighted.
+
         Args:
             item: The menu item being drawn.
             **kwargs: Extra context for the template.
 
         Returns:
-            The base context with ``in_group`` added.
+            The base context with ``in_group`` and ``current`` added.
         """
         context = super().get_context_data(item, **kwargs)
         ancestor = item.parent
@@ -52,6 +55,11 @@ class SidebarRenderer(BaseRenderer):
             in_group = bool(ancestor.extra_context.get("collapsible"))
             ancestor = ancestor.parent
         context["in_group"] = in_group
+        # flex_menu marks a parent selected for any child's page, so a linked
+        # section needs this to tell its own page from one under it.
+        context["current"] = bool(item.selected) and not any(
+            child.selected for child in item.visible_children
+        )
         return context
 
 

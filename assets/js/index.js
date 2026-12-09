@@ -24,6 +24,7 @@ import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startDropdowns } from "./dropdown.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
+import { startNavBranches } from "./nav_branch.js";
 import { registerNavPicker } from "./nav_picker.js";
 import { registerPageSide } from "./page_side.js";
 import { registerPageSideColumn } from "./page_side_column.js";
@@ -65,6 +66,9 @@ startHeaderHeight();
 
 // Keeps the icon rail's tooltips and fly-outs beside their item. See rail.js.
 startRail();
+
+// Opens and closes the sidebar groups that link to a page of their own.
+startNavBranches();
 
 // Opens the site search from the keyboard and moves through its results. See
 // assets/js/search.js.

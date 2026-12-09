@@ -1,18 +1,40 @@
-{% load flex_menu %}
+{% load flex_menu i18n %}
 {% if collapsible %}
-  {# daisy-cotton's submenu takes no aria-label, so the group is drawn here. #}
-  <li>
-    <details{% if selected %} open{% endif %}>
-      <summary aria-label="{{ label }}">
-        {% if icon %}<c-icon name="{{ icon }}" aria-hidden="true" only />{% endif %}
-        <span{% if not in_group %} class="mvpl-rail-hide"{% endif %}>{{ label }}</span>
-      </summary>
-      <ul>
+  {# daisy-cotton's submenu takes no aria-label and no link, so a section is drawn here. #}
+  <li class="mvp-nav-branch">
+    {% if url %}
+      {# A section with a page of its own: one row holding its link and the button that shows or hides the pages under it. #}
+      <div class="mvp-nav-branch-row{% if current %} menu-active{% endif %}">
+        <a href="{{ url }}"
+           class="mvp-nav-branch-link"
+           {% if current %}aria-current="page"{% endif %}
+           aria-label="{{ label }}">
+          <c-app.sidebar.label :icon="icon" :label="label" :in_group="in_group" only />
+        </a>
+        <button type="button"
+                class="mvp-nav-branch-toggle{% if not in_group %} mvpl-rail-hide{% endif %}{% if selected %} is-open{% endif %}"
+                aria-expanded="{% if selected %}true{% else %}false{% endif %}"
+                aria-controls="mvp-nav-{{ item.name }}"
+                aria-label="{% blocktranslate %}Show the pages in {{ label }}{% endblocktranslate %}"></button>
+      </div>
+      <ul id="mvp-nav-{{ item.name }}"
+          class="menu-dropdown{% if selected %} menu-dropdown-show{% endif %}">
         {% for child in children %}
           {% render_item child renderer=renderer %}
         {% endfor %}
       </ul>
-    </details>
+    {% else %}
+      <details{% if selected %} open{% endif %}>
+        <summary aria-label="{{ label }}">
+          <c-app.sidebar.label :icon="icon" :label="label" :in_group="in_group" only />
+        </summary>
+        <ul>
+          {% for child in children %}
+            {% render_item child renderer=renderer %}
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
   </li>
 {% else %}
   {% if divider is not False %}<li></li>{% endif %}
