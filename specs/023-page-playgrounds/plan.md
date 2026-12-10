@@ -42,7 +42,7 @@ mvp/templates/mvp/base.html  stage wrapper, panel and button
 assets/js/playground.js      panel script, registered in assets/js/index.js
 assets/tailwind.css (+ assets/playground.css)  panel styles, a layer
 tests/test_playground/       mirrors the package
-docs/playground.md           guide, linked from docs/index.md
+docs/developer/playground.md guide, linked from docs/index.md
 ```
 
 No leading-underscore names anywhere. The prototype's private helpers become methods of
@@ -99,7 +99,7 @@ CHANGELOG and the `docs/` page in the same pull request. This change:
   names and the guide.
 - `README.md`: the list of what the package gives names playgrounds with a link to the guide,
   where the README lists features.
-- `docs/playground.md` (new, linked from `docs/index.md`): how to make a page a playground,
+- `docs/developer/playground.md` (new, linked from `docs/index.md`): how to make a page a playground,
   every field and target with a working example, what the reader gets, and the warning against
   production use. `docs/icons.md` gains the two icon names if it lists the pack. `docs/views.md`
   links to the guide where it describes page settings.

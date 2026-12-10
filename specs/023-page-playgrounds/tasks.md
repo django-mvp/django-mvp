@@ -24,7 +24,7 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 ### Group 3: The panel and the button
 
 - [ ] T009 [US1] Port `panel.html` to the Cotton component `cotton/mvp/playground/index.html` and `button.html` to `trigger.html`, copied from the prototype and cleaned. Draw them from `base.html` inside `#mvp-playground-stage`, only on a playground's page. Component tests for the hooks: ids, `data-` attributes, roles, switch, button group or menu (FR-011, FR-012, scenarios 1, 2, 13).
-- [ ] T010 [US1] The guide `docs/playground.md` for the module so far (fields, targets, sections, badges, the warning against production use), linked from `docs/index.md`; the guide's example view and form live in `tests/test_playground/` and one test requests it and checks the panel and trigger hooks are drawn (SC-001); the `docs/icons.md` names; the README and `CHANGELOG.md` entry (FR-027, FR-013 icons).
+- [ ] T010 [US1] The guide `docs/developer/playground.md` for the module so far (fields, targets, sections, badges, the warning against production use), linked from `docs/index.md`; the guide's example view and form live in `tests/test_playground/` and one test requests it and checks the panel and trigger hooks are drawn (SC-001); the `docs/icons.md` names; the README and `CHANGELOG.md` entry (FR-027, FR-013 icons).
 
 ## Phase 3: User Story 2 — A reader configures the page and watches it redraw (P2)
 
@@ -37,7 +37,7 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 ### Group 5: Session, reset and the address
 
 - [ ] T014 [US2] Session and address (`mvp.playground:<path>` key, `set-` prefix): address replaces session, no values uses the session, the session key written only on a change and removed when there are none, repeated value last wins, reset wins, two addresses kept apart, no session support still works (scenarios 9 to 12, FR-019, FR-020, FR-022).
-- [ ] T015 [US2] Reset clears the page and the kept configuration; an emptied list title draws no title text; count of changed settings and a value set back to the view's own (scenarios 2 to 5, 10, SC-006). Documentation for both in `docs/playground.md`.
+- [ ] T015 [US2] Reset clears the page and the kept configuration; an emptied list title draws no title text; count of changed settings and a value set back to the view's own (scenarios 2 to 5, 10, SC-006). Documentation for both in `docs/developer/playground.md`.
 
 ## Phase 4: User Story 3 — A reader takes a configuration away (P3)
 
@@ -45,4 +45,4 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 
 - [ ] T016 [US3] `HX-Push-Url` with only the changed values, Copy link, a link opened in a new session (scenarios 1, 2 and 3, FR-021, FR-023, SC-004; the pushed address is a relative query).
 - [ ] T017 [US3] `mvp/playground/source.py` and `get_playground_code()`: class named after the view and its base, imports, one line per attribute, dict written once, emptied text as a getter override, context in code that runs, translatable text marked, text with a line break and a quote read back unchanged by `ast.literal_eval`, `%` doubled in a title on form and delete views, the playground class's own settings written, enums by member and classes by name, own-code values left out, no changes (scenarios 4 to 9, FR-024).
-- [ ] T018 [US3] The code pasted into a module and routed draws the page the playground draws, on each test view with every `PageSettings` field changed (scenario 5, FR-025, SC-005). The code's Copy button copies exactly the code shown (FR-026). Documentation for the link and the code in `docs/playground.md`; the changelog entry is final.
+- [ ] T018 [US3] The code pasted into a module and routed draws the page the playground draws, on each test view with every `PageSettings` field changed (scenario 5, FR-025, SC-005). The code's Copy button copies exactly the code shown (FR-026). Documentation for the link and the code in `docs/developer/playground.md`; the changelog entry is final.
