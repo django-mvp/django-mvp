@@ -12,11 +12,11 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 
 - [ ] T002 [US1] Tests then `mvp/playground/fields.py`: `SettingMixin`, `Choice`, `Toggle`, `Text`, `Number`, with `attribute`, `key`, `drops`, `attributes`, `context`, `values` and conversion both ways (scenarios 5 to 11).
 - [ ] T003 [US1] Tests then `mvp/playground/forms.py`: `PlaygroundForm` with `sections` and grouping (unplaced fields last), `PageSettings`, `TITLE_LAYOUTS`, `PAGE_WIDTHS` built from `PageWidth` (scenarios 1, 3; FR-007, FR-009).
-- [ ] T004 [US1] `mvp/playground/__init__.py` exporting the public names (FR-001), and a test that each name imports.
+- [ ] T004 [US1] `mvp/playground/__init__.py` exporting the public names built so far (FR-001), and a test that each imports. `PlaygroundMixin` joins the export in T005.
 
 ### Group 2: The mixin
 
-- [ ] T005 [US1] First the five test views (basic page, list, form, detail, delete) and their urls in `tests/test_playground/`, used by every later test. Then tests then `mvp/playground/mixin.py`, applying sent values in `setup()`: attribute, key with drops, preset attributes, context, `values=`, refused values ignored, a request naming an undeclared field or `template_name` leaves the view and context unchanged, emptied text and `False` overriding the getter (scenarios 4 to 11, FR-003, FR-004, FR-006).
+- [ ] T005 [US1] First the five test views (basic page, list, form, detail, delete) and their urls in `tests/test_playground/`, used by every later test. Then tests then `mvp/playground/mixin.py`, exported from `mvp/playground/__init__.py`, applying sent values in `setup()`: attribute, key with drops, preset attributes, context, `values=`, refused values ignored, a request naming an undeclared field or `template_name` leaves the view and context unchanged, emptied text and `False` overriding the getter (scenarios 4 to 11, FR-003, FR-004, FR-006).
 - [ ] T006 [US1] Starting values from the view's getters with the sent values lifted off, including a getter that fails and a getter overridden by the developer; no mixin or no form leaves the page unchanged (scenarios 2 and 4, FR-002, FR-005, SC-002, SC-007).
 - [ ] T007 [US1] The info switch: the view's own text starts it on, otherwise the form's declared text is shown (scenario 14, FR-008). Badges from `get_playground_badges()` (scenario 12, FR-010).
 - [ ] T008 [US1] The panel's context (`playground`: sections, field items with kind, choices, buttons or menu, badge, changed flag) (scenario 13, FR-011).
