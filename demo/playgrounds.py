@@ -15,7 +15,7 @@ from demo.filters import ProductFilter, ProductQuickFilter
 from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
-from mvp.playground import TITLE_LAYOUTS, Choice, PageSettings, PlaygroundMixin, Text, Toggle
+from mvp.playground import TITLE_LAYOUTS, Choice, Number, PageSettings, PlaygroundMixin, Text, Toggle
 from mvp.views import MVPCreateView, MVPDeleteView, MVPDetailView
 from mvp.views.list import MVPListView
 
@@ -91,25 +91,28 @@ class ListSettings(PageSettings):
         help_text="Off, the Add button links to the create page.",
     )
     page_info = Toggle(label="Info button", values=("", PAGE_INFO))
-    grid = Choice(
-        label="Columns",
-        choices=[("three", "Up to 3"), ("two", "Up to 2"), ("one", "1")],
-        values={
-            "three": {"cols": 1, "md": 2, "xl": 3, "gap": 2},
-            "two": {"cols": 1, "md": 2, "gap": 2},
-            "one": {"cols": 1, "gap": 2},
-        },
+    grid_mobile = Choice(
+        label="Mobile columns",
+        attribute="grid",
+        key="cols",
+        choices=[("1", "1"), ("2", "2")],
+        values={"1": 1, "2": 2},
     )
-    paginate_by = Choice(
-        label="Per page",
-        choices=[("3", "3"), ("10", "10"), ("24", "24"), ("off", "All")],
-        values={"3": 3, "10": 10, "24": 24, "off": None},
+    grid_desktop = Choice(
+        label="Desktop columns",
+        attribute="grid",
+        key="lg",
+        drops=("md", "xl"),
+        choices=[("1", "1"), ("2", "2"), ("3", "3"), ("4", "4")],
+        values={"1": 1, "2": 2, "3": 3, "4": 4},
+        help_text="From 1024px wide.",
     )
+    paginate_by = Number(label="Items per page", help_text="Empty shows every item on one page.")
     records = Choice(
-        label="Records",
+        label="Limit records",
         attribute=False,
-        choices=[("all", "All"), ("few", "Five"), ("none", "None")],
-        help_text="None shows the empty state.",
+        choices=[("all", "All"), ("few", "Five"), ("none", "Empty")],
+        help_text="Five fits on one page, so the pager goes. Empty shows the empty state.",
     )
     empty_state_heading = Text(label="Empty state heading")
     empty_state_message = Text(label="Empty state message")
@@ -117,8 +120,8 @@ class ListSettings(PageSettings):
     sections = [
         *PageSettings.sections,
         ("Toolbar", ["filters", "show_create_action", "create_form_class", "page_info"]),
-        ("Results", ["grid", "paginate_by"]),
-        ("Data", ["records", "empty_state_heading", "empty_state_message"]),
+        ("List results", ["grid_mobile", "grid_desktop", "paginate_by"]),
+        ("Records", ["records", "empty_state_heading", "empty_state_message"]),
     ]
 
 
@@ -138,6 +141,10 @@ class ListPlayground(PlaygroundMixin, MVPListView):
     paginate_by = 10
     filterset_class = ProductFilter
     toolbar_filters = ["q", "status", "category", "is_featured", "o"]
+
+    def get_playground_badges(self):
+        """Count the products beside "All"."""
+        return {"records": {"all": Product.objects.count()}}
 
     def get_queryset(self):
         """Return all, five or none of the products."""
@@ -197,7 +204,7 @@ class FormSettings(PageSettings):
     sections = [
         *PageSettings.sections,
         ("Form", ["form", "show_list_action", "page_info", "success_message"]),
-        ("Data", ["state"]),
+        ("State", ["state"]),
     ]
 
 
@@ -275,7 +282,7 @@ class DetailSettings(PageSettings):
         *PageSettings.sections,
         ("Actions", ["show_list_action", "show_update_action", "show_delete_action", "page_actions"]),
         ("Navigation", ["local_menu"]),
-        ("Data", ["record"]),
+        ("Record", ["record"]),
     ]
 
 
@@ -320,7 +327,7 @@ class DeleteSettings(PageSettings):
     sections = [
         *PageSettings.sections,
         ("Delete", ["show_related_objects", "require_confirmation", "confirmation_label", "show_list_action"]),
-        ("Data", ["record"]),
+        ("Record", ["record"]),
     ]
 
 

@@ -68,6 +68,10 @@ class SettingMixin:
             together. A choice between presets uses it.
         context: A context variable the value is put in instead of an
             attribute, such as ``local_menu``.
+        key: The value is one key of a dict attribute, such as ``"cols"`` of
+            ``grid``. Several fields can share the attribute, a key each.
+        drops: Keys of that dict the field's key replaces, taken out when it
+            is set: a desktop column count set at ``lg`` drops ``md`` and ``xl``.
         values: The Python value each submitted value stands for. A choice's
             values are strings in the form and the address, and can stand for
             ``None``, a number, a list or a dict on the view.
@@ -81,6 +85,8 @@ class SettingMixin:
         attributes: bool = False,
         context: str | None = None,
         values: dict | None = None,
+        key: str | None = None,
+        drops: tuple = (),
         **kwargs,
     ):
         kwargs.setdefault("required", False)
@@ -89,6 +95,8 @@ class SettingMixin:
         self.attributes = attributes
         self.context = context
         self.values = values or {}
+        self.key = key
+        self.drops = tuple(drops)
 
     def to_python_value(self, raw):
         """Return the value the view receives for a submitted value."""
@@ -146,6 +154,24 @@ class Text(SettingMixin, forms.CharField):
 
     def from_python_value(self, value):
         """Return the text, or nothing for an empty value."""
+        return "" if value is None else str(value)
+
+
+class Number(SettingMixin, forms.IntegerField):
+    """A whole number. Left empty, the view gets ``None``."""
+
+    kind = "number"
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("min_value", 1)
+        super().__init__(*args, **kwargs)
+
+    def to_python_value(self, raw):
+        """Return the number, or ``None`` for an empty box."""
+        return int(raw) if str(raw).strip() else None
+
+    def from_python_value(self, value):
+        """Return the number as text, or nothing for ``None``."""
         return "" if value is None else str(value)
 
 
@@ -346,6 +372,12 @@ class PlaygroundMixin:
                     self._set(attribute, item)
             elif kind == "context":
                 self.playground_context[where] = value
+            elif field.key:
+                current = dict(getattr(self, where, None) or {})
+                for dropped in field.drops:
+                    current.pop(dropped, None)
+                current[field.key] = value
+                self._set(where, current)
             else:
                 self._set(where, value)
                 getter = f"get_{where}"
@@ -384,6 +416,10 @@ class PlaygroundMixin:
             self.__dict__.update(lifted)
         if inspect.isfunction(value):
             return self._fixed_default(field)
+        if field.key:
+            own = dict(value or {})
+            found = [own[k] for k in (field.key, *field.drops) if k in own]
+            value = max(found) if found else None
         if isinstance(field, Text):
             return "" if value is None else str(value)
         raw = field.from_python_value(value)
@@ -399,10 +435,16 @@ class PlaygroundMixin:
         }
         self.request.session[self.playground_session_key] = self.playground_changes  # type: ignore[attr-defined]
         lines = []
+        keyed_written = set()
         for name, raw in self.playground_changes.items():
             field = form.fields[name]
             target = self._target(name, field)
             if target is None:
+                continue
+            if field.key:
+                if target[1] not in keyed_written:
+                    keyed_written.add(target[1])
+                    lines.append(f"{target[1]} = {python_source(getattr(self, target[1]))}")
                 continue
             value = field.to_python_value(raw)
             kind, where = target
@@ -417,6 +459,14 @@ class PlaygroundMixin:
         self.playground_code_lines = lines
 
     # -- drawing the panel ----------------------------------------------------
+
+    def get_playground_badges(self) -> dict[str, dict[str, Any]]:
+        """Return a badge for some choices, as ``{field: {value: badge}}``.
+
+        A count beside "All", for instance, so the reader knows how many
+        records there are.
+        """
+        return {}
 
     def get_playground_url(self, changes: dict[str, str] | None = None) -> str:
         """Return the page's address carrying a choice, the current one by default."""
@@ -447,6 +497,7 @@ class PlaygroundMixin:
             return context
         context.update(self.playground_context)
         self._resolve_playground()
+        badges = self.get_playground_badges()
         sections = []
         for title, bound_fields in self.playground_form.grouped():
             items = []
@@ -466,7 +517,12 @@ class PlaygroundMixin:
                         "demo_only": self._target(bound.name, field) is None,
                         "textarea": isinstance(field.widget, forms.Textarea),
                         "choices": [
-                            {"value": str(value), "label": label, "checked": str(value) == raw}
+                            {
+                                "value": str(value),
+                                "label": label,
+                                "checked": str(value) == raw,
+                                "badge": badges.get(bound.name, {}).get(str(value)),
+                            }
                             for value, label in choices
                         ],
                         # Joined buttons fit a few short labels; more, or longer, get a menu.

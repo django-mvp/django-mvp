@@ -156,6 +156,19 @@
   color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
 }
 
+/* A choice is a label around a hidden radio, so it can hold a badge. The
+   chosen one is drawn the way daisyUI draws a checked radio button. */
+.mvp-playground-choice:has(input:checked) {
+  background: var(--color-neutral);
+  border-color: var(--color-neutral);
+  color: var(--color-neutral-content);
+}
+
+.mvp-playground-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .mvp-playground .join .btn {
   min-width: 0;
   padding-inline: 0.5rem;

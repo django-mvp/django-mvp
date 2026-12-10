@@ -71,7 +71,7 @@ Check each at 390px and 1440px, with the panel open and closed.
 
 | Piece | Where | Becomes |
 |---|---|---|
-| Settings fields `Choice`, `Toggle`, `Text` | `mvp/playground.py` | Public API in `mvp.playground` |
+| Settings fields `Choice`, `Toggle`, `Text`, `Number` | `mvp/playground.py` | Public API in `mvp.playground` |
 | `PlaygroundForm` with `sections` | `mvp/playground.py` | Public API |
 | `PageSettings` | `mvp/playground.py` | Public API. Every MVP page's title and width |
 | `PlaygroundMixin` | `mvp/playground.py` | Public API |
@@ -114,7 +114,14 @@ header's search and actions. It is accent-coloured, shows a count of changed set
 scrolls with the page. The page area gets a 2.75rem strip at its top for it, so it never
 covers a title's actions. The panel's open state persists across pages in `sessionStorage`.
 
-Settings form: every field starts at what the page draws without the panel. For text, that is
+List page: Add sits at the end of the title's row (`mvp/templates/list_view.html`, the title's
+`actions` slot), with the page's own actions, rather than in the toolbar. A list with no
+filters or toolbar still has it. This is a package change, not a demo one.
+
+Settings form: a choice is a label around a hidden radio, so it can carry a badge, such as
+the record count beside "All" (`get_playground_badges()`). Several fields can each set one
+key of a dict attribute (`key=`, `drops=`). Mobile and desktop columns both set `grid`, and
+the code shows one `grid = {...}` line. Every field starts at what the page draws without the panel. For text, that is
 what the view's getter returns (`get_page_title()` and the rest). Whatever the form holds is
 what the page uses. An emptied title, eyebrow or lead leaves that part out, because the
 playground overrides the getter rather than the attribute. Otherwise the getter's fallback
@@ -157,6 +164,19 @@ None. The choice is kept in the address and in the session under `mvp.playground
 - 2026-12-10, Sam: the panel is a normal modal dialog, so a click outside it closes it.
 - 2026-12-10, Sam: rejected the shell layout setting (`layout_view`). It configures the whole
   app, not the page. Removed.
+
+- 2026-12-10, Sam: Add belongs to the page, so it sits at the end of the title's row by default
+  instead of in the toolbar.
+- 2026-12-10, Sam: the list settings are now:
+  - **List results**: mobile columns and desktop columns (from 1024px), and "Items per page" as
+    a number box, where empty means one page.
+  - **Records**: "Limit records" with All (and the count as a badge), Five and Empty.
+  - The "demo" tag is gone.
+- 2026-12-10, Sam: proposed dropping the title layouts as a view attribute and a setting. Filed
+  as https://github.com/django-mvp/django-mvp/issues/846. Until it lands, the playgrounds keep
+  the title layout setting.
+- 2026-12-10: the sections that held example data are named for what they hold: State on the
+  form page, Record on the detail and delete pages.
 
 ## Faked or skipped
 

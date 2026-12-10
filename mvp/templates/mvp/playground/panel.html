@@ -43,7 +43,6 @@
             <label class="mvp-playground-row" for="{{ item.id }}">
               <span class="mvp-playground-label">
                 {{ item.label }}
-                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
               </span>
               <input type="hidden" name="{{ item.name }}" value="" />
               <input type="checkbox"
@@ -60,16 +59,18 @@
                  aria-labelledby="{{ item.id }}-label">
               <span class="mvp-playground-label" id="{{ item.id }}-label">
                 {{ item.label }}
-                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
               </span>
               <div class="join w-full">
                 {% for choice in item.choices %}
-                  <input type="radio"
-                         class="join-item btn btn-sm flex-1"
-                         name="{{ item.name }}"
-                         value="{{ choice.value }}"
-                         aria-label="{{ choice.label }}"
-                         {% if choice.checked %}checked{% endif %} />
+                  <label class="mvp-playground-choice join-item btn btn-sm flex-1">
+                    <input type="radio"
+                           class="sr-only"
+                           name="{{ item.name }}"
+                           value="{{ choice.value }}"
+                           {% if choice.checked %}checked{% endif %} />
+                    <span>{{ choice.label }}</span>
+                    {% if choice.badge is not None %}<span class="badge badge-xs">{{ choice.badge }}</span>{% endif %}
+                  </label>
                 {% endfor %}
               </div>
               {% if item.help %}<p class="mvp-playground-help">{{ item.help }}</p>{% endif %}
@@ -78,7 +79,6 @@
             <label class="mvp-playground-row mvp-playground-row-stack" for="{{ item.id }}">
               <span class="mvp-playground-label">
                 {{ item.label }}
-                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
               </span>
               <select id="{{ item.id }}" name="{{ item.name }}" class="select select-sm w-full">
                 {% for choice in item.choices %}
@@ -91,9 +91,10 @@
             <label class="mvp-playground-row mvp-playground-row-stack" for="{{ item.id }}">
               <span class="mvp-playground-label">
                 {{ item.label }}
-                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
               </span>
-              {% if item.textarea %}
+              {% if item.kind == "number" %}
+                <input type="number" min="1" inputmode="numeric" id="{{ item.id }}" name="{{ item.name }}" value="{{ item.value }}" class="input input-sm w-full" />
+              {% elif item.textarea %}
                 <textarea id="{{ item.id }}" name="{{ item.name }}" rows="2" class="textarea textarea-sm w-full">{{ item.value }}</textarea>
               {% else %}
                 <input type="text" id="{{ item.id }}" name="{{ item.name }}" value="{{ item.value }}" class="input input-sm w-full" />

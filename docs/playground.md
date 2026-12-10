@@ -54,14 +54,16 @@ holds the settings every django-mvp page has: the title, eyebrow, lead, title la
 |---|---|---|
 | `Choice` | Joined buttons, or a menu for longer lists | One of a few values. `values` maps each submitted value to the Python value the view gets, such as `None`, a number, a dict or a class. |
 | `Toggle` | A switch | On or off. `values=(off, on)` sets something other than `False` and `True`. |
+| `Number` | A number box | A whole number. Left empty, the view gets `None`. |
 | `Text` | A text field | Text, sent once the reader stops typing. It starts filled with the page's own text, and what it holds is what the page draws: emptied, that part is left out. |
 
 Each takes these as well:
 
 - `attribute="other_name"` sets an attribute with a different name.
 - `attribute=False` makes it demo data. The view reads it from `self.playground`, for example
-  to show five records or none. The panel marks it "demo", and it never appears in the code.
+  to show five records or none. It never appears in the code.
 - `attributes=True` sets several attributes at once from a dict, for a choice between presets.
+- `key="cols"` sets one key of a dict attribute, such as `grid`, so several fields can share it. `drops=` names keys it replaces.
 - `context="name"` puts the value in the template context, as the detail page's `local_menu` does.
 
 ## What the reader gets
