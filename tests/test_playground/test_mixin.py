@@ -439,3 +439,106 @@ class TestKeptConfiguration:
         response = run(rf)
 
         assert response.context_data["playground"]["changes"] == 0
+
+    def test_values_in_the_address_replace_the_kept_ones(self, rf):
+        session = RecordingSession(
+            {self.KEY: {"page_lead": "Kept", "page_eyebrow": "E"}}
+        )
+
+        response = run(rf, "?set-page_lead=New", session)
+
+        view = response.context_data["view"]
+        assert view.page_lead == "New"
+        assert view.page_eyebrow != "E"
+        assert session[self.KEY] == {"page_lead": "New"}
+
+    def test_two_pages_keep_their_configurations_apart(self, rf):
+        session = RecordingSession()
+
+        run(rf, "?set-page_lead=X", session)
+        request = rf.get(reverse("getter") + "?set-page_lead=Y")
+        request.session = session
+        views.GetterPlayground.as_view()(request)
+
+        assert session[self.KEY] == {"page_lead": "X"}
+        assert session["mvp.playground:/getter/"] == {"page_lead": "Y"}
+
+    def test_a_page_keeps_one_configuration_per_session(self, rf):
+        first, second = RecordingSession(), RecordingSession()
+
+        run(rf, "?set-page_lead=X", first)
+        response = run(rf, "", second)
+
+        assert self.KEY not in second
+        assert response.context_data["playground"]["changes"] == 0
+
+
+class TestReset:
+    KEY = "mvp.playground:/basic/"
+
+    def test_reset_draws_the_views_own_settings(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "Kept"}})
+
+        response = run(rf, "?set-reset=1", session)
+
+        context = response.context_data
+        assert context["view"].page_lead == "A lead"
+        assert context["playground"]["changes"] == 0
+        assert {
+            item["changed"]
+            for section in context["playground"]["sections"]
+            for item in section["fields"]
+        } == {False}
+
+    def test_reset_clears_the_kept_configuration(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "Kept"}})
+
+        run(rf, "?set-reset=1", session)
+
+        assert self.KEY not in session
+
+    def test_reset_wins_over_other_values_in_the_address(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "Kept"}})
+
+        response = run(rf, "?set-page_lead=New&set-reset=1", session)
+
+        assert response.context_data["view"].page_lead == "A lead"
+        assert self.KEY not in session
+
+    def test_reset_on_a_site_with_no_session_draws_the_views_own_settings(self, rf):
+        response = run(rf, "?set-page_lead=New&set-reset=1")
+
+        assert response.context_data["playground"]["changes"] == 0
+
+
+class TestEmptiedText:
+    def test_an_emptied_list_title_draws_no_title_text(self, client, product):
+        view, context = get(client, "list", product, page_title="")
+
+        assert view.get_page_title() == ""
+        assert context["page"]["title"] == ""
+
+    def test_an_emptied_list_title_leaves_the_title_element_out(self, client, product):
+        response = client.get(address("list", product, page_title=""))
+
+        assert b"<h1" not in response.content
+
+    def test_hide_title_sends_false_whatever_the_title_field_holds(
+        self, client, product
+    ):
+        view, _context = get(
+            client, "basic", product, page_title="Shown", hide_title="on"
+        )
+
+        assert view.page_title is False
+
+
+class TestPageSizes:
+    def test_the_size_offers_every_size_the_page_width_has(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        offered = [
+            choice["value"] for choice in items(context)["page_width"]["choices"]
+        ]
+        assert offered == [width.value for width in PageWidth]
+        assert PageWidth.FILL.value in offered

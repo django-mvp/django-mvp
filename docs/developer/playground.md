@@ -92,6 +92,20 @@ The changes that differ from the view's own settings are kept in the address and
 site has session support, in the session under `mvp.playground:<path>`, so the page's own
 links keep them. A site with no session middleware works from the address alone.
 
+How a request is read:
+
+- Values in the address replace what the session kept. An address with no values uses the
+  session's. A value sent twice counts as its last.
+- `set-reset=1` draws the page with the view's own settings and clears the kept
+  configuration for that page. Sent with other values, reset wins.
+- Each page keeps its own configuration, under its own path, and one address has one
+  configuration for each browser session. The session is written only when the changes
+  differ from what it holds, and the key is removed when there are none.
+- Setting a field back to the view's own value is no change. A Text the reader empties
+  draws that part empty, so an emptied list title leaves the title out, and **Hide page
+  title** sets `page_title = False` whatever the title field holds.
+- The **Size** field offers every size `PageWidth` has, **Fill** included.
+
 A view that sets `playground_form_class` is drawn with a **Configure** button at the top of
 its page and the panel it opens. A view with the mixin and no `playground_form_class`, or
 without the mixin, is drawn exactly as before. The example views of this page are in

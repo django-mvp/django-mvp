@@ -117,7 +117,8 @@ class PlaygroundMixin:
         """Return the raw values the reader sent, or the ones the session kept.
 
         Values in the address replace the session's. Of a value sent twice, the
-        last counts.
+        last counts. Reset, sent with any other value, wins: the view's own
+        settings are drawn and the session's are not read.
 
         Returns:
             The raw values by field name, without the prefix.
@@ -129,6 +130,8 @@ class PlaygroundMixin:
             for key in query
             if key.startswith(prefix)
         }
+        if f"{prefix}reset" in query:
+            return {}
         if found:
             return found
         session = self.playground_session()
