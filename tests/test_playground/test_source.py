@@ -203,10 +203,7 @@ class TestChangedValues:
             client, "preset", product, preset="two", page_title="", hint="on"
         )
 
-        kinds = [
-            type(node)
-            for node in ast.parse(code).body[-1].body
-        ]
+        kinds = [type(node) for node in ast.parse(code).body[-1].body]
         assert kinds.count(ast.FunctionDef) == 2
         assert kinds == sorted(kinds, key=lambda kind: kind is ast.FunctionDef)
 
