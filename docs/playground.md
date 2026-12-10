@@ -1,0 +1,83 @@
+# Playgrounds
+
+A playground is a django-mvp view with a **Configure** panel, where a reader changes the
+view's settings and watches the page redraw. The panel is built from a settings form: a Django
+form whose fields are the view's settings.
+
+This page covers the settings form. Playgrounds are for documentation, such as a package's
+demo site or a project's pattern library. Do not put one on a production site: every visitor
+can change how the page draws, and a setting such as `paginate_by` changes how much work the
+page does. A field only takes the values the form allows, but keep a playground behind a
+login, or off a public site, unless public access is what you want.
+
+## Settings forms
+
+Subclass `PageSettings` for the settings every page has, or `PlaygroundForm` to start empty.
+
+```python
+from mvp.playground import Choice, PageSettings, Toggle
+
+
+class ProductListSettings(PageSettings):
+    paginate_by = Choice(
+        label="Rows per page",
+        choices=[("10", "10"), ("25", "25"), ("off", "All")],
+        values={"10": 10, "25": 25, "off": None},
+    )
+    show_create_action = Toggle(label="Add button")
+
+    sections = [*PageSettings.sections, ("List", ["paginate_by", "show_create_action"])]
+```
+
+`PageSettings` offers hide the title (`hide_title`), `page_eyebrow`, `page_title`, `page_lead`,
+`page_title_layout`, `page_info` and `page_width`, in a "Page title" section and a "Page"
+section. `PAGE_WIDTHS` lists every size `PageWidth` has and `TITLE_LAYOUTS` every title layout
+the package ships, so a new size or layout appears in the form without an edit.
+
+`page_info` is a `Toggle` that declares the text the info button shows when the view has none
+of its own. Replace the field in a subclass to change the text:
+
+```python
+class MySettings(PageSettings):
+    page_info = Toggle(label="Info button", values=("", "What this page is for."))
+```
+
+### Sections
+
+`sections` is a list of `(title, [field names])`. `grouped()` returns the sections in order,
+each with its bound fields. A field in no section is shown in a last group of its own, and a
+name that is not a field of the form is skipped.
+
+## Fields
+
+`Choice`, `Toggle`, `Text` and `Number` are Django form fields (`ChoiceField`, `BooleanField`,
+`CharField` and `IntegerField`) that are not required by default. Each aims at one target:
+
+| Argument | The value goes to |
+|---|---|
+| none | the view attribute of the field's own name |
+| `attribute="name"` | another attribute of the view |
+| `key="cols"` | one key of a dict attribute. Several fields can share it. |
+| `drops=("md", "xl")` | with `key`, keys the field's key replaces, taken out when it is set |
+| `attributes=True` | a dict of several attributes, set together (a preset) |
+| `context="name"` | a template context variable instead of an attribute |
+| `attribute=False` | nothing on the view. The value is kept for the view's own code. |
+
+`values` says which Python value each string the form sends stands for. A choice can stand for
+`None`, a number, an enum member, a list, a dict or a class:
+
+```python
+page_width = Choice(
+    choices=[("narrow", "Narrow"), ("wide", "Wide")],
+    values={"narrow": PageWidth.NARROW, "wide": PageWidth.WIDE},
+)
+```
+
+A `Toggle` takes `values=(off, on)` to stand for something other than `False` and `True`. A
+`Number` is a whole number, at least `min_value` (1 unless set), and an empty box stands for
+`None`. A `Text` keeps what it is sent, empty included.
+
+Each field converts both ways. `to_python_value(raw)` gives the value the view receives and
+`from_python_value(value)` gives the string the form shows for a value the view holds, or
+`None` when no choice stands for it. A value the field refuses, such as a choice it does not
+offer or a number below its minimum, raises `ValidationError` from `clean()`.

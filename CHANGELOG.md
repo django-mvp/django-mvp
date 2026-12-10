@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `mvp.playground` gives a view a settings form for a Configure panel: the fields `Choice`, `Toggle`, `Text` and `Number`, each aimed at one setting of the view, `PlaygroundForm` to group them under headings, and `PageSettings`, a ready-made form with the title settings and the page size. `TITLE_LAYOUTS` and `PAGE_WIDTHS` list the choices for the title layout and the size. See the [playgrounds guide](docs/playground.md).
+- The icon names `configure` and `code`.
+
 ## [v0.48.0] - 2026-12-09
 
 ### Added

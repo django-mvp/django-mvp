@@ -287,6 +287,8 @@ class ProductCreateView(MVPCreateView):
 
 Details: [Views](https://github.com/django-mvp/django-mvp/blob/main/docs/views.md).
 
+A page can also get a Configure panel, where a reader changes the view's settings and watches the page redraw. The settings forms for it are in `mvp.playground`: see [Playgrounds](https://github.com/django-mvp/django-mvp/blob/main/docs/playground.md).
+
 ## Menus in Python
 
 ```python
@@ -342,7 +344,7 @@ theming, and the packaged Tailwind preset).
 ## Documentation
 
 Start at [docs/index.md](https://github.com/django-mvp/django-mvp/blob/main/docs/index.md):
-Getting Started · Configuration · Layout · Components · Navigation · Icons · Views · Formsets ·
+Getting Started · Configuration · Layout · Components · Navigation · Icons · Views · Formsets · Playgrounds ·
 Styling · Integrations · Troubleshooting. Keeping a page current is a condition of merging the
 change it describes, so it will not point you at an API that has moved.
 
