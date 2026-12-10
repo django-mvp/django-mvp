@@ -285,11 +285,6 @@ TITLE = "50% off: the title"
 PAGES = ["basic", "list", "form", "detail", "delete"]
 
 
-@pytest.fixture
-def product():
-    return ProductFactory()
-
-
 def url_of(name, product):
     kwargs = {"pk": product.pk} if name in {"detail", "delete"} else {}
     return reverse(name, kwargs=kwargs)
