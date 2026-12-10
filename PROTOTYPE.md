@@ -68,7 +68,7 @@ Stories:
 Screens: every playground (see "Screens" below). Models: none. Depends on: nothing new.
 Build first, because the demo change needs it.
 
-### 2. A page that fills the screen (new way)
+### 2. A page that fills the screen (change to page width, resolve work)
 
 **A developer makes any page fill the shell's width and height with
 `page_width = PageWidth.FILL`.** Before this, it needed a hand-written template with
@@ -86,9 +86,6 @@ Details:
 - `PageMixin` puts `page.fill` in the context (`mvp/views/base.py:146`, `:271`).
 - `page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`.
 - A filling container lays out as a column (`mvp/templates/cotton/mvp/container.html`).
-- The rebuild should rename `page_width`/`PageWidth`/`get_page_width()` to
-  `page_size`/`PageSize`/`get_page_size()`, since FILL sets the height as well. The old names
-  stay as deprecated aliases.
 
 Screen: `/playground/page/?set-page_width=fill`. Models: none. Depends on: nothing. Can be built
 before or after 1.
@@ -363,3 +360,37 @@ change, grouped by cause:
 - **Already removed on the branch:** `full_page_map_demo`, `demo/templates/demo/full_page_map.html`
   and its URL.
 - **The `?title_layout=` query** on the old product views (`TitleLayoutFromQueryMixin`).
+
+## The build
+
+Accepted by Sam on 2026-12-10. The work is split as follows.
+
+**One feature, with its own specification: page playgrounds** (section 1). Stories:
+
+1. A developer gives a view a Configure panel: `PlaygroundMixin`, a settings form, the four
+   field types, `PageSettings`, choice badges.
+2. A reader configures the page and watches it redraw, and resets it to the view's own settings.
+3. A reader takes a configuration away: a link that reproduces it, or the Python for the view.
+
+It builds every shared piece in "Shared pieces", the panel's script and styles in the asset
+build, and the `configure` and `code` icons.
+
+**Resolve work, first pull request (starts at once):**
+
+- `PageWidth.FILL` as a fifth page size. Page width is specified in FS-003 (Page layout), so
+  this adds a story to FS-003. The names stay `page_width`, `PageWidth` and `get_page_width()`:
+  no rename. The Full-page Map demo moves onto `PageWidth.FILL`, with its tests.
+- Add at the end of the title's row on a list page (FS-005, List pages).
+- A falsy title draws no title element, and a hidden title still leaves a breadcrumb (FS-003).
+- The page lead runs to 80 characters (FS-003).
+
+**Resolve work, second pull request (after the feature merges):** the demo rebuilt on the five
+playgrounds, as in "Changes to ways that exist". It removes the Full-page Map demo and moves its
+tests to the basic playground at Fill, removes the old demo views, their URLs and tests and
+`TitleLayoutFromQueryMixin`, and fixes the product card's inverted description test.
+
+**Not in this build:**
+
+- The Page Title page keeps its hand-made form.
+- django-mvp-tables' `TableDemoView` moving onto `PlaygroundMixin` belongs to that repository.
+- Dropping the title layouts stays with https://github.com/django-mvp/django-mvp/issues/846.
