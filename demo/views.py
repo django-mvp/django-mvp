@@ -526,6 +526,8 @@ theme_preview_demo = DemoTemplateView.as_view(
         "page_obj": Paginator(range(200), 10).page(7),
     },
 )
+
+
 class FullPageMapView(DemoTemplateView):
     """The full-page case from issue #247: a map that fills the shell.
 

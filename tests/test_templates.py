@@ -1688,6 +1688,7 @@ class TestPageWithoutATitle:
         assert main.select_one(".mvp-page-lead") is None
         assert "Unique info" not in main.get_text()
         assert main.find("a", href="/unique-action/") is None
+        assert "False" not in str(main)
 
     @pytest.mark.parametrize("hidden", [None, ""])
     def test_an_empty_or_missing_title_is_hidden_like_false(

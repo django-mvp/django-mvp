@@ -40,7 +40,7 @@
       <div class="w-full flex flex-col gap-4">
         {% block before_form %}
         {% endblock before_form %}
-        <c-mvp.form title="{{ page.title }}"
+        <c-mvp.form title="{{ page.title|default:"" }}"
                 icon="{{ page.icon }}"
                 method="post"
                 action="{{ request.path }}"
