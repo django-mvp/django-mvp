@@ -27,3 +27,9 @@ A developer gives any django-mvp view a live Configure panel by adding `Playgrou
 9. **Measured on the feature's own test views.** Success criteria are measured on five test views (basic page, list, form, detail, delete) that this feature carries in its test suite, and on its documentation example. The demo's playgrounds belong to issue 852. No demo page is added here.
 
 10. **Where the panel changes form.** The breakpoint between the sheet and the card is part of the prototype's look, carried across with its styles, so the spec states the behaviour (a sheet on a phone, a card at the end on a wide screen) without the width.
+
+11. **The copied class carries the playground's own settings.** Open: FR-024 says the code sets each changed value, but a list, form, detail or delete view needs its `model` and `fields` to route and draw. Chosen: the code first writes the settings the playground class declares in its body, then the changed values. Why: FR-025 and SC-005 ask for code that draws the page when pasted.
+
+12. **Text in the code is written with `repr()` and `%` is doubled for model form titles.** Why: a lead can hold a line break, and a title on a form or delete view goes through `%` formatting.
+
+13. **Only declared fields are read from the request.** Why: nothing a reader sends may name an attribute the developer did not put on the settings form.

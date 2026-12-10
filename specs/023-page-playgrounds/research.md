@@ -6,7 +6,7 @@ Checked on 2026-12-10 against `main` at `a9ba08b9` and the prototype branch serv
 
 | Assumption | How it was checked | Result |
 |---|---|---|
-| A list's title falls back to the model's plural name when `page_title` is empty, so an emptied title needs the getter overridden | Read `mvp/views/list.py`, `get_page_title()` | Holds. Edit pages derive a title from the class name the same way (`mvp/views/edit.py`). |
+| A list's title falls back to the model's plural name when `page_title` is empty, so an emptied title needs the getter overridden | Read `mvp/views/list.py`, `get_page_title()` | Holds. Edit pages do not: `get_page_title()` in `mvp/views/edit.py` returns an empty string when `page_title` is empty and otherwise applies `%` formatting with the model's `verbose_name`. |
 | An unset title layout comes from `MVP_CONFIG["page_title"]["layout"]`, per `page_type` | Read `mvp/views/base.py`, `get_page_title_layout()`, and `mvp/config.py` | Holds. Shipped layouts are `default`, `inline`, `centred` and `compact` (`cotton/mvp/page/title/`). |
 | An empty `page_info` draws no info button | Read `mvp/views/base.py`, `get_page_info()` | Holds. |
 | `PageWidth` holds `NARROW`, `MEDIUM`, `WIDE` and `FULL` on `main` | Read `mvp/views/base.py` | Holds. Fill comes with issue 848. |

@@ -45,9 +45,9 @@ tests/test_playground/       mirrors the package
 docs/playground.md           guide, linked from docs/index.md
 ```
 
-No leading-underscore names anywhere. Where the prototype had private helpers, the plan makes
-them public methods of a small class or module functions with a plain name, and their
-docstrings say they are for the mixin's own use.
+No leading-underscore names anywhere. The prototype's private helpers become methods of
+`PlaygroundMixin`, each named `playground_*` or `get_playground_*`. The only module function is
+`python_source`, which takes no view state.
 
 ## Approach by story
 
@@ -56,7 +56,8 @@ context, or none) and convert between the form's raw string and the Python value
 applies sent values in `setup()`: validate with the field, set the attribute, override the
 getter for emptied `Text` and for `False`. Own values are read with the sent values lifted off
 the view, from the getter when it takes only `self`. `get_context_data()` adds
-`playground` (sections, changes, code, urls). Context settings go to the template context.
+`playground` (sections, changes, code, urls). Only names declared on the settings form are read
+from the request, and nothing else reaches the view or the context. Context settings go to the template context.
 `base.html` draws the trigger and the panel only when `playground` is in the context.
 `PageSettings.page_info` declares the text it shows when the view has none; the mixin reads that
 declaration (decision 2).
@@ -68,10 +69,11 @@ new page needs a script or stylesheet the current one lacks, the script loads th
 After each swap it writes a polite live-region message ("page updated"). The dialog is modal,
 closes on Escape, backdrop click and the close button, and below the breakpoint is a sheet
 dragged down to close. Open state lives in `sessionStorage`. Reset is `?set-reset=1`, clearing
-the session key. The session key is `mvp.playground:<path>`; with no session middleware the
+the session key. The session key is `mvp.playground:<path>`, written only when the changes differ from what it
+holds and removed when there are none; with no session middleware the
 mixin skips the session.
 
-**US-3, taking it away.** `HX-Push-Url` carries `?set-<name>=<value>` for each changed value.
+**US-3, taking it away.** `HX-Push-Url` carries a relative `?query` address and `?set-<name>=<value>` for each changed value.
 Copy link copies the absolute address. `source.py` writes a class named after the view with its
 imports: one line per attribute, a keyed dict attribute once whole, an emptied text as a getter
 override, a context variable as a `get_context_data` override that runs, translatable text as
