@@ -10,8 +10,7 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 
 ### Group 1: Fields and forms
 
-- [ ] T002 [US1] First the five test views (basic page, list, form, detail, delete) and their urls in `tests/test_playground/`, used by every later test.
-- [ ] T002a [US1] Tests then `mvp/playground/fields.py`: `SettingMixin`, `Choice`, `Toggle`, `Text`, `Number`, with `attribute`, `key`, `drops`, `attributes`, `context`, `values` and conversion both ways (scenarios 5 to 11).
+- [ ] T002 [US1] First the five test views (basic page, list, form, detail, delete) and their urls in `tests/test_playground/`, used by every later test. Then tests then `mvp/playground/fields.py`: `SettingMixin`, `Choice`, `Toggle`, `Text`, `Number`, with `attribute`, `key`, `drops`, `attributes`, `context`, `values` and conversion both ways (scenarios 5 to 11).
 - [ ] T003 [US1] Tests then `mvp/playground/forms.py`: `PlaygroundForm` with `sections` and grouping (unplaced fields last), `PageSettings`, `TITLE_LAYOUTS`, `PAGE_WIDTHS` built from `PageWidth` (scenarios 1, 3; FR-007, FR-009).
 - [ ] T004 [US1] `mvp/playground/__init__.py` exporting the public names (FR-001), and a test that each name imports.
 
