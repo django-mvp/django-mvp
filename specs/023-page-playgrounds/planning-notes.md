@@ -33,7 +33,7 @@ Branch `prototype-demo-configurator`, its `PROTOTYPE.md`, sections "Features →
 
 ## The look is ported, never redrawn
 
-The plan names each file and where it lands. The design review fails a plan that redraws a screen the prototype already has.
+The plan names each file and where it lands. A plan that redraws a screen the prototype already has is wrong: port it.
 
 | Prototype file | Lands at |
 |---|---|
