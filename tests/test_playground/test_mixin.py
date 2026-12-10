@@ -97,25 +97,25 @@ class TestApplyingSentValues:
         assert context["page"]["title_args"]["lead"] == "Sent lead"
 
     def test_a_field_sets_the_attribute_of_its_own_name(self, client, product):
-        view, _context = get(client, "basic", product, page_eyebrow="Sent")
+        view = get(client, "basic", product, page_eyebrow="Sent")[0]
 
         assert view.page_eyebrow == "Sent"
 
     def test_a_field_names_another_attribute(self, client, product):
-        view, _context = get(client, "basic", product, density="loose")
+        view = get(client, "basic", product, density="loose")[0]
 
         assert view.density_value == "loose"
 
     def test_a_field_sets_one_key_of_a_dict_and_drops_the_keys_it_replaces(
         self, client, product
     ):
-        view, _context = get(client, "basic", product, columns="3")
+        view = get(client, "basic", product, columns="3")[0]
 
         assert view.grid == {"md": 2, "cols": 3}
         assert views.BasicPlayground.grid == {"sm": 1, "md": 2}
 
     def test_a_preset_sets_several_attributes(self, client, product):
-        view, _context = get(client, "basic", product, preset="two")
+        view = get(client, "basic", product, preset="two")[0]
 
         assert (view.preset_a, view.preset_b) == (3, 4)
 
@@ -127,18 +127,18 @@ class TestApplyingSentValues:
         assert not hasattr(view, "show_hint")
 
     def test_a_value_maps_to_the_python_value_it_stands_for(self, client, product):
-        view, _context = get(client, "basic", product, page_width="narrow")
+        view = get(client, "basic", product, page_width="narrow")[0]
 
         assert view.page_width is PageWidth.NARROW
 
     def test_a_value_kept_for_the_view_is_in_playground(self, client, product):
-        view, _context = get(client, "basic", product, rows="7")
+        view = get(client, "basic", product, rows="7")[0]
 
         assert view.playground["rows"] == 7
         assert not hasattr(view, "rows")
 
     def test_a_refused_value_is_ignored(self, client, product):
-        view, _context = get(client, "basic", product, page_width="enormous")
+        view = get(client, "basic", product, page_width="enormous")[0]
 
         assert view.page_width is PageWidth.WIDE
 
@@ -151,7 +151,7 @@ class TestApplyingSentValues:
     def test_an_emptied_text_wins_over_a_getter_the_developer_wrote(
         self, client, product
     ):
-        view, _context = get(client, "getter", product, page_lead="")
+        view = get(client, "getter", product, page_lead="")[0]
 
         assert view.get_page_lead() == ""
 
@@ -203,7 +203,7 @@ class TestApplyingSentValues:
 
 class TestStartingValues:
     def test_a_list_starts_at_the_models_plural_name(self, client, product):
-        _view, context = get(client, "list", product)
+        context = get(client, "list", product)[1]
 
         assert items(context)["page_title"]["value"] == "Products"
 
@@ -217,7 +217,7 @@ class TestStartingValues:
         )
 
     def test_an_empty_info_text_is_an_off_switch(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["page_info"]["value"] == ""
         assert items(context)["page_info"]["on"] is False
@@ -225,7 +225,7 @@ class TestStartingValues:
     def test_the_value_of_a_getter_the_developer_wrote_is_the_start(
         self, client, product
     ):
-        _view, context = get(client, "getter", product)
+        context = get(client, "getter", product)[1]
 
         assert items(context)["page_lead"]["value"] == "Worked out"
 
@@ -242,25 +242,25 @@ class TestStartingValues:
         assert view.playground_own_value("columns", form.fields["columns"]) == "1"
 
     def test_a_value_sent_wins_over_the_start(self, client, product):
-        _view, context = get(client, "list", product, page_title="Sent")
+        context = get(client, "list", product, page_title="Sent")[1]
 
         assert items(context)["page_title"]["value"] == "Sent"
 
     def test_the_start_is_read_with_the_sent_values_lifted_off_the_view(
         self, client, product
     ):
-        _view, context = get(client, "list", product, page_title="Sent", page_lead="x")
+        context = get(client, "list", product, page_title="Sent", page_lead="x")[1]
 
         assert context["playground"]["changes"] == 2
         assert items(context)["page_title"]["changed"] is True
 
-        _view, context = get(client, "list", product, page_title="Products")
+        context = get(client, "list", product, page_title="Products")[1]
 
         assert items(context)["page_title"]["changed"] is False
         assert context["playground"]["changes"] == 0
 
     def test_a_value_set_back_to_the_start_is_no_change(self, client, product):
-        _view, context = get(client, "basic", product, page_width="wide")
+        context = get(client, "basic", product, page_width="wide")[1]
 
         assert items(context)["page_width"]["changed"] is False
 
@@ -273,7 +273,7 @@ class TestInfoSwitch:
         assert view.get_page_info() == "The view's own words"
 
     def test_sending_on_keeps_the_views_own_text(self, client, product):
-        view, _context = get(client, "info", product, page_info="on")
+        view = get(client, "info", product, page_info="on")[0]
 
         assert view.get_page_info() == "The view's own words"
 
@@ -286,14 +286,14 @@ class TestInfoSwitch:
         assert items(context)["page_info"]["changed"] is True
 
     def test_off_shows_no_text(self, client, product):
-        view, _context = get(client, "info", product, page_info="")
+        view = get(client, "info", product, page_info="")[0]
 
         assert not view.get_page_info()
 
 
 class TestBadges:
     def test_a_badge_sits_on_the_choice_it_names(self, client, product):
-        _view, context = get(client, "info", product)
+        context = get(client, "info", product)[1]
 
         choices = {c["value"]: c for c in items(context)["page_width"]["choices"]}
 
@@ -301,7 +301,7 @@ class TestBadges:
         assert all(c["badge"] is None for v, c in choices.items() if v != "narrow")
 
     def test_other_fields_carry_none(self, client, product):
-        _view, context = get(client, "info", product)
+        context = get(client, "info", product)[1]
 
         assert all(c["badge"] is None for c in items(context)["density"]["choices"])
 
@@ -312,7 +312,7 @@ class TestBadges:
 class TestPanelContext:
     @pytest.mark.parametrize("name", PAGES)
     def test_each_view_holds_the_panel(self, client, product, name):
-        _view, context = get(client, name, product)
+        context = get(client, name, product)[1]
 
         assert set(context["playground"]) >= {
             "sections",
@@ -325,17 +325,17 @@ class TestPanelContext:
         }
 
     def test_sections_follow_the_forms_order(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         sections = context["playground"]["sections"]
 
         assert [str(section["title"]) for section in sections] == [
-            str(title) for title, _names in OwnSettings.sections
+            str(title) for title, names in OwnSettings.sections
         ]
         assert [field["name"] for field in sections[1]["fields"]] == ["set-page_width"]
 
     def test_a_field_item_carries_what_the_panel_draws(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
         item = items(context)["page_width"]
 
         assert item["kind"] == "choice"
@@ -353,34 +353,34 @@ class TestPanelContext:
         assert set(item["choices"][0]) == {"value", "label", "checked", "badge"}
 
     def test_a_longer_text_is_a_textarea(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["page_lead"]["textarea"] is True
         assert items(context)["page_title"]["textarea"] is False
 
     def test_a_field_that_only_keeps_a_value_is_marked(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["rows"]["demo_only"] is True
         assert items(context)["density"]["demo_only"] is False
 
     def test_a_few_short_options_are_buttons(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["density"]["buttons"] is True
 
     def test_more_than_five_options_are_a_menu(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["many"]["buttons"] is False
 
     def test_labels_longer_than_32_characters_in_all_are_a_menu(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert items(context)["wordy"]["buttons"] is False
 
     def test_a_toggle_is_a_switch(self, client, product):
-        _view, context = get(client, "basic", product, hint="on")
+        context = get(client, "basic", product, hint="on")[1]
 
         item = items(context)["hint"]
 
@@ -389,7 +389,7 @@ class TestPanelContext:
         assert item["changed"] is True
 
     def test_the_count_of_changes_and_the_addresses(self, client, product):
-        _view, context = get(client, "basic", product, page_lead="X", density="loose")
+        context = get(client, "basic", product, page_lead="X", density="loose")[1]
         panel = context["playground"]
 
         assert panel["changes"] == 2
@@ -403,7 +403,7 @@ class TestPanelContext:
     def test_with_no_changes_the_address_is_the_path_and_the_code_a_placeholder(
         self, client, product
     ):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert context["playground"]["url"] == reverse("basic")
         assert body_of_code(context["playground"]["code"]) == ["pass"]
@@ -565,16 +565,14 @@ class TestEmptiedText:
     def test_hide_title_sends_false_whatever_the_title_field_holds(
         self, client, product
     ):
-        view, _context = get(
-            client, "basic", product, page_title="Shown", hide_title="on"
-        )
+        view = get(client, "basic", product, page_title="Shown", hide_title="on")[0]
 
         assert view.page_title is False
 
 
 class TestPageSizes:
     def test_the_size_offers_every_size_the_page_width_has(self, client, product):
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         offered = [
             choice["value"] for choice in items(context)["page_width"]["choices"]
@@ -649,7 +647,7 @@ class TestOpeningALink:
     def test_a_link_with_values_draws_that_configuration_in_a_new_session(
         self, client, product
     ):
-        _view, context = get(client, "basic", product, page_lead="Shared")
+        context = get(client, "basic", product, page_lead="Shared")[1]
         fields = items(context)
 
         assert fields["page_lead"]["value"] == "Shared"
@@ -660,7 +658,7 @@ class TestOpeningALink:
         client.get(address("basic", product, page_lead="Shared"))
         client.cookies.clear()
 
-        _view, context = get(client, "basic", product)
+        context = get(client, "basic", product)[1]
 
         assert context["playground"]["changes"] == 0
         assert items(context)["page_lead"]["value"] == "A lead"
@@ -668,7 +666,7 @@ class TestOpeningALink:
     def test_the_address_of_the_panel_reproduces_the_configuration(
         self, client, product
     ):
-        _view, context = get(client, "basic", product, page_lead="X", density="loose")
+        context = get(client, "basic", product, page_lead="X", density="loose")[1]
         client.cookies.clear()
 
         response = client.get(context["playground"]["url"])

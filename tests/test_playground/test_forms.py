@@ -96,7 +96,7 @@ class TestPageWidths:
 
 class TestPageSettings:
     def placed(self):
-        return {name for _title, names in PageSettings.sections for name in names}
+        return {name for title, names in PageSettings.sections for name in names}
 
     def test_it_offers_the_page_title_settings_and_the_size(self):
         assert self.placed() == {
@@ -113,7 +113,7 @@ class TestPageSettings:
         assert self.placed() == set(PageSettings.base_fields)
 
     def test_the_page_title_section_comes_before_the_page_section(self):
-        (_first, title_names), (_second, page_names) = PageSettings.sections
+        title_names, page_names = (names for heading, names in PageSettings.sections)
 
         assert "page_title" in title_names
         assert page_names == ["page_width"]

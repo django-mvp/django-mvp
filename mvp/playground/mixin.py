@@ -370,7 +370,7 @@ class PlaygroundMixin:
             ],
             # Joined buttons fit a few short labels; more, or longer, get a menu.
             "buttons": len(choices) <= MAX_BUTTONS
-            and sum(len(str(label)) for _value, label in choices)
+            and sum(len(str(label)) for value, label in choices)
             <= MAX_BUTTON_LABEL_LENGTH,
             "on": raw == "on",
         }
