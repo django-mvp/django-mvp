@@ -8,6 +8,7 @@ its size.
 from __future__ import annotations
 
 from django import forms
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from mvp import utils
@@ -29,7 +30,7 @@ class PlaygroundForm(forms.Form):
     is shown in a last group of its own.
     """
 
-    sections: list[tuple[str, list[str]]] = []
+    sections: list[tuple[str | Promise, list[str]]] = []
 
     def grouped(self):
         """Return the sections in order, each with its bound fields."""
