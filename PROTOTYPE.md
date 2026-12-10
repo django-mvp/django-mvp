@@ -59,20 +59,26 @@ them. The sidebar has two groups:
 - **Basic Pages**: Basic page, List page, Form page, Detail page and Delete page.
 - **Built-in Pages**: Install this app, and Error Pages.
 
-The Full-page Map demo is removed. The basic page's "Fill the screen" setting shows the same
-thing.
+The Full-page Map demo is removed. The basic page's Fill size shows the same thing.
 
 A second new way, small enough to ride with the playground feature: **a developer makes any
-page fill the shell's height with `page_fill = True`.** Before this, it needed a hand-written
-template with `<c-mvp.page fill>`. `PageMixin.page_fill` reaches `page.fill`, and
-`page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`. A filling container now
-lays out as a column, so the page content stretches.
+page fill the screen with `page_width = PageWidth.FILL`.** Before this, it needed a
+hand-written template with `<c-mvp.page fill>`. FILL is a fifth page size after NARROW,
+MEDIUM, WIDE and FULL, because it can't be combined with any of them. `page.fill` is true
+for it, and `page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`. A filling
+container now lays out as a column, so the page content stretches. The rebuild should
+rename `page_width`/`PageWidth`/`get_page_width()` to `page_size`/`PageSize`/`get_page_size()`,
+since FILL sets the height as well, and keep the old names as deprecated aliases.
+
+The page lead is capped at 80 characters (`max-w-[80ch]`) instead of `max-w-prose` (65), in the
+default, inline and centred title layouts. `mvp/static/css/django-mvp.css` is rebuilt for it.
+The `.br` copy is not, so the release build has to regenerate it.
 
 Screens (the dev server serves the branch on port 8002):
 
 | Screen | Address | State |
 |---|---|---|
-| Basic page playground | `/playground/page/` | `?set-page_fill=on` for a page that fills the screen |
+| Basic page playground | `/playground/page/` | `?set-page_width=fill` for a page that fills the screen |
 | List playground | `/playground/list/` | Open the panel. Try `?set-records=none` for the empty state and `?set-filters=panel` |
 | Form playground | `/playground/form/` | `?set-form=two_sets`, `?set-form=laid_out`, `?set-state=errors` |
 | Detail playground | `/playground/detail/` | `?set-record=long`. Sign in as staff to see the edit and delete buttons |
@@ -196,8 +202,11 @@ None. The choice is kept in the address and in the session under `mvp.playground
 - 2026-12-10, Sam: a basic page playground over `MVPTemplateView` comes first. The group is
   named "Basic Pages", and the error pages and the install page move into "Built-in Pages".
   The Full-page Map demo is removed.
-- 2026-12-10: "Fill the screen" is a real view setting, `page_fill`, so the basic page can show
-  what the map demo showed, and the code box can write it.
+- 2026-12-10, Sam: Fill is a page size, not a separate toggle, because it rules out the other
+  four sizes. The setting is labelled Size.
+- 2026-12-10, Sam: the lead wrapped too early. It is now capped at 80 characters, the limit
+  in WCAG 2.2 1.4.8 and the top of the 45 to 75 (Bringhurst) and 45 to 90 (Butterick)
+  ranges, instead of 65.
 
 ## Faked or skipped
 

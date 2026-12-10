@@ -1,15 +1,14 @@
 {% extends "page_view.html" %}
 {% comment %}
   The basic page playground: a page with nothing in it but its title and this
-  placeholder, to try what every page gets from MVPTemplateView. With "Fill the
-  screen" on, the placeholder grows to the shell's height.
+  placeholder, to try what every page gets from MVPTemplateView. With the Fill size, the placeholder grows to the shell's height.
 {% endcomment %}
 {% block page.content %}
   <div class="flex min-h-48 flex-1 h-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed border-base-300 p-6 text-center">
     <p class="font-medium">This page is for demonstration only.</p>
     <p class="max-w-prose text-sm text-base-content/70">
       Use it to try the settings every page gets from <code>MVPTemplateView</code>:
-      its title, eyebrow, lead, actions, width, and whether it fills the screen.
+      its title, eyebrow, lead, actions and size.
     </p>
   </div>
 {% endblock page.content %}

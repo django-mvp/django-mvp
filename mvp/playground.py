@@ -208,11 +208,12 @@ PAGE_WIDTHS = [
     ("medium", _("Medium")),
     ("wide", _("Wide")),
     ("full", _("Full")),
+    ("fill", _("Fill")),
 ]
 
 
 class PageSettings(PlaygroundForm):
-    """The settings every django-mvp page has: its title, its width and its height.
+    """The settings every django-mvp page has: its title and its size.
 
     Subclass it and add the settings of your own view.
     """
@@ -222,19 +223,15 @@ class PageSettings(PlaygroundForm):
     page_lead = Text(label=_("Lead"), widget=forms.Textarea(attrs={"rows": 2}))
     page_title_layout = Choice(label=_("Title layout"), choices=TITLE_LAYOUTS)
     page_width = Choice(
-        label=_("Width"),
+        label=_("Size"),
+        help_text=_("Fill takes the whole screen, its height too."),
         choices=PAGE_WIDTHS,
         values={width.value: width for width in PageWidth},
     )
 
-    page_fill = Toggle(
-        label=_("Fill the screen"),
-        help_text=_("The page takes the shell's full height, for a map, a chart or an editor."),
-    )
-
     sections = [
         (_("Title"), ["page_eyebrow", "page_title", "page_lead", "page_title_layout"]),
-        (_("Page"), ["page_width", "page_fill"]),
+        (_("Page"), ["page_width"]),
     ]
 
 
@@ -530,7 +527,7 @@ class PlaygroundMixin:
                             for value, label in choices
                         ],
                         # Joined buttons fit a few short labels; more, or longer, get a menu.
-                        "buttons": len(choices) <= 4 and sum(len(str(label)) for _v, label in choices) <= 32,
+                        "buttons": len(choices) <= 5 and sum(len(str(label)) for _v, label in choices) <= 32,
                         "on": raw == "on",
                     }
                 )
