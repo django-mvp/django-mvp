@@ -212,7 +212,7 @@ PAGE_WIDTHS = [
 
 
 class PageSettings(PlaygroundForm):
-    """The settings every django-mvp page has: its title and its width.
+    """The settings every django-mvp page has: its title, its width and its height.
 
     Subclass it and add the settings of your own view.
     """
@@ -227,9 +227,14 @@ class PageSettings(PlaygroundForm):
         values={width.value: width for width in PageWidth},
     )
 
+    page_fill = Toggle(
+        label=_("Fill the screen"),
+        help_text=_("The page takes the shell's full height, for a map, a chart or an editor."),
+    )
+
     sections = [
-        (_("Title"), ["page_title", "page_eyebrow", "page_lead", "page_title_layout"]),
-        (_("Page"), ["page_width"]),
+        (_("Title"), ["page_eyebrow", "page_title", "page_lead", "page_title_layout"]),
+        (_("Page"), ["page_width", "page_fill"]),
     ]
 
 
@@ -286,7 +291,6 @@ class PlaygroundMixin:
     #: page's own parameters (``page``, ``q`` and the filters).
     playground_prefix = "set"
     playground_title = _("Configure this page")
-    playground_lead = _("Changes apply as you make them. They change this demo only.")
     #: The class name the panel's code uses. Defaults to the view's own.
     playground_class_name: str | None = None
 
@@ -533,7 +537,6 @@ class PlaygroundMixin:
             sections.append({"title": title, "fields": items})
         context["playground"] = {
             "title": self.playground_title,
-            "lead": self.playground_lead,
             "sections": sections,
             "changes": len(self.playground_changes),
             "code": self.get_playground_code(),

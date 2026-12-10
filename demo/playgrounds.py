@@ -16,7 +16,7 @@ from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
 from mvp.playground import TITLE_LAYOUTS, Choice, Number, PageSettings, PlaygroundMixin, Text, Toggle
-from mvp.views import MVPCreateView, MVPDeleteView, MVPDetailView
+from mvp.views import MVPCreateView, MVPDeleteView, MVPDetailView, MVPTemplateView
 from mvp.views.list import MVPListView
 
 PAGE_INFO = (
@@ -47,6 +47,34 @@ def pick_product(which):
         if found:
             return found
     return products.order_by("pk").first()
+
+
+# -- Basic page -------------------------------------------------------------
+
+
+class BasicSettings(PageSettings):
+    """What the basic page playground can change: what every page has."""
+
+    page_info = Toggle(label="Info button", values=("", "What this page is for, in a few lines."))
+    page_actions = Toggle(label="Actions", values=([], SHARE))
+
+    sections = [
+        (PageSettings.sections[0][0], [*PageSettings.sections[0][1], "page_info", "page_actions"]),
+        *PageSettings.sections[1:],
+    ]
+
+
+class BasicPlayground(PlaygroundMixin, MVPTemplateView):
+    """A page with nothing on it but its title, to try what every page has."""
+
+    playground_form_class = BasicSettings
+    playground_class_name = "AboutView"
+    template_name = "demo/basic_page.html"
+    page_eyebrow = "Demo"
+    page_title = "Basic page"
+    page_lead = "A page drawn by MVPTemplateView, with nothing of its own but this placeholder."
+    page_actions = SHARE
+    breadcrumbs = [{"text": "Basic page"}]
 
 
 # -- List page --------------------------------------------------------------

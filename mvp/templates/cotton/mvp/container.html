@@ -9,7 +9,7 @@
   is 672px of content and not 672px less the gutters. The calc() leaves the
   same 1rem gutter each side that `px-4` gives the other widths.
 {% endcomment %}
-<div class="{% if fill %}w-full h-full px-4{% elif width == "narrow" %}w-[calc(100%-2rem)] max-w-2xl mx-auto{% elif width == "medium" %}w-[calc(100%-2rem)] max-w-4xl mx-auto{% elif width == "full" %}w-full px-4{% else %}container mx-auto px-4{% endif %} {{ class }}"
+<div class="{% if fill %}w-full h-full px-4 flex flex-col{% elif width == "narrow" %}w-[calc(100%-2rem)] max-w-2xl mx-auto{% elif width == "medium" %}w-[calc(100%-2rem)] max-w-4xl mx-auto{% elif width == "full" %}w-full px-4{% else %}container mx-auto px-4{% endif %} {{ class }}"
      {{ attrs }}>
   {{ slot }}
 </div>

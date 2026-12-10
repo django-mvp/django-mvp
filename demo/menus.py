@@ -111,7 +111,7 @@ AppMenu.extend(
         ),
         MenuGroup(
             name="pages",
-            extra_context={"label": "Demo Pages"},
+            extra_context={"label": "Basic Pages"},
             children=[
                 *[
                     MenuItem(
@@ -120,20 +120,19 @@ AppMenu.extend(
                         extra_context={"label": label, "icon": icon},
                     )
                     for kind, label, icon in [
+                        ("page", "Basic page", "file"),
                         ("list", "List page", "list"),
                         ("form", "Form page", "form"),
                         ("detail", "Detail page", "overview"),
                         ("delete", "Delete page", "delete"),
                     ]
                 ],
-                MenuItem(
-                    name="full-page-map",
-                    view_name="full-page-map",
-                    extra_context={
-                        "label": "Full-page Map",
-                        "icon": "map",
-                    },
-                ),
+            ],
+        ),
+        MenuGroup(
+            name="built-in-pages",
+            extra_context={"label": "Built-in Pages"},
+            children=[
                 MenuItem(
                     name="install-app",
                     view_name="mvp-pwa-install",

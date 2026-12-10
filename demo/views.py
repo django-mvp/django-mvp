@@ -531,11 +531,6 @@ theme_preview_demo = DemoTemplateView.as_view(
 # the whole shell, so the standard title chrome would work against what is
 # being demonstrated. The header's breadcrumb trail still renders — it belongs
 # to the shell, not to the page chrome this page opts out of.
-full_page_map_demo = DemoTemplateView.as_view(
-    template_name="full_page_map.html", page_title="Full-page map"
-)
-
-
 E400 = DemoTemplateView.as_view(template_name="400.html")
 E403 = DemoTemplateView.as_view(template_name="403.html")
 E404 = DemoTemplateView.as_view(template_name="404.html")

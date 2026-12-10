@@ -5,8 +5,8 @@
   {{ page.title }}
 {% endblock title %}
 {% block content %}
-  <c-mvp.page class="{{ page.class }}" only>
-    <c-mvp.container :width="page.width" only>
+  <c-mvp.page class="{{ page.class }}" :fill="page.fill" only>
+    <c-mvp.container :width="page.width" :fill="page.fill" only>
       {% comment %}
         The breadcrumb trail draws in the app header, not here. `page.header`
         stays as an extension point for a project's own content above the

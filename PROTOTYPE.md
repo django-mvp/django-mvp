@@ -52,14 +52,27 @@ Stories:
 - A reader copies the Python for the configured view.
 - A reader resets to the view's own settings.
 
-Work that adds no new way: **replace the demo's one-page-per-configuration views with four
-playgrounds** (list, form, detail, delete), update the sidebar, and point the Page Title
-page's links at them.
+Work that adds no new way: **replace the demo's one-page-per-configuration views with five
+playgrounds** (basic page, list, form, detail, delete) and point the Page Title page's links at
+them. The sidebar has two groups:
+
+- **Basic Pages**: Basic page, List page, Form page, Detail page and Delete page.
+- **Built-in Pages**: Install this app, and Error Pages.
+
+The Full-page Map demo is removed. The basic page's "Fill the screen" setting shows the same
+thing.
+
+A second new way, small enough to ride with the playground feature: **a developer makes any
+page fill the shell's height with `page_fill = True`.** Before this, it needed a hand-written
+template with `<c-mvp.page fill>`. `PageMixin.page_fill` reaches `page.fill`, and
+`page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`. A filling container now
+lays out as a column, so the page content stretches.
 
 Screens (the dev server serves the branch on port 8002):
 
 | Screen | Address | State |
 |---|---|---|
+| Basic page playground | `/playground/page/` | `?set-page_fill=on` for a page that fills the screen |
 | List playground | `/playground/list/` | Open the panel. Try `?set-records=none` for the empty state and `?set-filters=panel` |
 | Form playground | `/playground/form/` | `?set-form=two_sets`, `?set-form=laid_out`, `?set-state=errors` |
 | Detail playground | `/playground/detail/` | `?set-record=long`. Sign in as staff to see the edit and delete buttons |
@@ -177,6 +190,14 @@ None. The choice is kept in the address and in the session under `mvp.playground
   the title layout setting.
 - 2026-12-10: the sections that held example data are named for what they hold: State on the
   form page, Record on the detail and delete pages.
+
+- 2026-12-10, Sam: the panel's header has no lead line. The title fields read eyebrow, title,
+  lead, in the order the page draws them.
+- 2026-12-10, Sam: a basic page playground over `MVPTemplateView` comes first. The group is
+  named "Basic Pages", and the error pages and the install page move into "Built-in Pages".
+  The Full-page Map demo is removed.
+- 2026-12-10: "Fill the screen" is a real view setting, `page_fill`, so the basic page can show
+  what the map demo showed, and the code box can write it.
 
 ## Faked or skipped
 

@@ -227,6 +227,9 @@ class PageMixin:
     page_type: str = "page"
     page_class = ""
     page_width: PageWidth = PageWidth.WIDE
+    #: Take the shell's full height instead of the content's, for a page given
+    #: over to one widget such as a map, a chart or an editor.
+    page_fill: bool = False
     breadcrumbs: list = []
     page_info: str | Promise = ""
     page_info_actions: list = []
@@ -264,6 +267,7 @@ class PageMixin:
             "info": self.get_page_info(),
             "info_actions": self.get_page_info_actions(),
             "width": self.get_page_width(),
+            "fill": self.page_fill,
         }
 
     def get_page_title(self):
