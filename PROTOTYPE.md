@@ -1,245 +1,365 @@
 # Prototype: page playgrounds
 
-Branch `prototype-demo-configurator`. A reference that is never merged. The record is the
-GitHub issue labelled `prototype` that links here.
+Branch `prototype-demo-configurator`. This branch is a reference and is never merged. The record
+is https://github.com/django-mvp/django-mvp/issues/845 (label `prototype`).
 
 ## The idea
 
-Instead of one demo page per configuration (List Page, List with toolbar filters only, List
-with the filter panel only, Multiple Row Sets, Complex Form, and so on), have one page per
-kind of view, with a Configure panel. The panel changes the view's settings, and the page
-redraws live under it. The mechanics ship in django-mvp so other packages can use them in
-their own demo sites and docs, with a warning against using them in production.
+The demo had one page per configuration of a view: List Page, a list with toolbar filters only,
+a list with the filter panel only, Multiple Row Sets, Complex Form, and so on. Each new example
+added another sidebar entry. Instead there is now **one page per kind of view, with a Configure
+panel**. The panel changes the view's settings, and the page redraws live under it. The
+mechanics ship in django-mvp, so other packages can build demo pages for their own readers.
+The docs warn against using them on a production site.
 
-Modelled on the Configure dialog of django-mvp-tables' demo (`demo/views.py`,
-`TableDemoView`), rebuilt as a reusable mixin.
+It follows the Configure dialog of django-mvp-tables' demo (`demo/views.py`, `TableDemoView`),
+rebuilt as a reusable mixin.
 
 ## Principles and sources
 
-1. **Controls come from the view's own settings, not a second copy of them.** This is how
-   Storybook Controls works: it infers each control from the component's args.
-   (storybook.js.org/docs/essentials/controls). Here each field is named after a view
-   attribute, and the view's class value is its default.
-2. **Each type of setting gets its own control.** Storybook argTypes: a boolean gets a switch,
-   a few options get a radio group, a longer list gets a select, and text gets a text field.
-3. **A configuration is a link.** Storybook keeps args in the URL so a story's state can be
-   shared. Here the address carries every value that differs from the view's own.
-4. **Changes apply immediately, with no Apply button.** NN/g, "Toggle-Switch Guidelines":
-   a switch takes effect at once.
-5. **The panel sits beside the page, not over it, wherever the screen allows.** Material 3
-   side sheets: a standard side sheet sits beside the content on a large screen. A compact
-   screen gets a bottom sheet instead. A modal with a backdrop hides the page the reader is
-   judging.
-6. **Show the code that gives the page you see.** Storybook's "Show code" panel.
-7. **The ARIA patterns for the controls.** WAI-ARIA APG: switch (`role="switch"`) and radio
-   group (`role="radiogroup"` with a label).
+1. **The controls come from the view's own settings, not a second copy of them.** Storybook
+   Controls infers each control from the component's args (storybook.js.org/docs/essentials/controls).
+   Here each field is named after a view attribute and starts at what the page draws.
+2. **The form is what the page uses.** Every field starts filled with the page's real value. An
+   emptied text field removes that part of the page rather than falling back to a default.
+3. **Each type of setting gets its own control.** Storybook argTypes: a boolean gets a switch, a
+   few options get joined buttons, a longer list gets a select, a number gets a number box, and
+   text gets a text field.
+4. **A configuration is a link.** Storybook keeps args in the URL. Here the address carries every
+   value that differs from the view's own.
+5. **Changes apply immediately.** NN/g, "Toggle-Switch Guidelines": a switch takes effect at
+   once, with no Apply step.
+6. **The panel floats over the page and never moves it.** It's a normal modal dialog: a light
+   veil, and a click outside, Escape or the close button closes it. On a wide screen it's an
+   off-canvas card at the end, and on a phone it's a bottom sheet (Material 3 side and bottom
+   sheets).
+7. **Show the code that gives the page you see.** Storybook's "Show code".
+8. **The ARIA switch and radio group patterns** (WAI-ARIA Authoring Practices).
 
 ## Features
 
-One new way to work with django-mvp: **a developer gives any django-mvp view a live
-Configure panel for their docs or demo site.**
+My reading of the work, for the split. Each entry is one new way to work with django-mvp.
+
+### 1. Page playgrounds (new way)
+
+**A developer gives any django-mvp view a live Configure panel for their docs or demo site.**
 
 Stories:
 
 - A developer adds `PlaygroundMixin` and a settings form to a view, and the page gets a
   Configure button and panel.
-- A developer declares settings as `Choice`, `Toggle` or `Text` fields mapped to view
-  attributes, presets (`attributes=True`), context variables (`context=`) or demo data
-  (`attribute=False`).
-- A developer extends `PageSettings` to get the title and width settings every page has.
-- A reader changes settings and sees the page redraw. The panel stays open and keeps the focus.
+- A developer declares settings as `Choice`, `Toggle`, `Text` or `Number` fields. A field can
+  target:
+  - a view attribute (the default, or `attribute=`)
+  - one key of a dict attribute (`key=`, `drops=`)
+  - a preset of several attributes (`attributes=True`)
+  - a context variable (`context=`)
+  - demo-only data the view reads from `self.playground` (`attribute=False`)
+- A developer extends `PageSettings` to get the settings every page has:
+  - Page title: hide page title, eyebrow, title, lead, title layout, info button
+  - Page: size
+- A developer adds badges to choices with `get_playground_badges()`, such as a record count.
+- A reader opens Configure, changes settings and sees the page redraw. The panel stays open
+  and keeps the focus.
 - A reader copies a link that reproduces the configuration.
-- A reader copies the Python for the configured view.
+- A reader copies the Python for the configured view from "In your view".
 - A reader resets to the view's own settings.
 
-Work that adds no new way: **replace the demo's one-page-per-configuration views with five
-playgrounds** (basic page, list, form, detail, delete) and point the Page Title page's links at
-them. The sidebar has two groups:
+Screens: every playground (see "Screens" below). Models: none. Depends on: nothing new.
+Build first, because the demo change needs it.
 
-- **Basic Pages**: Basic page, List page, Form page, Detail page and Delete page.
-- **Built-in Pages**: Install this app, and Error Pages.
+### 2. A page that fills the screen (new way)
 
-The Full-page Map demo is removed. The basic page's Fill size shows the same thing.
+**A developer makes any page fill the shell's width and height with
+`page_width = PageWidth.FILL`.** Before this, it needed a hand-written template with
+`<c-mvp.page fill>`, as the removed Full-page Map demo had.
 
-A second new way, small enough to ride with the playground feature: **a developer makes any
-page fill the screen with `page_width = PageWidth.FILL`.** Before this, it needed a
-hand-written template with `<c-mvp.page fill>`. FILL is a fifth page size after NARROW,
-MEDIUM, WIDE and FULL, because it can't be combined with any of them. `page.fill` is true
-for it, and `page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`. A filling
-container now lays out as a column, so the page content stretches. The rebuild should
-rename `page_width`/`PageWidth`/`get_page_width()` to `page_size`/`PageSize`/`get_page_size()`,
-since FILL sets the height as well, and keep the old names as deprecated aliases.
+Stories:
 
-The page lead is capped at 80 characters (`max-w-[80ch]`) instead of `max-w-prose` (65), in the
-default, inline and centred title layouts. `mvp/static/css/django-mvp.css` is rebuilt for it.
-The `.br` copy is not, so the release build has to regenerate it.
+- A developer sets `page_width = PageWidth.FILL`, and the page's content stretches to the bottom
+  of the screen.
 
-Screens (the dev server serves the branch on port 8002):
+Details:
 
-| Screen | Address | State |
+- FILL is a fifth size after NARROW, MEDIUM, WIDE and FULL, because it can't be combined with
+  any of them.
+- `PageMixin` puts `page.fill` in the context (`mvp/views/base.py:146`, `:271`).
+- `page_view.html` passes it to `<c-mvp.page>` and `<c-mvp.container>`.
+- A filling container lays out as a column (`mvp/templates/cotton/mvp/container.html`).
+- The rebuild should rename `page_width`/`PageWidth`/`get_page_width()` to
+  `page_size`/`PageSize`/`get_page_size()`, since FILL sets the height as well. The old names
+  stay as deprecated aliases.
+
+Screen: `/playground/page/?set-page_width=fill`. Models: none. Depends on: nothing. Can be built
+before or after 1.
+
+### Changes to ways that exist (no new way)
+
+These change what a developer or a reader already has:
+
+- **Add sits at the end of the title's row on a list page, not in the toolbar**
+  (`mvp/templates/list_view.html:11-32`, the title's `actions` slot). A list with no filters
+  or toolbar still has it.
+- **A page whose title is falsy draws no title element at all.** That covers `page_title = False`,
+  `None` or an empty title, and the eyebrow, lead, info and actions go with it.
+  `page_view.html:30`, `form_view.html:18` and `list_view.html:11` wrap the `page.title` block in
+  `{% if page.title %}`. `<title>` draws nothing for `False`.
+- **A hidden title still leaves a breadcrumb.** A list falls back to its model's plural name, a
+  detail page to the object, and edit and delete pages to "Edit" and "Delete"
+  (`mvp/views/list.py:838`, `detail.py:241`, `edit.py:404`, `edit.py:512`).
+- **The page lead runs to 80 characters** (`max-w-[80ch]`) instead of `max-w-prose` (65), in the
+  default, inline and centred title layouts. 80 is the WCAG 2.2 1.4.8 line-length limit, and
+  the top of Bringhurst's (45 to 75) and Butterick's (45 to 90) ranges.
+- **The demo is rebuilt on playgrounds.** It's the demo site only:
+  - Five playgrounds (basic page, list, form, detail, delete) in `demo/playgrounds.py`.
+  - The sidebar has a "Basic Pages" group (Basic page, List page, Form page, Delete page) and a
+    "Built-in Pages" group (Install this app, Error Pages). The detail playground has no sidebar
+    item. It stays reachable at its address and from the Page Title page.
+  - Every product card opens its product's page, whether you click anywhere on the card or on
+    View (`<c-card href>` in `demo/templates/cards/product_card.html`). The card's delete
+    button still works.
+  - The Full-page Map demo is removed.
+  - The Page Title page's "other page types" links open the playgrounds at the chosen layout.
+  - Depends on 1, and on 2 for the basic page's Fill size.
+- **Two icon names** added to the shipped icon pack: `configure` and `code` (`mvp/utils.py:164-165`).
+
+Related and separate: https://github.com/django-mvp/django-mvp/issues/846 proposes dropping the
+title layouts. If it lands, the Title layout setting leaves `PageSettings`, and
+`TITLE_LAYOUTS` goes with it.
+
+## Screens
+
+The dev server serves the branch on port 8002 (`http://devserver:8002`). No seeding is needed:
+the demo's own data (33 products, 8 categories) is enough. Sign in as `super.user@example.com` /
+`password` to see the detail page's edit and delete buttons, or stay signed out to see the page
+without them. Check each screen at 390px and 1440px, with the panel closed and open.
+
+| Screen | Address | States worth opening |
 |---|---|---|
-| Basic page playground | `/playground/page/` | `?set-page_width=fill` for a page that fills the screen |
-| List playground | `/playground/list/` | Open the panel. Try `?set-records=none` for the empty state and `?set-filters=panel` |
-| Form playground | `/playground/form/` | `?set-form=two_sets`, `?set-form=laid_out`, `?set-state=errors` |
-| Detail playground | `/playground/detail/` | `?set-record=long`. Sign in as staff to see the edit and delete buttons |
-| Delete playground | `/playground/delete/` | `?set-require_confirmation=on&set-show_related_objects=on` |
+| Basic page | `/playground/page/` | `?set-page_width=fill`, `?set-hide_title=on`, `?set-page_eyebrow=` |
+| List page | `/playground/list/` | `?set-filters=panel`, `?set-filters=none`, `?set-records=none`, `?set-grid_mobile=2&set-grid_desktop=4`, `?set-paginate_by=3` |
+| Form page | `/playground/form/` | `?set-form=rows`, `?set-form=two_sets`, `?set-form=laid_out`, `?set-state=errors` |
+| Detail page (no sidebar item) | `/playground/detail/` | `?set-record=long`, `?set-record=bare`, `?set-local_menu=` |
+| Delete page | `/playground/delete/` | `?set-require_confirmation=on&set-show_related_objects=on` |
+| Page Title page | `/layout/title/` | Its links to the playgrounds |
 
-Check each at 390px and 1440px, with the panel open and closed.
+`?set-reset=1` on any of them returns to the view's own settings.
 
 ## Shared pieces
 
 | Piece | Where | Becomes |
 |---|---|---|
-| Settings fields `Choice`, `Toggle`, `Text`, `Number` | `mvp/playground.py` | Public API in `mvp.playground` |
-| `PlaygroundForm` with `sections` | `mvp/playground.py` | Public API |
-| `PageSettings` | `mvp/playground.py` | Public API. Every MVP page's title and width |
-| `PlaygroundMixin` | `mvp/playground.py` | Public API |
-| `python_source()` | `mvp/playground.py` | Private helper, or a template filter |
+| `SettingMixin` and the fields `Choice`, `Toggle`, `Text`, `Number` | `mvp/playground.py:59-177` | Public API in `mvp.playground` |
+| `PlaygroundForm` with `sections` | `mvp/playground.py:179` | Public API |
+| `PageSettings`, `TITLE_LAYOUTS`, `PAGE_WIDTHS` | `mvp/playground.py:201-248` | Public API: what every page has |
+| `python_source()` | `mvp/playground.py:251` | Private helper |
+| `PlaygroundMixin` | `mvp/playground.py:276-567` | Public API |
 | Panel | `mvp/templates/mvp/playground/panel.html` | A Cotton component, `<c-mvp.playground>`, drawn by `base.html` |
-| Panel styles | `mvp/static/css/playground.css` | Moved into the Tailwind build (`assets/`) |
-| Panel script | inline in `panel.html` | `assets/js/`, bundled into `django-mvp.js` |
-| `#mvp-playground-stage` wrapper | `mvp/templates/mvp/base.html` | Kept: the swap needs the page's own `extra_js` scripts inside it |
+| Configure button | `mvp/templates/mvp/playground/button.html` | A Cotton component, `<c-mvp.playground.trigger>` |
+| Panel script | inline in `panel.html:137-247` | `assets/js/playground.js`, bundled into `django-mvp.js` |
+| Panel styles | `mvp/static/css/playground.css` | A layer in the Tailwind build (`assets/`) |
+| `#mvp-playground-stage` wrapper and the two includes | `mvp/templates/mvp/base.html:124-125, 202, 243-245` | Kept: the swap needs the page's own `extra_js` inside it |
 
-Checked against existing components first. The panel could be `<c-bottom-sheet>` on a phone,
-but that is modal and covers the page, so it was not used. Nothing existing does the
-desktop side column without a backdrop.
+Existing components checked first:
+
+- `<c-modal>` and `<c-bottom-sheet>` were considered for the panel. The panel needs to be a
+  sheet on a phone and a card at the end on a wide screen, and to stay open across htmx swaps.
+  Neither does both, so it's its own `<dialog>`.
+- The fields render with daisyUI's `toggle`, `join`, `btn`, `input`, `select` and `textarea`
+  classes.
 
 ## Duplication to remove
 
-- `TitleLayoutFromQueryMixin` in `demo/views.py`. The playgrounds' title layout setting
-  replaces it.
-- The Page Title page's own hand-made form (`demo/templates/demo/layout/title.html`) could
-  become a playground over `PageSettings`. Not done in the prototype.
-- django-mvp-tables' `TableDemoView` session and config code. Once this ships, it becomes
-  a `PlaygroundMixin` with a settings form.
+- `TitleLayoutFromQueryMixin` and `TITLE_LAYOUTS` in `demo/views.py`. The playgrounds' title
+  layout setting replaces the `?title_layout=` query. The old views still use it.
+- The Page Title page's hand-made form (`demo/templates/demo/layout/title.html`) could become a
+  playground over `PageSettings`.
+- The demo views the playgrounds replace (see "What it replaces").
+- django-mvp-tables' `TableDemoView` session and settings code. Once this ships, it becomes a
+  `PlaygroundMixin` with a settings form.
 
 ## The look
 
 | File | Carried across by | Lands at |
 |---|---|---|
-| `mvp/templates/mvp/playground/panel.html`, `button.html` | the playground feature | `mvp/templates/cotton/mvp/playground/…` |
-| `mvp/static/css/playground.css` | the playground feature | `assets/` (Tailwind layer) |
-| inline script in `panel.html` | the playground feature | `assets/js/playground.js` |
-| `mvp/templates/mvp/base.html` (stage wrapper and include) | the playground feature | same file |
-| `demo/playgrounds.py`, `demo/menus.py`, `demo/urls.py` | the demo change | same files |
+| `mvp/templates/mvp/playground/panel.html` | 1 | `mvp/templates/cotton/mvp/playground/index.html` |
+| `mvp/templates/mvp/playground/button.html` | 1 | `mvp/templates/cotton/mvp/playground/trigger.html` |
+| `mvp/static/css/playground.css` | 1 | `assets/` (Tailwind layer) |
+| inline script in `panel.html` | 1 | `assets/js/playground.js` |
+| `mvp/templates/mvp/base.html` (stage wrapper, includes) | 1 | same file |
+| `mvp/templates/page_view.html` (`:fill`) and `mvp/templates/cotton/mvp/container.html` (column) | 2 | same files |
+| `mvp/templates/list_view.html` (Add in the title row, no title when falsy) | changes | same file |
+| `mvp/templates/page_view.html`, `form_view.html` (no title when falsy) | changes | same files |
+| `mvp/templates/cotton/mvp/page/title/{default,inline,centred}.html` (lead to 80ch) | changes | same files |
+| `demo/playgrounds.py`, `demo/templates/demo/basic_page.html`, `demo/menus.py`, `demo/urls.py`, `demo/templates/cards/product_card.html` | demo | same files |
 
-Panel layout: the panel is a modal `<dialog>` that floats over the page and never moves or
-narrows it. A light veil covers the page, and a click on it, Escape or the close button
-closes the panel. From 64rem it is an off-canvas card, 22rem wide, inset 0.5rem from the
-end of the screen, with a shadow, and it slides in. Below 64rem it is a sheet at 58% of the
-screen height with a grab bar. The Configure button (`mvp/templates/mvp/playground/button.html`,
-drawn by `base.html` inside the layout's page area) sits at the page's top end, just under the
-header's search and actions. It is accent-coloured, shows a count of changed settings, and
-scrolls with the page. The page area gets a 2.75rem strip at its top for it, so it never
-covers a title's actions. The panel's open state persists across pages in `sessionStorage`.
+**Panel:**
 
-List page: Add sits at the end of the title's row (`mvp/templates/list_view.html`, the title's
-`actions` slot), with the page's own actions, rather than in the toolbar. A list with no
-filters or toolbar still has it. This is a package change, not a demo one.
+- A modal `<dialog>` that floats over the page and never moves or narrows it.
+- A light veil (18% black) covers the page.
+- From 64rem it's a card 22rem wide, inset 0.5rem from the screen's top, bottom and end, with a
+  shadow, and it slides in.
+- Below 64rem it's a sheet at 58% of the screen height, with a grab bar. Dragging down closes it.
+- Head: "Configure this page" and a close button. There's no lead line.
+- Body: the sections, then "In your view" with a Copy button over the code.
+- Foot: "n settings changed" or "The view's own settings", Copy link and Reset.
+- Its open state persists across pages in `sessionStorage`.
 
-Settings form: a choice is a label around a hidden radio, so it can carry a badge, such as
-the record count beside "All" (`get_playground_badges()`). Several fields can each set one
-key of a dict attribute (`key=`, `drops=`). Mobile and desktop columns both set `grid`, and
-the code shows one `grid = {...}` line. Every field starts at what the page draws without the panel. For text, that is
-what the view's getter returns (`get_page_title()` and the rest). Whatever the form holds is
-what the page uses. An emptied title, eyebrow or lead leaves that part out, because the
-playground overrides the getter rather than the attribute. Otherwise the getter's fallback
-would bring the text back.
+**Configure button:**
+
+- In the page area at its top end, just under the header's search and actions, in a 2.75rem
+  strip of its own so it never covers a title's actions.
+- Accent-coloured (the brand blue), `btn-sm`, with the sliders icon and a badge counting the
+  changed settings.
+- It scrolls with the page.
+
+**Controls:**
+
+- Switches are daisyUI `toggle-primary toggle-sm`.
+- Choices are joined `btn-sm` labels around hidden radios. The chosen one is drawn in the
+  neutral colour, and a choice can carry a `badge-xs`. Joined buttons are used for up to five
+  options when their labels total 32 characters or fewer, and a `select` otherwise.
+- Text uses `input-sm`, the lead uses `textarea-sm`, and numbers use `input-sm type=number`.
+- Section headings are small uppercase legends.
+
+**Sections on each playground:**
+
+- Every page: **Page title** (hide page title, eyebrow, title, lead, title layout, info button)
+  and **Page** (size: Narrow, Medium, Wide, Full, Fill).
+- Basic page: adds Actions to Page title.
+- List page:
+  - Page title also has Add button and Add in a dialog.
+  - **Toolbar**: filters (Both, Toolbar, Panel, None).
+  - **List results**: mobile columns 1 to 2, desktop columns 1 to 4 from 1024px, and items per
+    page.
+  - **Records**: limit records (All with the count, Five, Empty), and the empty state's
+    heading and message.
+- Form page:
+  - **Form**: the form preset (fields, fields and a row set, two row sets, laid out with a
+    helper), back to the list, and the success message.
+  - **State**: blank or with errors.
+- Detail page:
+  - **Actions**: back to the list, edit, delete, share.
+  - **Navigation**: tabs under the header.
+  - **Record**: typical, long text, bare, with orders.
+- Delete page:
+  - **Delete**: list what goes with it, type the name to confirm, the confirmation label, back
+    to the list.
+  - **Record**.
 
 ## Data model
 
-None. The choice is kept in the address and in the session under `mvp.playground:<path>`.
+None. A configuration is kept in the address (`?set-<field>=`) and in the session under
+`mvp.playground:<path>`, as the values that differ from the view's own.
+
+## How the mixin works
+
+- `setup()` reads the values sent:
+  - the `set-` query when present, otherwise the session
+  - `?set-reset` clears them
+- Each sent value is checked by its field and applied to the view before anything reads it.
+  Text overrides the getter (`get_page_title`) as well as the attribute, because a getter
+  falls back to the view's own text when the attribute is empty. `False` does the same, which
+  is how a hidden title stays hidden.
+- `get_context_data()` works out each field's own value by asking the view's getters with the
+  panel's values lifted off it. From that it records the changes, the session, the code and
+  the panel's context.
+- `render_to_response()` sends `HX-Push-Url` with the address of the changes, when the panel
+  asked for the page.
+- The panel's form asks with htmx on every input (250ms delay). It swaps
+  `#mvp-playground-stage` and refreshes the summary and the code out of band. When the new page
+  needs a script or stylesheet the current page hasn't loaded (row sets), it loads the page in
+  full instead.
 
 ## Decisions
 
-- 2026-12-10: the address prefix is `set-` (`?set-page_width=narrow`), so settings
-  never collide with the page's own `page`, `q` and filter parameters.
-- 2026-12-10: the configuration lives in the address and in the session. The tables
-  demo used only the session, and redirected the address away. The address makes a link
-  shareable. The session survives the page's own filter form, which drops the query.
-- 2026-12-10: an unchanged setting is never applied. A view works some values out
-  for itself (a title from the model, a title layout from `MVP_CONFIG`), and those stay.
-- 2026-12-10: playground forms and delete pages never write. They validate, then
-  show a message and return to the page.
-- 2026-12-10: the swap replaces `#mvp-playground-stage` (the shell plus the page's
-  `extra_js`), so the page's own scripts run again. When a setting brings in scripts
-  the page has not loaded (row sets), the page reloads in full instead.
-- 2026-12-10: "A row set alone" was left out of the form playground. django-mvp
-  refuses an empty `fields` on a create page, so it belongs on an update page.
+Decided while building:
 
-- 2026-12-10, Sam: the Configure button sits at the top right of the page, under the header's
-  search and actions, in a more obvious colour. The panel floats over the page as an
-  off-canvas element, as in django-mvp-tables. It must never push the page in.
-- 2026-12-10: the button gets its own strip above the page content, so it doesn't cover the
-  detail page's Share action. The accent colour is the brand's blue.
+- The address prefix is `set-`, so settings never collide with `page`, `q` or a filter.
+- The address and the session both keep the choice. The address makes a link shareable. The
+  session survives the page's own filter form, which drops the query.
+- A setting the reader hasn't sent is left to the view. Its own value is only read, so a title
+  from the model or a layout from `MVP_CONFIG` stays as it is.
+- Playground forms and delete pages validate and then write nothing.
+- "A row set alone" is left out of the form playground, because django-mvp refuses an empty
+  `fields` on a create page.
+- The Configure button gets its own strip, so it doesn't cover the detail page's Share action.
+- The two column settings write one `grid = {...}` line in the code.
+- "Fill the screen" became a real view setting rather than something only the demo can do.
+- A hidden title still leaves a breadcrumb, which would otherwise read "False".
 
-- 2026-12-10, Sam: the title fields start filled with the page's actual text, and whatever is
-  in the form is what the page uses. Emptying a field removes that part of the title, so a
-  reader can turn parts off as well as change them.
-- 2026-12-10, Sam: the title layouts on the list page start with Inline, selected, and have no
-  separate Default. Other pages keep Default: it is a different layout (its actions move
-  under the title on a phone), and it is the form, detail and delete pages' own. Each page
-  selects the layout it actually draws.
-- 2026-12-10, Sam: the panel is a normal modal dialog, so a click outside it closes it.
-- 2026-12-10, Sam: rejected the shell layout setting (`layout_view`). It configures the whole
-  app, not the page. Removed.
+Sam, 2026-12-10:
 
-- 2026-12-10, Sam: Add belongs to the page, so it sits at the end of the title's row by default
-  instead of in the toolbar.
-- 2026-12-10, Sam: the list settings are now:
-  - **List results**: mobile columns and desktop columns (from 1024px), and "Items per page" as
-    a number box, where empty means one page.
-  - **Records**: "Limit records" with All (and the count as a badge), Five and Empty.
-  - The "demo" tag is gone.
-- 2026-12-10, Sam: proposed dropping the title layouts as a view attribute and a setting. Filed
-  as https://github.com/django-mvp/django-mvp/issues/846. Until it lands, the playgrounds keep
-  the title layout setting.
-- 2026-12-10: the sections that held example data are named for what they hold: State on the
-  form page, Record on the detail and delete pages.
-
-- 2026-12-10, Sam: the panel's header has no lead line. The title fields read eyebrow, title,
-  lead, in the order the page draws them.
-- 2026-12-10, Sam: a basic page playground over `MVPTemplateView` comes first. The group is
-  named "Basic Pages", and the error pages and the install page move into "Built-in Pages".
-  The Full-page Map demo is removed.
-- 2026-12-10, Sam: Fill is a page size, not a separate toggle, because it rules out the other
-  four sizes. The setting is labelled Size.
-- 2026-12-10, Sam: the lead wrapped too early. It is now capped at 80 characters, the limit
-  in WCAG 2.2 1.4.8 and the top of the 45 to 75 (Bringhurst) and 45 to 90 (Butterick)
-  ranges, instead of 65.
-
-- 2026-12-10, Sam: the panel's first section is named "Page title" on every page. It opens with
-  "Hide page title", which sets `page_title = False`, and it holds the Info button on every
-  page. On the list page it also holds the Add settings.
-- 2026-12-10, Sam: a page whose title is falsy (`False`, `None` or empty) draws no title
-  element at all. `page_view.html`, `form_view.html` and `list_view.html` wrap their
-  `page.title` block in `{% if page.title %}`.
-- 2026-12-10: a hidden title still leaves a breadcrumb. A list falls back to its model's
-  plural name, a detail page to the object, and edit and delete pages to "Edit" and
-  "Delete". `<title>` draws nothing for `False`.
+- The Configure button sits at the top right of the page, under the header's search and
+  actions, in a more obvious colour.
+- The panel floats over the page as an off-canvas element. Pushing the page in is rejected.
+- The panel is a normal modal dialog, so a click outside closes it.
+- The settings start filled with the page's own values, and the form is always what the page
+  uses. Emptying a field removes that part.
+- The list page's title layouts start with Inline and have no separate Default. Other pages
+  keep Default, because it's a different layout and it's their own.
+- The shell layout setting is rejected. It configures the whole app, not the page.
+- Add belongs to the page, so it sits at the end of the title's row by default.
+- The list page's settings:
+  - mobile and desktop columns
+  - "Items per page" as a number box
+  - "Limit records" with All (with the count), Five and Empty
+  - "List results" and "Records" as the section names
+  - no "demo" tag
+- Dropping the title layouts is proposed in https://github.com/django-mvp/django-mvp/issues/846.
+- The panel's header has no lead line. The title fields read eyebrow, title, lead.
+- A basic page playground over `MVPTemplateView` comes first. The groups are "Basic Pages" and
+  "Built-in Pages". The Full-page Map demo is removed.
+- Fill is a page size, not a separate toggle.
+- The lead wrapped too early. It's now capped at 80 characters.
+- The first section is "Page title" on every page. It has "Hide page title" (`page_title =
+  False`) and the Info button, and on the list page the Add settings too.
+- A page whose title is falsy draws no title element at all.
+- The detail page has no sidebar item, because it shows nothing the basic page doesn't. A
+  product's own page stays, and the list's cards open it.
+- The prototype is accepted, to be orchestrated.
 
 ## Faked or skipped
 
-- Styles and script live outside the Tailwind and esbuild build. The feature moves them in.
-- No tests. The rebuild needs tests for value mapping, defaults from class attributes,
-  presets, context fields, the session and address round trip, reset, HX-Push-Url, the code
-  output, and the full-reload path.
-- `python_source()` covers enums, classes, strings, lists, tuples, dicts and lazy text. The
-  rebuild should decide how to write lazy-translated text (`_("…")`) and the import lines.
-- No production guard. Only the docs warning. The rebuild decides whether to add a
-  setting that refuses playgrounds when `DEBUG` is off.
-- Context settings (the detail page's tabs) appear in the code as a comment, because they
-  are not a view attribute.
-- The old demo views (`ProductQuickListView`, `ProductPanelOnlyListView`,
-  `ProductManyPagesListView`, `ProductNoneListView`, `ProjectCreateView`,
-  `ComplexFormDemoView`) keep their URLs because tests use them. They are gone from the
-  sidebar only.
-- `docs/playground.md` is a draft written so the production warning exists. It is not
-  linked from `docs/index.md`.
+| What | Who does it properly |
+|---|---|
+| No tests for the playground. It needs tests for value mapping, own values from getters, keyed and preset fields, context fields, the address and session round trip, reset, `HX-Push-Url`, the code output, hidden titles and the full-reload path | 1 |
+| The test suite isn't updated for the package changes. See "Tests that fail on the branch" | 2 and changes |
+| The panel's styles and script live outside the Tailwind and esbuild build | 1 |
+| `mvp/static/css/django-mvp.css` is rebuilt for `max-w-[80ch]`, but its `.br` copy isn't | changes |
+| `python_source()` writes lazy text as a plain string and writes no import lines | 1 |
+| No production guard, only the docs warning. Decide whether a setting refuses playgrounds when `DEBUG` is off | 1 |
+| Context settings (the detail page's tabs) appear in the code as a comment | 1 |
+| `PageSettings.page_info` turns on a generic sentence, not the view's own text, when the view has none | 1 |
+| `docs/playground.md` is a draft. It isn't linked from `docs/index.md`, and it says nothing about `PageWidth.FILL` or hidden titles | 1, 2, changes |
+| The old demo views keep their URLs because tests use them | demo |
+| `<c-mvp.container>`'s `width` prop doesn't list `fill` | 2 |
+| The product card shows lorem ipsum when a product has a description and the description when it has none (`{% if not product.description %}`, an existing inversion) | demo |
+| Accessibility: the panel's radio groups are labelled, but there is no live announcement when the page redraws, beyond the changed count | 1 |
+
+## Tests that fail on the branch
+
+The suite was run on the branch on 2026-12-10, before the last round (product cards and the
+Detail page sidebar item): 26 failed, 6 errors, 2869 passed. Every failure is an expected
+change, grouped by cause:
+
+| Cause | Tests | Who updates them |
+|---|---|---|
+| Add moved from the toolbar to the title row | `tests/test_views/test_list.py`: `TestListPageToolbar` (4), `TestListPageOneToolbar` (1), `TestListPageEmptyState::test_no_records_opens_the_create_dialog_when_the_page_has_one`. `tests/test_templates.py`: `TestPageTitleArgumentsOnEveryPage` (2, `[list]`) | changes (Add in the title row) |
+| The title is wrapped in `{% if page.title %}` | `tests/test_templates.py::TestPageViewSideBlock` (3) | changes (no title when falsy) |
+| Breadcrumb fallbacks | `tests/test_views/test_detail.py::TestPageObjectMixin` (3), `tests/test_views/test_edit.py::TestUpdateViewRendering::test_US4_update_delete_link_absent_when_not_configured` | changes (breadcrumb) |
+| The container's fill branch became a column | `tests/test_components/test_container.py::TestContainerWidth` (2), `tests/test_components/test_print_e2e.py::TestPrintingAPage::test_a_filled_page_with_nothing_to_flow_prints_at_its_bounded_height` | 2 |
+| The Full-page Map page (`/layout/full-page/`) is removed | `tests/test_full_page_fill_e2e.py` (7), `tests/test_demo/test_full_page_footer.py` (1), and the 6 errors in `tests/test_components/test_app_sidebar_e2e.py`, whose page is `/layout/full-page/` | 2 (move them to a page with `PageWidth.FILL`) and demo |
+
 
 ## What it replaces
 
-- Sidebar entries: List Page, List with Toolbar Filters Only, List with Filter Panel Only,
-  Multiple Row Sets, Complex Form.
-- The views and tests behind them, once the playgrounds have tests of their own. Removing
-  them drops no data.
+- **Sidebar entries:** List Page, List with Toolbar Filters Only, List with Filter Panel Only,
+  Multiple Row Sets, Complex Form, Full-page Map, Detail page.
+- **Demo views** that can go once the playgrounds are tested: `ProductQuickListView`,
+  `ProductPanelOnlyListView`, `ProductManyPagesListView`, `ProductNoneListView`,
+  `ProductPlainListView`, `ProjectCreateView`, `ComplexFormDemoView`, and their URLs and tests.
+  Removing them drops no data.
+- **Already removed on the branch:** `full_page_map_demo`, `demo/templates/demo/full_page_map.html`
+  and its URL.
+- **The `?title_layout=` query** on the old product views (`TitleLayoutFromQueryMixin`).

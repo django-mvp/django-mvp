@@ -123,7 +123,6 @@ AppMenu.extend(
                         ("page", "Basic page", "file"),
                         ("list", "List page", "list"),
                         ("form", "Form page", "form"),
-                        ("detail", "Detail page", "overview"),
                         ("delete", "Delete page", "delete"),
                     ]
                 ],
