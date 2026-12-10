@@ -23,8 +23,13 @@ that is only a template, they subclass `MVPTemplateView`.
 1. **Given** a view with `page_title`, `page_eyebrow`, `page_lead` and `page_actions`, **When** the
    page is drawn, **Then** the title area draws each in the page's title layout, and draws nothing
    for an empty one.
-2. **Given** a view with an empty `page_title`, **When** the page is drawn, **Then** there is no
-   `<h1>`, and the info trigger is still drawn when there is `page_info`.
+2. **Given** a view with `page_title = False`, or a `get_page_title()` that returns `None` or an
+   empty string, **When** the page is drawn, **Then** there is no title area at all: no `<h1>`,
+   eyebrow, lead, info trigger or actions, and the browser tab's title draws nothing for it.
+   **Given** a list, detail, update or delete view in that state, **Then** the breadcrumb trail
+   still ends with a step: the model's plural name, the object, "Edit" or "Delete".
+   **Given** a template whose own `page.heading` block is empty, **Then** there is no `<h1>` and
+   the info trigger is still drawn when there is `page_info`.
 3. **Given** `page_info`, **When** the page is drawn, **Then** an info icon sits beside the title and
    opens a dialog with that text and the `page_info_actions` buttons. **Given** no `page_info`,
    **Then** no icon is drawn, whatever `page_info_actions` holds.
@@ -36,6 +41,9 @@ that is only a template, they subclass `MVPTemplateView`.
    **Given** such a name in settings, **Then** system check `mvp.E003` reports it at startup.
 6. **Given** `page_width = PageWidth.MEDIUM`, **When** the page is drawn, **Then** the page sits in
    an 896px centred column. **Given** a value outside `PageWidth`, **Then** `ValueError` is raised.
+9. **Given** a page lead longer than one line, **When** it is drawn in the default, inline or
+   centred title layout, **Then** it wraps at 80 characters, the line length WCAG 2.2 success
+   criterion 1.4.8 allows.
 7. **Given** `breadcrumbs` or `get_breadcrumbs()`, **When** the page is drawn, **Then** the trail is
    drawn in the shell's header (FS-001).
 8. **Given** a subclass of `MVPTemplateView` with no `template_name`, **When** its URL is visited,
@@ -93,13 +101,28 @@ reads the page's explanation, and opens the side panel on a narrow screen.
 5. **Given** a narrow screen and `collapse="stack"`, **When** the page is drawn, **Then** the panel
    is a full-width block before or after the content, with no button.
 
+### US-4 — A developer makes a page fill the screen
+
+The developer sets `page_width = PageWidth.FILL` on a view, for a page given over to one widget
+such as a map, a chart or an editor, without writing a template that marks the page by hand.
+
+**Acceptance scenarios**
+
+1. **Given** a view with `page_width = PageWidth.FILL` and the default template, **When** the page
+   is drawn, **Then** the page's content stretches to the bottom of the shell and content with
+   `h-full` can scroll inside it, as it does for `<c-mvp.page fill>` in US-2.
+2. **Given** `PageWidth.FILL`, **When** the page context is built, **Then** `page.fill` is true,
+   and it is false for every other width.
+3. **Given** `<c-mvp.container width="fill">`, **When** it is drawn, **Then** it draws what
+   `<c-mvp.container fill>` draws: the whole width and height, laid out as a column.
+
 ## Behaviour
 
 ### `PageMixin` (`mvp.views.base`)
 
 | Attribute | Method | Default | Meaning |
 |---|---|---|---|
-| `page_title` | `get_page_title()` | `""` | Heading text; also the browser tab title |
+| `page_title` | `get_page_title()` | `""` | Heading text; also the browser tab title. `False` draws no title area |
 | `page_eyebrow` | `get_page_eyebrow()` | `""` | Short line above the title |
 | `page_lead` | `get_page_lead()` | `""` | A sentence or two under the title |
 | `page_actions` | `get_page_actions()` | `[]` | Dicts spread onto daisy-cotton's `c-button` |
@@ -113,11 +136,13 @@ reads the page's explanation, and opens the side panel on a narrow screen.
 
 `get_page_title_args()` gathers eyebrow, title, lead, actions, info and info actions into one dict.
 `get_page_context()` puts `page` in the context with keys `title`, `title_args`, `title_layout`,
-`class`, `breadcrumbs`, `info`, `info_actions` and `width`. `page_actions` keys are written into
+`class`, `breadcrumbs`, `info`, `info_actions`, `width` and `fill`. `page_actions` keys are written into
 the button's attributes, so they must never hold user data.
 
 `PageWidth` (`mvp.views.PageWidth`): `NARROW` 672px (`max-w-2xl`), `MEDIUM` 896px (`max-w-4xl`),
-`WIDE` the standard container up to 1536px, `FULL` the whole screen. All centred. Form, create,
+`WIDE` the standard container up to 1536px, `FULL` the whole screen. All centred. `FILL` is the
+whole screen and the shell's full height, laid out as a column; it cannot be combined with another
+width, because it sets the height as well. Form, create,
 update and delete views default to `NARROW` (FS-004); no packaged template widens a page because of
 its contents.
 
@@ -145,8 +170,9 @@ in the dict draws `default`.
 `mvp.utils.title_layout_component(name)` (also a filter in `{% load mvp %}`) returns
 `mvp.page.title.<name>` for a shipped name, the name itself for an existing project component, and
 raises `ImproperlyConfigured` otherwise. `mvp.utils.TITLE_LAYOUTS` lists the shipped names. On list
-and table pages the actions are drawn in the list toolbar, not the title (FS-005); on detail pages
-the view's actions come before Edit and Delete.
+pages the Add button follows the view's actions at the end of the title's row (FS-005); on detail
+pages the view's actions come before Edit and Delete. The lead's width is capped at 80 characters
+in `default`, `inline` and `centred`.
 
 ### `page_view.html` and its blocks
 
@@ -173,7 +199,7 @@ build on `page_view.html`.
 | Component | Props | Notes |
 |---|---|---|
 | `<c-mvp.page>` | `fill`, `gap` (6), `class` | `fill` adds `mvp-page-fill h-full`, which the shell keys off to give the page the shell's height; without it the page has `mb-16` |
-| `<c-mvp.container>` | `width` (`narrow`/`medium`/`wide`/`full`), `fill`, `class` | Same widths as `PageWidth` |
+| `<c-mvp.container>` | `width` (`narrow`/`medium`/`wide`/`full`/`fill`), `fill`, `class` | Same widths as `PageWidth`. A filling container is a flex column |
 | `<c-mvp.page.content>` | `gap` (4), `class` | `flex-1 min-h-0` body region; other attributes reach its root |
 | `<c-mvp.page.layout>` | `class`; slots `header`, `side`, default | Arranges title, content and panel; draws no wrapper without a panel. Reads the panel's side from `data-mvp-side-position` |
 | `<c-mvp.page.title>` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` | `inline_actions` with no `layout` draws `inline` |
@@ -193,7 +219,10 @@ swap that replaces an open panel releases `inert` without moving focus; one pane
 - The width is always the view's choice, never inferred from the page's contents.
 - Title layouts are named Cotton components; a project's own is named the same way, and an unknown
   name fails loudly rather than falling back (docs/adr/0037-page-title-layouts-are-named-cotton-components.md).
-- An empty title draws no heading, because an empty `<h1>` is announced with no name.
+- A page whose title is falsy draws no title area, because an empty `<h1>` is announced with no
+  name and the eyebrow, lead, info trigger and actions mean nothing without it. A view that
+  derives a title (a list, detail or form view) is hidden with `page_title = False`, because an
+  empty string there means "use the derived one".
 - A filled page is bounded to the shell's height, not merely at least as tall
   (docs/adr/0015-a-filled-page-is-bounded-not-merely-at-least-as-tall.md).
 - The side panel's default breakpoint is `xl`: at `lg` with the app sidebar open the content column
