@@ -18,6 +18,8 @@ from django.utils.translation import gettext_lazy as _
 
 from mvp.playground.fields import SAME_NAME, Text
 from mvp.playground.forms import PlaygroundForm
+from mvp.playground.source import ViewSource
+from mvp.views.edit import MVPModelFormBase
 
 #: The most options a choice can have and still be drawn as buttons.
 MAX_BUTTONS = 5
@@ -55,11 +57,14 @@ class PlaygroundMixin:
         playground_prefix: The prefix of the panel's fields in the address, so
             they never meet the page's own parameters.
         playground_title: The heading of the panel.
+        playground_class_name: The name the code shown gives the class. Left
+            out, it is the view's own name.
     """
 
     playground_form_class: type[PlaygroundForm] | None = None
     playground_prefix = "set"
     playground_title = _("Configure this page")
+    playground_class_name: str | None = None
 
     def setup(self, request, *args, **kwargs):
         """Apply the values the reader sent before the view runs."""
@@ -191,7 +196,7 @@ class PlaygroundMixin:
         elif field.kind == "toggle" and self.playground_keeps_text(where, value):
             return
         else:
-            self.playground_set(where, value)
+            self.playground_set(where, self.playground_escaped(where, value))
             getter = f"get_{where}"
             if (isinstance(field, Text) or value is False) and callable(
                 getattr(type(self), getter, None)
@@ -199,6 +204,20 @@ class PlaygroundMixin:
                 # A getter falls back to the view's own text when the attribute is
                 # empty, so it answers with the value itself.
                 self.playground_set(getter, lambda: value)
+
+    def playground_escaped(self, attribute, value):
+        """Return the value to set, with ``%`` doubled where the view formats it.
+
+        A model form or delete view fills the title in with the model's name, so
+        a ``%`` the reader typed is doubled to stay as typed.
+        """
+        if (
+            attribute == "page_title"
+            and isinstance(value, str)
+            and isinstance(self, MVPModelFormBase)
+        ):
+            return value.replace("%", "%%")
+        return value
 
     def playground_keeps_text(self, attribute, value) -> bool:
         """Say whether a switch's text would replace text the view already has.
@@ -312,7 +331,7 @@ class PlaygroundMixin:
 
     def get_playground_code(self) -> str:
         """Return the view class that draws the page as it is configured."""
-        return "# No changes yet."
+        return ViewSource(self).render()
 
     def playground_item(self, bound, badges) -> dict[str, Any]:
         """Return what the panel draws for one field."""
