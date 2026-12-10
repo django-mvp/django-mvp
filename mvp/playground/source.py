@@ -112,19 +112,46 @@ class ViewSource:
         getters = {
             name: value()
             for name, value in applied.items()
-            if name.startswith("get_") and value() == ""
+            if name.startswith("get_") and self.needs_getter(name, value)
         }
         lines = []
         for attribute, value in applied.items():
             if attribute in getters:
                 lines.append(self.getter(attribute, getters[attribute]))
             elif attribute.startswith("get_") and callable(value):
-                continue  # a getter the attribute answers for
+                continue  # the attribute is enough: the view's getter answers it
             elif f"get_{attribute}" not in getters:
                 lines.append(f"{attribute} = {python_source(value, self.imports)}")
         if view.playground_context:
             lines.append(self.context())
         return lines
+
+    def needs_getter(self, name: str, override) -> bool:
+        """Say whether a value needs a getter in the code.
+
+        It does when the view's own getter would not answer with it: emptied
+        text, which the getter would replace with text of its own, or a getter
+        that works its answer out without reading the attribute.
+
+        Args:
+            name: The getter's name, such as ``get_page_title``.
+            override: The function the panel put in the getter's place.
+
+        Returns:
+            ``True`` when the code has to write the getter.
+        """
+        answer = override()
+        if answer == "":
+            return True
+        view = self.view
+        lifted = view.__dict__.pop(name)
+        try:
+            natural = getattr(type(view), name)(view)
+        except Exception:  # a getter that cannot answer yet is no help
+            return True
+        finally:
+            view.__dict__[name] = lifted
+        return natural != answer or type(natural) is not type(answer)
 
     def getter(self, name: str, answer: Any) -> str:
         """Return a method that answers with a value."""

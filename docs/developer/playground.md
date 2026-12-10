@@ -130,6 +130,55 @@ Below the controls the panel shows the view class that draws the page as it is n
 **Copy** button, and a summary of how many settings have changed. **Copy link** copies an
 address that gives the same page, and **Reset** goes back to the view's own settings.
 
+### Taking a configuration away
+
+Every redraw puts the configuration in the browser's address bar, so the page can be
+bookmarked or sent. Only the values that differ from the view's own are in it, each as
+`set-<field>=<value>`, as a query on the page the reader is on:
+`/products/?set-page_width=narrow&set-page_lead=Hello`. **Copy link** copies that address in
+full. Opened in another browser, a link with values draws that configuration, with the
+fields and the count of changes showing it, and a link with no values draws the view's own
+settings.
+
+**Copy** copies the code shown, exactly as shown. The code is the class of the view as
+configured. It is named after the view, or `playground_class_name` when the view sets one, and
+extends the django-mvp view the playground view is based on, with the imports it needs:
+
+```python
+from demo.models import Product
+from mvp.views import MVPListView
+from mvp.views.base import PageWidth
+
+
+class ProductListPlayground(MVPListView):
+    model = Product
+    page_width = PageWidth.NARROW
+    page_lead = 'Hello'
+```
+
+It first writes the settings the playground class declares in its own body, such as `model`
+and `fields`, and never the `playground_` settings. Then it writes each changed value:
+
+- one line for each attribute, and a dict that fields share by `key=` once, whole;
+- text with `repr()`, so a lead with a line break and a quote reads back unchanged;
+- translatable text as `_("...")`, with the `gettext_lazy` import, an enum by member name
+  and a class by name, each with its import;
+- text the reader emptied as a `get_<attribute>()` method that returns nothing, and a value
+  a view's own getter would not answer with as a method that returns it;
+- context settings as a `get_context_data()` override that puts them in the context;
+- on a model form or delete view, a `page_title` with each `%` doubled, because those views
+  fill the title in with the model's name. The playground does the same, so the page draws
+  the title as typed;
+- no line for a value of a field with `attribute=False`.
+
+With no changes the class has nothing to change and its body is `pass`. Pasted into a module
+and routed, the class draws the same page as the configured playground.
+
+`mvp.playground.source.python_source(value, imports=None)` writes one value this way, adding
+the import lines it needs to the set `imports`. `mvp.playground.source.ViewSource(view)`
+writes the whole class for a playground view: `ViewSource(view).render()` returns the code
+the panel shows, and `get_playground_code()` is where a view can change it.
+
 Each change redraws the page behind the panel without loading it again, and the panel stays
 open with the focus on the control that was changed. A text box is sent once the reader
 pauses typing. When a setting brings a script or stylesheet the current page does not have,

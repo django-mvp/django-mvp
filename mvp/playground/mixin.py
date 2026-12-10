@@ -210,6 +210,13 @@ class PlaygroundMixin:
 
         A model form or delete view fills the title in with the model's name, so
         a ``%`` the reader typed is doubled to stay as typed.
+
+        Args:
+            attribute: The view attribute the value is about to be set on.
+            value: The value the field stands for.
+
+        Returns:
+            The value, escaped when it is a title on a model form or delete view.
         """
         if (
             attribute == "page_title"
@@ -396,14 +403,22 @@ class PlaygroundMixin:
 
         The address is relative, a query on the page the reader is on, so it
         holds the changed values and nothing of the path.
+
+        Args:
+            context: The template context.
+            **response_kwargs: Passed on to the response.
+
+        Returns:
+            The response, with ``HX-Push-Url`` when the panel asked for the page.
         """
         response = super().render_to_response(  # type: ignore[misc]
             context, **response_kwargs
         )
-        asked = "X-MVP-Playground" in self.request.headers  # type: ignore[attr-defined]
-        if self.playground_form_class is not None and asked:
+        request = self.request  # type: ignore[attr-defined]
+        if (
+            self.playground_form_class is not None
+            and "X-MVP-Playground" in request.headers
+        ):
             query = self.get_playground_query()
-            response["HX-Push-Url"] = (
-                f"?{query}" if query else self.request.path  # type: ignore[attr-defined]
-            )
+            response["HX-Push-Url"] = f"?{query}" if query else request.path
         return response

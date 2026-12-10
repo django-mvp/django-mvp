@@ -270,3 +270,73 @@ class TestRemembered:
         wait_for_alpine(page)
 
         expect(page.locator(PANEL)).to_have_js_property("open", False)
+
+
+class TestTakenAway:
+    @pytest.fixture(autouse=True)
+    def clipboard(self, page):
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+
+    def read_clipboard(self, page):
+        return page.evaluate("navigator.clipboard.readText()")
+
+    def change_lead(self, page, live_server, text="Taken away"):
+        open_panel(page, live_server)
+        mark_stage(page)
+        lead = page.locator("#id_set-page_lead")
+        lead.focus()
+        lead.fill(text)
+        assert_redrawn_in_place(page)
+
+    def test_a_change_puts_only_the_changed_values_in_the_address(
+        self, page, live_server
+    ):
+        self.change_lead(page, live_server)
+
+        assert page.url == f"{live_server.url}/basic/?set-page_lead=Taken+away"
+
+    def test_copy_link_copies_the_address_of_the_configuration(self, page, live_server):
+        self.change_lead(page, live_server)
+        page.locator("[data-playground-share]").click()
+        wait_until_still(page)
+
+        assert self.read_clipboard(page) == page.url
+
+    def test_the_link_opened_in_a_new_session_draws_the_configuration(
+        self, page, live_server
+    ):
+        self.change_lead(page, live_server)
+        link = page.url
+        fresh = page.context.browser.new_context()
+        other = fresh.new_page()
+        other.goto(link)
+        wait_for_alpine(other)
+        other.locator("[data-playground-open]").click()
+
+        expect(other.locator("#id_set-page_lead")).to_have_value("Taken away")
+        expect(other.locator("#mvp-playground-summary")).to_contain_text("1")
+        fresh.close()
+
+    def test_the_link_with_no_values_draws_the_views_own_settings(
+        self, page, live_server
+    ):
+        self.change_lead(page, live_server)
+        fresh = page.context.browser.new_context()
+        other = fresh.new_page()
+        other.goto(f"{live_server.url}/basic/")
+        wait_for_alpine(other)
+        other.locator("[data-playground-open]").click()
+
+        expect(other.locator("#id_set-page_lead")).to_have_value("A lead")
+        fresh.close()
+
+    def test_the_codes_copy_button_copies_exactly_the_code_shown(
+        self, page, live_server
+    ):
+        self.change_lead(page, live_server, 'Line one\nsays "hi" 100%')
+        shown = page.locator("#mvp-playground-code").text_content()
+        page.locator("[data-playground-copy]").click()
+        wait_until_still(page)
+
+        assert self.read_clipboard(page) == shown
+        assert "page_lead = " in shown

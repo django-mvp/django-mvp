@@ -254,11 +254,17 @@ class TestPercentSigns:
 
         assert "page_title = '100%% sure'" in body_of(code)
 
-    @pytest.mark.parametrize("name", ["basic", "list", "detail"])
+    @pytest.mark.parametrize("name", ["basic", "list"])
     def test_a_title_elsewhere_is_written_as_it_is(self, client, product, name):
         code = code_of(client, name, product, page_title="100% sure")
 
         assert "page_title = '100% sure'" in body_of(code)
+
+    def test_a_title_the_view_works_out_for_itself_is_a_getter(self, client, product):
+        code = code_of(client, "detail", product, page_title="100% sure")
+
+        assert "def get_page_title(self):" in code
+        assert "return '100% sure'" in code
 
     def test_a_form_view_draws_the_percent_once(self, client, product):
         response = client.get(address("form", product, page_title="100% sure"))
