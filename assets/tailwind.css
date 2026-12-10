@@ -11,6 +11,9 @@
    consumer builds can import the same file from site-packages. */
 @import "../mvp/tailwind/base.css";
 
+/* The Configure panel of a playground view. */
+@import "./playground.css";
+
 /* Only ../mvp is scanned: this ships in the wheel and must not carry markup
    the package does not render. The demo runs on this same build, so a missed
    utility shows up as a broken demo page before release, not after (#238). */
