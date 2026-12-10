@@ -3,6 +3,10 @@
 Source: mvp/playground/forms.py
 """
 
+import importlib
+
+import pytest
+
 from mvp import utils
 from mvp.playground.fields import Choice, Text, Toggle
 from mvp.playground.forms import (
@@ -155,3 +159,16 @@ class TestPageSettings:
 
         assert groups[-1] == ("Extra", ["rows"])
         assert len(groups) == 3
+
+
+class TestExports:
+    """The names ``mvp.playground`` exports, each importable from the package."""
+
+    @pytest.mark.parametrize(
+        "name", ["PlaygroundForm", "PageSettings", "TITLE_LAYOUTS", "PAGE_WIDTHS"]
+    )
+    def test_the_name_imports_from_the_package(self, name):
+        package = importlib.import_module("mvp.playground")
+
+        assert hasattr(package, name)
+        assert name in package.__all__

@@ -287,7 +287,7 @@ class ProductCreateView(MVPCreateView):
 
 Details: [Views](https://github.com/django-mvp/django-mvp/blob/main/docs/views.md).
 
-A page can also get a Configure panel, where a reader changes the view's settings and watches the page redraw. The settings forms for it are in `mvp.playground`: see [Playgrounds](https://github.com/django-mvp/django-mvp/blob/main/docs/playground.md).
+A page can also get a Configure panel, where a reader changes the view's settings and watches the page redraw. The settings forms for it are in `mvp.playground`: see [Playgrounds](https://github.com/django-mvp/django-mvp/blob/main/docs/developer/playground.md).
 
 ## Menus in Python
 

@@ -4,6 +4,7 @@ Source: mvp/playground/fields.py
 """
 
 import enum
+import importlib
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -192,3 +193,14 @@ class TestNumber:
     def test_text_that_is_not_a_number_is_refused(self):
         with pytest.raises(ValidationError):
             Number().clean("many")
+
+
+class TestExports:
+    """The names ``mvp.playground`` exports, each importable from the package."""
+
+    @pytest.mark.parametrize("name", ["Choice", "Toggle", "Text", "Number"])
+    def test_the_name_imports_from_the_package(self, name):
+        package = importlib.import_module("mvp.playground")
+
+        assert hasattr(package, name)
+        assert name in package.__all__

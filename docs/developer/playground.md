@@ -81,3 +81,18 @@ Each field converts both ways. `to_python_value(raw)` gives the value the view r
 `from_python_value(value)` gives the string the form shows for a value the view holds, or
 `None` when no choice stands for it. A value the field refuses, such as a choice it does not
 offer or a number below its minimum, raises `ValidationError` from `clean()`.
+
+### SettingMixin
+
+`SettingMixin` is what the four fields share: the target arguments above (`attribute`,
+`attributes`, `context`, `key`, `drops` and `values`), `to_python_value()` and
+`from_python_value()`. Use it with a Django form field to write a field of your own:
+
+```python
+from django import forms
+from mvp.playground.fields import SettingMixin
+
+
+class Slug(SettingMixin, forms.SlugField):
+    kind = "text"
+```
