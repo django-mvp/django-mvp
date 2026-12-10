@@ -28,6 +28,7 @@ import { startNavBranches } from "./nav_branch.js";
 import { registerNavPicker } from "./nav_picker.js";
 import { registerPageSide } from "./page_side.js";
 import { registerPageSideColumn } from "./page_side_column.js";
+import { startPlayground } from "./playground.js";
 import { startRail } from "./rail.js";
 import { registerReorder } from "./reorder.js";
 import { registerRowActions } from "./row_actions.js";
@@ -69,6 +70,10 @@ startRail();
 
 // Opens and closes the sidebar groups that link to a page of their own.
 startNavBranches();
+
+// The Configure panel of a playground view: open and close, copy, and the full load
+// when a setting needs a script the page lacks. See assets/js/playground.js.
+startPlayground();
 
 // Opens the site search from the keyboard and moves through its results. See
 // assets/js/search.js.

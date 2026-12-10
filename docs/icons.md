@@ -131,6 +131,8 @@ own ordering; comma-separated names are aliases for one glyph.
 | `person`, `user`, `account` | `bi bi-person` |
 | `people`, `users` | `bi bi-people` |
 | `settings`, `gear`, `cog`, `gears` | `bi bi-gear` |
+| `configure`, `sliders` | `bi bi-sliders` |
+| `code`, `source` | `bi bi-code-slash` |
 | `theme.auto` | `bi bi-circle-half` |
 | `theme.dark` | `bi bi-moon-stars-fill` |
 | `theme.light` | `bi bi-sun` |

@@ -208,6 +208,16 @@ no attributes by design. The shell places them; a page never writes them by hand
 `c-app.sidebar` renders its menu by name through django-flex-menus, so
 changing what's in it is a menu change, not a template change.
 
+### Playground panel
+
+`mvp/base.html` draws these two when the view is a [playground](developer/playground.md). A
+page never writes them by hand.
+
+| Component | Notes |
+| --- | --- |
+| `c-mvp.playground` | the Configure panel: a modal dialog with a control for each setting, the code for the current settings and the Copy link and Reset buttons; attr: `playground`, the context variable `PlaygroundMixin` adds |
+| `c-mvp.playground.trigger` | the Configure button, with a badge counting the changed settings; attr: `playground` |
+
 ## Layout primitives
 
 Empty, unopinionated building blocks — you provide the content.
