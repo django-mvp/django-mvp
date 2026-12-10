@@ -116,6 +116,17 @@ Below the controls the panel shows the view class that draws the page as it is n
 **Copy** button, and a summary of how many settings have changed. **Copy link** copies an
 address that gives the same page, and **Reset** goes back to the view's own settings.
 
+Each change redraws the page behind the panel without loading it again, and the panel stays
+open with the focus on the control that was changed. A text box is sent once the reader
+pauses typing. When a setting brings a script or stylesheet the current page does not have,
+such as a different template, the page is loaded in full at the address that gives the same
+settings, and the panel opens again. Screen readers are told each time the page was redrawn.
+
+The panel closes on Escape, on a click outside it and with its close button. On a phone it
+rises from the foot of the screen and closes when its grab bar is dragged down. Whether it is
+open is remembered for the browser tab, so it is open again after a reload. The script and
+the styles are in the package's own bundle and stylesheet.
+
 The panel draws two Cotton components, `<c-mvp.playground>` and
 `<c-mvp.playground.trigger>`, from `mvp/base.html`, and wraps the page in an element with the
 id `mvp-playground-stage` so the page can be redrawn while the panel stays open. Both take the

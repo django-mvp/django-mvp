@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mvp.playground` gives a view a settings form for a Configure panel: the fields `Choice`, `Toggle`, `Text` and `Number`, each aimed at one setting of the view, `PlaygroundForm` to group them under headings, and `PageSettings`, a ready-made form with the title settings and the page size. `TITLE_LAYOUTS` and `PAGE_WIDTHS` list the choices for the title layout and the size. See the [playgrounds guide](docs/developer/playground.md).
 - `PlaygroundMixin` applies the values a reader sends to a view before it reads its settings, works out where each setting starts, and keeps the changes in the address and the session. `get_playground_badges()` puts a badge on a choice.
 - A view with `PlaygroundMixin` and a `playground_form_class` is drawn with a Configure button and a panel, from `mvp/base.html`, as the Cotton components `<c-mvp.playground.trigger>` and `<c-mvp.playground>`. The page is wrapped in `#mvp-playground-stage`. A view without them is drawn as before.
+- The Configure panel redraws the page in place on every change, loads the page in full when a setting needs a script or stylesheet it lacks, closes on Escape, a click outside and its close button (and by a drag down on a phone), and stays open across reloads in the same tab. Its script is in the bundled `django-mvp.js` and its styles in `django-mvp.css`.
 - The icon names `configure` and `code`.
 
 ## [v0.48.0] - 2026-12-09

@@ -1,0 +1,6 @@
+{% extends "mvp/placeholder_view.html" %}
+{% load static %}
+{% block head %}
+  {{ block.super }}
+  <script defer src="{% static 'js/formset.js' %}"></script>
+{% endblock head %}

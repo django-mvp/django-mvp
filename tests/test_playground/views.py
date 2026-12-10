@@ -168,3 +168,30 @@ class ProductListPlayground(PlaygroundMixin, MVPListView):
 
     def get_playground_badges(self):
         return {"paginate_by": {"off": str(Product.objects.count())}}
+
+
+class TemplateSettings(PageSettings):
+    """The page settings plus the choice of a template that adds a script."""
+
+    page_template = Choice(
+        label="Page template",
+        choices=[
+            ("plain", "The placeholder page, with no script of its own"),
+            ("script", "The placeholder page, loading one more script"),
+        ],
+        values={
+            "plain": "mvp/placeholder_view.html",
+            "script": "testapp_account/playground_script.html",
+        },
+        attribute="template_name",
+    )
+
+    sections = [*PageSettings.sections, ("Template", ["page_template"])]
+
+
+class TemplatePlayground(PlaygroundMixin, MVPTemplateView):
+    """A view whose template can be switched to one that needs another script."""
+
+    template_name = "mvp/placeholder_view.html"
+    page_title = "Template"
+    playground_form_class = TemplateSettings
