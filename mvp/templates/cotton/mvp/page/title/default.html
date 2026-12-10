@@ -21,7 +21,7 @@
       </div>
     {% endif %}
     {% if lead|slot_is_empty is False %}
-      <p class="mvp-page-lead text-lg leading-relaxed max-w-prose text-pretty text-base-content/80">{{ lead }}</p>
+      <p class="mvp-page-lead text-lg leading-relaxed max-w-[80ch] text-pretty text-base-content/80">{{ lead }}</p>
     {% endif %}
   </div>
   {% if actions|slot_is_empty is False %}

@@ -4,6 +4,7 @@ from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
 from ..config import MVP_CONFIG
@@ -223,9 +224,9 @@ class PageObjectMixin(CRUDDirectoryMixin, PageMixin):
         """Return the list of breadcrumb items for the form view.
 
         By default, includes a link back to the list view and a final item for
-        the current form. The list-view crumb is omitted entirely on a
-        model-less view (a plain ``MVPFormView``, by design) — there is no
-        list view for it to link to.
+        the current form, named for the object when the page's title is hidden.
+        The list-view crumb is omitted entirely on a model-less view (a plain
+        ``MVPFormView``, by design) — there is no list view for it to link to.
 
         Returns:
             Breadcrumb items, each with ``"text"`` and an optional ``"href"``.
@@ -238,8 +239,18 @@ class PageObjectMixin(CRUDDirectoryMixin, PageMixin):
                     "href": self.resolve_crud_url("list") or "",
                 }
             )
-        breadcrumbs.append({"text": self.get_page_title()})
+        breadcrumbs.append({"text": self.get_page_title() or self.get_untitled_crumb()})
         return breadcrumbs
+
+    def get_untitled_crumb(self):
+        """Return the trail's last step for a page whose title is hidden.
+
+        Returns:
+            The object's name, or ``"Create"`` when the page has no object yet.
+        """
+        if getattr(self, "object", None) is not None:
+            return str(self.object)
+        return _("Create") if self.get_model_class_or_none() is not None else ""
 
 
 class MVPDetailView(BaseTemplateNameMixin, PageObjectMixin, generic.DetailView):
@@ -257,6 +268,9 @@ class MVPDetailView(BaseTemplateNameMixin, PageObjectMixin, generic.DetailView):
         """Return the page title for the object being shown.
 
         Returns:
-            The object's string representation.
+            The object's string representation, or ``False`` when ``page_title``
+            is ``False``, which hides the title.
         """
+        if self.page_title is False:
+            return False
         return str(self.object)

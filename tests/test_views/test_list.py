@@ -336,6 +336,12 @@ class TestMVPListViewMixinPageMetadata:
         expected_title = Product._meta.verbose_name_plural.title()
         assert breadcrumbs == [{"text": expected_title}]
 
+    def test_a_hidden_title_still_leaves_the_models_plural_name_as_the_trail(self, db):
+        view = _make_list_view(extra_attrs={"page_title": False})
+        view.object_list = view.get_queryset()
+        breadcrumbs = view.get_context_data()["page"]["breadcrumbs"]
+        assert breadcrumbs == [{"text": Product._meta.verbose_name_plural.title()}]
+
     def test_page_title_attribute_overrides_model_derived_title(self, db):
         view = _make_list_view(extra_attrs={"page_title": "Our Catalogue"})
         view.object_list = view.get_queryset()
@@ -446,6 +452,7 @@ class TestListViewInlineCreate:
 
         assert "create_form" in ctx
         assert isinstance(ctx["create_form"], ProductForm)
+
 
 def _render_empty_list_view(rf, show_create_action):
     """Instantiate, dispatch and fully render an empty MVPListView, as HTML."""
@@ -833,15 +840,15 @@ class TestListPageToolbar:
 
         assert soup.find(class_="mvp-list-toolbar").find(attrs={"name": "q"})
 
-    def test_add_action_is_in_the_toolbar_and_not_the_title_row(self, rf, cat):
+    def test_add_action_is_in_the_title_row_and_not_the_toolbar(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(rf, show_create_action=True)
 
         create = soup.find_all("a", href="/products/create/")
         assert len(create) == 1
-        assert create[0].find_parent(class_="mvp-list-toolbar") is not None
-        assert create[0].find_parent(class_="page-title") is None
+        assert create[0].find_parent(class_="page-title") is not None
+        assert create[0].find_parent(class_="mvp-list-toolbar") is None
 
     def test_the_create_dialog_is_drawn_with_the_add_action(self, rf, cat):
         from demo.forms import ProductForm
@@ -851,7 +858,7 @@ class TestListPageToolbar:
         soup = _list_page(rf, show_create_action=True, create_form_class=ProductForm)
 
         assert len(soup.find_all(id="createModal")) == 1
-        assert soup.find(id="createModal").find_parent(class_="mvp-list-toolbar")
+        assert soup.find(id="createModal").find_parent(class_="page-title")
 
     def test_the_create_form_is_not_nested_in_another_form(self, rf, cat):
         from demo.forms import ProductForm
@@ -866,9 +873,7 @@ class TestListPageToolbar:
         assert soup.find("form", id="createForm").find_parent("form") is None
         assert soup.find("form", id="filterForm").find_parent("form") is None
 
-    def test_page_actions_is_in_the_toolbar_and_holds_the_add_action(
-        self, rf, cat
-    ):
+    def test_page_actions_is_in_the_title_and_holds_the_add_action(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(
@@ -879,13 +884,10 @@ class TestListPageToolbar:
         )
 
         override = soup.find(id="override")
-        assert override.find_parent(class_="mvp-list-toolbar") is not None
-        assert override.find_parent(class_="page-title") is None
+        assert override.find_parent(class_="page-title") is not None
         assert soup.find("a", href="/products/create/") is None
 
-    def test_a_page_can_keep_the_add_action_and_put_its_own_after_it(
-        self, rf, cat
-    ):
+    def test_a_page_can_keep_the_add_action_and_put_its_own_after_it(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(
@@ -894,8 +896,8 @@ class TestListPageToolbar:
             show_create_action=True,
         )
 
-        toolbar = soup.find(class_="mvp-list-toolbar")
-        links = [a.get("id") or a["href"] for a in toolbar.find_all("a")]
+        title = soup.find(class_="page-title")
+        links = [a.get("id") or a["href"] for a in title.find_all("a")]
         assert links[-2:] == ["/products/create/", "after-add"]
 
     def test_summary_names_one_record_in_the_singular(self, rf, cat):
@@ -956,15 +958,12 @@ class TestListPageOneToolbar:
 
         assert soup.find(id="createModal").find_parent(id="filterForm") is None
 
-    def test_a_page_without_a_filterset_has_a_toolbar_with_add_and_no_form(
-        self, rf, cat
-    ):
+    def test_a_page_without_a_filterset_still_has_add_in_the_title_row(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(rf, filterset_class=None, show_create_action=True)
 
-        toolbar = soup.find(class_="mvp-list-toolbar")
-        assert toolbar.find("a", href="/products/create/") is not None
+        assert soup.find(class_="page-title").find("a", href="/products/create/")
         assert soup.find(id="filterForm") is None
 
     def test_the_count_is_drawn_once(self, rf, cat):
@@ -1015,7 +1014,9 @@ class TestListPageCountRow:
         soup = _filtered_list_page(rf, "?q=lamp")
 
         _summary, row = self._row(soup)
-        result = soup.find("a", href=reverse("product-delete", kwargs={"pk": product.pk}))
+        result = soup.find(
+            "a", href=reverse("product-delete", kwargs={"pk": product.pk})
+        )
         assert result.find_parent(class_="mvp-list-status") is None
         assert self._position(soup, row) < self._position(soup, result)
 
@@ -1108,6 +1109,22 @@ class TestListPageEmptyState:
         empty = soup.find(class_="mvp-list-empty")
         assert empty.find("a", href="/products/create/") is None
         assert "createModal.showModal()" in str(empty.find("button"))
+        assert len(soup.find_all(id="createModal")) == 1
+        assert soup.find(id="createModal").find_parent(class_="page-title")
+
+    def test_a_hidden_title_leaves_the_empty_state_to_draw_the_create_dialog(
+        self, rf, db
+    ):
+        from demo.forms import ProductForm
+
+        soup = _list_page(
+            rf,
+            show_create_action=True,
+            create_form_class=ProductForm,
+            page_title=False,
+        )
+
+        assert soup.find(class_="page-title") is None
         assert len(soup.find_all(id="createModal")) == 1
 
     def test_the_create_dialog_on_an_empty_list_returns_to_the_list(self, rf, db):
@@ -1357,6 +1374,7 @@ class TestListPageFilterPanel:
         assert button.find_parent(class_="mvp-list-toolbar") is not None
         assert button.find(class_="badge").get_text(strip=True) == "1"
 
+
 LIST_PAGE_BLOCKS = [
     "page.actions",
     "page.toolbar",
@@ -1505,7 +1523,6 @@ class TestFilterDisplay:
         assert view.get_filter_params(filterset, "name") == ["name_0", "name_1"]
 
 
-
 class ProductListFilter(django_filters.FilterSet):
     q = SearchFilter(fields=["name"])
     status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES)
@@ -1540,7 +1557,9 @@ class TestListFilterset:
         _product(cat, "Lamp", status="draft")
         _product(cat, "Chair", status="published")
         _product(cat2, "Lamp shade", status="draft")
-        view = self._view(rf, f"?q=lamp&category={cat.pk}", filterset_class=ProductListFilter)
+        view = self._view(
+            rf, f"?q=lamp&category={cat.pk}", filterset_class=ProductListFilter
+        )
 
         context = view.get(view.request)
 
@@ -1559,9 +1578,7 @@ class TestListFilterset:
 
         assert view.get_filterset() is view.get_filterset()
 
-    def test_the_filterset_holds_only_what_the_views_own_queryset_allows(
-        self, rf, cat
-    ):
+    def test_the_filterset_holds_only_what_the_views_own_queryset_allows(self, rf, cat):
         _product(cat, "Lamp mine", is_featured=True)
         _product(cat, "Lamp other", is_featured=False)
 
@@ -1647,7 +1664,9 @@ class TestListFilterset:
         for name in ["Beta", "Alpha", "Gamma"]:
             _product(cat, name, status="draft")
         default = [p.name for p in Product.objects.all()]
-        view = self._view(rf, "?o=-price&status=draft", filterset_class=ProductListFilter)
+        view = self._view(
+            rf, "?o=-price&status=draft", filterset_class=ProductListFilter
+        )
 
         context = view.get(view.request)
 
@@ -1703,6 +1722,7 @@ class TestRemovedSettings:
         )
 
         assert issubclass(view_cls, MVPListView)
+
 
 class FancySelect(forms.Select):
     """A widget a developer chose for a choice filter, in place of its default."""
@@ -1888,8 +1908,7 @@ class TestToolbarPlacement:
         field = self._field(rf, "category", f"?category={cat2.pk}")
 
         assert [(key, selected) for key, _label, selected in field["choices"]] == [
-            (str(category.pk), category == cat2)
-            for category in Category.objects.all()
+            (str(category.pk), category == cat2) for category in Category.objects.all()
         ]
 
     def test_the_sort_marks_the_option_chosen(self, rf, db):

@@ -401,7 +401,7 @@ class MVPUpdateView(InlinesMixin, MVPModelFormBase, generic.UpdateView):
         return [
             {"text": self.get_list_title(), "href": self.resolve_crud_url("list")},
             {"text": str(self.object), "href": self.resolve_crud_url("detail")},
-            {"text": self.get_page_title()},
+            {"text": self.get_page_title() or _("Edit")},
         ]
 
     def get_delete_url(self):
@@ -509,7 +509,7 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         return [
             {"text": self.get_list_title(), "href": self.resolve_crud_url("list")},
             {"text": str(self.object), "href": self.resolve_crud_url("detail")},
-            {"text": self.get_page_title()},
+            {"text": self.get_page_title() or _("Delete")},
         ]
 
     def get_confirmation_value(self) -> str:

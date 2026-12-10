@@ -821,8 +821,11 @@ class MVPListViewMixin(
         """Return the page title, falling back to the model's plural name.
 
         Returns:
-            ``page_title`` when set, else the title-cased ``verbose_name_plural``.
+            ``page_title`` when set, ``False`` when it is ``False``, which hides
+            the title, else the title-cased ``verbose_name_plural``.
         """
+        if self.page_title is False:
+            return False
         if self.page_title:
             return self.page_title
         return self.model._meta.verbose_name_plural.title()
@@ -834,7 +837,9 @@ class MVPListViewMixin(
             The page title as the current page. The header's site icon already
             links home, so the trail has no Home step.
         """
-        return [{"text": self.get_page_title()}]
+        # A hidden title (page_title = False) still leaves the trail its name.
+        name = self.model._meta.verbose_name_plural.title()
+        return [{"text": self.get_page_title() or name}]
 
 
 class MVPListView(MVPListViewMixin, ListView):

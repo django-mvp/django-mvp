@@ -526,14 +526,24 @@ theme_preview_demo = DemoTemplateView.as_view(
         "page_obj": Paginator(range(200), 10).page(7),
     },
 )
-# The full-page case from issue #247. Its template extends base.html directly
-# rather than page_view.html: the point of the page is that the content owns
-# the whole shell, so the standard title chrome would work against what is
-# being demonstrated. The header's breadcrumb trail still renders — it belongs
-# to the shell, not to the page chrome this page opts out of.
-full_page_map_demo = DemoTemplateView.as_view(
-    template_name="full_page_map.html", page_title="Full-page map"
-)
+class FullPageMapView(DemoTemplateView):
+    """The full-page case from issue #247: a map that fills the shell.
+
+    ``page_width = PageWidth.FILL`` gives the content the shell's whole height.
+    The title is hidden, so the page draws nothing but the map, and the
+    header's breadcrumb trail names the page.
+    """
+
+    template_name = "full_page_map.html"
+    page_title = False
+    page_width = PageWidth.FILL
+
+    def get_breadcrumbs(self):
+        """Name the page in the trail, since it draws no title."""
+        return [{"text": "Full-page map"}]
+
+
+full_page_map_demo = FullPageMapView.as_view()
 
 
 E400 = DemoTemplateView.as_view(template_name="400.html")

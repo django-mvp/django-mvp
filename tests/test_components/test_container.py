@@ -62,6 +62,11 @@ class TestContainerWidth:
             f'<c-mvp.container width="{width.value}">x</c-mvp.container>'
         )
 
+    def test_the_fill_width_is_the_fill_attribute(self):
+        assert container_classes(
+            '<c-mvp.container width="fill">x</c-mvp.container>'
+        ) == container_classes("<c-mvp.container fill>x</c-mvp.container>")
+
     def test_fill_ignores_the_width(self):
         assert container_classes(
             '<c-mvp.container fill width="narrow">x</c-mvp.container>'
