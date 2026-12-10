@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from django import forms
+from django.utils.encoding import escape_uri_path
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
@@ -165,7 +166,10 @@ class PlaygroundMixin:
                 field.clean(raw)
             except forms.ValidationError:
                 continue  # a value the form refuses is left to the view
-            self.playground_sent[name] = raw
+            if field.kind == "toggle":
+                raw = "on" if field.to_python(raw) else ""
+            if raw != self.playground_own_value(name, field):
+                self.playground_sent[name] = raw
         for name, field in form.fields.items():
             target = self.playground_target(name, field)
             if name not in self.playground_sent:
@@ -420,5 +424,7 @@ class PlaygroundMixin:
             and "X-MVP-Playground" in request.headers
         ):
             query = self.get_playground_query()
-            response["HX-Push-Url"] = f"?{query}" if query else request.path
+            response["HX-Push-Url"] = (
+                f"?{query}" if query else escape_uri_path(request.path)
+            )
         return response

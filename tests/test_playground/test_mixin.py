@@ -3,15 +3,27 @@
 Source: mvp/playground/mixin.py
 """
 
+import ast
+
 import pytest
+from bs4 import BeautifulSoup
 from django.urls import reverse
 
 from mvp.playground import PageSettings, PlaygroundMixin
 from mvp.views.base import PageWidth
 from tests.factories import ProductFactory
 from tests.test_playground import views
+from tests.test_playground.views import OwnSettings
 
 pytestmark = [pytest.mark.urls("tests.test_playground.urls"), pytest.mark.django_db]
+
+
+def body_of_code(code):
+    """The lines of the class body of the code a playground shows."""
+    tree = ast.parse(code)
+    klass = next(node for node in tree.body if isinstance(node, ast.ClassDef))
+    return [ast.get_source_segment(code, node) for node in klass.body]
+
 
 PAGES = ["basic", "list", "form", "detail", "delete"]
 
@@ -34,6 +46,35 @@ def get(client, name, product, **sent):
     response = client.get(address(name, product, **sent))
     assert response.status_code == 200
     return response.context["view"], response.context
+
+
+def browser_query(client, name, product, **changed):
+    """The query a browser sends for the rendered form, with some values changed.
+
+    A browser sends every named control: the selected choice, each text and
+    number box, and for a switch its hidden empty value, then ``on`` when checked.
+    """
+    form = BeautifulSoup(
+        client.get(address(name, product)).content, "html.parser"
+    ).select_one("form.mvp-playground-body")
+    sent = []
+    for control in form.select("input, select, textarea"):
+        key = control.get("name")
+        kind = control.get("type")
+        if control.name == "select":
+            chosen = control.select_one("option[selected]") or control.select_one(
+                "option"
+            )
+            sent.append((key, chosen["value"]))
+        elif kind in {"radio", "checkbox"}:
+            if control.has_attr("checked"):
+                sent.append((key, control.get("value", "on")))
+        elif control.name == "textarea":
+            sent.append((key, control.text))
+        else:
+            sent.append((key, control.get("value", "")))
+    changed = {f"set-{key}": value for key, value in changed.items()}
+    return [(key, changed.get(key, value)) for key, value in sent]
 
 
 def items(context):
@@ -289,9 +330,7 @@ class TestPanelContext:
         sections = context["playground"]["sections"]
 
         assert [str(section["title"]) for section in sections] == [
-            "Page title",
-            "Page",
-            "Own",
+            str(title) for title, _names in OwnSettings.sections
         ]
         assert [field["name"] for field in sections[1]["fields"]] == ["set-page_width"]
 
@@ -302,7 +341,7 @@ class TestPanelContext:
         assert item["kind"] == "choice"
         assert item["name"] == "set-page_width"
         assert item["id"] == "id_set-page_width"
-        assert item["label"] == "Size"
+        assert item["label"] == PageSettings.base_fields["page_width"].label
         assert item["help"] == PageSettings.base_fields["page_width"].help_text
         assert item["value"] == "wide"
         assert item["changed"] is False
@@ -367,7 +406,7 @@ class TestPanelContext:
         _view, context = get(client, "basic", product)
 
         assert context["playground"]["url"] == reverse("basic")
-        assert context["playground"]["code"]
+        assert body_of_code(context["playground"]["code"]) == ["pass"]
 
 
 class RecordingSession(dict):
@@ -636,3 +675,80 @@ class TestOpeningALink:
 
         assert response.context["playground"]["changes"] == 2
         assert items(response.context)["density"]["value"] == "loose"
+
+
+class TestASubmittedForm:
+    """The form as a browser sends it: every field, a hidden value per switch."""
+
+    def test_only_the_field_that_changed_is_applied(self, client, product):
+        query = browser_query(client, "basic", product, page_width="narrow")
+
+        response = client.get(reverse("basic"), query)
+        view = response.context["view"]
+
+        assert view.playground_applied == {"page_width": PageWidth.NARROW}
+        assert response.context["playground"]["changes"] == 1
+        assert view.grid == {"sm": 1, "md": 2}
+        assert (view.preset_a, view.preset_b) == (0, 0)
+        assert view.get_page_title() == "Basic"
+
+    def test_nothing_changed_applies_nothing(self, client, product):
+        query = browser_query(client, "basic", product)
+
+        response = client.get(reverse("basic"), query)
+
+        assert response.context["view"].playground_applied == {}
+        assert response.context["playground"]["changes"] == 0
+
+    def test_an_emptied_switch_alone_changes_nothing(self, client, product):
+        response = client.get(reverse("basic") + "?set-hide_title=")
+
+        assert response.context["playground"]["changes"] == 0
+        assert response.context["view"].get_page_title() == "Basic"
+
+    def test_the_address_keeps_only_the_change(self, client, product):
+        query = browser_query(client, "basic", product, page_width="narrow")
+
+        response = client.get(
+            reverse("basic"), query, headers={"X-MVP-Playground": "1"}
+        )
+
+        assert response["HX-Push-Url"] == "?set-page_width=narrow"
+
+
+class TestANumberSentWithADecimalPoint:
+    def test_five_point_zero_is_five(self, client, product):
+        response = client.get(address("basic", product, rows="5.0"))
+
+        assert response.status_code == 200
+        assert response.context["view"].playground["rows"] == 5
+
+
+class TestAContextKeyNamedPlayground:
+    def test_a_view_without_a_settings_form_draws_no_panel(self, client):
+        response = client.get(reverse("stray"))
+
+        assert response.status_code == 200
+        assert b'id="mvp-playground' not in response.content
+        assert b"mvp-playground-trigger" not in response.content
+
+
+class TestASwitchSentAsFalseText:
+    @pytest.mark.parametrize("sent", ["false", "False", "0"])
+    def test_it_is_off_and_the_title_is_not_hidden(self, client, product, sent):
+        view, context = get(client, "basic", product, hide_title=sent)
+
+        assert view.get_page_title() == "Basic"
+        assert items(context)["hide_title"]["on"] is False
+
+
+class TestAPathNeedingEncoding:
+    def test_a_path_with_a_non_ascii_character_is_percent_encoded(self, rf, product):
+        request = rf.get("/produkte/\u20ac/", headers={"X-MVP-Playground": "1"})
+        view = views.BasicPlayground()
+        view.setup(request)
+        view.playground_resolve()
+
+        response = view.render_to_response({})
+
+        assert response["HX-Push-Url"] == "/produkte/%E2%82%AC/"

@@ -146,6 +146,15 @@ class UnconfiguredBasic(PlaygroundMixin, PlainBasic):
     """The mixin with no settings form."""
 
 
+class StrayContextBasic(PlainBasic):
+    """A view with no mixin whose context has a key named ``playground``."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["playground"] = {"title": "Not a panel"}
+        return context
+
+
 class ProductListSettings(PageSettings):
     """The settings form the playground guide shows."""
 

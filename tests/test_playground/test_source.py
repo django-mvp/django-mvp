@@ -20,7 +20,7 @@ from mvp.views.base import PageWidth
 from tests.factories import ProductFactory
 from tests.test_playground import urls as original
 from tests.test_playground import views
-from tests.test_playground.test_mixin import address, items
+from tests.test_playground.test_mixin import address, browser_query, items
 
 pytestmark = [pytest.mark.urls("tests.test_playground.urls"), pytest.mark.django_db]
 
@@ -387,3 +387,23 @@ class TestPastedCode:
         assert pasted.status_code == 200
         assert "playground" not in pasted.context
         assert page_of(pasted) == page_of(configured)
+
+
+class TestASubmittedForm:
+    """The code written for the form as a browser sends it."""
+
+    def test_one_change_is_the_declared_settings_and_that_line(self, client, product):
+        query = browser_query(client, "basic", product, page_width="narrow")
+
+        response = client.get(reverse("basic"), query)
+        code = response.context["playground"]["code"]
+
+        assert code == code_of(client, "basic", product, page_width="narrow")
+        assert body_of(code)[-1] == "page_width = PageWidth.NARROW"
+
+    def test_no_change_is_the_placeholder_body(self, client, product):
+        query = browser_query(client, "basic", product)
+
+        response = client.get(reverse("basic"), query)
+
+        assert body_of(response.context["playground"]["code"]) == ["pass"]

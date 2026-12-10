@@ -193,8 +193,9 @@ the styles are in the package's own bundle and stylesheet.
 The panel draws two Cotton components, `<c-mvp.playground>` and
 `<c-mvp.playground.trigger>`, from `mvp/base.html`, and wraps the page in an element with the
 id `mvp-playground-stage` so the page can be redrawn while the panel stays open. Both take the
-`playground` context variable the mixin adds. Override them as any other component to change
-how they look.
+`playground` context variable the mixin adds. A page draws them only when its view sets
+`playground_form_class`, whatever else its context holds under that name. Override them as
+any other component to change how they look.
 
 ## Fields
 

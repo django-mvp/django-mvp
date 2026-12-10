@@ -87,7 +87,7 @@ class Toggle(SettingMixin, forms.BooleanField):
 
     def to_python_value(self, raw):
         """Return the on or off value."""
-        return self.values["on" if raw else ""]
+        return self.values["on" if self.to_python(raw) else ""]
 
     def from_python_value(self, value):
         """Return ``"on"`` or ``""`` for a value the view holds, or ``None``."""
@@ -121,7 +121,7 @@ class Number(SettingMixin, forms.IntegerField):
 
     def to_python_value(self, raw):
         """Return the number, or ``None`` for an empty box."""
-        return int(raw) if str(raw).strip() else None
+        return self.to_python(str(raw).strip())
 
     def from_python_value(self, value):
         """Return the number as text, or nothing for ``None``."""

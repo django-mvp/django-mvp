@@ -11,6 +11,7 @@ urlpatterns = [
     path("template/", views.TemplatePlayground.as_view(), name="template"),
     path("plain/", views.PlainBasic.as_view(), name="plain"),
     path("unconfigured/", views.UnconfiguredBasic.as_view(), name="unconfigured"),
+    path("stray/", views.StrayContextBasic.as_view(), name="stray"),
     path("guide/", views.ProductListPlayground.as_view(), name="guide"),
     path("products/", views.ListPlayground.as_view(), name="list"),
     path("products/add/", views.FormPlayground.as_view(), name="form"),
