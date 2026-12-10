@@ -46,3 +46,13 @@ Tests come first in each task. No leading-underscore names. Line length 88.
 - [ ] T016 [US3] `HX-Push-Url` with only the changed values, Copy link, a link opened in a new session (scenarios 1, 2 and 3, FR-021, FR-023, SC-004; the pushed address is a relative query).
 - [ ] T017 [US3] `mvp/playground/source.py` and `get_playground_code()`: class named after the view and its base, imports, one line per attribute, dict written once, emptied text as a getter override, context in code that runs, translatable text marked, text with a line break and a quote read back unchanged by `ast.literal_eval`, `%` doubled in a title on form and delete views, the playground class's own settings written, enums by member and classes by name, own-code values left out, no changes (scenarios 4 to 9, FR-024).
 - [ ] T018 [US3] The code pasted into a module and routed draws the page the playground draws, on each test view with every `PageSettings` field changed (scenario 5, FR-025, SC-005). The code's Copy button copies exactly the code shown (FR-026). Documentation for the link and the code in `docs/developer/playground.md`; the changelog entry is final.
+
+## Review fixes
+
+- [ ] T019 [US1] Apply only the sent values that differ from the view's own, so the code, the address and the live page agree, with tests that submit the rendered form as a browser does (the whole form, a hidden empty value per switch).
+- [ ] T020 [US1] Convert a `Number` with the field's own parser so `?set-rows=5.0` draws the page.
+- [ ] T021 [US1] Draw the panel from `base.html` only when the view has a settings form, not on any context key named `playground`.
+- [ ] T022 [US2] A switch sent as `false` is off, by the field's own reading of the value.
+- [ ] T023 [US2] Two tests assert wording (section titles, the size label); compare against the form's declarations instead.
+- [ ] T024 [US3] Push the percent-encoded path when the address carries no changes.
+- [ ] T025 [US3] The test that the code of an unchanged view is a placeholder asserts the body is `pass`.
