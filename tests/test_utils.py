@@ -305,3 +305,11 @@ class TestActionTags:
         message = Message(messages.SUCCESS, "Moved", extra_tags="mvp-action:{oops")
 
         assert message_action(message) is None
+
+
+class TestPlaygroundIcons:
+    """The Configure button and the panel's code section name two icons."""
+
+    @pytest.mark.parametrize("name", ["configure", "code"])
+    def test_name_resolves_to_a_bootstrap_icons_class(self, name):
+        assert _expanded_aliases()[name].startswith("bi bi-")
