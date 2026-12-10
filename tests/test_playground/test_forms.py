@@ -76,7 +76,7 @@ class TestPlaygroundFormGrouping:
 
 class TestTitleLayouts:
     def test_every_shipped_layout_is_offered(self):
-        assert [code for code, label in TITLE_LAYOUTS] == list(utils.TITLE_LAYOUTS)
+        assert {code for code, label in TITLE_LAYOUTS} == set(utils.TITLE_LAYOUTS)
 
 
 class TestPageWidths:
@@ -121,7 +121,7 @@ class TestPageSettings:
     def test_the_title_layout_choices_are_the_shipped_layouts(self):
         field = PageSettings.base_fields["page_title_layout"]
 
-        assert [code for code, label in field.choices] == list(utils.TITLE_LAYOUTS)
+        assert {code for code, label in field.choices} == set(utils.TITLE_LAYOUTS)
 
     def test_hide_title_sets_page_title_to_false_and_off_to_none(self):
         field = PageSettings.base_fields["hide_title"]

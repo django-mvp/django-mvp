@@ -6,7 +6,7 @@ Source: mvp/playground/mixin.py
 import pytest
 from django.urls import reverse
 
-from mvp.playground import PlaygroundMixin
+from mvp.playground import PageSettings, PlaygroundMixin
 from mvp.views.base import PageWidth
 from tests.factories import ProductFactory
 from tests.test_playground import views
@@ -303,7 +303,7 @@ class TestPanelContext:
         assert item["name"] == "set-page_width"
         assert item["id"] == "id_set-page_width"
         assert item["label"] == "Size"
-        assert item["help"] == ""
+        assert item["help"] == PageSettings.base_fields["page_width"].help_text
         assert item["value"] == "wide"
         assert item["changed"] is False
         assert item["textarea"] is False
