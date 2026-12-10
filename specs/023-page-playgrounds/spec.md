@@ -79,7 +79,7 @@ Having configured a page, the reader copies a link that opens the page exactly a
 
 1. **Given** a configuration, **When** the page redraws, **Then** the browser's address carries every value that differs from the view's own, and nothing for values that match it, under a prefix that never meets the page's own parameters (`page`, `q`, filters).
 2. **Given** the reader uses Copy link, **When** the link is opened in a new browser session, **Then** the page is drawn with that configuration and the panel's fields and count show it.
-3. **Given** a link with no playground values, **When** it is opened, **Then** the page is drawn with the view's own settings even if the session kept a configuration for it earlier. **Given** a link carrying values, **Then** they replace whatever the session kept.
+3. **Given** a link with no playground values, opened in a new browser session, **Then** the page is drawn with the view's own settings. **Given** a link carrying values, **Then** they replace whatever the session kept.
 4. **Given** a configuration, **When** the reader opens "In your view", **Then** it shows a Python class, named after the view and based on the django-mvp view it extends, setting each changed attribute, with the import lines the code needs. Values the view keeps for itself (`attribute=False`) are not in it, and no changes shows a class with nothing to change.
 5. **Given** that code pasted into a module of a project with django-mvp installed, **When** the view is routed and requested, **Then** its page draws as the configured playground's does.
 6. **Given** fields sharing one dict attribute, **When** the code is shown, **Then** that attribute is written once, as the whole dict.
@@ -92,7 +92,7 @@ Having configured a page, the reader copies a link that opens the page exactly a
 
 Checked against `main` on 2026-12-10, where they describe what the existing code does.
 
-- A list view's `get_page_title()` returns the model's plural name when `page_title` is empty (`mvp/views/list.py`), and an edit page derives its title from the class name (`mvp/views/edit.py`). The title field starts at that derived title, and an emptied field still gives no title text (US-2, scenario 2). On `main` an empty title still draws the title component with no text (`mvp/templates/page_view.html`, `cotton/mvp/page/title/index.html`).
+- A list view's `get_page_title()` returns the model's plural name when `page_title` is empty (`mvp/views/list.py`), and an edit page's `get_page_title()` returns an empty string when `page_title` is empty and otherwise applies `%` formatting with the model's `verbose_name` (`mvp/views/edit.py`). The title field starts at that derived title, and an emptied field still gives no title text (US-2, scenario 2). On `main` an empty title still draws the title component with no text (`mvp/templates/page_view.html`, `cotton/mvp/page/title/index.html`).
 - A title layout left unset comes from `MVP_CONFIG["page_title"]["layout"]`, one name or one per `page_type` (`mvp/views/base.py`, `get_page_title_layout()`). The layout field starts at that name.
 - `page_info` empty means no info button is drawn (`mvp/views/base.py`, `get_page_info()`). The info switch starts off.
 - A view whose getter needs something the view has not set up yet when the own value is read: the field starts at its first option or empty rather than failing the page.
@@ -137,7 +137,7 @@ Checked against `main` on 2026-12-10, where they describe what the existing code
 - **FR-021**: The address MUST carry, under the `set-` prefix, every value that differs from the view's own and nothing else, and MUST be updated in the browser on each redraw.
 - **FR-022**: A request whose address carries playground values MUST use them over what the session kept. A request with none MUST use the session's.
 - **FR-023**: Copy link MUST copy the full address of the current configuration.
-- **FR-024**: "In your view" MUST show a Python class, named after the view (or `playground_class_name`) and based on the django-mvp view it extends, with its import lines, that sets each changed value as the view needs it: one line per attribute, a dict attribute written once whole, a getter override for emptied text, context variables in code that runs, translatable text marked for translation, enums by member name and classes by name. Values kept for the view's own code MUST be left out.
+- **FR-024**: "In your view" MUST show a Python class, named after the view (or `playground_class_name`) and based on the django-mvp view it extends, with its import lines, that first sets the settings the playground's own class declares (never `playground_*` ones), so the code runs as pasted, and then sets each changed value as the view needs it: one line per attribute, a dict attribute written once whole, a getter override for emptied text, context variables in code that runs, translatable text marked for translation, enums by member name and classes by name. Values kept for the view's own code MUST be left out.
 - **FR-025**: The code MUST be valid Python that, pasted into a module, routed and requested, draws the page the playground draws.
 - **FR-026**: The code's Copy button MUST copy exactly the code shown.
 
