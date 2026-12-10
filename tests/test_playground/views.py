@@ -4,6 +4,8 @@ Each is a playground over ``PageSettings`` plus a few settings of its own, one f
 every way a field can aim at a view.
 """
 
+from django import forms
+
 from demo.models import Product
 from mvp.playground import Choice, Number, PageSettings, PlaygroundMixin, Text, Toggle
 from mvp.views import (
@@ -53,6 +55,7 @@ class OwnSettings(PageSettings):
     )
     hint = Toggle(label="Hint", context="show_hint")
     note = Text(label="Note", context="note_text")
+    story = Text(label="Story", context="story_text", widget=forms.Textarea)
     sections = [
         *PageSettings.sections,
         (
@@ -66,6 +69,7 @@ class OwnSettings(PageSettings):
                 "wordy",
                 "hint",
                 "note",
+                "story",
             ],
         ),
     ]
