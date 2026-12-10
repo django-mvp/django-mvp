@@ -42,10 +42,11 @@ class ProductListPlayground(PlaygroundMixin, MVPListView):
     playground_form_class = ProductListSettings
 ```
 
-A field named after a view attribute changes that attribute. The view's own value is where
-the field starts, so the playground never repeats the view's settings. `PageSettings` already
-holds the settings every django-mvp page has: the title, eyebrow, lead, title layout, width
-and the shell's layout code.
+A field named after a view attribute changes that attribute. Each field starts at what the
+page draws without the panel, worked out by the view's getter where it has one, so the
+playground never repeats the view's settings. The panel is a modal dialog: a click outside
+it, Escape or its close button closes it. `PageSettings` already
+holds the settings every django-mvp page has: the title, eyebrow, lead, title layout and width.
 
 ## Fields
 
@@ -53,7 +54,7 @@ and the shell's layout code.
 |---|---|---|
 | `Choice` | Joined buttons, or a menu for longer lists | One of a few values. `values` maps each submitted value to the Python value the view gets, such as `None`, a number, a dict or a class. |
 | `Toggle` | A switch | On or off. `values=(off, on)` sets something other than `False` and `True`. |
-| `Text` | A text field | Text, sent once the reader stops typing. While empty, it shows the page's own text as its placeholder. |
+| `Text` | A text field | Text, sent once the reader stops typing. It starts filled with the page's own text, and what it holds is what the page draws: emptied, that part is left out. |
 
 Each takes these as well:
 
@@ -61,7 +62,7 @@ Each takes these as well:
 - `attribute=False` makes it demo data. The view reads it from `self.playground`, for example
   to show five records or none. The panel marks it "demo", and it never appears in the code.
 - `attributes=True` sets several attributes at once from a dict, for a choice between presets.
-- `context="name"` puts the value in the template context, as `layout_view` does.
+- `context="name"` puts the value in the template context, as the detail page's `local_menu` does.
 
 ## What the reader gets
 

@@ -67,7 +67,7 @@ class SettingMixin:
         attributes: The value is a dict of several view attributes, set
             together. A choice between presets uses it.
         context: A context variable the value is put in instead of an
-            attribute, such as ``layout_view``.
+            attribute, such as ``local_menu``.
         values: The Python value each submitted value stands for. A choice's
             values are strings in the form and the address, and can stand for
             ``None``, a number, a list or a dict on the view.
@@ -136,7 +136,11 @@ class Toggle(SettingMixin, forms.BooleanField):
 
 
 class Text(SettingMixin, forms.CharField):
-    """A line of text, sent as the reader stops typing."""
+    """A line of text, sent as the reader stops typing.
+
+    It starts filled with the page's own text, and what it holds is always
+    what the page draws: emptied, that part of the page is left out.
+    """
 
     kind = "text"
 
@@ -168,8 +172,8 @@ class PlaygroundForm(forms.Form):
 
 
 TITLE_LAYOUTS = [
-    ("default", _("Default")),
     ("inline", _("Inline")),
+    ("default", _("Default")),
     ("centred", _("Centred")),
     ("compact", _("Compact")),
 ]
@@ -179,16 +183,10 @@ PAGE_WIDTHS = [
     ("wide", _("Wide")),
     ("full", _("Full")),
 ]
-LAYOUT_CODES = [
-    ("lHh LpR lff", _("Sidebar full height")),
-    ("hHh LpR fff", _("Header across the top")),
-    ("hHh lpr fFf", _("Header and footer fixed")),
-    ("lhh lpr lff", _("Nothing fixed")),
-]
 
 
 class PageSettings(PlaygroundForm):
-    """The settings every django-mvp page has: its title, width and shell.
+    """The settings every django-mvp page has: its title and its width.
 
     Subclass it and add the settings of your own view.
     """
@@ -202,16 +200,10 @@ class PageSettings(PlaygroundForm):
         choices=PAGE_WIDTHS,
         values={width.value: width for width in PageWidth},
     )
-    layout_view = Choice(
-        label=_("Shell"),
-        choices=LAYOUT_CODES,
-        context="layout_view",
-        help_text=_('The layout code: MVP_CONFIG["layout"]["view"].'),
-    )
 
     sections = [
         (_("Title"), ["page_title", "page_eyebrow", "page_lead", "page_title_layout"]),
-        (_("Page"), ["page_width", "layout_view"]),
+        (_("Page"), ["page_width"]),
     ]
 
 
@@ -244,19 +236,21 @@ class PlaygroundMixin:
     """Give a view a Configure panel that changes its settings live.
 
     Put it first among the view's bases, and set ``playground_form_class`` to
-    a :class:`PlaygroundForm`. Each field names a setting of the view. The
-    view's own value is the field's default, so a playground never repeats the
-    view's settings.
+    a :class:`PlaygroundForm`. Each field names a setting of the view, and
+    starts at what the page draws without the panel: the attribute's value,
+    or what its getter (``get_page_title()`` and the like) works out. So a
+    playground never repeats the view's settings, and the panel always shows
+    what the page uses.
 
-    The chosen values are set on the view as the request starts, before
-    anything reads them, so every method that reads an attribute sees the
-    chosen value. Values a field keeps for the view (``attribute=False``) are
-    in ``self.playground``.
+    A value the reader sends is what the page uses, empty text included: an
+    emptied title leaves the title out, where setting the attribute to an
+    empty string would fall back to the view's own. Values a field keeps for
+    the view (``attribute=False``) are in ``self.playground``.
 
-    The choice is kept in the address, as the values that differ from the
-    view's own, so a link reproduces it. It is kept in the session as well,
-    so the page's own forms and links, which drop the address's query, keep
-    it. ``?<prefix>-reset`` returns to the view's own settings.
+    The values that differ from the view's own are kept in the address, so a
+    link reproduces them, and in the session, so the page's own forms and
+    links, which drop the address's query, keep them. ``?<prefix>-reset``
+    returns to the view's own settings.
 
     Not for a production site: see the module's notes.
     """
@@ -271,15 +265,16 @@ class PlaygroundMixin:
     playground_class_name: str | None = None
 
     def setup(self, request, *args, **kwargs):
-        """Read the chosen settings and apply them before the view runs."""
+        """Apply the values the reader sent before the view runs."""
         super().setup(request, *args, **kwargs)  # type: ignore[misc]
         self.playground = {}
         self.playground_context = {}
+        self._playground_applied: dict[str, Any] = {}
         if self.playground_form_class is None:
             return
         self._apply_playground()
 
-    # -- reading the choice ---------------------------------------------------
+    # -- reading what was sent ------------------------------------------------
 
     @property
     def playground_session_key(self) -> str:
@@ -289,38 +284,6 @@ class PlaygroundMixin:
     def get_playground_form(self, data=None) -> PlaygroundForm:
         """Build the settings form, bound to ``data`` when given."""
         return self.playground_form_class(data=data, prefix=self.playground_prefix)  # type: ignore[misc]
-
-    def get_playground_default(self, name: str, field) -> str:
-        """Return the submitted value standing for the view's own setting."""
-        if field.initial is not None:
-            return field.initial
-        if isinstance(field, Text):
-            # Text starts empty, the view's own value shown as its placeholder.
-            return ""
-        target = self._target(name, field)
-        if target and target[0] == "attribute":
-            own = getattr(type(self), target[1], None)
-            raw = None if inspect.isfunction(own) else field.from_python_value(own)
-            if raw is not None:
-                return raw
-        if target and target[0] == "context":
-            raw = self.get_playground_context_default(target[1], field)
-            if raw is not None:
-                return raw
-        if isinstance(field, forms.ChoiceField) and field.choices:
-            return str(list(field.choices)[0][0])
-        return ""
-
-    def get_playground_context_default(self, name: str, field):
-        """Return the submitted value a context field starts at.
-
-        ``layout_view`` starts at the project's own layout code.
-        """
-        if name == "layout_view":
-            from mvp.config import MVP_CONFIG
-
-            return field.from_python_value(MVP_CONFIG["layout"]["view"]) or MVP_CONFIG["layout"]["view"]
-        return None
 
     def _target(self, name, field):
         if field.attributes:
@@ -334,87 +297,126 @@ class PlaygroundMixin:
             return None
         return ("attribute", attribute)
 
-    @cached_property
-    def playground_defaults(self) -> dict[str, str]:
-        """Every field's submitted value for the view's own settings."""
-        form = self.get_playground_form()
-        return {name: self.get_playground_default(name, field) for name, field in form.fields.items()}
-
-    def _submitted(self) -> dict[str, str] | None:
+    def _sent(self) -> dict[str, str]:
+        request = self.request  # type: ignore[attr-defined]
         prefix = f"{self.playground_prefix}-"
-        query = self.request.GET  # type: ignore[attr-defined]
+        if f"{prefix}reset" in request.GET:
+            request.session.pop(self.playground_session_key, None)
+            return {}
+        query = request.GET
         found = {key[len(prefix) :]: query.getlist(key)[-1] for key in query if key.startswith(prefix)}
-        found.pop("reset", None)
-        return found or None
+        if found:
+            return found
+        return dict(request.session.get(self.playground_session_key, {}))
+
+    def _fixed_default(self, field) -> str:
+        """The starting value of a field that sets no attribute, or a preset."""
+        if field.initial is not None:
+            return field.initial
+        if isinstance(field, forms.ChoiceField) and field.choices:
+            return str(list(field.choices)[0][0])
+        return ""
 
     def _apply_playground(self):
-        request = self.request  # type: ignore[attr-defined]
-        reset = f"{self.playground_prefix}-reset" in request.GET
-        if reset:
-            request.session.pop(self.playground_session_key, None)
-        submitted = None if reset else self._submitted()
-        if submitted is None and not reset:
-            submitted = request.session.get(self.playground_session_key)
-        raw = {**self.playground_defaults, **(submitted or {})}
-        form = self.get_playground_form(
-            data={f"{self.playground_prefix}-{name}": value for name, value in raw.items()}
-        )
-        form.is_valid()
-        # A value the form refuses falls back to the view's own.
-        for name in form.errors:
-            raw[name] = self.playground_defaults[name]
-        if form.errors:
-            form = self.get_playground_form(
-                data={f"{self.playground_prefix}-{name}": value for name, value in raw.items()}
-            )
-            form.is_valid()
+        form = self.get_playground_form()
         self.playground_form = form
-        self.playground_raw = raw
-        self.playground_changes = {
-            name: value for name, value in raw.items() if value != self.playground_defaults.get(name)
-        }
-        request.session[self.playground_session_key] = self.playground_changes
-        self.playground_code_lines = []
+        self.playground_sent = {}
+        for name, raw in self._sent().items():
+            field = form.fields.get(name)
+            if field is None:
+                continue
+            try:
+                field.clean(raw)
+            except forms.ValidationError:
+                continue  # a value the form refuses is left to the view
+            self.playground_sent[name] = raw
         for name, field in form.fields.items():
-            value = field.to_python_value(raw[name])
-            self.playground[name] = value
             target = self._target(name, field)
-            changed = name in self.playground_changes
-            # An unchanged setting is left to the view, so a value it works out
-            # for itself (a title from the model, a layout from MVP_CONFIG) stays.
-            if target is None or not changed:
+            if name not in self.playground_sent:
+                if target is None or target[0] == "attributes":
+                    self.playground[name] = field.to_python_value(self._fixed_default(field))
+                continue
+            value = field.to_python_value(self.playground_sent[name])
+            self.playground[name] = value
+            if target is None:
                 continue
             kind, where = target
             if kind == "attributes":
                 for attribute, item in (value or {}).items():
-                    setattr(self, attribute, item)
-                    if changed:
-                        self.playground_code_lines.append(f"{attribute} = {python_source(item)}")
+                    self._set(attribute, item)
             elif kind == "context":
                 self.playground_context[where] = value
-                if changed:
-                    self.playground_code_lines.append(
-                        f"# {field.label}: {python_source(value)} — {field.help_text or where}"
-                    )
             else:
-                setattr(self, where, value)
-                if changed:
-                    self.playground_code_lines.append(f"{where} = {python_source(value)}")
+                self._set(where, value)
+                getter = f"get_{where}"
+                if isinstance(field, Text) and callable(getattr(type(self), getter, None)):
+                    # A getter falls back to the view's own text when the
+                    # attribute is empty, so it answers with the text itself.
+                    self._set(getter, lambda value=value: value)
+
+    def _set(self, attribute, value):
+        self._playground_applied[attribute] = value
+        setattr(self, attribute, value)
+
+    # -- the view's own values ------------------------------------------------
+
+    def _own_value(self, name, field):
+        """Return the raw value standing for what the page draws without the panel."""
+        target = self._target(name, field)
+        if target is None or target[0] == "attributes":
+            return self._fixed_default(field)
+        if target[0] == "context":
+            return self._fixed_default(field)
+        attribute = target[1]
+        # Lift the panel's values off the view for a moment, so its getters
+        # answer as the view alone would.
+        lifted = {key: self.__dict__.pop(key) for key in self._playground_applied if key in self.__dict__}
+        try:
+            value = getattr(type(self), attribute, None)
+            getter = getattr(type(self), f"get_{attribute}", None)
+            if callable(getter) and not isinstance(field, Toggle):
+                try:
+                    if list(inspect.signature(getter).parameters) == ["self"]:
+                        value = getter(self)
+                except Exception:  # noqa: BLE001 - a getter this view can't answer yet
+                    pass
+        finally:
+            self.__dict__.update(lifted)
+        if inspect.isfunction(value):
+            return self._fixed_default(field)
+        if isinstance(field, Text):
+            return "" if value is None else str(value)
+        raw = field.from_python_value(value)
+        return self._fixed_default(field) if raw is None else raw
+
+    def _resolve_playground(self):
+        """Work out every field's value, what changed, and the code, once the view has run."""
+        form = self.playground_form
+        self.playground_own = {name: self._own_value(name, field) for name, field in form.fields.items()}
+        self.playground_raw = {**self.playground_own, **self.playground_sent}
+        self.playground_changes = {
+            name: raw for name, raw in self.playground_sent.items() if raw != self.playground_own[name]
+        }
+        self.request.session[self.playground_session_key] = self.playground_changes  # type: ignore[attr-defined]
+        lines = []
+        for name, raw in self.playground_changes.items():
+            field = form.fields[name]
+            target = self._target(name, field)
+            if target is None:
+                continue
+            value = field.to_python_value(raw)
+            kind, where = target
+            if kind == "attributes":
+                lines += [f"{attribute} = {python_source(item)}" for attribute, item in (value or {}).items()]
+            elif kind == "context":
+                lines.append(f"# {where} = {python_source(value)} in the template context")
+            elif isinstance(field, Text) and value == "":
+                lines.append(f'def get_{where}(self):\n        return ""')
+            else:
+                lines.append(f"{where} = {python_source(value)}")
+        self.playground_code_lines = lines
 
     # -- drawing the panel ----------------------------------------------------
-
-    def get_playground_placeholder(self, name: str, field) -> str:
-        """Return what a text field shows while it is empty: the page's own text."""
-        if not isinstance(field, Text):
-            return ""
-        getter = getattr(self, f"get_{name}", None)
-        if callable(getter) and name in self.playground_changes:
-            return ""
-        try:
-            value = getter() if callable(getter) else getattr(self, name, "")
-        except Exception:
-            value = getattr(type(self), name, "")
-        return "" if value is None else str(value)
 
     def get_playground_url(self, changes: dict[str, str] | None = None) -> str:
         """Return the page's address carrying a choice, the current one by default."""
@@ -444,16 +446,16 @@ class PlaygroundMixin:
         if self.playground_form_class is None:
             return context
         context.update(self.playground_context)
-        form = self.playground_form
+        self._resolve_playground()
         sections = []
-        for title, bound_fields in form.grouped():
+        for title, bound_fields in self.playground_form.grouped():
             items = []
             for bound in bound_fields:
                 field = bound.field
                 raw = self.playground_raw[bound.name]
+                choices = list(getattr(field, "choices", []))
                 items.append(
                     {
-                        "field": bound,
                         "kind": field.kind,
                         "name": bound.html_name,
                         "id": bound.auto_id,
@@ -463,14 +465,12 @@ class PlaygroundMixin:
                         "changed": bound.name in self.playground_changes,
                         "demo_only": self._target(bound.name, field) is None,
                         "textarea": isinstance(field.widget, forms.Textarea),
-                        "placeholder": self.get_playground_placeholder(bound.name, field),
                         "choices": [
                             {"value": str(value), "label": label, "checked": str(value) == raw}
-                            for value, label in getattr(field, "choices", [])
+                            for value, label in choices
                         ],
                         # Joined buttons fit a few short labels; more, or longer, get a menu.
-                        "buttons": len(getattr(field, "choices", [])) <= 4
-                        and sum(len(str(label)) for _value, label in getattr(field, "choices", [])) <= 32,
+                        "buttons": len(choices) <= 4 and sum(len(str(label)) for _v, label in choices) <= 32,
                         "on": raw == "on",
                     }
                 )

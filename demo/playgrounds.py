@@ -15,7 +15,7 @@ from demo.filters import ProductFilter, ProductQuickFilter
 from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
-from mvp.playground import Choice, PageSettings, PlaygroundMixin, Text, Toggle
+from mvp.playground import TITLE_LAYOUTS, Choice, PageSettings, PlaygroundMixin, Text, Toggle
 from mvp.views import MVPCreateView, MVPDeleteView, MVPDetailView
 from mvp.views.list import MVPListView
 
@@ -54,6 +54,12 @@ def pick_product(which):
 
 class ListSettings(PageSettings):
     """What the list playground can change."""
+
+    # A list page draws the inline layout, so the default layout isn't offered.
+    page_title_layout = Choice(
+        label="Title layout",
+        choices=[choice for choice in TITLE_LAYOUTS if choice[0] != "default"],
+    )
 
     filters = Choice(
         label="Filters",

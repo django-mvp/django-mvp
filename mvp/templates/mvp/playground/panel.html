@@ -7,10 +7,9 @@
   the button come back out of band.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/playground.css' %}" />
-<aside id="mvp-playground"
-       class="mvp-playground bg-base-100 text-base-content"
-       aria-labelledby="mvp-playground-title"
-       hidden>
+<dialog id="mvp-playground"
+        class="mvp-playground bg-base-100 text-base-content"
+        aria-labelledby="mvp-playground-title">
   <div class="mvp-playground-grab" aria-hidden="true"></div>
   <header class="mvp-playground-head">
     <div class="min-w-0">
@@ -95,9 +94,9 @@
                 {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
               </span>
               {% if item.textarea %}
-                <textarea id="{{ item.id }}" name="{{ item.name }}" rows="2" class="textarea textarea-sm w-full" placeholder="{{ item.placeholder }}">{{ item.value }}</textarea>
+                <textarea id="{{ item.id }}" name="{{ item.name }}" rows="2" class="textarea textarea-sm w-full">{{ item.value }}</textarea>
               {% else %}
-                <input type="text" id="{{ item.id }}" name="{{ item.name }}" value="{{ item.value }}" class="input input-sm w-full" placeholder="{{ item.placeholder }}" />
+                <input type="text" id="{{ item.id }}" name="{{ item.name }}" value="{{ item.value }}" class="input input-sm w-full" />
               {% endif %}
               {% if item.help %}<p class="mvp-playground-help">{{ item.help }}</p>{% endif %}
             </label>
@@ -134,26 +133,32 @@
       <span>{% trans "Reset" %}</span>
     </a>
   </footer>
-</aside>
+</dialog>
 <script>
   (function () {
     if (window.mvpPlayground) return;
     var KEY = "mvp-playground-open";
     var panel = function () { return document.getElementById("mvp-playground"); };
     var fab = function () { return document.querySelector("[data-playground-open]"); };
+    // A modal dialog: the page behind it can't be used while it is open, and
+    // a click outside it, Escape or its close button closes it.
     function setOpen(open, focus) {
-      var p = panel(), b = fab();
+      var p = panel();
       if (!p) return;
-      p.hidden = !open;
-      document.documentElement.classList.toggle("mvp-playground-open", open);
-      if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
-      try { sessionStorage.setItem(KEY, open ? "1" : ""); } catch (e) {}
+      if (open && !p.open) p.showModal();
+      if (!open && p.open) p.close();
+      sync();
       if (open && focus) {
         var first = p.querySelector("input:not([type=hidden]), select, textarea");
         if (first) first.focus();
-      } else if (!open && focus && b) {
-        b.focus();
       }
+    }
+    function sync() {
+      var p = panel(), b = fab();
+      var open = !!(p && p.open);
+      document.documentElement.classList.toggle("mvp-playground-open", open);
+      if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      try { sessionStorage.setItem(KEY, open ? "1" : ""); } catch (e) {}
     }
     function flash(button, text) {
       var label = button.querySelector("span");
@@ -179,7 +184,7 @@
     document.addEventListener("click", function (event) {
       var target = event.target.closest("[data-playground-open], [data-playground-close], [data-playground-copy], [data-playground-share]");
       if (!target) return;
-      if (target.hasAttribute("data-playground-open")) setOpen(panel().hidden, true);
+      if (target.hasAttribute("data-playground-open")) setOpen(!panel().open, true);
       else if (target.hasAttribute("data-playground-close")) setOpen(false, true);
       else if (target.hasAttribute("data-playground-copy")) {
         var source = document.querySelector(target.dataset.playgroundCopy);
@@ -189,10 +194,18 @@
         copy(new URL(marker ? marker.dataset.playgroundUrl : location.pathname, location.href).href, target);
       }
     });
-    document.addEventListener("keydown", function (event) {
+    // A click on the backdrop lands on the dialog itself, outside its box.
+    document.addEventListener("click", function (event) {
       var p = panel();
-      if (event.key === "Escape" && p && !p.hidden && p.contains(document.activeElement)) setOpen(false, true);
+      if (!p || !p.open || event.target !== p) return;
+      var box = p.getBoundingClientRect();
+      var inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+      if (!inside) setOpen(false, false);
     });
+    // Escape closes the dialog natively; keep the stored state in step.
+    document.addEventListener("close", function (event) {
+      if (event.target === panel()) sync();
+    }, true);
     // Drag the grab bar down on a phone to put the panel away.
     var startY = null;
     document.addEventListener("pointerdown", function (event) {
@@ -225,10 +238,7 @@
       }
     });
     // The button is redrawn with the page, so it is told again whether the panel is open.
-    document.addEventListener("htmx:afterSettle", function () {
-      var p = panel(), b = fab();
-      if (p && b) b.setAttribute("aria-expanded", p.hidden ? "false" : "true");
-    });
+    document.addEventListener("htmx:afterSettle", sync);
     var stored = "";
     try { stored = sessionStorage.getItem(KEY); } catch (e) {}
     setOpen(stored === "1", false);

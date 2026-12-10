@@ -46,7 +46,7 @@ Stories:
 - A developer declares settings as `Choice`, `Toggle` or `Text` fields mapped to view
   attributes, presets (`attributes=True`), context variables (`context=`) or demo data
   (`attribute=False`).
-- A developer extends `PageSettings` to get the title, width and shell settings every page has.
+- A developer extends `PageSettings` to get the title and width settings every page has.
 - A reader changes settings and sees the page redraw. The panel stays open and keeps the focus.
 - A reader copies a link that reproduces the configuration.
 - A reader copies the Python for the configured view.
@@ -73,7 +73,7 @@ Check each at 390px and 1440px, with the panel open and closed.
 |---|---|---|
 | Settings fields `Choice`, `Toggle`, `Text` | `mvp/playground.py` | Public API in `mvp.playground` |
 | `PlaygroundForm` with `sections` | `mvp/playground.py` | Public API |
-| `PageSettings` | `mvp/playground.py` | Public API. Every MVP page's settings |
+| `PageSettings` | `mvp/playground.py` | Public API. Every MVP page's title and width |
 | `PlaygroundMixin` | `mvp/playground.py` | Public API |
 | `python_source()` | `mvp/playground.py` | Private helper, or a template filter |
 | Panel | `mvp/templates/mvp/playground/panel.html` | A Cotton component, `<c-mvp.playground>`, drawn by `base.html` |
@@ -104,15 +104,21 @@ desktop side column without a backdrop.
 | `mvp/templates/mvp/base.html` (stage wrapper and include) | the playground feature | same file |
 | `demo/playgrounds.py`, `demo/menus.py`, `demo/urls.py` | the demo change | same files |
 
-Panel layout: the panel floats over the page and never moves or narrows it. From 64rem it is
-an off-canvas card, 22rem wide, inset 0.5rem from the end of the screen, with a shadow, and
-it slides in. Below 64rem it is a sheet at 58% of the screen height with a grab bar, and the
-page scrolls clear of it. The Configure button (`mvp/templates/mvp/playground/button.html`,
-drawn by `base.html` inside the layout's page area) sits at the page's top end, just under
-the header's search and actions. It is accent-coloured, shows a count of changed settings,
-and scrolls with the page. The page area gets a 2.75rem strip at its top for it, so it
-never covers a title's actions. The panel's open state persists across pages in
-`sessionStorage`.
+Panel layout: the panel is a modal `<dialog>` that floats over the page and never moves or
+narrows it. A light veil covers the page, and a click on it, Escape or the close button
+closes the panel. From 64rem it is an off-canvas card, 22rem wide, inset 0.5rem from the
+end of the screen, with a shadow, and it slides in. Below 64rem it is a sheet at 58% of the
+screen height with a grab bar. The Configure button (`mvp/templates/mvp/playground/button.html`,
+drawn by `base.html` inside the layout's page area) sits at the page's top end, just under the
+header's search and actions. It is accent-coloured, shows a count of changed settings, and
+scrolls with the page. The page area gets a 2.75rem strip at its top for it, so it never
+covers a title's actions. The panel's open state persists across pages in `sessionStorage`.
+
+Settings form: every field starts at what the page draws without the panel. For text, that is
+what the view's getter returns (`get_page_title()` and the rest). Whatever the form holds is
+what the page uses. An emptied title, eyebrow or lead leaves that part out, because the
+playground overrides the getter rather than the attribute. Otherwise the getter's fallback
+would bring the text back.
 
 ## Data model
 
@@ -130,7 +136,7 @@ None. The choice is kept in the address and in the session under `mvp.playground
 - 2026-12-10: playground forms and delete pages never write. They validate, then
   show a message and return to the page.
 - 2026-12-10: the swap replaces `#mvp-playground-stage` (the shell plus the page's
-  `extra_js`), so shell settings and page scripts work. When a setting brings in scripts
+  `extra_js`), so the page's own scripts run again. When a setting brings in scripts
   the page has not loaded (row sets), the page reloads in full instead.
 - 2026-12-10: "A row set alone" was left out of the form playground. django-mvp
   refuses an empty `fields` on a create page, so it belongs on an update page.
@@ -140,6 +146,17 @@ None. The choice is kept in the address and in the session under `mvp.playground
   off-canvas element, as in django-mvp-tables. It must never push the page in.
 - 2026-12-10: the button gets its own strip above the page content, so it doesn't cover the
   detail page's Share action. The accent colour is the brand's blue.
+
+- 2026-12-10, Sam: the title fields start filled with the page's actual text, and whatever is
+  in the form is what the page uses. Emptying a field removes that part of the title, so a
+  reader can turn parts off as well as change them.
+- 2026-12-10, Sam: the title layouts on the list page start with Inline, selected, and have no
+  separate Default. Other pages keep Default: it is a different layout (its actions move
+  under the title on a phone), and it is the form, detail and delete pages' own. Each page
+  selects the layout it actually draws.
+- 2026-12-10, Sam: the panel is a normal modal dialog, so a click outside it closes it.
+- 2026-12-10, Sam: rejected the shell layout setting (`layout_view`). It configures the whole
+  app, not the page. Removed.
 
 ## Faked or skipped
 
@@ -151,7 +168,7 @@ None. The choice is kept in the address and in the session under `mvp.playground
   rebuild should decide how to write lazy-translated text (`_("…")`) and the import lines.
 - No production guard. Only the docs warning. The rebuild decides whether to add a
   setting that refuses playgrounds when `DEBUG` is off.
-- Context settings (the shell layout code) appear in the code as a comment, because they
+- Context settings (the detail page's tabs) appear in the code as a comment, because they
   are not a view attribute.
 - The old demo views (`ProductQuickListView`, `ProductPanelOnlyListView`,
   `ProductManyPagesListView`, `ProductNoneListView`, `ProjectCreateView`,

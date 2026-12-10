@@ -23,12 +23,21 @@
   z-index: 20;
 }
 
+/* A modal <dialog>: the browser's own margins, padding and size limits are
+   taken off so the panel sits where these rules put it. */
 .mvp-playground {
   position: fixed;
   z-index: 70;
   inset-inline: 0;
+  top: auto;
   bottom: 0;
-  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  overflow: hidden;
   flex-direction: column;
   max-height: 58dvh;
   border-top: 1px solid var(--color-base-300);
@@ -37,13 +46,13 @@
   box-shadow: 0 -12px 32px rgb(0 0 0 / 0.18);
 }
 
-.mvp-playground[hidden] {
-  display: none;
+.mvp-playground[open] {
+  display: flex;
 }
 
-/* The page scrolls clear of the sheet, so its foot is never stuck under it. */
-html.mvp-playground-open body {
-  padding-bottom: 58dvh;
+/* A light veil, so the page stays easy to judge; a click on it closes the panel. */
+.mvp-playground::backdrop {
+  background: rgb(0 0 0 / 0.18);
 }
 
 .mvp-playground-grab {
@@ -65,6 +74,7 @@ html.mvp-playground-open body {
 
 .mvp-playground-body {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.25rem 1rem 1rem;
@@ -196,13 +206,10 @@ html.mvp-playground-open body {
     padding-top: 1rem;
   }
 
-  html.mvp-playground-open body {
-    padding-bottom: 0;
-  }
-
   .mvp-playground {
     top: 0.5rem;
     bottom: 0.5rem;
+    max-height: none;
     inset-inline-end: 0.5rem;
     border: 1px solid var(--color-base-300);
     border-radius: var(--radius-box, 1rem);
