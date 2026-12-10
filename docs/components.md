@@ -214,7 +214,7 @@ Empty, unopinionated building blocks — you provide the content.
 
 | Component | Attributes |
 | --- | --- |
-| `c-mvp.container` | `width` (`narrow`, `medium`, `wide`, `full`; default `wide`), `fill`, `class` — width constraint wrapper |
+| `c-mvp.container` | `width` (`narrow`, `medium`, `wide`, `full`, `fill`; default `wide`), `fill`, `class` — width constraint wrapper |
 | `c-mvp.grid` | `cols`, `sm`, `md`, `lg`, `xl`, `xxl` (column counts 1–6, 12), `gap` |
 | `c-mvp.group` | `row`, `collapse`, `wrap`, `gap` — flex group |
 | `c-mvp.toolbar` | `row` (True or breakpoint), `gap`; slots: default (left), `actions` (right) |
@@ -284,6 +284,8 @@ extend them can call it itself:
 `inline`, `centred` or `compact`, or a Cotton component of your own. Left empty it draws
 `default`, or `inline` when `inline_actions` is set. An argument left out draws nothing, not
 an empty element, and a bare call never reads a `title` or `lead` from the page around it.
+The lead wraps at 80 characters in every layout, the line length WCAG 2.2 success criterion
+1.4.8 allows.
 
 Three slots hold what a plain attribute cannot. `heading` replaces `title` when it has
 content, and `actions` holds the page's buttons. The `info` attribute is the dialog's text,
@@ -811,7 +813,9 @@ appears only where a caller asks for it.
 
 ```html
 <c-mvp.page>
-  <c-mvp.page.title title="{{ page.title }}" />
+  <c-mvp.page.title title="{{ page.title }}">
+    <c-slot name="actions"><c-mvp.page.list.actions.create size="sm" /></c-slot>
+  </c-mvp.page.title>
   <c-mvp.page.list.toolbar bare>
     {% if filter %}
       <form id="filterForm" method="get" action="." class="contents">
@@ -825,7 +829,6 @@ appears only where a caller asks for it.
       <c-mvp.page.side.toggle :for="filter_panel_id" text="Filters" icon="filter"
                               :count="panel_applied_count" />
     {% endif %}
-    <c-mvp.page.list.actions.create />
   </c-mvp.page.list.toolbar>
   <div class="flex flex-wrap items-center gap-x-4">
     <c-mvp.page.list.summary />
@@ -837,10 +840,11 @@ appears only where a caller asks for it.
 </c-mvp.page>
 ```
 
-Add goes last in the toolbar, after the controls. The toolbar draws nothing on a list
-with no records, so there the empty state's own add button is the only one. To have it
-open the create dialog, draw the empty state yourself in the list's `empty` slot with
-`create_modal`, as `list_view.html` does.
+Add goes at the end of the title's row, in the title's `actions` slot, after the page's own
+actions, so a list with no filters or toolbar still has it. The toolbar draws nothing on a
+list with no records, and there the empty state's own add button opens the dialog the title
+drew. When the page draws no title, draw the empty state yourself in the list's `empty`
+slot with `create_modal`, as `list_view.html` does, so the dialog is drawn once.
 
 ## Extending with your own components
 

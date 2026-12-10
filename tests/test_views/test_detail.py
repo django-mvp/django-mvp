@@ -29,7 +29,7 @@ def make_page_object_view(extra_attrs=None, user=None):
     request = rf.get("/")
     request.user = user or User()
 
-    attrs = {"model": Product, **(extra_attrs or {})}
+    attrs = {"model": Product, "page_title": "Widget", **(extra_attrs or {})}
     view_cls = type("StubPageView", (PageObjectMixin, TemplateView), attrs)
     view = view_cls()
     view.request = request
@@ -404,3 +404,10 @@ class TestLegacyPermissionAttributes:
         )
         with pytest.raises(ImproperlyConfigured):
             view.get_directory()
+
+
+@pytest.mark.django_db
+class TestBreadcrumbOfAPageWithoutATitle:
+    def test_a_detail_page_falls_back_to_its_object(self, product):
+        view = make_detail_view(Product, product, extra_attrs={"page_title": False})
+        assert view.get_breadcrumbs()[-1] == {"text": str(product)}

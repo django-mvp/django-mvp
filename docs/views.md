@@ -129,8 +129,17 @@ its method. The old name is gone, not deprecated, so a view that still sets it d
 
 Where the actions are drawn depends on the page. A page, form or delete page draws them in
 the title area. A detail page draws them there too, in front of its Edit and Delete buttons.
-A list page draws them in the toolbar, before the Add button, whatever the title
-layout, and leaves the title area without actions.
+A list page draws them in the title area too, before its Add button, which is the last
+thing in the title's row.
+
+To draw no title at all, set `page_title = False`. The page then has no title area: no
+heading, eyebrow, lead, info trigger or actions, so a list page has no Add button in
+the title's row either (its empty state still offers one), and the browser tab names
+nothing. The breadcrumb trail does not lose its last step: a list page's trail ends with the
+model's plural name, a detail page's with the object, and update and delete pages' with
+"Edit" and "Delete". A view that derives its title, a list, form or detail
+view, takes `False` as "no title" and an empty string as "use the derived one"; a
+`get_page_title()` that returns a falsy value hides the title the same way.
 
 `page_class` works the same way: `get_page_class()` always prefixes it with `mvp-page`, so
 `page_class = "products-list"` renders as `class="mvp-page products-list"`. There's no
@@ -147,8 +156,12 @@ always renders empty.
 | `PageWidth.MEDIUM` | An 896px column (`max-w-4xl`) | |
 | `PageWidth.WIDE` | The standard container, which steps with the screen up to 1536px | Every other page |
 | `PageWidth.FULL` | The whole screen | |
+| `PageWidth.FILL` | The whole screen, stretched to the bottom of the shell | |
 
-Every width is centred, and every width fills a screen narrower than itself.
+Every width is centred, and every width fills a screen narrower than itself. `FILL` is the
+exception: it cannot be combined with another width, because it sets the height as well, and
+it lays the page's content out as a column so a map, a chart or an editor can take the
+space left under the title with `h-full`. See [Full-page content](layout.md#full-page-content).
 
 ```python
 from mvp.views import MVPUpdateView, PageWidth

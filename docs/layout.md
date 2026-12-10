@@ -664,6 +664,17 @@ floor and the layout's page area stretches to fill it, `<c-app.main>` is already
 `<c-mvp.page.content>` is already `flex-1 min-h-0`. Your content can then take
 `h-full` and scroll internally.
 
+A view that needs no template of its own for it sets `page_width = PageWidth.FILL` and the
+default page template draws the same marks: the page and its container stretch to the
+bottom of the shell, and the container lays its children out as a column.
+
+```python
+class MapView(MVPTemplateView):
+    template_name = "myapp/map.html"
+    page_title = False
+    page_width = PageWidth.FILL
+```
+
 The demo runs a Leaflet map this way at `/layout/full-page/`.
 
 In the layout, the marked page is drawn inside the page area (`.mvpl-page`), and the
@@ -970,7 +981,7 @@ a bare region inside the shell. Override a `page.*` block instead.
 | `page.side` | `page_view.html` | A [side panel](#side-panel) beside the title and content. Empty by default; left empty, the page is drawn as it always was |
 | `page.title` | `page_view.html` | The title area: eyebrow, heading, lead, info trigger and actions, drawn in the page's [title layout](#page-title) |
 | `page.eyebrow`, `page.heading`, `page.lead`, `page.info` | `page_view.html` | One argument of the title each, inside `page.title`. See [Replacing one part of a page's title](#replacing-one-part-of-a-pages-title) |
-| `page.actions` | `page_view.html` | The view's action buttons, in the title area. On list pages they are in the toolbar |
+| `page.actions` | `page_view.html` | The view's action buttons, in the title area. On list pages the add button follows them |
 | `page.content` | `page_view.html` | **The page body. This is the usual override.** |
 | `page.footer` | `page_view.html` | The toolbar below the content |
 | `page.hero` | `mvp/landing.html` | A full-width band above the content region |
@@ -982,10 +993,9 @@ a bare region inside the shell. Override a `page.*` block instead.
 
 What the shipped views already put in these:
 
-- `list_view.html` fills `page.content` with the toolbar (search, the result count,
-  sort, filter and add, in that order), the list and the pagination. Its
-  `page.actions` holds the view's actions, then the add button, and sits at the end of
-  the toolbar, not in the title area.
+- `list_view.html` fills `page.content` with the toolbar (search, sort and filter, in that
+  order), the result count, the list and the pagination. Its `page.actions` holds the view's
+  actions, then the add button, and sits at the end of the title's row.
 - `detail_view.html` fills `page.actions` with the view's actions, then edit and delete links, and leaves
   `page.content` deliberately empty — that empty block is where your own
   detail template goes.
@@ -1014,7 +1024,8 @@ title, a lead, actions, and the info text and info actions. A view sets them (se
 
 Every layout draws each argument it is given and nothing for one it is not. The title is the
 page's one `<h1>`, and the info trigger sits beside it, never inside it. A page with an empty
-title draws no `<h1>` and still draws the info trigger when there is info text.
+heading draws no `<h1>` and still draws the info trigger when there is info text. A page whose
+`page_title` is `False` draws no title area at all, so no info trigger either.
 
 A page draws the layout [`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
 gives its page type: `default` on page, form, detail and delete pages, `inline` on list pages
@@ -1050,7 +1061,7 @@ extends one can replace that argument alone and leave the rest to the view:
 | `page.heading` | The heading's text | The view's `page_title` |
 | `page.lead` | The lead | The view's `page_lead` |
 | `page.info` | The whole info trigger | The trigger drawn from `page_info` and `page_info_actions` |
-| `page.actions` | The page's actions | The view's `page_actions`, drawn as buttons. A detail page adds Edit and Delete after them. On list pages they are in the toolbar, before the add button |
+| `page.actions` | The page's actions | The view's `page_actions`, drawn as buttons. A detail page adds Edit and Delete after them. A list page adds the add button after them |
 | `page.title` | The whole title area | All of the above, in the page's layout |
 
 ```django
@@ -1095,7 +1106,7 @@ every page type and every block works with it unchanged.
    | `heading` | The heading's text. The layout draws the `<h1>` |
    | `lead` | The lead's text |
    | `info` | The info trigger and its dialog, ready to draw |
-   | `actions` | The page's buttons. Empty on list pages, which draw theirs in the toolbar |
+   | `actions` | The page's buttons, and on a list page the add button after them |
 
    ```django
    {# templates/cotton/myapp/banner_title.html #}

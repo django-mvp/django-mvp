@@ -1056,6 +1056,31 @@ class TestMVPDeleteViewBasic:
 
 
 @pytest.mark.django_db
+class TestBreadcrumbOfAPageWithoutATitle:
+    def test_a_create_page_ends_its_trail_with_create(self):
+        view = make_create_view(extra_attrs={"page_title": ""})
+        assert view.get_breadcrumbs()[-1] == {"text": "Create"}
+
+    def test_an_update_page_ends_its_trail_with_edit(self, product):
+        view = make_update_view(extra_attrs={"page_title": False})
+        view.kwargs = {"pk": product.pk}
+        view.object = product
+        assert view.get_breadcrumbs()[-1] == {"text": "Edit"}
+
+    def test_a_delete_page_ends_its_trail_with_delete(self, product):
+        view_cls = type(
+            "StubDeleteView",
+            (MVPDeleteView,),
+            {"model": Product, "page_title": False},
+        )
+        view = view_cls()
+        view.request = RequestFactory().get("/")
+        view.kwargs = {"pk": product.pk}
+        view.object = product
+        assert view.get_breadcrumbs()[-1] == {"text": "Delete"}
+
+
+@pytest.mark.django_db
 class TestMVPDeleteViewBackUrl:
     def test_back_url_defaults_to_list_when_absent(self, client, product):
         url = reverse("product-delete", kwargs={"pk": product.pk})

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `PageWidth.FILL`, a fifth page size after `NARROW`, `MEDIUM`, `WIDE` and `FULL`. A view with `page_width = PageWidth.FILL` and the default template stretches its content to the bottom of the screen, with no template of its own. It cannot be combined with another size, because it sets the height as well. `PageMixin` puts `page.fill` in the context, `<c-mvp.container>` takes `width="fill"`, and a filling container lays its content out as a column. The demo's Full-page Map page uses it.
+- `page_title = False` draws no title at all: no heading, eyebrow, lead, info button or actions, and the browser tab's title draws nothing for it. A list, detail, form, update or delete page's breadcrumb trail still ends with a step, named for the model's plural name, the object, "Edit" or "Delete".
+
+### Changed
+
+- **Breaking for templates:** the Add button on a list page is drawn at the end of the title's row, in the title's `actions` slot, and no longer in the toolbar. A template that fills the `page.actions` block of `list_view.html` now fills the title's actions, and a list with no filters or toolbar still has Add. The empty state still offers to add a record.
+- The page lead runs to 80 characters (`max-w-[80ch]`) in the default, inline and centred title layouts, instead of 65.
+
 ## [v0.48.0] - 2026-12-09
 
 ### Added

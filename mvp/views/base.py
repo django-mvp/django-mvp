@@ -143,6 +143,10 @@ class PageWidth(StrEnum):
     FULL = "full"
     """The whole width of the screen, with no limit."""
 
+    FILL = "fill"
+    """The whole width and the shell's full height, for a page given over to one
+    widget such as a map, a chart or an editor."""
+
 
 class PageMixin:
     """Mixin that injects a ``page`` context dict into every template rendered by the view.
@@ -171,7 +175,11 @@ class PageMixin:
     by overriding that method.
 
     Attributes:
-        page_title (str | Promise): Page heading. Defaults to ``""``.
+        page_title (str | Promise | bool | None): Page heading. ``False`` draws no title
+            at all, with its eyebrow, lead, info and actions, and so does a
+            ``get_page_title()`` that returns ``None`` or ``""``. A list, detail or form
+            view that derives a title from its model or class takes an empty value as
+            "use the derived one". Defaults to ``""``.
         page_eyebrow (str | Promise): Short line drawn above the title, such as a category.
             Defaults to ``""``.
         page_lead (str | Promise): A sentence or two drawn under the title. Defaults to
@@ -187,8 +195,8 @@ class PageMixin:
             ``"delete"``, ``"list"`` or ``"table"``. Defaults to ``"page"``.
         page_class (str): Extra CSS class(es) appended to the page container after the
             mandatory ``"mvp-page"`` prefix. Defaults to ``""``.
-        page_width (PageWidth): How wide the page's content is. Defaults to
-            ``PageWidth.WIDE``.
+        page_width (PageWidth): How wide the page's content is. ``PageWidth.FILL`` also
+            stretches it to the bottom of the screen. Defaults to ``PageWidth.WIDE``.
         breadcrumbs (list): List of breadcrumb dicts. Each dict has a ``"text"`` key and
             an optional ``"href"`` key. Defaults to ``[]``.
         page_info (str | Promise): Text explaining what the page is for. When set, an info
@@ -219,7 +227,7 @@ class PageMixin:
             breadcrumbs = [{"text": "Dashboard"}]
     """
 
-    page_title: str | Promise = ""
+    page_title: str | Promise | bool | None = ""
     page_eyebrow: str | Promise = ""
     page_lead: str | Promise = ""
     page_actions: list = []
@@ -264,6 +272,7 @@ class PageMixin:
             "info": self.get_page_info(),
             "info_actions": self.get_page_info_actions(),
             "width": self.get_page_width(),
+            "fill": self.get_page_width() == PageWidth.FILL,
         }
 
     def get_page_title(self):

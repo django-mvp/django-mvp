@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "page_view.html" %}
 {% comment %}
-  Worked example from #247: `fill` on <c-mvp.page> is the whole opt-in — the shell
-  already hands height down and <c-mvp.page.content> is a `flex-1 min-h-0` column,
-  so the map only asks for `h-full w-full`.
+  Worked example from #247: the view sets `page_width = PageWidth.FILL` and no
+  title, and the page hands the map the shell's whole height, so the map only
+  asks for `h-full w-full`.
 {% endcomment %}
 {% comment %}
   Leaflet is a CDN demo of somebody else's widget, not a django-mvp
@@ -27,13 +27,9 @@
 {% endcomment %}
 {% block app.footer %}
 {% endblock app.footer %}
-{% block content %}
-  <c-mvp.page fill>
-    <c-mvp.page.content>
-      <div id="map" class="h-full w-full"></div>
-    </c-mvp.page.content>
-  </c-mvp.page>
-{% endblock content %}
+{% block page.content-wrapper %}
+  <div id="map" class="h-full w-full"></div>
+{% endblock page.content-wrapper %}
 {% block extra_js %}
   <script>
     window.addEventListener('load', function () {
