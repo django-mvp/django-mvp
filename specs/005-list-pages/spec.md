@@ -29,14 +29,17 @@ the grid, page size, empty state, a create form for a dialog, and overrides temp
    toolbar, and the empty state shows `empty_state_heading`, `empty_state_message` and an add button
    when the create action is shown. **Given** the create action hidden, **Then** the message is left
    out and only the heading shows.
-4. **Given** `show_create_action` true for the user, **When** the page is drawn, **Then** the toolbar
-   ends with an Add button linking to the create view. **Given** also `create_form_class`, **Then**
-   Add opens a dialog titled `create_modal_title` (default "Add <Verbose Name>") holding that form.
+4. **Given** `show_create_action` true for the user, **When** the page is drawn, **Then** the title's
+   row ends with an Add button linking to the create view, and the toolbar has none. A list with no
+   filters or toolbar still has it. **Given** also `create_form_class`, **Then** Add opens a dialog
+   titled `create_modal_title` (default "Add <Verbose Name>") holding that form. **Given** the
+   page's title is hidden (`page_title = False`), **Then** the empty state still offers Add, and
+   opens the create dialog when there is one.
 5. **Given** the create dialog, **When** it is submitted, **Then** it posts to the create view with
    `?next=` the list's path, so a valid submission returns to the list.
 6. **Given** a template extending `list_view.html` that fills `page.actions` with
    `{{ block.super }}`, **When** it is drawn, **Then** its buttons sit beside the view's actions and
-   Add in the toolbar.
+   Add in the title's row.
 7. **Given** a view that declares `search_fields`, `max_search_words`, `order_by`,
    `get_search_fields` or `get_order_by_choices`, or composes django-filter's `FilterView`, **When**
    its module is imported, **Then** `ImproperlyConfigured` names the view and what replaces it.
@@ -160,12 +163,13 @@ widget when focus leaves it changed.
 
 ### `list_view.html`
 
-Extends `page_view.html`. The title has no actions; they are in the toolbar. Region `#mvp-list`
+Extends `page_view.html`. The title's `actions` slot holds the view's `page_actions` then
+`<c-mvp.page.list.actions.create>` (`page.actions`), at the end of the title's row. Region `#mvp-list`
 holds, top to bottom:
 
 | Block | Holds |
 |---|---|
-| `page.toolbar` | `<c-mvp.page.list.toolbar>`: `page.filters` (the `#filterForm` GET form with `toolbar_fields`) and `page.controls` (sort, Filters toggle, `page.actions`: the view's `page_actions` then `<c-mvp.page.list.actions.create>`). Not drawn when the list has no records and nothing applied |
+| `page.toolbar` | `<c-mvp.page.list.toolbar>`: `page.filters` (the `#filterForm` GET form with `toolbar_fields`) and `page.controls` (sort and Filters toggle). Not drawn when the list has no records and nothing applied |
 | `page.refinements` | Count row: `page.summary` ("32 products" / "3 results"), "Sorted by …", `<c-mvp.page.list.refinements>` chips |
 | `page.results` | `<c-mvp.page.list>` grid; `page.empty` holds `<c-mvp.page.list.empty>` (no records, or no match) |
 | `page.pagination` | `<c-mvp.page.list.footer>` (prop `param`, default `page`); nothing for one page |

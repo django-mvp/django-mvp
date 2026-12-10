@@ -368,6 +368,12 @@ class TestPageMixinPageWidth:
         view.page_width = PageWidth.NARROW
         assert f"{view.get_page_context()['width']}" == "narrow"
 
+    def test_only_the_fill_width_marks_the_page_as_filling(self):
+        view = ConcretePage()
+        assert view.get_page_context()["fill"] is False
+        view.page_width = PageWidth.FILL
+        assert view.get_page_context()["fill"] is True
+
     def test_a_width_outside_the_list_is_refused(self):
         view = ConcretePage()
         view.page_width = "enormous"

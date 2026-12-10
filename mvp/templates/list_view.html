@@ -1,13 +1,16 @@
 {% extends "page_view.html" %}
 {% load i18n static crispy_forms_tags mvp %}
 {% block title %}
-  {{ page.title }}
+  {{ page.title|default:"" }}
   {% if page_obj and page_obj.paginator.num_pages > 1 %}
     {% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}(page {{ number }} of {{ total }}){% endblocktrans %}
   {% endif %}
 {% endblock title %}
 {% block page.title %}
-  {# The page's actions are in the toolbar below, so the title has none, whatever its layout. #}
+{# No title at all when the page has none: page_title = False, or an empty title. #}
+{% if page.title %}
+  {# The page's actions, Add among them, sit at the end of the title's row: they belong to the #}
+  {# page, which may have no filters or toolbar at all. #}
   <c-mvp.page.title :layout="page.title_layout" only>
     <c-slot name="eyebrow">{% block page.eyebrow %}{{ page.title_args.eyebrow }}{% endblock page.eyebrow %}</c-slot>
     <c-slot name="heading">{% block page.heading %}{{ page.title_args.title }}{% endblock page.heading %}</c-slot>
@@ -17,8 +20,16 @@
         <c-mvp.page.info :text="page.title_args.info" :title="page.title_args.title" :actions="page.title_args.info_actions" only />
       {% endblock page.info %}
     </c-slot>
-    <c-slot name="actions"></c-slot>
-  </c-mvp.page.title>
+    <c-slot name="actions">
+      {% block page.actions %}
+        {% for action in page.title_args.actions %}<c-button size="sm" :attrs="action" only />{% endfor %}
+        <c-mvp.page.list.actions.create size="sm"
+                                        :directory="directory"
+                                        :create_form="create_form"
+                                        :create_modal_title="create_modal_title" />
+      {% endblock page.actions %}
+    </c-slot>
+  </c-mvp.page.title>{% endif %}
 {% endblock page.title %}
 {% block page.side %}
   {# The filterset fields the toolbar does not draw. They join the toolbar's form through the form #}
@@ -30,7 +41,7 @@
                                  :attrs="filter_panel_attrs" />
 {% endblock page.side %}
 {% block page.content %}
-  {# Blocks: page.toolbar (page.filters, page.controls, page.actions), page.refinements (page.summary), #}
+  {# Blocks: page.toolbar (page.filters, page.controls), page.refinements (page.summary), #}
   {# page.results (page.empty), page.pagination. #}
   {# Each control carries its own swap, not this region; the panel is refreshed out of band (docs/adr/0034-what-sits-beside-the-list-region-is-refreshed-out-of-band.md). #}
   <div id="{{ list_region_id }}" class="contents">
@@ -70,13 +81,6 @@
                                         icon="filter"
                                         :count="panel_applied_count" />
               {% endif %}
-              {% block page.actions %}
-                {% for action in page.title_args.actions %}<c-button size="sm" :attrs="action" only />{% endfor %}
-                <c-mvp.page.list.actions.create compact
-                                                :directory="directory"
-                                                :create_form="create_form"
-                                                :create_modal_title="create_modal_title" />
-              {% endblock page.actions %}
             {% endblock page.controls %}
           </div>
         </c-mvp.page.list.toolbar>
@@ -115,6 +119,8 @@
                      :card="list_item_template">
           <c-slot name="empty">
             {% block page.empty %}
+              {# Add's dialog is drawn with the title, so the empty state draws its own only when there is no title. #}
+              {% with without_title=page.title|yesno:",1" %}
               <c-mvp.page.list.empty :attrs="empty_state"
                                     :refinements="refinements"
                                     :clear_refinements_url="clear_refinements_url"
@@ -122,11 +128,12 @@
                                     :directory="directory"
                                     :create_form="create_form"
                                     :create_modal_title="create_modal_title"
-                                    create_modal
+                                    :create_modal="without_title"
                                     :request="request"
                                     :region="list_region_id"
                                     :panel="filter_panel_id"
                                     only />
+              {% endwith %}
             {% endblock page.empty %}
           </c-slot>
         </c-mvp.page.list>

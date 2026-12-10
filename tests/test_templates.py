@@ -386,12 +386,12 @@ class TestShellTitle:
         assert self.title() == "| The Corner Shop"
 
 
-def render_shell(source):
+def render_shell(source, context=None):
     """Render a template string as a shell page for a fixed anonymous request."""
     request = RequestFactory().get("/", HTTP_HOST="testserver")
     request.user = AnonymousUser()
     request.site = get_current_site(request)
-    return engines["django"].from_string(source).render({}, request)
+    return engines["django"].from_string(source).render(context or {}, request)
 
 
 @pytest.mark.django_db
@@ -739,7 +739,8 @@ def page_view_region(side=None, title=None):
     if title is not None:
         blocks += "{% block page.title %}" + title + "{% endblock %}"
     source = CottonCompiler().process('{% extends "page_view.html" %}' + blocks)
-    soup = BeautifulSoup(render_shell(source), "html.parser")
+    page = {"title": "A title", "title_args": {"title": "A title"}}
+    soup = BeautifulSoup(render_shell(source, {"page": page}), "html.parser")
     return soup.select_one("main .container > div")
 
 
@@ -894,16 +895,18 @@ class TestPageTitleArgumentsOnEveryPage:
         assert actions[0].find_parent(class_="page-title") is not None
 
     @pytest.mark.parametrize("kind", ["list"])
-    def test_the_actions_are_in_the_toolbar_before_add_and_not_in_the_title(
+    def test_the_actions_are_in_the_title_before_add_and_not_in_the_toolbar(
         self, render_title_page, kind
     ):
         soup = render_title_page(kind, **UNIQUE_TITLE_ARGUMENTS)
 
-        toolbar = soup.select_one(".mvp-list-toolbar")
-        links = [a["href"] for a in toolbar.find_all("a", href=True)]
+        title = _title_area(soup)
+        links = [a["href"] for a in title.find_all("a", href=True)]
         assert links.count("/unique-action/") == 1
         assert links.index("/unique-action/") < links.index("/products/create/")
-        assert _title_area(soup).find("a", href="/unique-action/") is None
+        toolbar = soup.select_one(".mvp-list-toolbar")
+        assert toolbar.find("a", href="/unique-action/") is None
+        assert toolbar.find("a", href="/products/create/") is None
 
     @pytest.mark.parametrize("kind", TITLE_PAGE_KINDS)
     def test_overriding_the_group_changes_what_the_page_draws(
@@ -959,7 +962,7 @@ class TestPageTitleArgumentsOnEveryPage:
         assert title.find("dialog") is None
         links = [a["href"] for a in title.find_all("a", href=True)]
         assert "/unique-action/" not in links
-        if kind != "detail":
+        if kind not in {"detail", "list"}:
             assert links == []
         assert title.find("button") is None
         empty = [
@@ -1666,3 +1669,55 @@ class TestShellOverrideKeepsTheWrapper:
 
         assert soup.select_one("[data-mvp-breakpoint] #mvp-app") is not None
         assert soup.select_one("#project-after-the-shell") is not None
+
+
+@pytest.mark.django_db
+class TestPageWithoutATitle:
+    @pytest.mark.parametrize("kind", TITLE_PAGE_KINDS)
+    @pytest.mark.parametrize("hidden", [False])
+    def test_a_falsy_title_draws_no_title_element_and_nothing_with_it(
+        self, render_title_page, kind, hidden
+    ):
+        soup = render_title_page(
+            kind, **{**UNIQUE_TITLE_ARGUMENTS, "page_title": hidden}
+        )
+
+        main = soup.select_one("main")
+        assert main.select_one(".page-title") is None
+        assert main.select_one(".mvp-page-eyebrow") is None
+        assert main.select_one(".mvp-page-lead") is None
+        assert "Unique info" not in main.get_text()
+        assert main.find("a", href="/unique-action/") is None
+        assert "False" not in str(main)
+
+    @pytest.mark.parametrize("hidden", [None, ""])
+    def test_an_empty_or_missing_title_is_hidden_like_false(
+        self, render_title_page, hidden
+    ):
+        soup = render_title_page(
+            "page", **{**UNIQUE_TITLE_ARGUMENTS, "page_title": hidden}
+        )
+
+        assert soup.select_one("main .page-title") is None
+
+    def test_a_page_title_of_false_is_not_written_into_the_document_title(
+        self, render_title_page
+    ):
+        soup = render_title_page("page", page_title=False)
+
+        assert "False" not in soup.title.get_text()
+
+
+@pytest.mark.django_db
+class TestFilledPage:
+    def test_a_filling_page_and_its_container_stretch_the_content_as_a_column(
+        self, render_title_page
+    ):
+        from mvp.views import PageWidth
+
+        soup = render_title_page("page", page_width=PageWidth.FILL)
+
+        page = soup.select_one("main .mvp-page")
+        container = page.find(recursive=False)
+        assert "mvp-page-fill" in page["class"]
+        assert {"h-full", "flex", "flex-col"} <= set(container["class"])
