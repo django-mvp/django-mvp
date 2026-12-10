@@ -179,8 +179,9 @@ See [Views — forms](views.md#forms-create--update--generic) for the renderer
 resolution order.
 
 Give a form a `helper` whose `Layout` — `Fieldset`, `Row`/`Column`, `HTML`, and the
-rest of `crispy_forms.layout` — controls the markup instead. The demo's Complex
-Form page (`/forms/complex/`) is a worked example. A `Fieldset` is drawn as a
+rest of `crispy_forms.layout` — controls the markup instead. The demo's Form page
+playground at `/playground/form/`, with its form set to "Laid out with a helper", is a
+worked example. A `Fieldset` is drawn as a
 daisyUI `fieldset` with its legend visible above the fields.
 
 Every field and layout object is drawn by django-mvp-forms. Its

@@ -1,11 +1,10 @@
-"""Tests for the two demo pages that show FS-004 US-2: a page carrying two row
-sets, and a rows-only page.
+"""Tests for the demo's rows-only page, which shows FS-004 US-2.
 
-Both are dispatched through real HTTP requests (the test client against
+It is dispatched through real HTTP requests (the test client against
 ``demo/urls.py``), not ``as_view()`` directly, since the acceptance is that
-the pages render and accept a submission through the actual routing.
+the page renders and accepts a submission through the actual routing.
 
-Source: demo/views.py (``ProjectCreateView``, ``ProductOrderLinesRowsOnlyView``)
+Source: demo/views.py (``ProductOrderLinesRowsOnlyView``)
 Spec: specs/004-form-pages/spec.md — US-2
 """
 
@@ -13,7 +12,7 @@ import pytest
 from bs4 import BeautifulSoup
 from django.urls import reverse
 
-from demo.models import OrderLine, Project, ProjectNote, ProjectTask
+from demo.models import OrderLine
 from tests.factories import ProductFactory
 
 
@@ -21,44 +20,6 @@ def _has_field(html, field_name):
     """Whether an input, textarea or select named ``field_name`` is present."""
     soup = BeautifulSoup(html, "html.parser")
     return soup.find(attrs={"name": field_name}) is not None
-
-
-@pytest.mark.django_db
-class TestProjectCreateViewRendersTwoSets:
-    def test_renders_200(self, client):
-        response = client.get(reverse("project-create"))
-
-        assert response.status_code == 200
-
-
-@pytest.mark.django_db
-class TestProjectCreateViewSubmission:
-    def test_submission_creates_the_project_and_both_sets_rows(self, client):
-        response = client.post(
-            reverse("project-create"),
-            data={
-                "name": "Website revamp",
-                "tasks-TOTAL_FORMS": "1",
-                "tasks-INITIAL_FORMS": "0",
-                "tasks-MIN_NUM_FORMS": "0",
-                "tasks-MAX_NUM_FORMS": "1000",
-                "tasks-0-title": "Design mockups",
-                "notes-TOTAL_FORMS": "1",
-                "notes-INITIAL_FORMS": "0",
-                "notes-MIN_NUM_FORMS": "0",
-                "notes-MAX_NUM_FORMS": "1000",
-                "notes-0-text": "Kickoff meeting notes",
-            },
-        )
-
-        assert response.status_code == 302
-        project = Project.objects.get(name="Website revamp")
-        assert ProjectTask.objects.filter(
-            project=project, title="Design mockups"
-        ).exists()
-        assert ProjectNote.objects.filter(
-            project=project, text="Kickoff meeting notes"
-        ).exists()
 
 
 @pytest.mark.django_db

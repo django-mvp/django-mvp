@@ -22,6 +22,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking for templates:** the Add button on a list page is drawn at the end of the title's row, in the title's `actions` slot, and no longer in the toolbar. A template that fills the `page.actions` block of `list_view.html` now fills the title's actions, and a list with no filters or toolbar still has Add. The empty state still offers to add a record.
 - The page lead runs to 80 characters (`max-w-[80ch]`) in the default, inline and centred title layouts, instead of 65.
+- The demo is rebuilt on page playgrounds: one page each for a basic page, a list, a form, a detail page and a delete page, every configuration drawn from its Configure panel. The sidebar has a "Basic Pages" group (Basic page, List page, Form page, Delete page) and a "Built-in Pages" group (Install this app, Error Pages). The detail playground has no sidebar item and stays at `/playground/detail/`. The Page Title page's links to the other page types open the playgrounds at the chosen layout.
+- In the demo, clicking anywhere on a product card, or on View, opens that product's page, and the card's delete button still works.
+
+### Removed
+
+- The demo's Full-page Map page, and the list, form and delete pages the playgrounds replace: the toolbar-filters-only, panel-only, many-pages, empty and plain product lists, Multiple Row Sets and Complex Form. The demo's `?title_layout=` query is gone with them. Use `?set-page_title_layout=` on a playground.
+
+### Fixed
+
+- The demo's product card showed placeholder text for a product with a description, and the description for one without.
 
 ## [v0.48.0] - 2026-12-09
 

@@ -980,10 +980,12 @@ class TestUpdateViewRendering:
         response = client.get(url)
         # CategoryUpdateView has show_delete_action=False → get_delete_url() returns ''.
         content = response.content.decode()
-        # No anchor pointing to a delete URL should appear.
+        # No anchor pointing to a delete URL should appear in the page itself:
+        # the sidebar's own "Delete page" entry is not the update page's action.
         import re
 
-        delete_links = re.findall(r'href="[^"]*delete[^"]*"', content)
+        page = content[content.index("<main") : content.index("</main>")]
+        delete_links = re.findall(r'href="[^"]*delete[^"]*"', page)
         assert delete_links == [], (
             f"Expected no delete link on category update page, but found: {delete_links}"
         )

@@ -20,8 +20,11 @@ from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
-FILL_PAGE = "/layout/full-page/"
+FILL_PAGE = "/playground/page/?set-page_width=fill"
 ORDINARY_PAGE = "/theme/"
+
+# The room a page leaves around its content, in pixels (1rem).
+PAGE_PADDING = 16
 
 VIEWPORTS = {
     "desktop": {"width": 1440, "height": 900},
@@ -60,8 +63,8 @@ def _layout(page, url, viewport):
             minHeight: style.minHeight,
             pageHeight: height('.mvpl-page'),
             mainHeight: height('main'),
-            mapHeight: height('#map'),
-            map: box('#map'),
+            fillBottom: (box('#basic-page-placeholder') || {}).bottom ?? null,
+            mainBottom: (box('main') || {}).bottom ?? null,
             footerCount: document.querySelectorAll('footer').length,
           };
         }
@@ -70,18 +73,14 @@ def _layout(page, url, viewport):
 
 class TestFullPageContentFillsTheShell:
     @at_every_viewport
-    def test_the_map_fills_the_space_below_the_header(
+    def test_the_content_fills_the_space_below_the_title(
         self, page, live_server, viewport
     ):
         layout = _layout(page, f"{live_server.url}{FILL_PAGE}", viewport)
 
-        # The map gets main's full height, and main is what the header and
-        # footer leave behind.
-        assert layout["mapHeight"] == layout["mainHeight"]
-        assert layout["mapHeight"] > layout["viewport"] * 0.8, (
-            f"map is {layout['mapHeight']}px in a {layout['viewport']}px "
-            "viewport — the shell's height is not reaching it"
-        )
+        # The placeholder grows to the bottom of main, short of the page's own
+        # padding, and main is what the header and footer leave behind.
+        assert 0 <= layout["mainBottom"] - layout["fillBottom"] <= PAGE_PADDING
 
     @at_every_viewport
     def test_the_window_does_not_scroll(self, page, live_server, viewport):
@@ -101,13 +100,11 @@ class TestThePageAreaHoldsTheContent:
         assert layout["flexDirection"] == "column"
         assert 0 < layout["mainHeight"] <= layout["pageHeight"]
 
-    def test_the_page_area_reaches_the_window_bottom(
-        self, page, live_server
-    ):
+    def test_the_page_area_reaches_the_window_bottom(self, page, live_server):
         layout = _layout(page, f"{live_server.url}{FILL_PAGE}", VIEWPORTS["desktop"])
 
         assert layout["documentHeight"] == layout["viewport"]
-        assert layout["mapHeight"] > layout["viewport"] * 0.8
+        assert 0 <= layout["mainBottom"] - layout["fillBottom"] <= PAGE_PADDING
 
 
 class TestOrdinaryPagesAreUntouched:

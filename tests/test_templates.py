@@ -691,7 +691,7 @@ def seeded_pages(db):
     product = ProductFactory(category=category)
     ProductFactory.create_batch(6, category=category)
     return {
-        "list": "/products/many/?page=2&o=name_desc",
+        "list": "/playground/list/?set-paginate_by=3&page=2&o=name_desc",
         "detail": f"/products/{product.pk}/",
         "form": f"/products/{product.pk}/edit/",
         "dashboard": "/",

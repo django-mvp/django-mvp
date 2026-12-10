@@ -10,7 +10,7 @@ from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
-PAGE = "/layout/full-page/"
+PAGE = "/playground/page/?set-page_width=fill"
 
 
 @pytest.fixture

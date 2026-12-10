@@ -1,28 +1,12 @@
-"""Tests for demo pages that have no module of their own.
+"""Tests for a demo page that has no module of its own.
 
-They are the complex form page and the side panel page.
+It is the side panel page.
 
 Source: demo/views.py, demo/urls.py
 """
 
 import pytest
 from bs4 import BeautifulSoup
-
-
-class TestComplexFormDemoPage:
-    @pytest.mark.django_db
-    def test_page_wraps_its_fields_in_one_form(self, client):
-        response = client.get("/forms/complex/")
-
-        assert response.status_code == 200
-        content = response.content.decode()
-        # <c-mvp.form> (form_view.html) is the only real <form> wrapping the
-        # fields — form_tag=False must stop crispy nesting a second one
-        # inside it. x-data="{form: {}}" is <c-mvp.form>'s own signature
-        # attribute; the page also carries unrelated chrome forms (the
-        # language switcher, a couple of dialogs), so counting every <form>
-        # on the page would not isolate this.
-        assert content.count('<form x-data="{form: {}}"') == 1
 
 
 class TestPageSideDemoPage:
