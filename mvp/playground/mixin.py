@@ -295,7 +295,7 @@ class PlaygroundMixin:
         return {}
 
     def get_playground_url(self, changes: dict[str, str] | None = None) -> str:
-        """Return the page's address carrying the changes, the current ones by default."""
+        """Return the page's address carrying the changes, or the current ones."""
         changes = self.playground_changes if changes is None else changes
         query = urlencode(
             {f"{self.playground_prefix}-{key}": value for key, value in changes.items()}
