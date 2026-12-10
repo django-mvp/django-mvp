@@ -16,7 +16,10 @@ from mvp.playground.fields import Choice, Text, Toggle
 from mvp.views.base import PageWidth
 
 #: The title layouts the package ships, as the choices of a form field.
-TITLE_LAYOUTS = [(name, _(name.capitalize())) for name in utils.TITLE_LAYOUTS]
+TITLE_LAYOUTS = [
+    (name, _(name.capitalize()))
+    for name in ("inline", *(n for n in utils.TITLE_LAYOUTS if n != "inline"))
+]
 
 #: Every size ``PageWidth`` has, as the choices of a form field. A member added to
 #: ``PageWidth`` appears here with no edit.
@@ -59,6 +62,7 @@ class PageSettings(PlaygroundForm):
     page_title_layout = Choice(label=_("Title layout"), choices=TITLE_LAYOUTS)
     page_width = Choice(
         label=_("Size"),
+        help_text=_("Fill takes the whole screen, its height too."),
         choices=PAGE_WIDTHS,
         values={width.value: width for width in PageWidth},
     )

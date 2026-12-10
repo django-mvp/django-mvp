@@ -3,7 +3,7 @@
    grab bar to drag it down. From 64rem it is a card inset from the end of the
    screen. Either way it is a modal dialog, so the page behind it never moves. */
 
-@layer components {
+@layer utilities {
   :root {
     --mvp-playground-width: 22rem;
   }
