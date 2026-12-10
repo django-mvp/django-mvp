@@ -136,11 +136,12 @@ class Toggle(SettingMixin, forms.BooleanField):
         """Return "on" for a value that reads as on."""
         if callable(value):
             return None
-        if value == self.values["on"]:
+        if value == self.values["on"] and type(value) is type(self.values["on"]):
             return "on"
-        if value == self.values[""]:
+        if value == self.values[""] and type(value) is type(self.values[""]):
             return ""
-        return "on" if value else ""
+        # Anything else reads as on when it is as truthy as the on value.
+        return "on" if bool(value) == bool(self.values["on"]) else ""
 
 
 class Text(SettingMixin, forms.CharField):
@@ -229,8 +230,20 @@ class PageSettings(PlaygroundForm):
         values={width.value: width for width in PageWidth},
     )
 
+    page_info = Toggle(label=_("Info button"), values=("", _("What this page is for, in a few lines.")))
+    # Declared last so it is applied last: hidden wins over any title text.
+    hide_title = Toggle(
+        label=_("Hide page title"),
+        attribute="page_title",
+        values=(None, False),
+        help_text=_("page_title = False: the page draws no title at all."),
+    )
+
     sections = [
-        (_("Title"), ["page_eyebrow", "page_title", "page_lead", "page_title_layout"]),
+        (
+            _("Page title"),
+            ["hide_title", "page_eyebrow", "page_title", "page_lead", "page_title_layout", "page_info"],
+        ),
         (_("Page"), ["page_width"]),
     ]
 
@@ -382,7 +395,7 @@ class PlaygroundMixin:
             else:
                 self._set(where, value)
                 getter = f"get_{where}"
-                if isinstance(field, Text) and callable(getattr(type(self), getter, None)):
+                if (isinstance(field, Text) or value is False) and callable(getattr(type(self), getter, None)):
                     # A getter falls back to the view's own text when the
                     # attribute is empty, so it answers with the text itself.
                     self._set(getter, lambda value=value: value)
@@ -407,7 +420,7 @@ class PlaygroundMixin:
         try:
             value = getattr(type(self), attribute, None)
             getter = getattr(type(self), f"get_{attribute}", None)
-            if callable(getter) and not isinstance(field, Toggle):
+            if callable(getter):
                 try:
                     if list(inspect.signature(getter).parameters) == ["self"]:
                         value = getter(self)
@@ -453,6 +466,8 @@ class PlaygroundMixin:
                 lines += [f"{attribute} = {python_source(item)}" for attribute, item in (value or {}).items()]
             elif kind == "context":
                 lines.append(f"# {where} = {python_source(value)} in the template context")
+            elif where == "page_title" and name != "hide_title" and "hide_title" in self.playground_changes:
+                continue  # a hidden title's text doesn't matter
             elif isinstance(field, Text) and value == "":
                 lines.append(f'def get_{where}(self):\n        return ""')
             else:

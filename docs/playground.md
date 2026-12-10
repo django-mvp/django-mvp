@@ -46,7 +46,7 @@ A field named after a view attribute changes that attribute. Each field starts a
 page draws without the panel, worked out by the view's getter where it has one, so the
 playground never repeats the view's settings. The panel is a modal dialog: a click outside
 it, Escape or its close button closes it. `PageSettings` already
-holds the settings every django-mvp page has: the title, eyebrow, lead, title layout and width.
+holds the settings every django-mvp page has: hide the title, its eyebrow, title, lead, layout and info button, and the page's size.
 
 ## Fields
 

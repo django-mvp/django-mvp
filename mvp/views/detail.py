@@ -238,7 +238,7 @@ class PageObjectMixin(CRUDDirectoryMixin, PageMixin):
                     "href": self.resolve_crud_url("list") or "",
                 }
             )
-        breadcrumbs.append({"text": self.get_page_title()})
+        breadcrumbs.append({"text": self.get_page_title() or str(self.object)})
         return breadcrumbs
 
 

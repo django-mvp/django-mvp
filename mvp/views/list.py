@@ -834,7 +834,8 @@ class MVPListViewMixin(
             The page title as the current page. The header's site icon already
             links home, so the trail has no Home step.
         """
-        return [{"text": self.get_page_title()}]
+        # A hidden title (page_title = False) still leaves the trail its name.
+        return [{"text": self.get_page_title() or self.model._meta.verbose_name_plural.title()}]
 
 
 class MVPListView(MVPListViewMixin, ListView):

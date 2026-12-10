@@ -55,11 +55,10 @@ def pick_product(which):
 class BasicSettings(PageSettings):
     """What the basic page playground can change: what every page has."""
 
-    page_info = Toggle(label="Info button", values=("", "What this page is for, in a few lines."))
     page_actions = Toggle(label="Actions", values=([], SHARE))
 
     sections = [
-        (PageSettings.sections[0][0], [*PageSettings.sections[0][1], "page_info", "page_actions"]),
+        (PageSettings.sections[0][0], [*PageSettings.sections[0][1], "page_actions"]),
         *PageSettings.sections[1:],
     ]
 
@@ -146,8 +145,12 @@ class ListSettings(PageSettings):
     empty_state_message = Text(label="Empty state message")
 
     sections = [
-        *PageSettings.sections,
-        ("Toolbar", ["filters", "show_create_action", "create_form_class", "page_info"]),
+        (
+            PageSettings.sections[0][0],
+            [*PageSettings.sections[0][1], "show_create_action", "create_form_class"],
+        ),
+        *PageSettings.sections[1:],
+        ("Toolbar", ["filters"]),
         ("List results", ["grid_mobile", "grid_desktop", "paginate_by"]),
         ("Records", ["records", "empty_state_heading", "empty_state_message"]),
     ]
@@ -220,7 +223,6 @@ class FormSettings(PageSettings):
         help_text="Row sets are formsets drawn under the fields.",
     )
     show_list_action = Toggle(label="Back to the list")
-    page_info = Toggle(label="Info button", values=("", "What this form is for, in a few lines."))
     state = Choice(
         label="State",
         attribute=False,
@@ -231,7 +233,7 @@ class FormSettings(PageSettings):
 
     sections = [
         *PageSettings.sections,
-        ("Form", ["form", "show_list_action", "page_info", "success_message"]),
+        ("Form", ["form", "show_list_action", "success_message"]),
         ("State", ["state"]),
     ]
 

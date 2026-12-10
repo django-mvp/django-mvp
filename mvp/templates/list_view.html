@@ -1,12 +1,14 @@
 {% extends "page_view.html" %}
 {% load i18n static crispy_forms_tags mvp %}
 {% block title %}
-  {{ page.title }}
+  {{ page.title|default:"" }}
   {% if page_obj and page_obj.paginator.num_pages > 1 %}
     {% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}(page {{ number }} of {{ total }}){% endblocktrans %}
   {% endif %}
 {% endblock title %}
 {% block page.title %}
+{# No title at all when the page has none: page_title = False, or an empty title. #}
+{% if page.title %}
   {# The page's actions, Add among them, sit at the end of the title's row: they belong to the #}
   {# page, which may have no filters or toolbar at all. #}
   <c-mvp.page.title :layout="page.title_layout" only>
@@ -27,7 +29,8 @@
                                         :create_modal_title="create_modal_title" />
       {% endblock page.actions %}
     </c-slot>
-  </c-mvp.page.title>
+  </c-mvp.page.title>{% endif %}
+
 {% endblock page.title %}
 {% block page.side %}
   {# The filterset fields the toolbar does not draw. They join the toolbar's form through the form #}

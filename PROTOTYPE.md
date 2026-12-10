@@ -208,6 +208,16 @@ None. The choice is kept in the address and in the session under `mvp.playground
   in WCAG 2.2 1.4.8 and the top of the 45 to 75 (Bringhurst) and 45 to 90 (Butterick)
   ranges, instead of 65.
 
+- 2026-12-10, Sam: the panel's first section is named "Page title" on every page. It opens with
+  "Hide page title", which sets `page_title = False`, and it holds the Info button on every
+  page. On the list page it also holds the Add settings.
+- 2026-12-10, Sam: a page whose title is falsy (`False`, `None` or empty) draws no title
+  element at all. `page_view.html`, `form_view.html` and `list_view.html` wrap their
+  `page.title` block in `{% if page.title %}`.
+- 2026-12-10: a hidden title still leaves a breadcrumb. A list falls back to its model's
+  plural name, a detail page to the object, and edit and delete pages to "Edit" and
+  "Delete". `<title>` draws nothing for `False`.
+
 ## Faked or skipped
 
 - Styles and script live outside the Tailwind and esbuild build. The feature moves them in.

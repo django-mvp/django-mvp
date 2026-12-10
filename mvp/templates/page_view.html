@@ -2,7 +2,7 @@
 {# A list page answering htmx extends mvp/partial.html instead, to leave out the app shell. #}
 {% load i18n %}
 {% block title %}
-  {{ page.title }}
+  {{ page.title|default:"" }}
 {% endblock title %}
 {% block content %}
   <c-mvp.page class="{{ page.class }}" :fill="page.fill" only>
@@ -26,6 +26,8 @@
             </c-slot>
             <c-slot name="header">
               {% block page.title %}
+{# No title at all when the page has none: page_title = False, or an empty title. #}
+{% if page.title %}
                 {# Each argument has its own block, filled by default from the view's value. A block a #}
                 {# template fills replaces that argument alone, including with nothing. #}
                 <c-mvp.page.title :layout="page.title_layout" only>
@@ -42,7 +44,8 @@
                       {% for action in page.title_args.actions %}<c-button size="sm" :attrs="action" only />{% endfor %}
                     {% endblock page.actions %}
                   </c-slot>
-                </c-mvp.page.title>
+                </c-mvp.page.title>{% endif %}
+
               {% endblock page.title %}
             </c-slot>
             {% block page.content %}
