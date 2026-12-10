@@ -297,12 +297,16 @@ class PlaygroundMixin:
         """
         return {}
 
-    def get_playground_url(self, changes: dict[str, str] | None = None) -> str:
-        """Return the page's address carrying the changes, or the current ones."""
+    def get_playground_query(self, changes: dict[str, str] | None = None) -> str:
+        """Return the changes as a query string, with the prefix on each name."""
         changes = self.playground_changes if changes is None else changes
-        query = urlencode(
+        return urlencode(
             {f"{self.playground_prefix}-{key}": value for key, value in changes.items()}
         )
+
+    def get_playground_url(self, changes: dict[str, str] | None = None) -> str:
+        """Return the page's address carrying the changes, or the current ones."""
+        query = self.get_playground_query(changes)
         path = self.request.path  # type: ignore[attr-defined]
         return f"{path}?{query}" if query else path
 
@@ -367,3 +371,20 @@ class PlaygroundMixin:
             "prefix": self.playground_prefix,
         }
         return context
+
+    def render_to_response(self, context, **response_kwargs):
+        """Push the address of the configuration when the panel asked for the page.
+
+        The address is relative, a query on the page the reader is on, so it
+        holds the changed values and nothing of the path.
+        """
+        response = super().render_to_response(  # type: ignore[misc]
+            context, **response_kwargs
+        )
+        asked = "X-MVP-Playground" in self.request.headers  # type: ignore[attr-defined]
+        if self.playground_form_class is not None and asked:
+            query = self.get_playground_query()
+            response["HX-Push-Url"] = (
+                f"?{query}" if query else self.request.path  # type: ignore[attr-defined]
+            )
+        return response

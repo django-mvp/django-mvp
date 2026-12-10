@@ -542,3 +542,97 @@ class TestPageSizes:
         ]
         assert offered == [width.value for width in PageWidth]
         assert PageWidth.FILL.value in offered
+
+
+ASKED_BY_PANEL = {"X-MVP-Playground": "1"}
+
+
+class TestPushedAddress:
+    def test_a_redraw_pushes_only_the_changed_values_as_a_relative_query(
+        self, client, product
+    ):
+        response = client.get(
+            address(
+                "basic", product, page_lead="X", density="loose", page_width="narrow"
+            ),
+            headers=ASKED_BY_PANEL,
+        )
+
+        pushed = response["HX-Push-Url"]
+        assert pushed.startswith("?")
+        assert sorted(pushed[1:].split("&")) == [
+            "set-density=loose",
+            "set-page_lead=X",
+            "set-page_width=narrow",
+        ]
+
+    def test_a_value_equal_to_the_views_own_is_not_pushed(self, client, product):
+        response = client.get(
+            address("basic", product, page_lead="A lead", density="tight"),
+            headers=ASKED_BY_PANEL,
+        )
+
+        assert "set-" not in response["HX-Push-Url"]
+
+    def test_the_pushed_address_does_not_repeat_the_path(self, client, product):
+        response = client.get(
+            address("detail", product, page_lead="X"), headers=ASKED_BY_PANEL
+        )
+
+        assert str(product.pk) not in response["HX-Push-Url"]
+
+    def test_values_are_encoded_in_the_pushed_address(self, client, product):
+        response = client.get(
+            reverse("basic"), {"set-page_lead": "a&b=c 100%"}, headers=ASKED_BY_PANEL
+        )
+
+        assert response["HX-Push-Url"] == "?set-page_lead=a%26b%3Dc+100%25"
+
+    def test_with_no_changes_the_pushed_address_is_the_page_itself(
+        self, client, product
+    ):
+        response = client.get(address("basic", product), headers=ASKED_BY_PANEL)
+
+        assert response["HX-Push-Url"] == reverse("basic")
+
+    def test_an_ordinary_request_pushes_nothing(self, client, product):
+        response = client.get(address("basic", product, page_lead="X"))
+
+        assert "HX-Push-Url" not in response
+
+    def test_a_view_with_no_form_pushes_nothing(self, client):
+        response = client.get(reverse("unconfigured"), headers=ASKED_BY_PANEL)
+
+        assert "HX-Push-Url" not in response
+
+
+class TestOpeningALink:
+    def test_a_link_with_values_draws_that_configuration_in_a_new_session(
+        self, client, product
+    ):
+        _view, context = get(client, "basic", product, page_lead="Shared")
+        fields = items(context)
+
+        assert fields["page_lead"]["value"] == "Shared"
+        assert fields["page_lead"]["changed"] is True
+        assert context["playground"]["changes"] == 1
+
+    def test_a_link_with_no_values_draws_the_views_own_settings(self, client, product):
+        client.get(address("basic", product, page_lead="Shared"))
+        client.cookies.clear()
+
+        _view, context = get(client, "basic", product)
+
+        assert context["playground"]["changes"] == 0
+        assert items(context)["page_lead"]["value"] == "A lead"
+
+    def test_the_address_of_the_panel_reproduces_the_configuration(
+        self, client, product
+    ):
+        _view, context = get(client, "basic", product, page_lead="X", density="loose")
+        client.cookies.clear()
+
+        response = client.get(context["playground"]["url"])
+
+        assert response.context["playground"]["changes"] == 2
+        assert items(response.context)["density"]["value"] == "loose"
