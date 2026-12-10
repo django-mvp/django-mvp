@@ -1,0 +1,243 @@
+{% load static i18n %}
+{% comment %}
+  The Configure panel of a playground view (mvp.playground.PlaygroundMixin).
+  Drawn by base.html outside the app shell, so the shell can be swapped under
+  it while it stays open and keeps the focus. Each change asks for the page
+  again with htmx and swaps #mvp-playground-stage (the shell and the page's scripts); the summary, the code and the count on
+  the button come back out of band.
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'css/playground.css' %}" />
+<button type="button"
+        class="mvp-playground-fab btn btn-primary shadow-lg"
+        data-playground-open
+        aria-controls="mvp-playground"
+        aria-expanded="false">
+  <c-icon name="configure" />
+  <span>{% trans "Configure" %}</span>
+  <span id="mvp-playground-fab-count"
+        class="badge badge-sm badge-neutral{% if not playground.changes %} hidden{% endif %}"
+        aria-label="{% blocktrans count counter=playground.changes %}{{ counter }} setting changed{% plural %}{{ counter }} settings changed{% endblocktrans %}">{{ playground.changes }}</span>
+</button>
+<aside id="mvp-playground"
+       class="mvp-playground bg-base-100 text-base-content"
+       aria-labelledby="mvp-playground-title"
+       hidden>
+  <div class="mvp-playground-grab" aria-hidden="true"></div>
+  <header class="mvp-playground-head">
+    <div class="min-w-0">
+      <h2 id="mvp-playground-title" class="text-lg font-semibold leading-tight">{{ playground.title }}</h2>
+      <p class="text-sm text-base-content/70">{{ playground.lead }}</p>
+    </div>
+    <button type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            data-playground-close
+            aria-label="{% trans "Close" %}">
+      <c-icon name="close" />
+    </button>
+  </header>
+  <form class="mvp-playground-body"
+        method="get"
+        action="{{ playground.action }}"
+        hx-get="{{ playground.action }}"
+        hx-trigger="input delay:250ms"
+        hx-sync="this:replace"
+        hx-target="#mvp-playground-stage"
+        hx-select="#mvp-playground-stage"
+        hx-select-oob="#mvp-playground-summary,#mvp-playground-code,#mvp-playground-fab-count"
+        hx-swap="outerHTML show:none"
+        hx-indicator="#mvp-playground"
+        hx-headers='{"X-MVP-Playground": "1"}'>
+    {% for section in playground.sections %}
+      <fieldset class="mvp-playground-section">
+        <legend>{{ section.title }}</legend>
+        {% for item in section.fields %}
+          {% if item.kind == "toggle" %}
+            <label class="mvp-playground-row" for="{{ item.id }}">
+              <span class="mvp-playground-label">
+                {{ item.label }}
+                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
+              </span>
+              <input type="hidden" name="{{ item.name }}" value="" />
+              <input type="checkbox"
+                     role="switch"
+                     id="{{ item.id }}"
+                     name="{{ item.name }}"
+                     value="on"
+                     class="toggle toggle-primary toggle-sm"
+                     {% if item.on %}checked{% endif %} />
+            </label>
+          {% elif item.kind == "choice" and item.buttons %}
+            <div class="mvp-playground-row mvp-playground-row-stack"
+                 role="radiogroup"
+                 aria-labelledby="{{ item.id }}-label">
+              <span class="mvp-playground-label" id="{{ item.id }}-label">
+                {{ item.label }}
+                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
+              </span>
+              <div class="join w-full">
+                {% for choice in item.choices %}
+                  <input type="radio"
+                         class="join-item btn btn-sm flex-1"
+                         name="{{ item.name }}"
+                         value="{{ choice.value }}"
+                         aria-label="{{ choice.label }}"
+                         {% if choice.checked %}checked{% endif %} />
+                {% endfor %}
+              </div>
+              {% if item.help %}<p class="mvp-playground-help">{{ item.help }}</p>{% endif %}
+            </div>
+          {% elif item.kind == "choice" %}
+            <label class="mvp-playground-row mvp-playground-row-stack" for="{{ item.id }}">
+              <span class="mvp-playground-label">
+                {{ item.label }}
+                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
+              </span>
+              <select id="{{ item.id }}" name="{{ item.name }}" class="select select-sm w-full">
+                {% for choice in item.choices %}
+                  <option value="{{ choice.value }}" {% if choice.checked %}selected{% endif %}>{{ choice.label }}</option>
+                {% endfor %}
+              </select>
+              {% if item.help %}<p class="mvp-playground-help">{{ item.help }}</p>{% endif %}
+            </label>
+          {% else %}
+            <label class="mvp-playground-row mvp-playground-row-stack" for="{{ item.id }}">
+              <span class="mvp-playground-label">
+                {{ item.label }}
+                {% if item.demo_only %}<span class="mvp-playground-tag">{% trans "demo" %}</span>{% endif %}
+              </span>
+              {% if item.textarea %}
+                <textarea id="{{ item.id }}" name="{{ item.name }}" rows="2" class="textarea textarea-sm w-full" placeholder="{{ item.placeholder }}">{{ item.value }}</textarea>
+              {% else %}
+                <input type="text" id="{{ item.id }}" name="{{ item.name }}" value="{{ item.value }}" class="input input-sm w-full" placeholder="{{ item.placeholder }}" />
+              {% endif %}
+              {% if item.help %}<p class="mvp-playground-help">{{ item.help }}</p>{% endif %}
+            </label>
+          {% endif %}
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <section class="mvp-playground-section">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="mvp-playground-legend">{% trans "In your view" %}</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-playground-copy="#mvp-playground-code" data-copied="{% trans "Copied" %}">
+          <c-icon name="copy" />
+          <span>{% trans "Copy" %}</span>
+        </button>
+      </div>
+      <pre id="mvp-playground-code" class="mvp-playground-code"><code>{{ playground.code }}</code></pre>
+    </section>
+  </form>
+  <footer class="mvp-playground-foot">
+    <p id="mvp-playground-summary" class="text-sm text-base-content/70 me-auto" aria-live="polite">
+      {% if playground.changes %}
+        {% blocktrans count counter=playground.changes %}{{ counter }} setting changed{% plural %}{{ counter }} settings changed{% endblocktrans %}
+      {% else %}
+        {% trans "The view's own settings" %}
+      {% endif %}
+      <span class="hidden" data-playground-url="{{ playground.url }}"></span>
+    </p>
+    <button type="button" class="btn btn-ghost btn-sm" data-playground-share data-copied="{% trans "Link copied" %}">
+      <c-icon name="link" />
+      <span>{% trans "Copy link" %}</span>
+    </button>
+    <a class="btn btn-sm" href="{{ playground.reset_url }}">
+      <c-icon name="undo" />
+      <span>{% trans "Reset" %}</span>
+    </a>
+  </footer>
+</aside>
+<script>
+  (function () {
+    if (window.mvpPlayground) return;
+    var KEY = "mvp-playground-open";
+    var panel = function () { return document.getElementById("mvp-playground"); };
+    var fab = function () { return document.querySelector("[data-playground-open]"); };
+    function setOpen(open, focus) {
+      var p = panel(), b = fab();
+      if (!p) return;
+      p.hidden = !open;
+      document.documentElement.classList.toggle("mvp-playground-open", open);
+      if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      try { sessionStorage.setItem(KEY, open ? "1" : ""); } catch (e) {}
+      if (open && focus) {
+        var first = p.querySelector("input:not([type=hidden]), select, textarea");
+        if (first) first.focus();
+      } else if (!open && focus && b) {
+        b.focus();
+      }
+    }
+    function flash(button, text) {
+      var label = button.querySelector("span");
+      if (!label) return;
+      var before = label.textContent;
+      label.textContent = text;
+      setTimeout(function () { label.textContent = before; }, 1500);
+    }
+    function copy(text, button) {
+      var done = function () { flash(button, button.dataset.copied || "Copied"); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    }
+    function fallback(text) {
+      var area = document.createElement("textarea");
+      area.value = text; area.setAttribute("readonly", "");
+      area.style.position = "fixed"; area.style.opacity = "0";
+      document.body.appendChild(area); area.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      area.remove();
+    }
+    document.addEventListener("click", function (event) {
+      var target = event.target.closest("[data-playground-open], [data-playground-close], [data-playground-copy], [data-playground-share]");
+      if (!target) return;
+      if (target.hasAttribute("data-playground-open")) setOpen(panel().hidden, true);
+      else if (target.hasAttribute("data-playground-close")) setOpen(false, true);
+      else if (target.hasAttribute("data-playground-copy")) {
+        var source = document.querySelector(target.dataset.playgroundCopy);
+        if (source) copy(source.textContent, target);
+      } else if (target.hasAttribute("data-playground-share")) {
+        var marker = document.querySelector("[data-playground-url]");
+        copy(new URL(marker ? marker.dataset.playgroundUrl : location.pathname, location.href).href, target);
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      var p = panel();
+      if (event.key === "Escape" && p && !p.hidden && p.contains(document.activeElement)) setOpen(false, true);
+    });
+    // Drag the grab bar down on a phone to put the panel away.
+    var startY = null;
+    document.addEventListener("pointerdown", function (event) {
+      if (event.target.closest(".mvp-playground-grab, .mvp-playground-head")) startY = event.clientY;
+    });
+    document.addEventListener("pointerup", function (event) {
+      if (startY !== null && event.clientY - startY > 60) setOpen(false, false);
+      startY = null;
+    });
+    // A setting can bring a part whose script or style the page has not loaded,
+    // such as a row set's. The swap only replaces the body, so the page is
+    // loaded whole instead; the panel opens again from sessionStorage.
+    document.addEventListener("htmx:beforeSwap", function (event) {
+      var xhr = event.detail.xhr;
+      if (!xhr || !xhr.getResponseHeader("HX-Push-Url") || !event.detail.shouldSwap) return;
+      var incoming = new DOMParser().parseFromString(xhr.responseText, "text/html");
+      var have = new Set();
+      document.querySelectorAll("script[src], link[rel=stylesheet][href]").forEach(function (el) {
+        have.add(el.getAttribute("src") || el.getAttribute("href"));
+      });
+      var missing = Array.prototype.some.call(
+        incoming.querySelectorAll("head script[src], head link[rel=stylesheet][href]"),
+        function (el) { return !have.has(el.getAttribute("src") || el.getAttribute("href")); }
+      );
+      var inline = Array.prototype.map.call(incoming.querySelectorAll("head script:not([src])"), function (el) { return el.textContent.length; }).join();
+      var current = Array.prototype.map.call(document.querySelectorAll("head script:not([src])"), function (el) { return el.textContent.length; }).join();
+      if (missing || inline !== current) {
+        event.detail.shouldSwap = false;
+        location.assign(xhr.getResponseHeader("HX-Push-Url"));
+      }
+    });
+    var stored = "";
+    try { stored = sessionStorage.getItem(KEY); } catch (e) {}
+    setOpen(stored === "1", false);
+    window.mvpPlayground = { open: function () { setOpen(true, true); }, close: function () { setOpen(false, true); } };
+  })();
+</script>

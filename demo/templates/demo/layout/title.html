@@ -38,7 +38,7 @@
       <p class="text-sm text-base-content/80">
         The same layout on the other page types:
         {% for label, url in pages %}
-          <a class="link" href="{{ url }}?title_layout={{ current_layout }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}
+          <a class="link" href="{{ url }}?set-page_title_layout={{ current_layout }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}
         {% endfor %}
       </p>
     </div>

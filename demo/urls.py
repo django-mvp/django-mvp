@@ -7,7 +7,7 @@ from django.urls import include, path
 from mvp.mounted import mount
 from mvp.utils import app_is_installed
 
-from . import nav_picker, views
+from . import nav_picker, playgrounds, views
 from .library.mounted import library
 from .views import (
     E400,
@@ -89,6 +89,10 @@ urlpatterns = [
         name="component-doc",
     ),
     path("utility-classes/", views.utility_classes_demo, name="utility-classes"),
+    path("playground/list/", playgrounds.ListPlayground.as_view(), name="playground-list"),
+    path("playground/form/", playgrounds.FormPlayground.as_view(), name="playground-form"),
+    path("playground/detail/", playgrounds.DetailPlayground.as_view(), name="playground-detail"),
+    path("playground/delete/", playgrounds.DeletePlayground.as_view(), name="playground-delete"),
     path("products/", ProductListView.as_view(), name="product-list"),
     path(
         "products/many/",

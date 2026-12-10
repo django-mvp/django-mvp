@@ -121,6 +121,8 @@
     {% endcomment %}
     {% block announcement %}
     {% endblock announcement %}
+    {# A playground view redraws everything in this wrapper, its page scripts included. #}
+    {% if playground %}<div id="mvp-playground-stage" class="contents">{% endif %}
     {% block app %}
       {% comment %}
         The shell is one layout from django-mvp-layout, arranged by the
@@ -237,6 +239,9 @@
     {% endblock app %}
     {% block extra_js %}
     {% endblock extra_js %}
+    {% if playground %}</div>{% endif %}
+    {# A playground view's Configure panel (mvp.playground), outside the shell it redraws. #}
+    {% if playground %}{% include "mvp/playground/panel.html" %}{% endif %}
     {% comment %}
       Dialogs a component sends with `<c-portal to="body">`, once per page,
       such as the language switcher's. Outside every block so overriding one

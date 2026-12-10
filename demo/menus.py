@@ -113,46 +113,19 @@ AppMenu.extend(
             name="pages",
             extra_context={"label": "Demo Pages"},
             children=[
-                MenuItem(
-                    name="product-list",
-                    view_name="product-list",
-                    extra_context={
-                        "label": "List Page",
-                        "icon": "list",
-                    },
-                ),
-                MenuItem(
-                    name="product-list-quick",
-                    view_name="product-list-quick",
-                    extra_context={
-                        "label": "List, Toolbar Filters Only",
-                        "icon": "filter",
-                    },
-                ),
-                MenuItem(
-                    name="product-list-panel-only",
-                    view_name="product-list-panel-only",
-                    extra_context={
-                        "label": "List, Filter Panel Only",
-                        "icon": "filter",
-                    },
-                ),
-                MenuItem(
-                    name="project-create",
-                    view_name="project-create",
-                    extra_context={
-                        "label": "Multiple Row Sets",
-                        "icon": "list-ul",
-                    },
-                ),
-                MenuItem(
-                    name="complex-form-demo",
-                    view_name="complex-form-demo",
-                    extra_context={
-                        "label": "Complex Form",
-                        "icon": "form",
-                    },
-                ),
+                *[
+                    MenuItem(
+                        name=f"playground-{kind}",
+                        view_name=f"playground-{kind}",
+                        extra_context={"label": label, "icon": icon},
+                    )
+                    for kind, label, icon in [
+                        ("list", "List page", "list"),
+                        ("form", "Form page", "form"),
+                        ("detail", "Detail page", "overview"),
+                        ("delete", "Delete page", "delete"),
+                    ]
+                ],
                 MenuItem(
                     name="full-page-map",
                     view_name="full-page-map",

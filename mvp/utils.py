@@ -161,6 +161,8 @@ BS5_ICONS = {
     "people, users": "bi bi-people",
     # Settings & theme
     "settings, gear, cog, gears": "bi bi-gear",
+    "configure, sliders": "bi bi-sliders",
+    "code, source": "bi bi-code-slash",
     "theme.auto": "bi bi-circle-half",
     "theme.dark": "bi bi-moon-stars-fill",
     "theme.light": "bi bi-sun",

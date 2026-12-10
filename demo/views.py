@@ -1052,16 +1052,16 @@ class PageTitleDemoView(DemoTemplateView):
         context["options"] = self.options()
         context["layouts"] = TITLE_LAYOUTS
         context["current_layout"] = self.get_page_title_layout()
-        product = Product.objects.first()
+        # Each playground opens at this layout, the rest of its settings its own.
         pages = [
-            ("List page", reverse("product-list")),
-            ("Form page", reverse("product-create")),
-        ]
-        if product:
-            pages += [
-                ("Detail page", reverse("product-detail", args=[product.pk])),
-                ("Delete page", reverse("product-delete", args=[product.pk])),
+            (label, reverse(f"playground-{kind}"))
+            for kind, label in [
+                ("list", "List page"),
+                ("form", "Form page"),
+                ("detail", "Detail page"),
+                ("delete", "Delete page"),
             ]
+        ]
         context["pages"] = pages
         return context
 
