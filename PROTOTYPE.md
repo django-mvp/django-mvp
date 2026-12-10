@@ -98,16 +98,20 @@ desktop side column without a backdrop.
 
 | File | Carried across by | Lands at |
 |---|---|---|
-| `mvp/templates/mvp/playground/panel.html` | the playground feature | `mvp/templates/cotton/mvp/playground/…` |
+| `mvp/templates/mvp/playground/panel.html`, `button.html` | the playground feature | `mvp/templates/cotton/mvp/playground/…` |
 | `mvp/static/css/playground.css` | the playground feature | `assets/` (Tailwind layer) |
 | inline script in `panel.html` | the playground feature | `assets/js/playground.js` |
 | `mvp/templates/mvp/base.html` (stage wrapper and include) | the playground feature | same file |
 | `demo/playgrounds.py`, `demo/menus.py`, `demo/urls.py` | the demo change | same files |
 
-Panel layout: a 22rem column at the end of the screen from 64rem, with the app padded over
-so nothing is covered. Below 64rem it is a sheet at 58% of the screen height, with a grab
-bar, and the page scrolls clear of it. The Configure button floats at the bottom end and
-shows a count of changed settings. The panel's open state persists across pages in
+Panel layout: the panel floats over the page and never moves or narrows it. From 64rem it is
+an off-canvas card, 22rem wide, inset 0.5rem from the end of the screen, with a shadow, and
+it slides in. Below 64rem it is a sheet at 58% of the screen height with a grab bar, and the
+page scrolls clear of it. The Configure button (`mvp/templates/mvp/playground/button.html`,
+drawn by `base.html` inside the layout's page area) sits at the page's top end, just under
+the header's search and actions. It is accent-coloured, shows a count of changed settings,
+and scrolls with the page. The page area gets a 2.75rem strip at its top for it, so it
+never covers a title's actions. The panel's open state persists across pages in
 `sessionStorage`.
 
 ## Data model
@@ -130,6 +134,12 @@ None. The choice is kept in the address and in the session under `mvp.playground
   the page has not loaded (row sets), the page reloads in full instead.
 - 2026-12-10: "A row set alone" was left out of the form playground. django-mvp
   refuses an empty `fields` on a create page, so it belongs on an update page.
+
+- 2026-12-10, Sam: the Configure button sits at the top right of the page, under the header's
+  search and actions, in a more obvious colour. The panel floats over the page as an
+  off-canvas element, as in django-mvp-tables. It must never push the page in.
+- 2026-12-10: the button gets its own strip above the page content, so it doesn't cover the
+  detail page's Share action. The accent colour is the brand's blue.
 
 ## Faked or skipped
 

@@ -1,0 +1,13 @@
+{% load i18n %}
+{# The Configure button of a playground view: in the page, at its top end, under the header. #}
+<button type="button"
+        class="mvp-playground-trigger btn btn-sm btn-accent shadow-md"
+        data-playground-open
+        aria-controls="mvp-playground"
+        aria-expanded="false">
+  <c-icon name="configure" />
+  <span>{% trans "Configure" %}</span>
+  {% if playground.changes %}
+    <span class="badge badge-sm" aria-label="{% blocktrans count counter=playground.changes %}{{ counter }} setting changed{% plural %}{{ counter }} settings changed{% endblocktrans %}">{{ playground.changes }}</span>
+  {% endif %}
+</button>

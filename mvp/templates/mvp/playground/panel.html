@@ -7,17 +7,6 @@
   the button come back out of band.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/playground.css' %}" />
-<button type="button"
-        class="mvp-playground-fab btn btn-primary shadow-lg"
-        data-playground-open
-        aria-controls="mvp-playground"
-        aria-expanded="false">
-  <c-icon name="configure" />
-  <span>{% trans "Configure" %}</span>
-  <span id="mvp-playground-fab-count"
-        class="badge badge-sm badge-neutral{% if not playground.changes %} hidden{% endif %}"
-        aria-label="{% blocktrans count counter=playground.changes %}{{ counter }} setting changed{% plural %}{{ counter }} settings changed{% endblocktrans %}">{{ playground.changes }}</span>
-</button>
 <aside id="mvp-playground"
        class="mvp-playground bg-base-100 text-base-content"
        aria-labelledby="mvp-playground-title"
@@ -43,7 +32,7 @@
         hx-sync="this:replace"
         hx-target="#mvp-playground-stage"
         hx-select="#mvp-playground-stage"
-        hx-select-oob="#mvp-playground-summary,#mvp-playground-code,#mvp-playground-fab-count"
+        hx-select-oob="#mvp-playground-summary,#mvp-playground-code"
         hx-swap="outerHTML show:none"
         hx-indicator="#mvp-playground"
         hx-headers='{"X-MVP-Playground": "1"}'>
@@ -234,6 +223,11 @@
         event.detail.shouldSwap = false;
         location.assign(xhr.getResponseHeader("HX-Push-Url"));
       }
+    });
+    // The button is redrawn with the page, so it is told again whether the panel is open.
+    document.addEventListener("htmx:afterSettle", function () {
+      var p = panel(), b = fab();
+      if (p && b) b.setAttribute("aria-expanded", p.hidden ? "false" : "true");
     });
     var stored = "";
     try { stored = sessionStorage.getItem(KEY); } catch (e) {}

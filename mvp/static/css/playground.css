@@ -7,16 +7,20 @@
   --mvp-playground-width: 22rem;
 }
 
-.mvp-playground-fab {
-  position: fixed;
-  inset-inline-end: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  z-index: 60;
-  border-radius: 9999px;
+/* The Configure button sits in the page, at its top end, just under the
+   header's search and actions. It scrolls with the page. */
+/* It has a strip of its own above the page's content, so it never covers
+   a title's actions, and the strip is the same whatever the settings. */
+.mvpl-page:has(> .mvp-playground-trigger) {
+  position: relative;
+  padding-top: 2.75rem;
 }
 
-html.mvp-playground-open .mvp-playground-fab {
-  display: none;
+.mvp-playground-trigger {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 1rem;
+  z-index: 20;
 }
 
 .mvp-playground {
@@ -182,10 +186,6 @@ html.mvp-playground-open body {
     inset-inline: auto 0;
     width: var(--mvp-playground-width);
     max-height: none;
-    border-top: 0;
-    border-inline-start: 1px solid var(--color-base-300);
-    border-radius: 0;
-    box-shadow: -8px 0 24px rgb(0 0 0 / 0.08);
   }
 
   .mvp-playground-grab {
@@ -198,6 +198,24 @@ html.mvp-playground-open body {
 
   html.mvp-playground-open body {
     padding-bottom: 0;
-    padding-inline-end: var(--mvp-playground-width);
   }
+
+  .mvp-playground {
+    top: 0.5rem;
+    bottom: 0.5rem;
+    inset-inline-end: 0.5rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-box, 1rem);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
+    animation: mvp-playground-in 0.18s ease-out;
+  }
+}
+
+@keyframes mvp-playground-in {
+  from { transform: translateX(1.5rem); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvp-playground { animation: none !important; }
 }

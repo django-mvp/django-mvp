@@ -199,6 +199,7 @@
               </c-app.sidebar>
             {% endblock app.sidebar %}
             <c-layout.page>
+              {% if playground %}{% include "mvp/playground/button.html" %}{% endif %}
               {% block app.main %}
                 <c-app.main>
                   {% block content %}
