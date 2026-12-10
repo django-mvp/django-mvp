@@ -10,6 +10,7 @@ urlpatterns = [
     path("info/", views.InfoPlayground.as_view(), name="info"),
     path("plain/", views.PlainBasic.as_view(), name="plain"),
     path("unconfigured/", views.UnconfiguredBasic.as_view(), name="unconfigured"),
+    path("guide/", views.ProductListPlayground.as_view(), name="guide"),
     path("products/", views.ListPlayground.as_view(), name="list"),
     path("products/add/", views.FormPlayground.as_view(), name="form"),
     path("products/<int:pk>/", views.DetailPlayground.as_view(), name="detail"),

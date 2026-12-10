@@ -165,3 +165,19 @@ class TestPanel:
         panel = page(client, "basic").select_one("#mvp-playground")
         assert panel.select_one("script") is None
         assert panel.select_one("style") is None
+
+
+class TestGuideExample:
+    def test_the_guides_view_draws_its_panel_and_button(self, client):
+        ProductFactory()
+        soup = page(client, "guide")
+        assert soup.select_one("#mvp-playground-stage [data-playground-open]")
+        assert soup.select_one("#mvp-playground input[name=set-paginate_by][value=off]")
+        assert soup.select_one("#mvp-playground input[name=set-show_create_action]")
+        assert soup.select_one("#mvp-playground-code") is not None
+
+    def test_the_guides_badge_counts_the_products(self, client):
+        ProductFactory.create_batch(3)
+        soup = page(client, "guide")
+        badge = soup.select_one("#mvp-playground [role=radiogroup] .badge")
+        assert badge.text.strip() == "3"

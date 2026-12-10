@@ -7,7 +7,14 @@ every way a field can aim at a view.
 from django import forms
 
 from demo.models import Product
-from mvp.playground import Choice, Number, PageSettings, PlaygroundMixin, Text, Toggle
+from mvp.playground import (
+    Choice,
+    Number,
+    PageSettings,
+    PlaygroundMixin,
+    Text,
+    Toggle,
+)
 from mvp.views import (
     MVPCreateView,
     MVPDeleteView,
@@ -137,3 +144,27 @@ class PlainBasic(MVPTemplateView):
 
 class UnconfiguredBasic(PlaygroundMixin, PlainBasic):
     """The mixin with no settings form."""
+
+
+class ProductListSettings(PageSettings):
+    """The settings form the playground guide shows."""
+
+    paginate_by = Choice(
+        label="Rows per page",
+        choices=[("10", "10"), ("25", "25"), ("off", "All")],
+        values={"10": 10, "25": 25, "off": None},
+    )
+    show_create_action = Toggle(label="Add button")
+
+    sections = [*PageSettings.sections, ("List", ["paginate_by", "show_create_action"])]
+
+
+class ProductListPlayground(PlaygroundMixin, MVPListView):
+    """The playground view the guide shows."""
+
+    model = Product
+    list_item_template = "cards/product_card.html"
+    playground_form_class = ProductListSettings
+
+    def get_playground_badges(self):
+        return {"paginate_by": {"off": str(Product.objects.count())}}

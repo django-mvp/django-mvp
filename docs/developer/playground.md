@@ -4,8 +4,9 @@ A playground is a django-mvp view with a **Configure** panel, where a reader cha
 view's settings and watches the page redraw. The panel is built from a settings form: a Django
 form whose fields are the view's settings.
 
-This page covers the settings form and the mixin that applies it. Playgrounds are for documentation, such as a package's
-demo site or a project's pattern library. Do not put one on a production site: every visitor
+This page covers the settings form, the mixin that applies it and the panel a reader sees.
+Playgrounds are for documentation, such as a package's demo site or a project's pattern
+library. Do not put one on a production site: every visitor
 can change how the page draws, and a setting such as `paginate_by` changes how much work the
 page does. A field only takes the values the form allows, but keep a playground behind a
 login, or off a public site, unless public access is what you want.
@@ -79,7 +80,7 @@ or empty text. The info switch starts on when the view has info text of its own 
 text. With none, switching it on shows the text the settings form declares.
 
 Override `get_playground_badges()` to put a badge on a choice, for instance how many records
-an "All" option shows:
+an "All" option shows. The badge is drawn beside that option in the panel:
 
 ```python
 class ProductListPlayground(PlaygroundMixin, MVPListView):
@@ -90,6 +91,36 @@ class ProductListPlayground(PlaygroundMixin, MVPListView):
 The changes that differ from the view's own settings are kept in the address and, where the
 site has session support, in the session under `mvp.playground:<path>`, so the page's own
 links keep them. A site with no session middleware works from the address alone.
+
+A view that sets `playground_form_class` is drawn with a **Configure** button at the top of
+its page and the panel it opens. A view with the mixin and no `playground_form_class`, or
+without the mixin, is drawn exactly as before. The example views of this page are in
+`tests/test_playground/views.py`, and a test requests one and checks that the button and the
+panel are drawn.
+
+## What the reader gets
+
+The **Configure** button sits in the page under the header. It shows how many settings differ
+from the view's own, and opens the panel: a modal dialog with one control for each field, set
+out in the form's sections.
+
+| Field | Control |
+|---|---|
+| `Toggle` | a switch |
+| `Choice` with a few short options | joined buttons, each with its badge, if any |
+| `Choice` with many or long options | a menu |
+| `Number` | a number box |
+| `Text` | a text box, or a text area when the field's widget is `forms.Textarea` |
+
+Below the controls the panel shows the view class that draws the page as it is now, with a
+**Copy** button, and a summary of how many settings have changed. **Copy link** copies an
+address that gives the same page, and **Reset** goes back to the view's own settings.
+
+The panel draws two Cotton components, `<c-mvp.playground>` and
+`<c-mvp.playground.trigger>`, from `mvp/base.html`, and wraps the page in an element with the
+id `mvp-playground-stage` so the page can be redrawn while the panel stays open. Both take the
+`playground` context variable the mixin adds. Override them as any other component to change
+how they look.
 
 ## Fields
 
