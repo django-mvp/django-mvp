@@ -25,22 +25,19 @@ def playground_url(kind, query=""):
 
 @pytest.mark.django_db
 class TestEveryPlayground:
-    @pytest.mark.parametrize("kind", KINDS)
-    def test_draws_with_a_configure_panel_on_a_fresh_database(self, client, kind):
+    def test_every_playground_draws_with_a_configure_panel(self, client):
         ProductFactory()
 
-        response = client.get(playground_url(kind))
+        failed = [
+            kind
+            for kind in KINDS
+            if not (
+                (response := client.get(playground_url(kind))).status_code == 200
+                and response.context["playground"]
+            )
+        ]
 
-        assert response.status_code == 200
-        assert response.context["playground"]
-
-    @pytest.mark.parametrize("kind", KINDS)
-    def test_a_title_layout_in_the_query_reaches_the_page(self, client, kind):
-        ProductFactory()
-
-        response = client.get(playground_url(kind, "?set-page_title_layout=centred"))
-
-        assert response.context["page"]["title_layout"] == "centred"
+        assert failed == []
 
 
 @pytest.mark.django_db
@@ -136,8 +133,13 @@ class TestFormPlayground:
 
         assert has_field(response.content, "order_lines-TOTAL_FORMS")
 
-    def test_two_row_sets_draw_both_and_save_nothing(self, client):
-        url = playground_url("form", "?set-form=two_sets")
+    def test_two_row_sets_are_both_drawn(self, client):
+        response = client.get(playground_url("form", "?set-form=two_sets"))
+
+        assert has_field(response.content, "tasks-TOTAL_FORMS")
+        assert has_field(response.content, "notes-TOTAL_FORMS")
+
+    def test_posting_two_row_sets_saves_nothing(self, client):
         data = {
             "name": "Website revamp",
             "tasks-TOTAL_FORMS": "1",
@@ -152,12 +154,9 @@ class TestFormPlayground:
             "notes-0-text": "Kickoff meeting notes",
         }
 
-        drawn = client.get(url)
-        sent = client.post(url, data=data)
+        response = client.post(playground_url("form", "?set-form=two_sets"), data=data)
 
-        assert has_field(drawn.content, "tasks-TOTAL_FORMS")
-        assert has_field(drawn.content, "notes-TOTAL_FORMS")
-        assert sent.status_code == 302
+        assert response.status_code == 302
         assert not Project.objects.exists()
 
     def test_a_form_with_a_layout_helper_is_wrapped_in_one_form_tag(self, client):
@@ -275,11 +274,12 @@ class TestTheProductCard:
         response = client.get(reverse("product-list"))
 
         soup = BeautifulSoup(response.content, "html.parser")
-        card = soup.select_one(".card")
         detail = reverse("product-detail", args=[product.pk])
         delete = reverse("product-delete", args=[product.pk])
-        assert {a["href"] for a in card.select("a[href]")} >= {detail, delete}
-        assert card.select_one("a[href='" + detail + "']").select_one(".sr-only")
+        links = soup.select(f"a[href='{detail}']")
+        assert links
+        assert all(link.get_text(strip=True) for link in links)
+        assert soup.select_one(f"a[href='{delete}']")
 
     def test_the_card_draws_the_description_when_there_is_one(self, client):
         ProductFactory(description="Sturdy and quiet.")

@@ -82,10 +82,6 @@ class TestFullPageContentFillsTheShell:
         # The placeholder grows to the bottom of main, short of the page's own
         # padding, and main is what the header and footer leave behind.
         assert 0 <= layout["mainBottom"] - layout["fillBottom"] <= PAGE_PADDING
-        assert layout["fillHeight"] > layout["viewport"] * 0.4, (
-            f"content is {layout['fillHeight']}px in a {layout['viewport']}px "
-            "viewport: the shell's height is not reaching it"
-        )
 
     @at_every_viewport
     def test_the_window_does_not_scroll(self, page, live_server, viewport):

@@ -1,7 +1,7 @@
 """Tests for the demo's Page Title page, ``/layout/title/``.
 
-The page draws the title in the layout named by ``?set-page_title_layout=``, so the demo can
-show each one; the playgrounds read the same query.
+The page draws the title in the layout named by ``?set-page_title_layout=``, so
+the demo can show each one; the playgrounds read the same query.
 
 Source: demo/views.py, demo/urls.py
 """
@@ -48,7 +48,9 @@ class TestPageTitleDemoPage:
     def test_each_link_opens_a_playground_at_the_chosen_layout(self, client):
         response = client.get(f"{URL}?set-page_title_layout=centred")
 
-        links = BeautifulSoup(response.content, "html.parser").select("form p a.link")
+        links = BeautifulSoup(response.content, "html.parser").select(
+            'a[href^="/playground/"][href*="?set-page_title_layout"]'
+        )
         assert [a["href"] for a in links] == [
             f"{reverse(f'playground-{kind}')}?set-page_title_layout=centred"
             for kind in ("list", "form", "detail", "delete")

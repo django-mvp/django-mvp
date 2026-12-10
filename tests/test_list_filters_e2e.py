@@ -194,13 +194,17 @@ class TestFilterPanel:
         self, page, live_server, lamps
     ):
         _open(page, live_server, f"{LIST_PAGE}?q=lamp&o=price")
-        expect(page.locator("#mvp-list").get_by_text("Lamp cheap")).to_have_count(1)
+        expect(
+            page.locator("#mvp-list").get_by_role("heading", name="Lamp cheap")
+        ).to_have_count(1)
 
         page.locator("#filters input[name=price_min]").fill("10")
         _apply(page)
 
         _wait_for_query(page, {"q": ["lamp"], "o": ["price"], "price_min": ["10"]})
-        expect(page.locator("#mvp-list").get_by_text("Lamp cheap")).to_have_count(0)
+        expect(
+            page.locator("#mvp-list").get_by_role("heading", name="Lamp cheap")
+        ).to_have_count(0)
 
     def test_applying_on_page_two_lands_on_page_one(self, page, live_server, lamps):
         _open(page, live_server, f"{LIST_PAGE}?q=lamp&o=price&page=2")

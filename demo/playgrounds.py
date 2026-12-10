@@ -160,7 +160,9 @@ class ListSettings(PageSettings):
         label="Limit records",
         attribute=False,
         choices=[("all", "All"), ("few", "Five"), ("none", "Empty")],
-        help_text="Five fits on one page, so the pager goes. Empty shows the empty state.",
+        help_text=(
+            "Five fits on one page, so the pager goes. Empty shows the empty state."
+        ),
     )
     empty_state_heading = Text(label="Empty state heading")
     empty_state_message = Text(label="Empty state message")
@@ -285,13 +287,13 @@ class FormPlayground(PlaygroundMixin, MVPCreateView):
     show_list_action = True
 
     def setup(self, request, *args, **kwargs):
-        """Apply the panel, then drop the list link a model with no list page can't have."""
+        """Apply the panel, then drop the list link for a model with no list page."""
         super().setup(request, *args, **kwargs)
         if self.model is Project:
             self.show_list_action = False
 
     def get_form_kwargs(self):
-        """Leave out the instance a plain form cannot take, and bind it empty for errors."""
+        """Leave out the instance a plain form cannot take; bind it empty for errors."""
         kwargs = super().get_form_kwargs()
         if self.form_class is LayoutDemoForm:
             kwargs.pop("instance", None)
