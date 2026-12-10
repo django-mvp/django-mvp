@@ -8,7 +8,7 @@ A developer gives any django-mvp view a live Configure panel by adding `Playgrou
 
 ## Self-resolved
 
-1. **No production guard.** Open: whether a setting should refuse playgrounds when `DEBUG` is off (the prototype left it as a question). Chosen: no guard, a warning in the documentation. Why: the hosted demo (G12) is the main place playgrounds are meant to run, and it runs with `DEBUG` off. A guard there would switch off the feature where it is wanted, and a project that puts a playground on a public site has already chosen to. The panel only accepts the values its form offers.
+1. **No production guard.** Open: whether a setting should refuse playgrounds when `DEBUG` is off (the prototype left it as a question). Chosen: no guard, a warning in the documentation. Why: the hosted demo (G12) is the main place playgrounds are meant to run, and it runs with `DEBUG` off. A guard there would switch off the feature where it is wanted, and a project that puts a playground on a public site has already chosen to. The panel only accepts the values its form offers. **ADR:** docs/adr/0050-playgrounds-are-for-documentation-and-change-only-declared-settings.md
 
 2. **The info switch with no text of the view's own.** Open: the prototype turned on a generic sentence. Chosen: a view's own info text is what the switch shows. When a view has none, the switch shows the text the settings form declares, which a subclass can replace. Why: it keeps the switch the prototype shows, and the form stays what the page uses.
 
@@ -32,6 +32,6 @@ A developer gives any django-mvp view a live Configure panel by adding `Playgrou
 
 12. **Text in the code is written with `repr()` and `%` is doubled for model form titles.** Why: a lead can hold a line break, and a title on a form or delete view goes through `%` formatting.
 
-13. **Only declared fields are read from the request.** Why: nothing a reader sends may name an attribute the developer did not put on the settings form.
+13. **Only declared fields are read from the request.** Why: nothing a reader sends may name an attribute the developer did not put on the settings form. **ADR:** docs/adr/0050-playgrounds-are-for-documentation-and-change-only-declared-settings.md
 
 14. **The stylesheet's growth budget goes from 13 KB to 14 KB.** Open: the compressed stylesheet had 482 bytes of headroom under the budget in `tests/test_smoke.py`, and the panel's styles, carried across from the prototype, add about 720. Chosen: raise the budget by 1 KB and keep the panel's styles as the prototype has them. Why: FR-013 puts the panel's styles in the package's stylesheet, and trimming rules that the agreed screens use would change the look. **ADR:** none, local to this feature.
