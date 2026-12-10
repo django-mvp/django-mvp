@@ -33,3 +33,5 @@ A developer gives any django-mvp view a live Configure panel by adding `Playgrou
 12. **Text in the code is written with `repr()` and `%` is doubled for model form titles.** Why: a lead can hold a line break, and a title on a form or delete view goes through `%` formatting.
 
 13. **Only declared fields are read from the request.** Why: nothing a reader sends may name an attribute the developer did not put on the settings form.
+
+14. **The stylesheet's growth budget goes from 13 KB to 14 KB.** Open: the compressed stylesheet had 482 bytes of headroom under the budget in `tests/test_smoke.py`, and the panel's styles, carried across from the prototype, add about 720. Chosen: raise the budget by 1 KB and keep the panel's styles as the prototype has them. Why: FR-013 puts the panel's styles in the package's stylesheet, and trimming rules that the agreed screens use would change the look. **ADR:** none, local to this feature.
