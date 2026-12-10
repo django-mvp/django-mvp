@@ -125,6 +125,13 @@ class GetterPlayground(BasicPlayground):
         return "Worked out"
 
 
+class PresetPlayground(BasicPlayground):
+    """A view that declares the attributes a preset sets."""
+
+    preset_a = 1
+    preset_b = 2
+
+
 class InfoPlayground(BasicPlayground):
     """A view with info text of its own and a badge on one size."""
 
