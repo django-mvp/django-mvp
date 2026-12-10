@@ -197,10 +197,15 @@
 
   @media (min-width: 64rem) {
     .mvp-playground {
-      inset-block: 0;
-      inset-inline: auto 0;
+      inset-inline: auto 0.5rem;
       width: var(--mvp-playground-width);
       max-height: none;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      border: 1px solid var(--color-base-300);
+      border-radius: var(--radius-box, 1rem);
+      box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
+      animation: mvp-playground-in 0.18s ease-out;
     }
 
     .mvp-playground-grab {
@@ -211,16 +216,6 @@
       padding-top: 1rem;
     }
 
-    .mvp-playground {
-      top: 0.5rem;
-      bottom: 0.5rem;
-      max-height: none;
-      inset-inline-end: 0.5rem;
-      border: 1px solid var(--color-base-300);
-      border-radius: var(--radius-box, 1rem);
-      box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
-      animation: mvp-playground-in 0.18s ease-out;
-    }
   }
 
   @keyframes mvp-playground-in {
