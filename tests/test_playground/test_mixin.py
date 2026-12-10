@@ -1,0 +1,441 @@
+"""Tests for the playground mixin.
+
+Source: mvp/playground/mixin.py
+"""
+
+import pytest
+from django.urls import reverse
+
+from mvp.playground import PlaygroundMixin
+from mvp.views.base import PageWidth
+from tests.factories import ProductFactory
+from tests.test_playground import views
+
+pytestmark = [pytest.mark.urls("tests.test_playground.urls"), pytest.mark.django_db]
+
+PAGES = ["basic", "list", "form", "detail", "delete"]
+
+
+@pytest.fixture
+def product():
+    return ProductFactory()
+
+
+def address(name, product, **sent):
+    """The address of a test view, carrying ``sent`` as ``set-`` values."""
+    kwargs = {"pk": product.pk} if name in {"detail", "delete"} else {}
+    url = reverse(name, kwargs=kwargs)
+    query = "&".join(f"set-{key}={value}" for key, value in sent.items())
+    return f"{url}?{query}" if query else url
+
+
+def get(client, name, product, **sent):
+    """Request a test view; return the view it ran and its context."""
+    response = client.get(address(name, product, **sent))
+    assert response.status_code == 200
+    return response.context["view"], response.context
+
+
+def items(context):
+    """The field items of the panel, by field name."""
+    found = {}
+    for section in context["playground"]["sections"]:
+        for item in section["fields"]:
+            found[item["name"].removeprefix("set-")] = item
+    return found
+
+
+class TestApplyingSentValues:
+    @pytest.mark.parametrize("name", PAGES)
+    def test_a_value_is_on_the_view_before_it_reads_its_settings(
+        self, client, product, name
+    ):
+        view, context = get(client, name, product, page_lead="Sent lead")
+
+        assert view.get_page_lead() == "Sent lead"
+        assert context["page"]["title_args"]["lead"] == "Sent lead"
+
+    def test_a_field_sets_the_attribute_of_its_own_name(self, client, product):
+        view, _context = get(client, "basic", product, page_eyebrow="Sent")
+
+        assert view.page_eyebrow == "Sent"
+
+    def test_a_field_names_another_attribute(self, client, product):
+        view, _context = get(client, "basic", product, density="loose")
+
+        assert view.density_value == "loose"
+
+    def test_a_field_sets_one_key_of_a_dict_and_drops_the_keys_it_replaces(
+        self, client, product
+    ):
+        view, _context = get(client, "basic", product, columns="3")
+
+        assert view.grid == {"md": 2, "cols": 3}
+        assert views.BasicPlayground.grid == {"sm": 1, "md": 2}
+
+    def test_a_preset_sets_several_attributes(self, client, product):
+        view, _context = get(client, "basic", product, preset="two")
+
+        assert (view.preset_a, view.preset_b) == (3, 4)
+
+    def test_a_context_setting_goes_to_the_template_context(self, client, product):
+        view, context = get(client, "basic", product, hint="on", note="Sent note")
+
+        assert context["show_hint"] is True
+        assert context["note_text"] == "Sent note"
+        assert not hasattr(view, "show_hint")
+
+    def test_a_value_maps_to_the_python_value_it_stands_for(self, client, product):
+        view, _context = get(client, "basic", product, page_width="narrow")
+
+        assert view.page_width is PageWidth.NARROW
+
+    def test_a_value_kept_for_the_view_is_in_playground(self, client, product):
+        view, _context = get(client, "basic", product, rows="7")
+
+        assert view.playground["rows"] == 7
+        assert not hasattr(view, "rows")
+
+    def test_a_refused_value_is_ignored(self, client, product):
+        view, _context = get(client, "basic", product, page_width="enormous")
+
+        assert view.page_width is PageWidth.WIDE
+
+    def test_an_emptied_text_wins_over_the_views_getter(self, client, product):
+        view, context = get(client, "list", product, page_title="")
+
+        assert view.get_page_title() == ""
+        assert context["page"]["title"] == ""
+
+    def test_an_emptied_text_wins_over_a_getter_the_developer_wrote(
+        self, client, product
+    ):
+        view, _context = get(client, "getter", product, page_lead="")
+
+        assert view.get_page_lead() == ""
+
+    def test_a_hidden_title_wins_over_a_title_text(self, client, product):
+        view, context = get(client, "list", product, page_title="Sent", hide_title="on")
+
+        assert view.get_page_title() is False
+        assert context["page"]["title"] is False
+
+    def test_a_name_the_form_does_not_declare_changes_nothing(self, client, product):
+        view, context = get(
+            client,
+            "basic",
+            product,
+            template_name="mvp/other.html",
+            page_class="injected",
+            extra="1",
+        )
+
+        assert view.template_name == "mvp/placeholder_view.html"
+        assert view.page_class == views.BasicPlayground.page_class
+        assert not hasattr(view, "extra")
+        assert "extra" not in context
+        assert "template_name" not in context
+
+    def test_the_last_of_repeated_values_counts(self, client, product):
+        response = client.get(
+            reverse("basic") + "?set-page_lead=first&set-page_lead=last"
+        )
+
+        assert response.context["view"].page_lead == "last"
+
+    def test_a_view_with_no_mixin_is_drawn_as_before(self, client):
+        response = client.get(reverse("plain") + "?set-page_lead=Sent")
+
+        assert "playground" not in response.context
+        assert response.context["view"].page_lead == "A lead"
+
+    def test_a_mixin_with_no_form_leaves_the_page_as_it_was(self, client):
+        response = client.get(reverse("unconfigured") + "?set-page_lead=Sent")
+
+        assert "playground" not in response.context
+        assert response.context["view"].page_lead == "A lead"
+        assert (
+            response.context["page"]["title_args"]
+            == client.get(reverse("plain")).context["page"]["title_args"]
+        )
+
+
+class TestStartingValues:
+    def test_a_list_starts_at_the_models_plural_name(self, client, product):
+        _view, context = get(client, "list", product)
+
+        assert items(context)["page_title"]["value"] == "Products"
+
+    def test_an_unset_title_layout_starts_at_the_one_the_config_gives(
+        self, client, product
+    ):
+        view, context = get(client, "basic", product)
+
+        assert items(context)["page_title_layout"]["value"] == (
+            view.get_page_title_layout()
+        )
+
+    def test_an_empty_info_text_is_an_off_switch(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["page_info"]["value"] == ""
+        assert items(context)["page_info"]["on"] is False
+
+    def test_the_value_of_a_getter_the_developer_wrote_is_the_start(
+        self, client, product
+    ):
+        _view, context = get(client, "getter", product)
+
+        assert items(context)["page_lead"]["value"] == "Worked out"
+
+    def test_a_getter_that_fails_gives_the_first_option_or_empty(self, rf, product):
+        view = views.DetailPlayground()
+        view.setup(rf.get("/"), pk=product.pk)
+        form = view.get_playground_form()
+
+        # The view has no object yet, so its title getter fails.
+        assert view.playground_own_value("page_title", form.fields["page_title"]) == ""
+        assert (
+            view.playground_own_value("density", form.fields["density"]) == "tight"
+        ), "the attribute is known"
+        assert view.playground_own_value("columns", form.fields["columns"]) == "1"
+
+    def test_a_value_sent_wins_over_the_start(self, client, product):
+        _view, context = get(client, "list", product, page_title="Sent")
+
+        assert items(context)["page_title"]["value"] == "Sent"
+
+    def test_the_start_is_read_with_the_sent_values_lifted_off_the_view(
+        self, client, product
+    ):
+        _view, context = get(client, "list", product, page_title="Sent", page_lead="x")
+
+        assert context["playground"]["changes"] == 2
+        assert items(context)["page_title"]["changed"] is True
+
+        _view, context = get(client, "list", product, page_title="Products")
+
+        assert items(context)["page_title"]["changed"] is False
+        assert context["playground"]["changes"] == 0
+
+    def test_a_value_set_back_to_the_start_is_no_change(self, client, product):
+        _view, context = get(client, "basic", product, page_width="wide")
+
+        assert items(context)["page_width"]["changed"] is False
+
+
+class TestInfoSwitch:
+    def test_a_views_own_text_starts_the_switch_on(self, client, product):
+        view, context = get(client, "info", product)
+
+        assert items(context)["page_info"]["on"] is True
+        assert view.get_page_info() == "The view's own words"
+
+    def test_sending_on_keeps_the_views_own_text(self, client, product):
+        view, _context = get(client, "info", product, page_info="on")
+
+        assert view.get_page_info() == "The view's own words"
+
+    def test_with_no_text_of_its_own_on_shows_the_text_the_form_declares(
+        self, client, product
+    ):
+        view, context = get(client, "basic", product, page_info="on")
+
+        assert view.get_page_info() == "What this page is for, in a few lines."
+        assert items(context)["page_info"]["changed"] is True
+
+    def test_off_shows_no_text(self, client, product):
+        view, _context = get(client, "info", product, page_info="")
+
+        assert not view.get_page_info()
+
+
+class TestBadges:
+    def test_a_badge_sits_on_the_choice_it_names(self, client, product):
+        _view, context = get(client, "info", product)
+
+        choices = {c["value"]: c for c in items(context)["page_width"]["choices"]}
+
+        assert choices["narrow"]["badge"] == "3"
+        assert all(c["badge"] is None for v, c in choices.items() if v != "narrow")
+
+    def test_other_fields_carry_none(self, client, product):
+        _view, context = get(client, "info", product)
+
+        assert all(c["badge"] is None for c in items(context)["density"]["choices"])
+
+    def test_by_default_there_are_no_badges(self):
+        assert PlaygroundMixin().get_playground_badges() == {}
+
+
+class TestPanelContext:
+    @pytest.mark.parametrize("name", PAGES)
+    def test_each_view_holds_the_panel(self, client, product, name):
+        _view, context = get(client, name, product)
+
+        assert set(context["playground"]) >= {
+            "sections",
+            "changes",
+            "code",
+            "url",
+            "reset_url",
+            "action",
+            "prefix",
+        }
+
+    def test_sections_follow_the_forms_order(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        sections = context["playground"]["sections"]
+
+        assert [str(section["title"]) for section in sections] == [
+            "Page title",
+            "Page",
+            "Own",
+        ]
+        assert [field["name"] for field in sections[1]["fields"]] == ["set-page_width"]
+
+    def test_a_field_item_carries_what_the_panel_draws(self, client, product):
+        _view, context = get(client, "basic", product)
+        item = items(context)["page_width"]
+
+        assert item["kind"] == "choice"
+        assert item["name"] == "set-page_width"
+        assert item["id"] == "id_set-page_width"
+        assert item["label"] == "Size"
+        assert item["help"] == ""
+        assert item["value"] == "wide"
+        assert item["changed"] is False
+        assert item["textarea"] is False
+        assert item["demo_only"] is False
+        assert {c["value"] for c in item["choices"]} >= {"narrow", "wide"}
+        checked = [c["value"] for c in item["choices"] if c["checked"]]
+        assert checked == ["wide"]
+        assert set(item["choices"][0]) == {"value", "label", "checked", "badge"}
+
+    def test_a_longer_text_is_a_textarea(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["page_lead"]["textarea"] is True
+        assert items(context)["page_title"]["textarea"] is False
+
+    def test_a_field_that_only_keeps_a_value_is_marked(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["rows"]["demo_only"] is True
+        assert items(context)["density"]["demo_only"] is False
+
+    def test_a_few_short_options_are_buttons(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["density"]["buttons"] is True
+
+    def test_more_than_five_options_are_a_menu(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["many"]["buttons"] is False
+
+    def test_labels_longer_than_32_characters_in_all_are_a_menu(self, client, product):
+        _view, context = get(client, "basic", product)
+
+        assert items(context)["wordy"]["buttons"] is False
+
+    def test_a_toggle_is_a_switch(self, client, product):
+        _view, context = get(client, "basic", product, hint="on")
+
+        item = items(context)["hint"]
+
+        assert item["kind"] == "toggle"
+        assert item["on"] is True
+        assert item["changed"] is True
+
+    def test_the_count_of_changes_and_the_addresses(self, client, product):
+        _view, context = get(client, "basic", product, page_lead="X", density="loose")
+        panel = context["playground"]
+
+        assert panel["changes"] == 2
+        assert panel["action"] == reverse("basic")
+        assert panel["prefix"] == "set"
+        assert panel["reset_url"] == reverse("basic") + "?set-reset=1"
+        assert panel["url"].startswith(reverse("basic") + "?")
+        assert "set-page_lead=X" in panel["url"]
+        assert "set-density=loose" in panel["url"]
+
+    def test_with_no_changes_the_address_is_the_path_and_the_code_a_placeholder(
+        self, client, product
+    ):
+        _view, context = get(client, "basic", product)
+
+        assert context["playground"]["url"] == reverse("basic")
+        assert context["playground"]["code"]
+
+
+class RecordingSession(dict):
+    """A session that counts how often it is written."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.writes = 0
+
+    def __setitem__(self, key, value):
+        self.writes += 1
+        super().__setitem__(key, value)
+
+
+def run(rf, query="", session=None):
+    """Run the basic view on a request that may carry a session."""
+    request = rf.get(reverse("basic") + query)
+    if session is not None:
+        request.session = session
+    return views.BasicPlayground.as_view()(request)
+
+
+class TestKeptConfiguration:
+    KEY = "mvp.playground:/basic/"
+
+    def test_the_changes_are_kept_in_the_session(self, rf):
+        session = RecordingSession()
+
+        run(rf, "?set-page_lead=X", session)
+
+        assert session[self.KEY] == {"page_lead": "X"}
+
+    def test_the_session_is_written_only_when_the_changes_differ(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "X"}})
+
+        run(rf, "?set-page_lead=X", session)
+
+        assert session.writes == 0
+
+    def test_the_session_key_is_removed_when_there_are_no_changes(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "X"}})
+
+        run(rf, "?set-page_lead=A+lead", session)
+
+        assert self.KEY not in session
+
+    def test_nothing_is_written_when_there_was_nothing_and_is_nothing(self, rf):
+        session = RecordingSession()
+
+        run(rf, "", session)
+
+        assert session.writes == 0
+        assert self.KEY not in session
+
+    def test_a_request_with_no_values_uses_the_kept_ones(self, rf):
+        session = RecordingSession({self.KEY: {"page_lead": "Kept"}})
+
+        response = run(rf, "", session)
+
+        assert response.context_data["view"].page_lead == "Kept"
+
+    def test_a_site_with_no_session_works_from_the_address_alone(self, rf):
+        response = run(rf, "?set-page_lead=X")
+
+        assert response.context_data["view"].page_lead == "X"
+        assert response.context_data["playground"]["changes"] == 1
+
+    def test_a_site_with_no_session_still_draws_with_no_values(self, rf):
+        response = run(rf)
+
+        assert response.context_data["playground"]["changes"] == 0

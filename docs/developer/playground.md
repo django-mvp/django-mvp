@@ -4,7 +4,7 @@ A playground is a django-mvp view with a **Configure** panel, where a reader cha
 view's settings and watches the page redraw. The panel is built from a settings form: a Django
 form whose fields are the view's settings.
 
-This page covers the settings form. Playgrounds are for documentation, such as a package's
+This page covers the settings form and the mixin that applies it. Playgrounds are for documentation, such as a package's
 demo site or a project's pattern library. Do not put one on a production site: every visitor
 can change how the page draws, and a setting such as `paginate_by` changes how much work the
 page does. A field only takes the values the form allows, but keep a playground behind a
@@ -47,6 +47,49 @@ class MySettings(PageSettings):
 `sections` is a list of `(title, [field names])`. `grouped()` returns the sections in order,
 each with its bound fields. A field in no section is shown in a last group of its own, and a
 name that is not a field of the form is skipped.
+
+## Making a view a playground
+
+Put `PlaygroundMixin` first among the view's bases and set `playground_form_class`:
+
+```python
+from mvp.playground import PlaygroundMixin
+from mvp.views import MVPListView
+
+
+class ProductListPlayground(PlaygroundMixin, MVPListView):
+    model = Product
+    playground_form_class = ProductListSettings
+```
+
+A reader's choices arrive as `set-<field>` values in the address, for example
+`?set-page_width=narrow`. The mixin applies them to the view before the view reads its
+settings, as each field aims them. Only fields the form declares are read: any other name in
+the address, `template_name` included, changes nothing. A value the form refuses is ignored.
+Of a value sent twice, the last counts.
+
+A text field holds exactly what the page draws, so an emptied title leaves the title out and
+`hide_title` leaves out the title altogether, even where the view's getter would fall back to
+a title of its own. A value of a field with `attribute=False` is in `self.playground`, keyed
+by field name, for the view's own code.
+
+Each field starts at what the page draws without the panel: the attribute, or the value of
+its getter such as `get_page_title()`. A getter that cannot answer yet gives the first option,
+or empty text. The info switch starts on when the view has info text of its own and shows that
+text. With none, switching it on shows the text the settings form declares.
+
+Override `get_playground_badges()` to put a badge on a choice, for instance how many records
+an "All" option shows:
+
+```python
+class ProductListPlayground(PlaygroundMixin, MVPListView):
+    def get_playground_badges(self):
+        return {"paginate_by": {"off": str(Product.objects.count())}}
+```
+
+The changes that differ from the view's own settings are kept in the address and, where the
+site has session support, in the session under `mvp.playground:<path>`, so the page's own
+links keep them. A site with no session middleware works from the address alone.
 
 ## Fields
 

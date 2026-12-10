@@ -10,7 +10,7 @@ library. It is not meant for a production site.
 
 Example::
 
-    from mvp.playground import Choice, PageSettings, Toggle
+    from mvp.playground import Choice, PageSettings, PlaygroundMixin, Toggle
 
 
     class ProductListSettings(PageSettings):
@@ -31,6 +31,7 @@ from mvp.playground.forms import (
     PageSettings,
     PlaygroundForm,
 )
+from mvp.playground.mixin import PlaygroundMixin
 
 __all__ = [
     "PAGE_WIDTHS",
@@ -39,6 +40,7 @@ __all__ = [
     "Number",
     "PageSettings",
     "PlaygroundForm",
+    "PlaygroundMixin",
     "Text",
     "Toggle",
 ]
