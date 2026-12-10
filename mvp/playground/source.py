@@ -18,27 +18,6 @@ import mvp.views
 
 LAZY_IMPORT = "from django.utils.translation import gettext_lazy as _"
 
-QUOTE_OR_ESCAPE = re.compile(r'\\.|"')
-
-
-def quoted(text: str) -> str:
-    """Write text between double quotes, as the repository's style has it.
-
-    Args:
-        text: The text to write.
-
-    Returns:
-        A string literal that reads back as ``text``.
-    """
-    written = repr(text)
-    if written.startswith('"'):
-        return written
-
-    def swap(match: re.Match) -> str:
-        return {"\\'": "'", '"': '\\"'}.get(match.group(), match.group())
-
-    return '"' + QUOTE_OR_ESCAPE.sub(swap, written[1:-1]) + '"'
-
 
 def python_source(value: Any, imports: set[str] | None = None) -> str:
     """Write a value as it would appear in a view's source.
@@ -64,7 +43,7 @@ def python_source(value: Any, imports: set[str] | None = None) -> str:
         return value.__name__
     if isinstance(value, Promise):
         imports.add(LAZY_IMPORT)
-        return f"_({quoted(str(value))})"
+        return f"_({python_source(str(value))})"
     if isinstance(value, list):
         return "[" + ", ".join(python_source(item, imports) for item in value) + "]"
     if isinstance(value, tuple):
@@ -77,7 +56,16 @@ def python_source(value: Any, imports: set[str] | None = None) -> str:
         )
         return "{" + inner + "}"
     if isinstance(value, str):
-        return quoted(value)
+        written = repr(value)
+
+        def requote(match: re.Match) -> str:
+            return {"\\'": "'", '"': '\\"'}.get(match.group(), match.group())
+
+        if written.startswith('"'):
+            return written
+        # repr chose single quotes: swap them for double ones, escaping any "
+        # in the text and no longer escaping a '.
+        return '"' + re.sub(r'\\.|"', requote, written[1:-1]) + '"'
     return repr(value)
 
 
