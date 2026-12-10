@@ -63,7 +63,6 @@ def _layout(page, url, viewport):
             minHeight: style.minHeight,
             pageHeight: height('.mvpl-page'),
             mainHeight: height('main'),
-            fillHeight: height('#basic-page-placeholder'),
             fillBottom: (box('#basic-page-placeholder') || {}).bottom ?? null,
             mainBottom: (box('main') || {}).bottom ?? null,
             footerCount: document.querySelectorAll('footer').length,

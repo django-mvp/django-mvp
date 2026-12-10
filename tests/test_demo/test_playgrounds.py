@@ -9,6 +9,7 @@ Source: demo/playgrounds.py, demo/urls.py, demo/menus.py
 
 import pytest
 from bs4 import BeautifulSoup
+from django.http import Http404
 from django.urls import reverse
 
 from demo.models import Product, Project
@@ -235,6 +236,15 @@ class TestDeletePlayground:
 
 
 @pytest.mark.django_db
+class TestAnEmptyCatalogue:
+    @pytest.mark.parametrize("kind", ["detail", "delete"])
+    def test_the_record_playgrounds_answer_404(self, client, kind):
+        response = client.get(playground_url(kind))
+
+        assert response.status_code == 404
+
+
+@pytest.mark.django_db
 class TestPickProduct:
     def test_a_long_record_has_the_most_text(self):
         ProductFactory(name="Short", description="x")
@@ -262,8 +272,9 @@ class TestPickProduct:
 
         assert pick_product("ordered") == first
 
-    def test_no_products_gives_nothing(self):
-        assert pick_product("typical") is None
+    def test_no_products_is_a_404(self):
+        with pytest.raises(Http404):
+            pick_product("typical")
 
 
 @pytest.mark.django_db

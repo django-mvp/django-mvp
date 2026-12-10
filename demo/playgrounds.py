@@ -9,6 +9,7 @@ is saved: its forms show what happens and go back to the page.
 from django.contrib import messages
 from django.db.models import Count
 from django.db.models.functions import Length
+from django.http import Http404
 from django.shortcuts import redirect
 
 from demo.filters import ProductFilter, ProductQuickFilter
@@ -44,26 +45,31 @@ RECORDS = [
 
 
 def pick_product(which):
-    """Return the product a detail or delete playground shows."""
+    """Return the product a detail or delete playground shows.
+
+    Raises ``Http404`` when the catalogue has no products.
+    """
     products = Product.objects.all()
+    found = None
     if which == "long":
-        return (
+        found = (
             products.annotate(size=Length("name") + Length("description"))
             .order_by("-size")
             .first()
         )
-    if which == "bare":
-        return products.order_by("category", Length("description")).first()
-    if which == "ordered":
+    elif which == "bare":
+        found = products.order_by("category", Length("description")).first()
+    elif which == "ordered":
         found = (
             products.annotate(n=Count("order_lines"))
             .filter(n__gt=0)
             .order_by("-n")
             .first()
         )
-        if found:
-            return found
-    return products.order_by("pk").first()
+    found = found or products.order_by("pk").first()
+    if found is None:
+        raise Http404("The catalogue has no products to show.")
+    return found
 
 
 # -- Basic page -------------------------------------------------------------
