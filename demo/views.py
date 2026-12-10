@@ -12,7 +12,7 @@ from django.core.paginator import Paginator
 from django.forms import modelformset_factory
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views import View
 from markdown_it import MarkdownIt
@@ -29,22 +29,21 @@ from demo.models import (
 )
 from demo.nav_picker import nav_picker_context
 from mvp.ordering import InvalidOrder, save_order
+from mvp.utils import TITLE_LAYOUTS
 from mvp.views import (
     InlineFormSet,
     MVPCreateView,
     MVPDeleteView,
     MVPDetailView,
-    MVPFormView,
     MVPHomeView,
     MVPTemplateView,
     MVPUpdateView,
-    PageWidth,
 )
 from mvp.views.htmx import HtmxFormMixin
 from mvp.views.list import MVPListView
 
-from .filters import ProductFilter, ProductQuickFilter
-from .forms import LayoutDemoForm, ProductForm
+from .filters import ProductFilter
+from .forms import ProductForm
 
 
 class DemoHomeView(MVPHomeView):
@@ -54,19 +53,7 @@ class DemoHomeView(MVPHomeView):
     dashboard_template_name = "demo/dashboard.html"
 
 
-TITLE_LAYOUTS = ("default", "inline", "centred", "compact")
-
-
-class TitleLayoutFromQueryMixin:
-    """Let ``?title_layout=`` choose the page's title layout, so the demo can show each one."""
-
-    def get_page_title_layout(self):
-        """Return the layout named in the query string, or the page's own."""
-        chosen = self.request.GET.get("title_layout")
-        return chosen if chosen in TITLE_LAYOUTS else super().get_page_title_layout()
-
-
-class DemoTemplateView(TitleLayoutFromQueryMixin, MVPTemplateView):
+class DemoTemplateView(MVPTemplateView):
     """Base for the demo's static pages, resolving templates under ``demo/``."""
 
     def get_template_names(self):
@@ -528,33 +515,13 @@ theme_preview_demo = DemoTemplateView.as_view(
 )
 
 
-class FullPageMapView(DemoTemplateView):
-    """The full-page case from issue #247: a map that fills the shell.
-
-    ``page_width = PageWidth.FILL`` gives the content the shell's whole height.
-    The title is hidden, so the page draws nothing but the map, and the
-    header's breadcrumb trail names the page.
-    """
-
-    template_name = "full_page_map.html"
-    page_title = False
-    page_width = PageWidth.FILL
-
-    def get_breadcrumbs(self):
-        """Name the page in the trail, since it draws no title."""
-        return [{"text": "Full-page map"}]
-
-
-full_page_map_demo = FullPageMapView.as_view()
-
-
 E400 = DemoTemplateView.as_view(template_name="400.html")
 E403 = DemoTemplateView.as_view(template_name="403.html")
 E404 = DemoTemplateView.as_view(template_name="404.html")
 E500 = DemoTemplateView.as_view(template_name="500.html")
 
 
-class ProductListView(TitleLayoutFromQueryMixin, MVPListView):
+class ProductListView(MVPListView):
     """Demo page showing a list view of Products.
 
     Its search, sort and filters all come from ProductFilter, and it has a
@@ -586,52 +553,7 @@ class ProductListView(TitleLayoutFromQueryMixin, MVPListView):
     toolbar_filters = ["q", "status", "category", "is_featured", "o"]
 
 
-class ProductQuickListView(ProductListView):
-    """A short filterset, every field in the toolbar, so there is no filter panel."""
-
-    filterset_class = ProductQuickFilter
-    toolbar_filters = ["q", "status", "is_featured", "o"]
-    page_lead = None
-    page_info = None
-
-
-class ProductPanelOnlyListView(ProductListView):
-    """No toolbar fields named, so every field of the filterset is in the filter panel."""
-
-    toolbar_filters: list[str] = []
-    page_lead = None
-    page_info = None
-
-
-class ProductManyPagesListView(ProductListView):
-    """The product list at three to a page, so the pager has pages to skip."""
-
-    paginate_by = 3
-    page_lead = None
-    page_info = None
-
-
-class ProductNoneListView(ProductListView):
-    """The product list with no records in it, to show its empty state."""
-
-    page_lead = None
-    page_info = None
-
-    def get_queryset(self):
-        """Return no products at all."""
-        return Product.objects.none()
-
-
-class ProductPlainListView(MVPListView):
-    """A list with nothing configured: no search, sort, filter or add action."""
-
-    model = Product
-    list_item_template = "cards/product_card.html"
-    grid = {"cols": 1, "md": 2, "xl": 3, "gap": 2}
-    paginate_by = 12
-
-
-class ProductCreateView(TitleLayoutFromQueryMixin, MVPCreateView):
+class ProductCreateView(MVPCreateView):
     """Demo product creation form, auto-detecting its form renderer and layout."""
 
     model = Product
@@ -648,7 +570,7 @@ class ProductCreateView(TitleLayoutFromQueryMixin, MVPCreateView):
     show_update_action = True
 
 
-class ProductDetailView(TitleLayoutFromQueryMixin, MVPDetailView):
+class ProductDetailView(MVPDetailView):
     """Demo product detail page that supplies its own body.
 
     The edit and delete buttons come from the packaged template and are gated on the
@@ -772,36 +694,7 @@ class ProjectNoteInline(InlineFormSet):
     extra = 1
 
 
-class ProjectCreateView(MVPCreateView):
-    """A project created together with its tasks and notes.
-
-    Two row sets on one page, each under its own default heading —
-    docs/formsets.md walks through this exact page.
-    """
-
-    model = Project
-    fields = ["name"]
-    inlines = [ProjectTaskInline, ProjectNoteInline]
-    success_url = "/"
-
-
-class ComplexFormDemoView(MVPFormView):
-    """MVPFormView driving LayoutDemoForm.
-
-    FormHelper groups fields into Fieldsets — the crispy helper path
-    <c-mvp.form.render> takes whenever form.helper is set — with one Fieldset
-    laid out via Row/Column (#311). Fields sit side by side, so the page asks
-    for the medium column in place of a form page's narrow one (#501).
-    """
-
-    form_class = LayoutDemoForm
-    page_title = "Complex Form"
-    page_width = PageWidth.MEDIUM
-    success_url = reverse_lazy("complex-form-demo")
-    success_message = "Form submitted successfully."
-
-
-class ProductDeleteView(TitleLayoutFromQueryMixin, MVPDeleteView):
+class ProductDeleteView(MVPDeleteView):
     """Demo product delete confirmation, auto-detecting its form renderer and layout."""
 
     model = Product
@@ -962,8 +855,8 @@ page_side_demo = PageSideDemoView.as_view()
 class PageTitleDemoView(DemoTemplateView):
     """Every title layout, with each argument switched on or off from the form at the top.
 
-    The layout comes from ``?title_layout=`` (TitleLayoutFromQueryMixin); the
-    arguments from the other query parameters.
+    The layout comes from ``?set-page_title_layout=``, the name a playground uses
+    for it; the arguments from the other query parameters.
     """
 
     template_name = "layout/title.html"
@@ -988,6 +881,11 @@ class PageTitleDemoView(DemoTemplateView):
             "the layout has to hold up either way."
         ),
     }
+
+    def get_page_title_layout(self):
+        """Return the layout named in the query string, or the page's own."""
+        chosen = self.request.GET.get("set-page_title_layout")
+        return chosen if chosen in TITLE_LAYOUTS else super().get_page_title_layout()
 
     def options(self):
         """Read the switches from the query string; every argument is on by default."""
@@ -1064,17 +962,16 @@ class PageTitleDemoView(DemoTemplateView):
         context["options"] = self.options()
         context["layouts"] = TITLE_LAYOUTS
         context["current_layout"] = self.get_page_title_layout()
-        product = Product.objects.first()
-        pages = [
-            ("List page", reverse("product-list")),
-            ("Form page", reverse("product-create")),
-        ]
-        if product:
-            pages += [
-                ("Detail page", reverse("product-detail", args=[product.pk])),
-                ("Delete page", reverse("product-delete", args=[product.pk])),
+        # Each playground opens at this layout, the rest of its settings its own.
+        context["pages"] = [
+            (label, reverse(f"playground-{kind}"))
+            for kind, label in [
+                ("list", "List page"),
+                ("form", "Form page"),
+                ("detail", "Detail page"),
+                ("delete", "Delete page"),
             ]
-        context["pages"] = pages
+        ]
         return context
 
 

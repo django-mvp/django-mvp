@@ -7,7 +7,7 @@ from django.urls import include, path
 from mvp.mounted import mount
 from mvp.utils import app_is_installed
 
-from . import nav_picker, views
+from . import nav_picker, playgrounds, views
 from .library.mounted import library
 from .views import (
     E400,
@@ -18,7 +18,6 @@ from .views import (
     CategoryDeleteWithRelatedView,
     CategoryDeleteWithRelatedWarningView,
     CategoryUpdateView,
-    ComplexFormDemoView,
     DemoHomeView,
     ProductCreateView,
     ProductDeleteView,
@@ -29,7 +28,6 @@ from .views import (
     ProductOrderLinesRowsOnlyView,
     ProductOrderLinesView,
     ProductUpdateView,
-    ProjectCreateView,
 )
 
 urlpatterns = [
@@ -41,7 +39,6 @@ urlpatterns = [
     path("layout/", views.layout_demo, name="layout"),
     path("layout/sidebar/", views.layout_sidebar_demo, name="layout-sidebar"),
     path("layout/header/", views.layout_header_demo, name="layout-header"),
-    path("layout/full-page/", views.full_page_map_demo, name="full-page-map"),
     path("layout/side/", views.page_side_demo, name="layout-side"),
     path("layout/title/", views.page_title_demo, name="layout-title"),
     path("theme/", views.theme_customization_demo, name="customization"),
@@ -89,30 +86,32 @@ urlpatterns = [
         name="component-doc",
     ),
     path("utility-classes/", views.utility_classes_demo, name="utility-classes"),
+    path(
+        "playground/page/",
+        playgrounds.BasicPlayground.as_view(),
+        name="playground-page",
+    ),
+    path(
+        "playground/list/",
+        playgrounds.ListPlayground.as_view(),
+        name="playground-list",
+    ),
+    path(
+        "playground/form/",
+        playgrounds.FormPlayground.as_view(),
+        name="playground-form",
+    ),
+    path(
+        "playground/detail/",
+        playgrounds.DetailPlayground.as_view(),
+        name="playground-detail",
+    ),
+    path(
+        "playground/delete/",
+        playgrounds.DeletePlayground.as_view(),
+        name="playground-delete",
+    ),
     path("products/", ProductListView.as_view(), name="product-list"),
-    path(
-        "products/many/",
-        views.ProductManyPagesListView.as_view(),
-        name="product-list-many",
-    ),
-    path(
-        "products/none/", views.ProductNoneListView.as_view(), name="product-list-none"
-    ),
-    path(
-        "products/plain/",
-        views.ProductPlainListView.as_view(),
-        name="product-list-plain",
-    ),
-    path(
-        "products/quick/",
-        views.ProductQuickListView.as_view(),
-        name="product-list-quick",
-    ),
-    path(
-        "products/panel-only/",
-        views.ProductPanelOnlyListView.as_view(),
-        name="product-list-panel-only",
-    ),
     path("products/create/", ProductCreateView.as_view(), name="product-create"),
     path("products/<int:pk>/", ProductDetailView.as_view(), name="product-detail"),
     path("products/<int:pk>/edit/", ProductUpdateView.as_view(), name="product-update"),
@@ -156,8 +155,6 @@ urlpatterns = [
         name="category-delete-related-warning",
     ),
     path("articles/<int:pk>/", ArticleDetailView.as_view(), name="article-detail"),
-    path("projects/create/", ProjectCreateView.as_view(), name="project-create"),
-    path("forms/complex/", ComplexFormDemoView.as_view(), name="complex-form-demo"),
     path("errors/400/", E400, name="error-preview-400"),
     path("errors/403/", E403, name="error-preview-403"),
     path("errors/404/", E404, name="error-preview-404"),

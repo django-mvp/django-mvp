@@ -675,7 +675,8 @@ class MapView(MVPTemplateView):
     page_width = PageWidth.FILL
 ```
 
-The demo runs a Leaflet map this way at `/layout/full-page/`.
+The demo's basic page playground draws this way at `/playground/page/?set-page_width=fill`:
+its placeholder grows to the bottom of the shell.
 
 In the layout, the marked page is drawn inside the page area (`.mvpl-page`), and the
 styles key off the mark there.

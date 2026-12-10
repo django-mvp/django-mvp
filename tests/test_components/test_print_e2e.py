@@ -14,9 +14,11 @@ PRINT_PAGE = "/theme/"
 PRINT_WIDTHS = {"desktop": 1440, "a4": 794}
 A4_WIDTH = PRINT_WIDTHS["a4"]
 
-MAP_PAGE = "/layout/full-page/"
+FILL_PAGE = "/playground/page/?set-page_width=fill"
 
-at_every_print_width = pytest.mark.parametrize("width", PRINT_WIDTHS.values(), ids=list(PRINT_WIDTHS))
+at_every_print_width = pytest.mark.parametrize(
+    "width", PRINT_WIDTHS.values(), ids=list(PRINT_WIDTHS)
+)
 
 
 def _printed(page, url, width):
@@ -75,9 +77,7 @@ class TestPrintingAPage:
         page.goto(f"{live_server.url}{PRINT_PAGE}")
         page.emulate_media(media="print")
         page.set_viewport_size({"width": A4_WIDTH, "height": 1123})
-        page.wait_for_function(
-            f"document.documentElement.clientWidth === {A4_WIDTH}"
-        )
+        page.wait_for_function(f"document.documentElement.clientWidth === {A4_WIDTH}")
 
         root = page.evaluate("""
             () => {
@@ -101,12 +101,12 @@ class TestPrintingAPage:
     def test_a_filled_page_with_nothing_to_flow_prints_at_its_bounded_height(
         self, page, live_server
     ):
-        assert _sheets(page, f"{live_server.url}{MAP_PAGE}", A4_WIDTH) == 1
+        assert _sheets(page, f"{live_server.url}{FILL_PAGE}", A4_WIDTH) == 1
 
         page.emulate_media(media="print")
         assert (
             page.evaluate(
-                "document.querySelector('#map').getBoundingClientRect().height"
+                "document.querySelector('#basic-page-placeholder').getBoundingClientRect().height"
             )
             > 0
         )

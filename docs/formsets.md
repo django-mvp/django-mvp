@@ -119,6 +119,8 @@ declaration above sets `title`, so each falls back to its related model's `verbo
 — the same heading `django.contrib.admin` would give it. Set `title` to override it, the way
 `OrderLineInline` does above.
 
+The demo's Form page playground draws this page at `/playground/form/?set-form=two_sets`.
+
 Each set gets its own prefix, derived from the relation it uses rather than from the model, so
 two sets over different relations never collide by accident. When two declarations do resolve
 to the same prefix — two sets over the same relation — building the page raises

@@ -111,56 +111,27 @@ AppMenu.extend(
         ),
         MenuGroup(
             name="pages",
-            extra_context={"label": "Demo Pages"},
+            extra_context={"label": "Basic Pages"},
             children=[
-                MenuItem(
-                    name="product-list",
-                    view_name="product-list",
-                    extra_context={
-                        "label": "List Page",
-                        "icon": "list",
-                    },
-                ),
-                MenuItem(
-                    name="product-list-quick",
-                    view_name="product-list-quick",
-                    extra_context={
-                        "label": "List, Toolbar Filters Only",
-                        "icon": "filter",
-                    },
-                ),
-                MenuItem(
-                    name="product-list-panel-only",
-                    view_name="product-list-panel-only",
-                    extra_context={
-                        "label": "List, Filter Panel Only",
-                        "icon": "filter",
-                    },
-                ),
-                MenuItem(
-                    name="project-create",
-                    view_name="project-create",
-                    extra_context={
-                        "label": "Multiple Row Sets",
-                        "icon": "list-ul",
-                    },
-                ),
-                MenuItem(
-                    name="complex-form-demo",
-                    view_name="complex-form-demo",
-                    extra_context={
-                        "label": "Complex Form",
-                        "icon": "form",
-                    },
-                ),
-                MenuItem(
-                    name="full-page-map",
-                    view_name="full-page-map",
-                    extra_context={
-                        "label": "Full-page Map",
-                        "icon": "map",
-                    },
-                ),
+                *[
+                    MenuItem(
+                        name=f"playground-{kind}",
+                        view_name=f"playground-{kind}",
+                        extra_context={"label": label, "icon": icon},
+                    )
+                    for kind, label, icon in [
+                        ("page", "Basic page", "file"),
+                        ("list", "List page", "list"),
+                        ("form", "Form page", "form"),
+                        ("delete", "Delete page", "delete"),
+                    ]
+                ],
+            ],
+        ),
+        MenuGroup(
+            name="built-in-pages",
+            extra_context={"label": "Built-in Pages"},
+            children=[
                 MenuItem(
                     name="install-app",
                     view_name="mvp-pwa-install",
