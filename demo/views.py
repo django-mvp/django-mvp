@@ -8,6 +8,10 @@ are plain ``DemoTemplateView`` instances that render a static demo page.
 
 from pathlib import Path
 
+from crispy_forms.bootstrap import PrependedText
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from django import forms
 from django.core.paginator import Paginator
 from django.forms import modelformset_factory
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
@@ -127,7 +131,27 @@ class ComponentDocView(DemoTemplateView):
             context["tabular_formset"] = TabularFormSet(
                 queryset=OrderLine.objects.none(), prefix="tabular"
             )
+            # A third set whose form helper sets a layout: a prefix before the
+            # quantity. The rows keep the tabular grid all the same.
+            context["layout_formset"] = modelformset_factory(
+                OrderLine, form=PrefixedOrderLineForm, extra=3, can_delete=True
+            )(queryset=OrderLine.objects.none(), prefix="layout")
         return context
+
+
+class PrefixedOrderLineForm(forms.ModelForm):
+    """An order line whose helper puts a prefix before the quantity."""
+
+    class Meta:
+        model = OrderLine
+        fields = ["product", "quantity"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout("product", PrependedText("quantity", "×"))
 
 
 class ReorderDemoData:
@@ -533,11 +557,22 @@ class ProductListView(MVPListView):
     show_create_action = True
     page_eyebrow = "Catalogue"
     page_lead = "Check out our amazing products!"
-    page_info = (
-        "Every product in the catalogue. Search by name or description, narrow the "
-        "list with the filters, and sort it with the ordering control. Selecting a "
-        "product opens its detail page."
-    )
+    page_info = {
+        "text": mark_safe(
+            "<p>Every product in the catalogue. Search by name or description, narrow "
+            "the list with the filters, and sort it with the ordering control. "
+            "Selecting a product opens its detail page.</p>"
+            "<table class='table table-sm mt-4'><thead><tr><th>Status</th>"
+            "<th>Who sees it</th><th>Can be ordered</th></tr></thead><tbody>"
+            "<tr><td>Draft</td><td>Staff only</td><td>No</td></tr>"
+            "<tr><td>Published</td><td>Everyone</td><td>Yes, while in stock</td></tr>"
+            "<tr><td>Archived</td><td>Staff, and anyone with the link</td><td>No</td></tr>"
+            "</tbody></table>"
+            "<p class='mt-4'>This dialog is drawn wider than the default, with "
+            "<code>page_info = {\"text\": ..., \"content_class\": \"max-w-3xl\"}</code>.</p>"
+        ),
+        "content_class": "max-w-3xl",
+    }
     page_info_actions = [
         {
             "text": "List view documentation",
@@ -560,11 +595,13 @@ class ProductCreateView(MVPCreateView):
     fields = ["name", "slug", "category", "description", "price", "stock", "status"]
     page_eyebrow = "Catalogue"
     page_lead = "Add a product to the catalogue. It stays a draft until you publish it."
-    page_info = (
-        "A product needs a name before it can be saved. Leave the slug empty "
-        "and it is made from the name. Price and stock can be filled in later, "
-        "and customers only see the product once its status is Published."
-    )
+    page_info = {
+        "text": (
+            "A product needs a name before it can be saved. Leave the slug empty "
+            "and it is made from the name. Price and stock can be filled in later, "
+            "and customers only see the product once its status is Published."
+        )
+    }
     show_list_action = True
     show_detail_action = True
     show_update_action = True
@@ -943,11 +980,13 @@ class PageTitleDemoView(DemoTemplateView):
     def get_page_info(self):
         """Return the info dialog's text, when switched on."""
         if not self.options()["info"]:
-            return ""
-        return (
-            "The info icon opens this dialog in every layout, always beside the "
-            "heading and never inside it."
-        )
+            return {}
+        return {
+            "text": (
+                "The info icon opens this dialog in every layout, always beside the "
+                "heading and never inside it."
+            )
+        }
 
     def get_breadcrumbs(self):
         """Add the Layout crumb ahead of this page's own."""

@@ -236,7 +236,7 @@ class PageMixin:
     page_class = ""
     page_width: PageWidth = PageWidth.WIDE
     breadcrumbs: list = []
-    page_info: str | Promise = ""
+    page_info: dict = {}
     page_info_actions: list = []
 
     def get_context_data(self, **kwargs):

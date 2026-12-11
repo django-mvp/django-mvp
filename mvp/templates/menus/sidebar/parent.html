@@ -37,7 +37,7 @@
     {% endif %}
   </li>
 {% else %}
-  {% if divider is not False %}<li></li>{% endif %}
+  {% if divider is not False %}<c-menu.divider only />{% endif %}
   <c-menu.title text="{{ label }}"
                 class="uppercase{% if not in_group %} mvpl-rail-hide{% endif %}"
                 only />

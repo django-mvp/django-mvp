@@ -697,3 +697,11 @@ def single_main_action(actions: Any, row_id: Any):
             "Mark one action main: it is the one a long swipe runs."
         )
     return actions
+
+
+@register.filter
+def dialog_attrs(info):
+    """Return a page_info dict without the keys the info component draws itself."""
+    if not isinstance(info, dict):
+        return {}
+    return {k: v for k, v in info.items() if k not in ("text", "title", "id")}

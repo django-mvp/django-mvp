@@ -52,7 +52,7 @@
     {% firstof row_label this_row as move_label %}
     {% if row_label or can_order or can_delete and form.DELETE %}
       {# `mb-1` replaces the row's own spacing under the header, so it sits with its fields. #}
-      <div class="flex items-center justify-between gap-2 mb-1{% if layout == "tabular" and not helper_layout %} sm:hidden{% endif %}">
+      <div class="flex items-center justify-between gap-2 mb-1{% if layout == "tabular" %} sm:hidden{% endif %}">
         <c-mvp.text tight bold only>{{ row_label }}</c-mvp.text>
         {% if can_order %}<c-mvp.reorder.moves label="{{ move_label }}" class="ml-auto" only />{% endif %}
         {% if can_delete and form.DELETE %}
@@ -93,8 +93,8 @@
       set's heading row already carries one copy per column. A field's error
       messages are paragraphs too, with no class, so they stay.
     {% endcomment %}
-    {% if layout == "tabular" and not helper_layout %}
-      <div class="space-y-4 sm:grid sm:items-start sm:gap-x-4 sm:space-y-0 sm:[&_p.label]:hidden" style="{{ grid_style }}">
+    {% if layout == "tabular" %}
+      <div class="space-y-4 sm:grid sm:items-start sm:gap-x-4 sm:space-y-0 sm:[&_p.label]:hidden{% if helper_layout %} sm:[&>*]:min-w-0 sm:[&_label.fieldset-legend]:sr-only{% endif %}" style="{{ grid_style }}">
     {% endif %}
     {% if helper_layout %}{{ helper_layout }}{% endif %}
     {% for field in form.visible_fields %}
@@ -113,7 +113,7 @@
       Trailing column is present on every row of a set that can delete, so
       columns line up whether or not this row has a DELETE field to record.
     {% endcomment %}
-    {% if layout == "tabular" and not helper_layout %}
+    {% if layout == "tabular" %}
       {% if can_order %}
         <div class="hidden sm:flex sm:items-center">
           <c-mvp.reorder.moves label="{{ move_label }}" only />
