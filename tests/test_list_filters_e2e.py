@@ -467,17 +467,17 @@ class TestSeveralValuesApplyOnClose:
 
 
 class TestDevelopersWidgetInADropdown:
-    def _button(self, page):
+    def button(self, page):
         return page.locator("button[popovertarget]", has_text="Category")
 
-    def _panel(self, page):
+    def panel(self, page):
         return page.locator(".mvp-toolbar-dropdown-panel")
 
-    def _choose(self, page, name):
-        self._button(page).click()
-        self._panel(page).locator(".ts-control").click()
+    def choose(self, page, name):
+        self.button(page).click()
+        self.panel(page).locator(".ts-control").click()
         page.locator(".ts-dropdown .option", has_text=name).first.click()
-        self._panel(page).locator(".mvp-toolbar-dropdown-body").click(
+        self.panel(page).locator(".mvp-toolbar-dropdown-body").click(
             position={"x": 2, "y": 2}
         )
 
@@ -488,8 +488,8 @@ class TestDevelopersWidgetInADropdown:
         loads = _count_page_loads(page)
         chosen = categories[1]
 
-        self._choose(page, chosen.name)
-        self._panel(page).get_by_role("button", name="Apply").click()
+        self.choose(page, chosen.name)
+        self.panel(page).get_by_role("button", name="Apply").click()
 
         _wait_for_query(page, {"category": [str(chosen.pk)]})
         _settle(page)
@@ -502,7 +502,7 @@ class TestDevelopersWidgetInADropdown:
         loads = _count_page_loads(page)
         chosen = categories[1]
 
-        self._choose(page, chosen.name)
+        self.choose(page, chosen.name)
         page.keyboard.press("Escape")
 
         _wait_for_query(page, {"category": [str(chosen.pk)]})
@@ -515,8 +515,8 @@ class TestDevelopersWidgetInADropdown:
         _open(page, live_server, LIST_PAGE)
         address = page.url
         loads = _count_page_loads(page)
-        self._button(page).click()
-        expect(self._panel(page)).to_be_visible()
+        self.button(page).click()
+        expect(self.panel(page)).to_be_visible()
 
         page.keyboard.press("Escape")
 
