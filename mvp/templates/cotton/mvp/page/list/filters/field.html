@@ -5,14 +5,11 @@
 <c-vars field size />
 {% if field.kind == "widget" %}
   {% comment %}
-    A widget the developer chose, drawn as it is at a fixed width. Whatever
-    it is, list_view.js applies it when focus leaves it with a different value
-    than focus found it with, so a control that opens a list applies once, on
-    closing.
+    A widget the developer chose, behind a button the size of the row's others,
+    with Clear and Apply in the panel. Apply submits the filter form, and the
+    button shows a dot while a value is set.
   {% endcomment %}
-  <div class="mvp-toolbar-field w-44" data-mvp-toolbar-field="{{ field.name }}">
-    {{ field.bound }}
-  </div>
+  <c-toolbar-dropdown :field="field.bound" size="{{ size }}" />
 {% elif field.kind == "search" %}
   {# The search takes whatever room the row has left. #}
   <div class="w-full md:w-auto md:flex-1 md:min-w-60">

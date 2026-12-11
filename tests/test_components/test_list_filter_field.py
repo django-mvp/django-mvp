@@ -89,6 +89,19 @@ def render(cotton_render_string_soup):
     return render
 
 
+@pytest.fixture
+def render_sized(cotton_render_string_soup):
+    def render(field):
+        return cotton_render_string_soup(
+            '<form id="filterForm">'
+            '<c-mvp.page.list.filters.field :field="field" size="sm" />'
+            "</form>",
+            context={"field": field},
+        )
+
+    return render
+
+
 def _accessible_name(soup, control):
     """Return the name a screen reader gives ``control``, as far as the markup decides it."""
     if control.get("aria-label"):
@@ -196,18 +209,26 @@ class TestToolbarFieldMultichoice:
 
 
 class TestToolbarFieldDevelopersWidget:
-    def test_the_wrapper_is_named_for_its_filter(self, render, db):
+    def test_the_widget_is_drawn_in_the_panel_of_a_button(self, render, db):
         soup = render(_field("shelf"))
 
-        wrapper = soup.find(attrs={"data-mvp-toolbar-field": True})
-        assert wrapper["data-mvp-toolbar-field"] == "shelf"
+        panel = soup.find(attrs={"popover": True})
+        button = soup.find("button", attrs={"popovertarget": panel["id"]})
+        assert button is not None
+        assert panel.find("select", attrs={"name": "shelf"}) is not None
 
-    def test_the_widget_is_drawn_in_a_toolbar_field_wrapper(self, render, db):
+    def test_the_panel_applies_with_the_forms_submit(self, render, db):
         soup = render(_field("shelf"))
 
-        wrapper = soup.find(attrs={"data-mvp-toolbar-field": True})
-        assert wrapper is not None
-        assert wrapper.find("select", attrs={"name": "shelf"}) is not None
+        panel = soup.find(attrs={"popover": True})
+        assert panel.find("button", attrs={"type": "submit"}) is not None
+
+    def test_the_button_takes_the_toolbars_size(self, render_sized, db):
+        soup = render_sized(_field("shelf"))
+
+        panel = soup.find(attrs={"popover": True})
+        button = soup.find("button", attrs={"popovertarget": panel["id"]})
+        assert "btn-sm" in button["class"]
 
     def test_the_widget_is_drawn_once(self, render, db):
         soup = render(_field("shelf"))
@@ -242,18 +263,6 @@ class TestToolbarFieldEmptyChoice:
 
 class TestToolbarFieldSize:
     """A project's dense toolbar passes ``size`` to every control (#560)."""
-
-    @pytest.fixture
-    def render_sized(self, cotton_render_string_soup):
-        def render(field):
-            return cotton_render_string_soup(
-                '<form id="filterForm">'
-                '<c-mvp.page.list.filters.field :field="field" size="sm" />'
-                "</form>",
-                context={"field": field},
-            )
-
-        return render
 
     @pytest.mark.parametrize("name", ["q", "status", "statuses", "o"])
     def test_every_button_is_drawn_at_the_size_given(self, render_sized, db, name):
