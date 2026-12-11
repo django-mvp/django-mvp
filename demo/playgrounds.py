@@ -142,7 +142,7 @@ class ListSettings(PageSettings):
         values=(None, ProductForm),
         help_text="Off, the Add button links to the create page.",
     )
-    page_info = Toggle(label="Info button", values=("", PAGE_INFO))
+    page_info = Toggle(label="Info button", values=({}, {"text": PAGE_INFO}))
     grid_mobile = Choice(
         label="Mobile columns",
         attribute="grid",
@@ -195,7 +195,7 @@ class ListPlayground(PlaygroundMixin, MVPListView):
     show_create_action = True
     page_eyebrow = "Catalogue"
     page_lead = "Check out our amazing products!"
-    page_info = PAGE_INFO
+    page_info = {"text": PAGE_INFO}
     list_item_template = "cards/product_card.html"
     grid = {"cols": 1, "md": 2, "xl": 3, "gap": 2}
     paginate_by = 10

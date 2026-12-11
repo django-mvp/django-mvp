@@ -79,7 +79,7 @@ that depends on the request or the object:
 | `page_title` | `get_page_title()` | The heading's text |
 | `page_lead` | `get_page_lead()` | A sentence or two under the title |
 | `page_actions` | `get_page_actions()` | The page's own buttons, a list of dicts spread onto `c-button` |
-| `page_info` | `get_page_info()` | The text of the info dialog (see below) |
+| `page_info` | `get_page_info()` | The info dialog: a dictionary whose `text` is the explanation (see below) |
 | `page_info_actions` | `get_page_info_actions()` | The buttons at the foot of that dialog |
 
 All six are empty by default, and the title draws nothing for an empty one. A page whose
@@ -202,16 +202,38 @@ class HomeView(MVPHomeView):
 
 ### Explaining what a page is for
 
-`page_info` is text describing the page itself — what it shows, how to use it,
-what a reader is expected to do with it. Setting it puts an info icon beside the
-page title; the icon opens a dialog holding the text. Leave it unset and no icon
-is drawn, which is the default on every page.
+`page_info` is a dictionary describing the page itself. Its `text` is what the page
+shows, how to use it, what a reader is expected to do with it. Giving it a `text` puts
+an info icon beside the page title; the icon opens a dialog holding the text. Leave
+`page_info` as it is, an empty dictionary, and no icon is drawn, which is the default on
+every page.
 
 ```python
 class ProductListView(MVPListView):
     model = Product
-    page_info = _("Every product in the catalogue. Search by name, filter by price.")
+    page_info = {
+        "text": _("Every product in the catalogue. Search by name, filter by price.")
+    }
 ```
+
+Every other key is passed on to the dialog, which is django-mvp's `<c-modal>`, so
+the dialog takes whatever that component takes. A long explanation (a few paragraphs, a
+table, a picture) reads narrow in the default box, and `size` widens it:
+
+```python
+class ProductListView(MVPListView):
+    page_info = {"text": mark_safe(HELP_HTML), "size": "xl"}
+```
+
+| Key | Effect |
+|---|---|
+| `text` | The explanation. A plain string is escaped; a safe string is written out as markup. It is the dialog's body, and is never passed on as an attribute. |
+| `size` | The dialog's width: `sm`, `md`, `lg`, `xl` or `full`. |
+| `title` | The dialog's heading. It is the page title unless this is set. |
+| `id` | The dialog's id. It is `pageInfoModal` unless this is set, and the info button opens whichever id the dialog has. |
+| any other | `placement`, `class` and the rest of `<c-modal>`'s attributes. |
+
+A view that set `page_info` to a string before must now wrap it: `page_info = {"text": "…"}`.
 
 `page_info_actions` adds buttons to the foot of that dialog. Each entry is passed
 straight to the `c-button` component, so it takes any attribute that component
@@ -220,7 +242,7 @@ it:
 
 ```python
 class ProductListView(MVPListView):
-    page_info = _("Every product in the catalogue.")
+    page_info = {"text": _("Every product in the catalogue.")}
     page_info_actions = [
         {
             "text": _("Read the guide"),
@@ -235,15 +257,15 @@ Actions on their own render nothing: the dialog exists because there is somethin
 to say, and the buttons follow it.
 
 For text that has to be built when the request is served, override
-`get_page_info()`. Its return value goes through the template layer like any
-other context value, so a plain string is escaped and a string marked safe is
+`get_page_info()`. It returns the dictionary. `text` goes through the template layer like
+any other context value, so a plain string is escaped and a string marked safe is
 written out as markup — which is what lets a view render a template or a Markdown
 source into the dialog:
 
 ```python
 class ProductListView(MVPListView):
     def get_page_info(self):
-        return render_to_string("products/help.html", request=self.request)
+        return {"text": render_to_string("products/help.html", request=self.request)}
 ```
 
 Only mark text safe when you control it. A value marked safe is written into the

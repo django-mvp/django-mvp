@@ -68,7 +68,7 @@ class PageSettings(PlaygroundForm):
     )
     page_info = Toggle(
         label=_("Info button"),
-        values=("", _("What this page is for, in a few lines.")),
+        values=({}, {"text": _("What this page is for, in a few lines.")}),
     )
     # Declared after page_title so it is applied after it: hidden wins.
     hide_title = Toggle(

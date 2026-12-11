@@ -59,7 +59,7 @@ the view, from the getter when it takes only `self`. `get_context_data()` adds
 `playground` (sections, changes, code, urls). Only names declared on the settings form are read
 from the request, and nothing else reaches the view or the context. Context settings go to the template context.
 `base.html` draws the trigger and the panel only when `playground` is in the context.
-`PageSettings.page_info` declares the text it shows when the view has none; the mixin reads that
+`PageSettings.page_info` declares the dictionary, with its `text`, that it shows when the view has none; the mixin reads that
 declaration (decision 2).
 
 **US-2, the reader.** The panel's form posts with htmx on every input (250 ms for text),

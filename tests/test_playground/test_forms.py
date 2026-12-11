@@ -138,17 +138,19 @@ class TestPageSettings:
     def test_the_info_button_declares_the_text_it_shows_when_a_view_has_none(self):
         field = PageSettings.base_fields["page_info"]
 
-        assert field.to_python_value("on")
-        assert field.to_python_value("") == ""
+        assert field.to_python_value("on")["text"]
+        assert field.to_python_value("") == {}
 
     def test_a_subclass_can_replace_the_info_text(self):
         class Custom(PageSettings):
-            page_info = Toggle(values=("", "Custom text"))
+            page_info = Toggle(values=({}, {"text": "Custom text"}))
 
-        assert Custom.base_fields["page_info"].to_python_value("on") == "Custom text"
-        assert PageSettings.base_fields["page_info"].to_python_value("on") != (
-            "Custom text"
-        )
+        assert Custom.base_fields["page_info"].to_python_value("on") == {
+            "text": "Custom text"
+        }
+        assert PageSettings.base_fields["page_info"].to_python_value("on") != {
+            "text": "Custom text"
+        }
 
     def test_a_subclass_adds_its_own_settings_in_a_section_of_its_own(self):
         class Extra(PageSettings):

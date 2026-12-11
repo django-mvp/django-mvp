@@ -199,9 +199,13 @@ class PageMixin:
             stretches it to the bottom of the screen. Defaults to ``PageWidth.WIDE``.
         breadcrumbs (list): List of breadcrumb dicts. Each dict has a ``"text"`` key and
             an optional ``"href"`` key. Defaults to ``[]``.
-        page_info (str | Promise): Text explaining what the page is for. When set, an info
-            icon appears beside the page title and opens a dialog containing this text.
-            Defaults to ``""``, which renders no icon.
+        page_info (dict): The page's info dialog. ``text`` is the explanation: a plain
+            string is escaped and a safe string is written out as markup. Every other key is
+            passed on to the dialog's ``<c-modal>``: ``size`` for its width, ``placement``,
+            ``class``, and so on. ``title`` replaces the page title as its heading and ``id``
+            replaces ``pageInfoModal`` as its id. When set with a ``text``, an info icon
+            appears beside the page title and opens the dialog. Defaults to ``{}``, which
+            renders no icon.
         page_info_actions (list): Buttons shown at the foot of that dialog. Each dict is
             passed straight to daisy-cotton's ``c-button``, so it accepts any
             attribute that component declares (``text``, ``href``, ``icon``,
@@ -236,7 +240,7 @@ class PageMixin:
     page_class = ""
     page_width: PageWidth = PageWidth.WIDE
     breadcrumbs: list = []
-    page_info: str | Promise = ""
+    page_info: dict = {}
     page_info_actions: list = []
 
     def get_context_data(self, **kwargs):
@@ -455,31 +459,38 @@ class PageMixin:
         return self.breadcrumbs
 
     def get_page_info(self):
-        """Return the text explaining what this page is for.
+        """Return the dictionary describing this page's info dialog.
 
-        An empty return value means the page offers no explanation, and no info icon is
-        drawn beside the title. To set static text, assign ``page_info`` as a class
-        attribute instead.
+        A dictionary with no ``text`` means the page offers no explanation, and no info
+        icon is drawn beside the title. To set static content, assign ``page_info`` as a
+        class attribute instead.
 
-        The return value goes through Django's template layer like any other context
-        value: a plain string is escaped, and a string marked safe is written out as
-        markup. That is the hook for text built at request time — a rendered template, a
-        Markdown source, a value read from the database.
+        ``text`` goes through Django's template layer like any other context value: a plain
+        string is escaped, and a string marked safe is written out as markup. That is the
+        hook for text built at request time — a rendered template, a Markdown source, a
+        value read from the database. Every other key is passed on to the dialog.
 
         Returns:
-            str | Promise: The value of ``self.page_info``.
+            dict: The value of ``self.page_info``.
 
         Example::
 
             # Static text — use the class attribute:
             class ProductListView(MVPListView):
-                page_info = _("Every product currently on sale.")
+                page_info = {"text": _("Every product currently on sale.")}
+
+
+            # A wider dialog:
+            class ProductListView(MVPListView):
+                page_info = {"text": _("A long explanation."), "size": "xl"}
 
 
             # Built at request time — override this method:
             class ProductListView(MVPListView):
                 def get_page_info(self):
-                    return render_to_string("products/help.html", request=self.request)
+                    return {
+                        "text": render_to_string("products/help.html", request=self.request)
+                    }
         """
         return self.page_info
 
@@ -501,7 +512,7 @@ class PageMixin:
         Example::
 
             class ProductListView(MVPListView):
-                page_info = _("Every product currently on sale.")
+                page_info = {"text": _("Every product currently on sale.")}
                 page_info_actions = [
                     {
                         "text": _("Read the guide"),

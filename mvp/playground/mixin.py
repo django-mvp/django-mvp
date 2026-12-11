@@ -241,11 +241,13 @@ class PlaygroundMixin:
             value: The value the field stands for.
 
         Returns:
-            ``True`` when the view already has text there and ``value`` is text.
+            ``True`` when the view already has text there and ``value`` is text, or a
+            dictionary whose ``text`` is.
         """
+        text = value.get("text") if isinstance(value, dict) else value
         return (
-            isinstance(value, (str, Promise))
-            and bool(value)
+            isinstance(text, (str, Promise))
+            and bool(text)
             and bool(getattr(self, attribute, None))
         )
 

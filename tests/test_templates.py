@@ -796,7 +796,7 @@ UNIQUE_TITLE_ARGUMENTS = {
     "page_eyebrow": "Unique eyebrow",
     "page_lead": "Unique lead",
     "page_actions": [{"text": "Unique action", "href": "/unique-action/"}],
-    "page_info": "Unique info",
+    "page_info": {"text": "Unique info"},
 }
 
 # ``form`` draws the title from its own copy of the title blocks, and ``delete``
@@ -916,14 +916,14 @@ class TestPageTitleArgumentsOnEveryPage:
             return {
                 "title": "Computed title",
                 "lead": "Computed lead",
-                "info": "Computed info",
+                "info": {"text": "Computed info"},
             }
 
         soup = render_title_page(
             kind,
             page_title="Ignored title",
             page_lead="Ignored lead",
-            page_info="Ignored info",
+            page_info={"text": "Ignored info"},
             get_page_title_args=get_page_title_args,
         )
 
@@ -1161,8 +1161,9 @@ def normalised(element):
 
 DIRECT_ARGUMENTS = (
     'title="Unique title" eyebrow="Unique eyebrow" lead="Unique lead" '
-    'info="Unique info"'
+    ':info="info"'
 )
+DIRECT_INFO = {"text": "Unique info"}
 DIRECT_ACTION = (
     '<c-slot name="actions"><c-button size="sm" href="/unique-action/" '
     'text="Unique action" only /></c-slot>'
@@ -1181,7 +1182,8 @@ class TestPageTitleCalledDirectly:
 
         direct = render_component(
             f'<c-mvp.page.title layout="{layout}" {DIRECT_ARGUMENTS}>'
-            f"{DIRECT_ACTION}</c-mvp.page.title>"
+            f"{DIRECT_ACTION}</c-mvp.page.title>",
+            info=DIRECT_INFO,
         )
 
         assert normalised(direct.select_one(".page-title")) == normalised(
@@ -1200,6 +1202,7 @@ class TestPageTitleCalledDirectly:
             f'<c-mvp.page.title layout="{layout}" {DIRECT_ARGUMENTS} '
             ':actions="actions" />',
             actions=UNIQUE_TITLE_ARGUMENTS["page_actions"],
+            info=DIRECT_INFO,
         )
 
         assert normalised(direct.select_one(".page-title")) == normalised(
@@ -1209,14 +1212,17 @@ class TestPageTitleCalledDirectly:
     def test_a_call_with_inline_actions_and_no_layout_draws_the_inline_layout(self):
         inline_actions = render_component(
             f"<c-mvp.page.title inline_actions {DIRECT_ARGUMENTS}>"
-            f"{DIRECT_ACTION}</c-mvp.page.title>"
+            f"{DIRECT_ACTION}</c-mvp.page.title>",
+            info=DIRECT_INFO,
         )
         named = render_component(
             f'<c-mvp.page.title layout="inline" {DIRECT_ARGUMENTS}>'
-            f"{DIRECT_ACTION}</c-mvp.page.title>"
+            f"{DIRECT_ACTION}</c-mvp.page.title>",
+            info=DIRECT_INFO,
         )
         default = render_component(
-            f"<c-mvp.page.title {DIRECT_ARGUMENTS}>{DIRECT_ACTION}</c-mvp.page.title>"
+            f"<c-mvp.page.title {DIRECT_ARGUMENTS}>{DIRECT_ACTION}</c-mvp.page.title>",
+            info=DIRECT_INFO,
         )
 
         assert normalised(inline_actions) == normalised(named)

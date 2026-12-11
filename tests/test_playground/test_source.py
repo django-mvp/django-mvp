@@ -241,7 +241,7 @@ class TestChangedValues:
     def test_switching_the_info_on_writes_translatable_text(self, client, product):
         code = code_of(client, "basic", product, page_info="on")
 
-        assert any(line.startswith("page_info = _(") for line in body_of(code))
+        assert any(line.startswith('page_info = {"text": _(') for line in body_of(code))
         assert "from django.utils.translation import gettext_lazy as _" in code
 
     def test_context_settings_are_one_override_that_runs(self, client, product):

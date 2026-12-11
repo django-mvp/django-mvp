@@ -35,12 +35,12 @@ class ProductListSettings(PageSettings):
 section. `PAGE_WIDTHS` lists every size `PageWidth` has and `TITLE_LAYOUTS` every title layout
 the package ships, so a new size or layout appears in the form without an edit.
 
-`page_info` is a `Toggle` that declares the text the info button shows when the view has none
-of its own. Replace the field in a subclass to change the text:
+`page_info` is a `Toggle` that declares the dictionary the info button shows when the view has
+none of its own. Replace the field in a subclass to change the text:
 
 ```python
 class MySettings(PageSettings):
-    page_info = Toggle(label="Info button", values=("", "What this page is for."))
+    page_info = Toggle(label="Info button", values=({}, {"text": "What this page is for."}))
 ```
 
 ### Sections

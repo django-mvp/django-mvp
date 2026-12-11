@@ -1014,7 +1014,7 @@ What the shipped views already put in these:
 ### Page title
 
 Every page draws its title area with `<c-mvp.page.title>` from six arguments: an eyebrow, the
-title, a lead, actions, and the info text and info actions. A view sets them (see
+title, a lead, actions, and the info dialog and info actions. A view sets them (see
 [Page basics](views.md#page-basics)), and the title arranges them in one of four layouts:
 
 | Layout | Arrangement |
