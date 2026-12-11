@@ -31,8 +31,8 @@ A brand palette now exists, with a light and a dark set drawn in their own right
 
 The package ships two themes of its own, `mvp` and `mvp-dark`, and applies `mvp` when a project
 configures nothing. They are declared in the shared Tailwind preset rather than in this repository's
-build entry, so a project generating its own entry with `mvp_tailwind` gets them without doing
-anything.
+build entry, so a project that builds its own stylesheet with `mvp_tailwind build` gets them
+without doing anything.
 
 `MVP_CONFIG["theme"]` gains a `dark` key naming the theme the packaged toggle switches to. The
 toggle is built from `default` and `dark` rather than from the literal strings `light` and `dark`,

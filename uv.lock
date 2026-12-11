@@ -826,7 +826,7 @@ requires-dist = [
     { name = "django-easy-icons", specifier = ">=0.6,<0.7" },
     { name = "django-filter", specifier = ">=26.1,<27" },
     { name = "django-flex-menus", specifier = ">=0.4.7,<0.5" },
-    { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.11.4,<0.12" },
+    { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.11.5,<0.12" },
     { name = "django-mvp-layout", specifier = ">=0.4.0,<0.5" },
     { name = "django-object-preferences", specifier = ">=0.3.1,<0.4" },
     { name = "django-timezone-field", specifier = ">=7.2,<8" },
@@ -851,15 +851,15 @@ dev = [
 
 [[package]]
 name = "django-mvp-forms"
-version = "0.11.4"
+version = "0.11.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-crispy-forms" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/96/3e/4d8693dd7c016ffbd349bef3bdf4b49533eeb3f56764f99bbd5ebd04a6ba/django_mvp_forms-0.11.4.tar.gz", hash = "sha256:2695bf45aa8d257c05efe069f2a7682ae1759c67295bc87a2d1771dd07c5bdd8", size = 266531, upload-time = "2026-12-11T05:15:41.692Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b7/c4/6c70d3400ee9b84ee528e689e2389f4a8b4d71738bd314f34a31c7259814/django_mvp_forms-0.11.5.tar.gz", hash = "sha256:41d16903f4ed90ca52921c9a4c8fafac04610e7e495b88069a7e2d76f46bd964", size = 267322, upload-time = "2026-12-11T11:19:51.712Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f2/72/dc196d8e7c32c5305ff143c16e36874604bff8a570bbec2240ab0a876f43/django_mvp_forms-0.11.4-py3-none-any.whl", hash = "sha256:a28d3124b48366252fd3f201b87d36efc05df06c8d179bbe12f13ac00bc514ec", size = 218446, upload-time = "2026-12-11T05:15:40.001Z" },
+    { url = "https://files.pythonhosted.org/packages/28/8e/59af61c485bb805e9b6f6e8f4931154505a1084962818b76f2e96b366aae/django_mvp_forms-0.11.5-py3-none-any.whl", hash = "sha256:d82d0e12c402e2454059106bbb76f91eb6a8f623ef326438b9d04b34417b2921", size = 219202, upload-time = "2026-12-11T11:19:49.733Z" },
 ]
 
 [package.optional-dependencies]

@@ -1,10 +1,8 @@
 /* django-mvp Tailwind preset.
  *
  * Everything django-mvp's templates need beyond Tailwind + DaisyUI themselves.
- * Import this from your Tailwind entry CSS, after `@import "tailwindcss"` and
- * `@plugin "daisyui"`. Generate a ready-made entry with:
- *
- *     python manage.py mvp_tailwind
+ * Imported by index.css, which MvpConfig names, so `python manage.py
+ * mvp_tailwind build` brings it into every project's stylesheet.
  */
 
 /* Each base colour has one meaning: base-100 is raised, base-200 is the page and

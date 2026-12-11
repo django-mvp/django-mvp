@@ -167,8 +167,9 @@ for confidence.
 
 Two committed build outputs ship inside the package so that consumers need no build tooling:
 
-- `mvp/static/css/django-mvp.css` and its brotli sibling, built from `assets/tailwind.css` and the
-  templates by `invoke build-stylesheet`.
+- `mvp/static/css/django-mvp.css` and its brotli sibling, built by `mvp_tailwind build --minify`
+  from `assets/tailwind.css` and the stylesheets of the demo's installed apps, through
+  `invoke build-stylesheet`.
 - `mvp/static/js/django-mvp.js`, built from `assets/js/index.js` by `invoke build-js`.
 
 Both are rebuilt and committed on the branch that changes their inputs.

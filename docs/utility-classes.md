@@ -8,7 +8,7 @@ Utilities that act on the inline axis ship in their logical form only — `ps-4`
 `pl-4`, `me-2` rather than `mr-2`, `text-start` rather than `text-left`. A logical utility
 follows the writing direction, so a layout built from them reads correctly in an RTL locale
 without a second set of rules. The physical forms are not in the packaged stylesheet. If you
-build your own with `python manage.py mvp_tailwind`, Tailwind scans your templates and emits
+build your own with `python manage.py mvp_tailwind build`, Tailwind scans your templates and emits
 whatever you actually use, physical forms included.
 
 Because these classes are built in rather than scanned, only a whole class name written

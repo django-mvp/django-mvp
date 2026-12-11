@@ -2,15 +2,16 @@
 
 django-mvp is styled with **Tailwind CSS v4** and **DaisyUI 5**. The package
 ships a prebuilt stylesheet, so most projects need **no build tooling at all**.
-Projects that write their own Tailwind classes rebuild the CSS themselves with
-one generated file.
+Projects that write their own Tailwind classes, or install a package built on
+django-mvp that the prebuilt stylesheet does not cover, build the CSS
+themselves with `python manage.py mvp_tailwind build`.
 
 ## Which tier am I?
 
 | You... | Tier |
 | --- | --- |
 | Use the packaged components and configure them via attributes and `MVP_CONFIG` | **Tier 1 — no build** |
-| Write your own templates with your own Tailwind utility classes | **Tier 2 — own build** |
+| Write your own templates with your own Tailwind utility classes, or install a package built on django-mvp beyond daisy-cotton and django-mvp-forms | **Tier 2 — own build** |
 
 ## Tier 1: no build step
 
@@ -69,7 +70,7 @@ DaisyUI components that size their own headings, such as `card-title`, keep
 their size. Long-form copy inside `.prose` keeps the typography plugin's sizes.
 
 A Tier 2 build gets the same scale, because it comes from the preset that
-`mvp_tailwind` imports.
+django-mvp's stylesheet imports.
 
 ### Repainting the sidebar
 
@@ -96,26 +97,52 @@ on each sidebar, and the `mvpl:change` event on `#mvp-app`. See
 ## Tier 2: build your own stylesheet
 
 Your build must scan your templates, django-mvp's packaged templates and the
-templates of the packages that draw components for it, such as daisy-cotton.
-django-mvp generates the Tailwind entry file for you:
+templates and code of every package built on django-mvp that you install. Each
+installed app that has classes to add names a Tailwind stylesheet on its
+AppConfig, and `mvp_tailwind` imports every one of them into your build, so
+nothing is listed by hand:
 
 ```bash
 # 1. Install build tooling (once)
 npm install -D tailwindcss @tailwindcss/cli daisyui@^5.7
 
-# 2. Generate the entry file (re-run after upgrading django-mvp or daisy-cotton)
-python manage.py mvp_tailwind > assets/tailwind.css
-
-# 3. Build
-npx @tailwindcss/cli -i assets/tailwind.css -o static/css/app.css --minify
+# 2. Build
+python manage.py mvp_tailwind build
 ```
 
-The generated paths are absolute and specific to the machine that generated
-them, pointing into the installed package inside your environment. Re-run
-the command after upgrading django-mvp or daisy-cotton, after rebuilding a
-virtualenv, and in any new environment. A stale path silently stops the
-packaged templates from being scanned, and components lose their classes with
-no error.
+The command reads your entry stylesheet, `assets/tailwind.css` unless you name
+another with `-i`, writes `_apps.css` beside it and runs the Tailwind CLI,
+writing `static/css/app.css` unless you name another with `-o`. Your entry
+stylesheet is yours to write:
+
+```css
+/* assets/tailwind.css */
+@import "tailwindcss" source(none);
+@plugin "daisyui" {
+  themes: all;
+}
+@plugin "@tailwindcss/typography";
+
+@import "./_apps.css";
+
+/* Your own templates. Paths are relative to this file. */
+@source "../templates";
+```
+
+`python manage.py mvp_tailwind` on its own lists the installed apps that name a
+stylesheet and writes `_apps.css`, without building. `build --minify` minifies
+the output, and `watch` rebuilds on every change. To keep the paths out of
+every command, set them once:
+
+```python
+MVP_TAILWIND = {"input": "assets/tailwind.css", "output": "static/css/app.css"}
+```
+
+`_apps.css` holds absolute paths into the installed packages in your
+environment, so it is written again whenever the installed apps or their
+locations change, left untouched when nothing has, and belongs in
+`.gitignore`. Run the build again after upgrading a package, after rebuilding a
+virtualenv, and in any new environment.
 
 Your build needs daisyUI 5.7 or later. Some classes that daisy-cotton's
 components write, such as `menu-paged`, do not exist in earlier versions.
@@ -139,68 +166,78 @@ icon stylesheet's link, and the JavaScript bundle's `<script>` tag
 down with it — the page renders unstyled, with no icons and no
 interactivity, unless you copy the packaged block's contents forward.
 
-The generated entry file:
+`_apps.css`:
 
-- imports Tailwind with `source(none)` and lists sources explicitly, so builds
-  are deterministic;
-- imports the **django-mvp preset** (`mvp/tailwind/base.css` inside the
-  installed package) — the sidebar-state variants (`is-drawer-open:`,
-  `is-drawer-close:`, which style a layout sidebar and its contents by whether
-  it is open or a rail), the classes daisy-cotton's components build at render time (a
-  button's size, for example), and the icon-rail CSS;
-- adds a `@source` for django-mvp's packaged templates (absolute path resolved
-  from your environment);
-- adds a `@source` for the installed django-mvp-forms package, which draws
-  every form and writes its classes in its templates and template tags;
-- adds a `@source` for daisy-cotton's templates directory, after the form
-  pack's, so every class its components write in their templates is
-  generated. The prebuilt stylesheet does not scan these templates. It styles
-  the same classes through its own build;
-- adds `@source "./templates"` as a starting point for your own code — add one
-  line per directory that contains Tailwind classes.
+- imports the stylesheet of each installed app that names one, once each. The
+  app listed first in `INSTALLED_APPS` is imported last, so its rules win a
+  tie, as its templates do;
+- includes django-mvp's, which imports the **django-mvp preset**: the
+  sidebar-state variants (`is-drawer-open:`, `is-drawer-close:`, which style a
+  layout sidebar and its contents by whether it is open or a rail), the
+  playground styles, the curated utility pack of [Utility
+  Classes](utility-classes.md) and the icon-rail CSS. It scans django-mvp's
+  templates and Python, and lists the classes daisy-cotton's components build
+  at render time (a button's size, for example);
+- includes django-mvp-forms', which scans the installed package, so every
+  class its form pack writes is generated;
+- scans daisy-cotton's installed templates, so every class its components
+  write in their templates is generated.
 
-Prefer wiring it yourself? `python manage.py mvp_tailwind --paths` prints the
-four package paths and nothing else, one per line: the preset CSS, django-mvp's
-templates directory, the django-mvp-forms package and daisy-cotton's templates
-directory, in that order.
+A command that finds an app naming a file that is not there stops and names
+the app, so a mistyped path never drops an app's styles without a word.
+
+### Naming a stylesheet in a package built on django-mvp
+
+A package that writes classes a scan of its installed files cannot see, such as
+a class joined together from an attribute, names a Tailwind stylesheet on its
+AppConfig, relative to the app's directory:
+
+```python
+class TablesConfig(AppConfig):
+    name = "mvp_tables"
+    tailwind_css = "tailwind/index.css"
+```
+
+```css
+/* mvp_tables/tailwind/index.css */
+@source "..";
+@source inline("btn-{primary,secondary}");
+```
+
+Tailwind reads an `@source` path from the file that holds it, so `@source ".."`
+is the package's own directory wherever it is installed. List classes there and
+add CSS of its own if it needs some. Packages never import one another's
+stylesheet, because importing the same file twice copies its rules twice: the
+command imports each installed app's once.
 
 ### Why this is necessary
 
 Tailwind generates only the classes it finds in scanned source files. The
-prebuilt stylesheet was scanned against django-mvp's templates — your
-templates weren't there. Rebuilding with every `@source` line closes the gap.
+prebuilt stylesheet was scanned against django-mvp's templates, daisy-cotton's
+and django-mvp-forms' — your templates and your other packages weren't there.
+Building with every installed app's stylesheet closes the gap.
 
-### What the generated entry doesn't restore
+### What your build doesn't restore
 
-The entry file `mvp_tailwind` writes is not a superset of the packaged
-build. It carries the sidebar-state variants, the component-attribute
-safelist and the icon-rail CSS, and it registers every daisyUI theme
-(`themes: all`) — but it omits the Tailwind typography plugin, the blanket
-`@source` scan of daisyUI's own component and utility files, and the
-curated utility pack documented in [Utility Classes](utility-classes.md).
-Your own templates are scanned now, so anything you write yourself is
-emitted, physical utilities and arbitrary values included — but a class
-that worked in Tier 1 only because it was safelisted, not because your
-templates used it, stops working. Moving to Tier 2 to gain one class can
-quietly take away others you already had.
-
-To keep them, add these lines to the generated entry, after the
-`@plugin "daisyui"` block. `@source` paths resolve relative to the entry
-file, not the project root:
+The build above carries the sidebar-state variants, the component-attribute
+safelist, the icon-rail CSS and the curated utility pack, and your entry
+registers every daisyUI theme (`themes: all`). It omits the blanket `@source`
+scan of daisyUI's own component and utility files that the prebuilt stylesheet
+adds, so a daisyUI component class that no template of yours or of an installed
+package writes is not emitted. To keep every component, add these lines to your
+entry. `@source` paths resolve relative to the entry file, not the project
+root:
 
 ```css
-/* assets/tailwind.css — restore what Tier 1 gave you */
-@plugin "@tailwindcss/typography";                          /* prose */
-@source "../node_modules/daisyui/components/**/*.js";       /* every component */
+/* assets/tailwind.css — every daisyUI component */
+@source "../node_modules/daisyui/components/**/*.js";
 @source "../node_modules/daisyui/utilities/**/*.js";
 @source "../yourapp/tables.py";                              /* classes named in Python */
 ```
 
 A path at the wrong depth matches nothing and reports nothing —
 `./node_modules/...` from `assets/tailwind.css` looks inside `assets/` and
-quietly finds no files. For the utility pack itself, either copy the
-`@source inline(...)` block from the package's own `assets/tailwind.css`,
-or do nothing: Tailwind now emits whatever your own templates use.
+quietly finds no files.
 
 ## Bundled JavaScript
 
@@ -246,22 +283,25 @@ writing one from scratch.
 
 ## For django-mvp developers
 
-- Source of truth: `assets/tailwind.css` (entry) + `mvp/tailwind/base.css`
-  (shared preset, shipped in the wheel).
+- Source of truth: `assets/tailwind.css` (entry) and `mvp/tailwind/index.css`
+  (django-mvp's own stylesheet, named by `MvpConfig.tailwind_css`, shipped in
+  the wheel), which imports the preset `base.css`, `playground.css` and
+  `utilities.css`.
 - `assets/tailwind.css` scans `node_modules/daisyui/{components,utilities}`
-  (installed via `npm ci`) as content, not just `../mvp`, so that every
-  daisyUI class is forced into the build regardless of what mvp's own
+  (installed via `npm ci`) as content, not just django-mvp's own files, so that
+  every daisyUI class is forced into the build regardless of what mvp's own
   templates use. Removing those two `@source` lines silently shrinks Tier 1
   back down to the components mvp itself renders.
-- `assets/tailwind.css` does not scan the templates of daisy-cotton or
-  django-mvp-forms, or django-mvp-forms' Python. A plain Tailwind utility
-  either package writes is listed there in an `@source inline()` entry. That
-  includes the classes django-mvp-forms builds in Python, such as the colour of
-  a chosen pill, chip or card, listed for every colour. `tests/test_components/`
-  holds a coverage test for each package, which fails and names the class when
-  a new release writes one the committed stylesheet has no selector for. Add
-  the class to the list and rebuild.
-- Build: `invoke build-stylesheet` (runs `npm run build:css:prod` and
+- The prebuilt stylesheet is built the way a project's is: `mvp_tailwind build`
+  imports the stylesheet of each app installed by the demo, django-mvp's and
+  django-mvp-forms', and scans daisy-cotton's installed templates. A plain
+  Tailwind utility that daisy-cotton writes in an annotation rather than a
+  class is listed in `mvp/tailwind/index.css` in an `@source inline()` entry,
+  and `tests/test_components/test_daisy_cotton_coverage.py` fails and names the
+  class when a new release writes one the committed stylesheet has no selector
+  for. Add the class to the list and rebuild. django-mvp-forms lists its own.
+- Build: `invoke build-stylesheet` (runs `npm run build:css:prod`, which is
+  `mvp_tailwind build --minify` on the demo's installed apps, and
   brotli-compresses the output). Both artifacts are committed.
 - CI: `.github/workflows/stylesheet.yml` rebuilds the CSS on every PR and
   fails if it no longer compiles. It cannot check the committed
