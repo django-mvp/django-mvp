@@ -74,9 +74,10 @@ the box. **Things should just work.**
 - **Branded HTML email** — one base template and a few pieces give an email your site's logo,
   theme colours, dark scheme and phone-width layout, and a project's own template overrides
   another package's email.
-- **No build tooling required** — a prebuilt stylesheet ships with the package. When
-  your own templates need their own Tailwind classes, one management command generates
-  the build config.
+- **No build tooling required** — a prebuilt stylesheet ships with the package and covers
+  django-mvp, daisy-cotton and django-mvp-forms. A project that installs any other package
+  built on django-mvp, or writes its own Tailwind classes, runs `python manage.py
+  mvp_tailwind build`.
 
 ## Scope & philosophy
 
@@ -328,14 +329,13 @@ outside your project. Offer a choice of themes to visitors through
 See [docs/theming.md](https://github.com/django-mvp/django-mvp/blob/main/docs/theming.md)
 for the full variable reference and a worked example.
 
-If your own templates use their own Tailwind utility classes, rebuild the CSS
-with the generated entry file, which scans your templates, Django MVP's and
-daisy-cotton's:
+If your own templates use their own Tailwind utility classes, or you install
+another package built on django-mvp, build your own stylesheet. The command
+imports the Tailwind stylesheet of every installed app that names one:
 
 ```bash
 npm install -D tailwindcss @tailwindcss/cli daisyui@^5.7
-python manage.py mvp_tailwind > assets/tailwind.css
-npx @tailwindcss/cli -i assets/tailwind.css -o static/css/app.css --minify
+python manage.py mvp_tailwind build
 ```
 
 See [docs/styling.md](https://github.com/django-mvp/django-mvp/blob/main/docs/styling.md) for the full guide (two-tier model,

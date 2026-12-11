@@ -127,7 +127,7 @@ class like `pl-4` or `text-left` where only the logical form (`ps-4`, `text-star
 arbitrary value such as `w-[37px]`, or a class assembled at render time from string
 fragments. Switch to the logical name, pick something from the
 [shipped list](utility-classes.md), or build your own stylesheet with
-`python manage.py mvp_tailwind` — see [Tier 2](styling.md#tier-2-build-your-own-stylesheet).
+`python manage.py mvp_tailwind build` — see [Tier 2](styling.md#tier-2-build-your-own-stylesheet).
 
 **A `{# … #}` comment written across two lines shows up as visible text.** Django's template
 lexer matches that form on one line at a time, so a comment spanning a line break isn't

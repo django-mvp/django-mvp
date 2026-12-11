@@ -588,7 +588,7 @@ MVP_CONFIG = {
 
 The packaged stylesheet only has the classes it was built with. `bg-base-100` through
 `bg-base-300`, `bg-transparent` and `backdrop-blur` are in it. For anything else, build your own
-stylesheet with `python manage.py mvp_tailwind`.
+stylesheet with `python manage.py mvp_tailwind build`.
 
 The setting's classes go on the layout's header area, `<c-layout.header>`. To change one
 page's header, restate the `app.header` block with your own classes there. The block holds the

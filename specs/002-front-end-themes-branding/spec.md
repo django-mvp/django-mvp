@@ -8,16 +8,19 @@ with nothing to build and nothing fetched from a third party except the icon set
 prebuilt DaisyUI theme ships in that stylesheet. A developer picks the applied theme, its dark
 partner and the themes a visitor may switch between in `MVP_CONFIG["theme"]`, writes a theme of
 their own as a plain CSS file, and puts their own logo and icon on the site through resolver
-functions. A developer who writes Tailwind classes outside the prebuilt set generates a build entry
-with `manage.py mvp_tailwind`. A user of the site switches theme and keeps their choice.
+functions. A developer who writes Tailwind classes outside the prebuilt set builds their own
+stylesheet with `manage.py mvp_tailwind build`, which brings in the classes of every installed
+package that names a Tailwind stylesheet. A package author names that stylesheet on the package's
+AppConfig. A user of the site switches theme and keeps their choice.
 
 ## User stories
 
 ### US-1 — A developer uses the packaged front end, and builds their own stylesheet when they need to
 
 The developer installs the package and uses its components and templates with no build tooling.
-When they write utility classes the prebuilt stylesheet does not carry, they generate a Tailwind
-entry with `mvp_tailwind` and build their own stylesheet.
+When they write utility classes the prebuilt stylesheet does not carry, or install a package built
+on django-mvp that the prebuilt stylesheet does not cover, they build their own stylesheet with
+`mvp_tailwind build`.
 
 **Acceptance scenarios**
 
@@ -28,9 +31,9 @@ entry with `mvp_tailwind` and build their own stylesheet.
 2. **Given** a template that composes packaged components, raw DaisyUI component classes or
    classes from the curated utility set, **When** it is drawn, **Then** it is styled with no build.
 3. **Given** a developer who needs classes outside the prebuilt set, **When** they run
-   `python manage.py mvp_tailwind`, **Then** it prints a Tailwind v4 entry file with `@source`
-   lines for django-mvp's templates, django-mvp-forms and daisy-cotton's templates, resolved for
-   the current environment. **Given** `--paths`, **Then** it prints only the four paths.
+   `python manage.py mvp_tailwind build`, **Then** `_apps.css` beside their entry stylesheet
+   imports the stylesheet of every installed app that names one, django-mvp's among them, and
+   scans daisy-cotton's installed templates, and Tailwind builds their stylesheet from the entry.
 4. **Given** a project that overrides the `styles` block, **When** a page is drawn, **Then** its
    own stylesheet replaces `css/django-mvp.css`.
 5. **Given** `MVP_CONFIG["icon_stylesheet"]`, **When** a page is drawn, **Then** a full URL or a
@@ -100,13 +103,36 @@ page and every later visit, with no flash of another theme.
 4. **Given** a project with only one reachable theme, **When** the page is drawn, **Then** the
    theme controller draws nothing.
 
+### US-5 — A package author brings the package's classes into every project that installs it
+
+The author of a package built on django-mvp writes classes that no scan of the installed package
+can see, such as a class joined together from an attribute. They name a Tailwind stylesheet on the
+package's AppConfig, and a project that installs the package builds those classes with
+`python manage.py mvp_tailwind build`.
+
+**Acceptance scenarios**
+
+1. **Given** an installed app whose AppConfig sets `tailwind_css` to a path relative to the app's
+   directory, **When** the developer runs `mvp_tailwind`, **Then** the app and its file are listed
+   and `_apps.css` beside the entry stylesheet imports the file.
+2. **Given** several apps that name a stylesheet, **When** `_apps.css` is written, **Then** each is
+   imported once, and the app listed first in `INSTALLED_APPS` is imported last, so its rules win a
+   tie as its templates do.
+3. **Given** an app that names a file that does not exist, **When** the developer runs
+   `mvp_tailwind`, **Then** the command stops with an error that names the app.
+4. **Given** `_apps.css` already holds what the installed apps call for, **When** the command runs
+   again, **Then** the file is left untouched, so `watch` does not rebuild for nothing.
+5. **Given** `build`, `build --minify` or `watch`, **When** the command has written `_apps.css`,
+   **Then** it runs the Tailwind CLI on the entry stylesheet, minifying or watching as asked, and
+   stops with an error when Tailwind fails or `npx` is missing.
+
 ## Behaviour
 
 ### Assets
 
 | Asset | What it is |
 |---|---|
-| `mvp/static/css/django-mvp.css` (+ `.br`) | Prebuilt Tailwind v4 + DaisyUI 5 stylesheet: every DaisyUI component and theme, every class daisy-cotton and django-mvp-forms can write, the curated utility set (docs/utility-classes.md), the shell's responsive and rail rules. Built from `assets/tailwind.css` and the preset `mvp/tailwind/base.css`; committed |
+| `mvp/static/css/django-mvp.css` (+ `.br`) | Prebuilt Tailwind v4 + DaisyUI 5 stylesheet: every DaisyUI component and theme, every class daisy-cotton and django-mvp-forms can write, the curated utility set (docs/utility-classes.md), the shell's responsive and rail rules. Built and minified by `mvp_tailwind build --minify` from `assets/tailwind.css` and the stylesheets of the demo's installed apps; committed |
 | `mvp/static/js/django-mvp.js` | Committed bundle of Alpine.js, `@alpinejs/persist`, htmx and theme-change, plus the package's own Alpine components and scripts (breadcrumbs, dropdowns, header height, rail, theme cycle, theme colour and others). Exposes `window.Alpine` and `window.htmx`. Not configurable |
 | `mvp_layout/layout.css`, `mvp_layout/layout.js` | django-mvp-layout's stylesheet (loaded first, so its layer sits below the package's) and script |
 | `MVP_CONFIG["icon_stylesheet"]` | The icon set's stylesheet, default the Bootstrap Icons CDN URL; the only asset not shipped (docs/adr/0038-the-package-ships-no-icon-set.md) |
@@ -115,10 +141,21 @@ page and every later visit, with no flash of another theme.
 icons, stylesheets and scripts. A project adds its own Alpine plugins or htmx extensions by
 extending `head` with `{{ block.super }}`, never by loading a second copy.
 
-`manage.py mvp_tailwind`: prints a Tailwind v4 entry importing the preset, with `@source` lines
-for the package's templates, django-mvp-forms and daisy-cotton's templates, and `themes: all`.
-`--paths` prints the preset path and the three source paths, one per line. The paths are absolute
-and machine-specific; re-run after upgrading or moving environments.
+`AppConfig.tailwind_css`: the path of a Tailwind stylesheet relative to the app's directory. It
+holds what the app adds to a project's build: an `@source` for its own templates and code
+(`@source ".."` is the app's directory wherever it is installed), `@source inline(...)` for
+classes it puts together at render time, and any CSS of its own. `MvpConfig` names `mvp/tailwind/index.css`, which
+imports the preset `base.css`, `playground.css` and `utilities.css`, scans django-mvp and lists
+daisy-cotton's classes. django-mvp-forms names its own.
+
+`manage.py mvp_tailwind [apps|build|watch]`: `apps` (the default) lists the installed apps that
+name a stylesheet and writes `_apps.css` beside the entry stylesheet. `build` then runs the
+Tailwind CLI once and `watch` rebuilds on change; `--minify` minifies. `-i` names the entry
+stylesheet and `-o` the built one, defaulting to `assets/tailwind.css` and `static/css/app.css`
+or to the `input` and `output` keys of the `MVP_TAILWIND` setting. `_apps.css` imports each app's
+stylesheet once, the first app in `INSTALLED_APPS` last, then scans daisy-cotton's installed
+templates. It holds absolute paths on this machine, is rewritten only when its content changes
+and belongs in `.gitignore`.
 
 ### Theme settings (`MVP_CONFIG["theme"]`)
 
@@ -206,9 +243,9 @@ against an installed theme file). The package adds optional properties a theme m
 
 ## Code
 
-- `mvp/static/css/django-mvp.css`, `assets/tailwind.css`, `mvp/tailwind/base.css`
+- `mvp/static/css/django-mvp.css`, `assets/tailwind.css`, `mvp/tailwind/index.css`, `mvp/tailwind/base.css`, `mvp/tailwind/playground.css`, `mvp/tailwind/utilities.css`
 - `mvp/static/js/django-mvp.js`, `assets/js/index.js`, `assets/js/theme_cycle.js`, `assets/js/theme_switch.js`, `assets/js/theme_color.js`
-- `mvp/management/commands/mvp_tailwind.py`
+- `mvp/management/commands/mvp_tailwind.py`, `mvp/apps.py` (`tailwind_css`)
 - `mvp/templates/mvp/base.html` (theme scripts, asset links)
 - `mvp/templates/cotton/mvp/actions/theme_cycle.html`, `theme_controller.html`
 - `mvp/templates/cotton/mvp/brand/`, `mvp/templatetags/mvp.py` (`logo_url`, `icon_url`, `avatar_url`, `theme_choices`), `mvp/utils.py`

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An app names a Tailwind stylesheet on its AppConfig with `tailwind_css`, a path relative to the app's directory. `python manage.py mvp_tailwind build` imports the stylesheet of every installed app that names one into the project's build, each once, with the first app in `INSTALLED_APPS` imported last so its rules win a tie. `MvpConfig` names `mvp/tailwind/index.css`, which imports the preset, the playground styles and the utility pack.
+- `mvp_tailwind apps` (the default) lists the installed apps that name a stylesheet and writes `_apps.css` beside the entry stylesheet; `build` then runs the Tailwind CLI once and `watch` rebuilds on change. `--minify`, `-i` and `-o` are accepted, and the `MVP_TAILWIND` setting holds the defaults for `input` and `output`. `_apps.css` is rewritten only when its content changes and belongs in `.gitignore`. A named stylesheet that does not exist stops the build and names the app.
+
+### Changed
+
+- **Breaking:** `python manage.py mvp_tailwind` no longer prints a Tailwind entry file, and `--paths` is gone. Write your own entry stylesheet, import `./_apps.css` from it, and run `python manage.py mvp_tailwind build`. The `docs/styling.md` Tier 2 section shows the entry.
+- The prebuilt `django-mvp.css` is built by `mvp_tailwind build --minify` from the demo's installed apps. It styles every class the 0.49.0 file styled except `w-44`, which no template, script or installed package writes any more.
+- django-mvp-forms 0.11.5 or later is required: it names its own stylesheet, so django-mvp's build no longer lists the classes that package writes.
+
+### Removed
+
+- The hard-coded django-mvp-forms import and class list in the build, and the test that checked them.
+
 ## [v0.49.0] - 2026-12-11
 
 ### Added
