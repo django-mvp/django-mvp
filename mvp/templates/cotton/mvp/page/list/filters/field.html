@@ -1,6 +1,6 @@
 {# @description One filterset field drawn in the list toolbar, in its compact form, by its kind: search, text, toggle, choice, sort, multichoice or a widget the developer chose. Each control is named by its filter's label and never shows the value chosen in it. Must sit inside the filter form; the sort may sit outside it, since its input names the form. #}
 {# @prop field:text | description:"The field as the list view's get_toolbar_field() describes it: kind, name, label and its value, choices, empty label, checked state or bound field." #}
-{# @prop size:select['xs','sm','md','lg','xl'] | description:"Size of the control's buttons and inputs, DaisyUI's default when left out. A developer's own widget keeps its own size." #}
+{# @prop size:select['xs','sm','md','lg','xl'] | description:"Size of the control's buttons and inputs, DaisyUI's default when left out. A developer's own widget keeps its own size inside the panel of the button, which takes this size." #}
 {% load i18n %}
 <c-vars field size />
 {% if field.kind == "widget" %}
