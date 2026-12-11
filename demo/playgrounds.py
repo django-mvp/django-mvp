@@ -12,7 +12,7 @@ from django.db.models.functions import Length
 from django.http import Http404
 from django.shortcuts import redirect
 
-from demo.filters import ProductFilter, ProductQuickFilter
+from demo.filters import ProductEveryKindFilter, ProductFilter, ProductQuickFilter
 from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
@@ -119,6 +119,7 @@ class ListSettings(PageSettings):
         choices=[
             ("both", "Both"),
             ("toolbar", "Toolbar"),
+            ("kinds", "Every kind"),
             ("panel", "Panel"),
             ("none", "None"),
         ],
@@ -130,6 +131,12 @@ class ListSettings(PageSettings):
             "toolbar": {
                 "filterset_class": ProductQuickFilter,
                 "toolbar_filters": ["q", "status", "is_featured", "o"],
+            },
+            "kinds": {
+                "filterset_class": ProductEveryKindFilter,
+                "toolbar_filters": [
+                    "q", "name", "status", "priority", "category", "is_featured", "o"
+                ],
             },
             "panel": {"filterset_class": ProductFilter, "toolbar_filters": []},
             "none": {"filterset_class": None, "toolbar_filters": []},

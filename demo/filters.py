@@ -81,3 +81,21 @@ class ProductQuickFilter(django_filters.FilterSet):
     class Meta:
         model = Product
         fields: list[str] = []
+
+
+class ProductEveryKindFilter(django_filters.FilterSet):
+    """One filter of each kind the toolbar draws, all of them in the toolbar."""
+
+    q = SearchFilter(fields=["name", "description"])
+    name = django_filters.CharFilter(lookup_expr="icontains", label="Name contains")
+    status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES, label="Status")
+    priority = django_filters.MultipleChoiceFilter(
+        choices=Product.PRIORITY_CHOICES, label="Priority"
+    )
+    category = ProductFilter.base_filters["category"]
+    is_featured = django_filters.BooleanFilter(label="Featured only")
+    o = ProductFilter.base_filters["o"]
+
+    class Meta:
+        model = Product
+        fields: list[str] = []

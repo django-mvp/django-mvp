@@ -24,6 +24,26 @@ from django_filters.filterset import filterset_factory
 from django_filters.views import FilterMixin
 
 from ..filters import SearchFilter, SortFilter
+
+PANEL_KINDS = ("text", "toggle", "choice", "multichoice")
+"""Prototype: the toolbar kinds drawn in a dropdown panel rather than inline."""
+
+
+class PanelToggle(forms.CheckboxInput):
+    """A toggle that sends ``true`` when on and leaves its filter unset when off.
+
+    A plain checkbox cleans to ``False`` when unchecked, which a ``BooleanFilter``
+    applies as "No". The toolbar's toggle has only ever meant "on" or "not set".
+    """
+
+    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
+        super().__init__(attrs, check_test=lambda v: v is True or v == "true")
+
+    def format_value(self, value: Any) -> str:
+        return "true"
+
+    def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
+        return True if data.get(name) in ("true", "True", "on", "1") else None
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
 
@@ -201,7 +221,51 @@ class FilterContextMixin:
                 f"{flt.__class__.__name__} the toolbar cannot draw. Leave it in "
                 "the filter panel."
             )
+        if item["kind"] in PANEL_KINDS:
+            self.into_panel(bound, item)
         return item
+
+    def into_panel(self, bound: Any, item: dict[str, Any]) -> None:
+        """Prototype: draw a text, choice, multichoice or toggle filter in a toolbar dropdown.
+
+        The field is given the widget it is drawn with inside the panel, and the
+        item becomes a ``widget`` kind so the template draws it through
+        ``<c-toolbar-dropdown>``. The search and the sort keep their own drawing.
+        """
+        field = bound.field
+        kind = item["kind"]
+        label = item["label"]
+        if kind == "text":
+            field.widget = forms.TextInput(
+                attrs={"class": "input w-full", "placeholder": label}
+            )
+        elif kind == "toggle":
+            field.widget = PanelToggle()
+            # The forms pack draws a checkbox unless the form's helper asks for a toggle.
+            form = bound.form
+            helper = getattr(form, "helper", None)
+            if helper is None:
+                from crispy_forms.helper import FormHelper
+
+                helper = form.helper = FormHelper()
+            from mvp_forms.choices import Choice, FormChoices
+
+            stated = getattr(helper, "daisyui", None)
+            fields = dict(stated.fields) if stated else {}
+            fields[bound.name] = Choice(drawing="toggle")
+            helper.daisyui = FormChoices(fields=fields)
+        elif kind == "choice":
+            empty = item.get("empty_label")
+            pairs = [choice[:2] for choice in item["choices"]]
+            if empty is not None:
+                pairs.insert(0, ("", empty))
+            if hasattr(field, "empty_label"):
+                field.empty_label = None
+            field.choices = pairs
+            field.widget = forms.RadioSelect(choices=pairs)
+        elif kind == "multichoice":
+            field.widget = forms.CheckboxSelectMultiple(choices=field.choices)
+        item.update(kind="widget", bound=bound)
 
     @staticmethod
     def empty_choice_label(bound: Any) -> str | None:
