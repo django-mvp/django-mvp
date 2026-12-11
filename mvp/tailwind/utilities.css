@@ -1,0 +1,68 @@
+/* Utilities every django-mvp project can write in its own templates
+   without its build having seen them first. */
+
+/* Curated Tailwind utility pack (#190, second half): a consuming project
+   composes these at template-authoring time, never in this package's own
+   source, so the scanner needs an explicit safelist to find them. */
+
+/* Tier R — layout utilities reached for responsively as often as flex/grid,
+   including position/inset/overflow, so they get base + md:/lg:/xl:. */
+@source inline("{,md:,lg:,xl:}{block,inline-block,inline,flex,inline-flex,grid,hidden}");
+@source inline("{,md:,lg:,xl:}{flex-row,flex-col,flex-wrap,flex-nowrap,flex-1,flex-auto,flex-none,grow,grow-0,shrink,shrink-0}");
+@source inline("{,md:,lg:,xl:}items-{start,center,end,baseline,stretch}");
+@source inline("{,md:,lg:,xl:}justify-{start,center,end,between,around,evenly}");
+@source inline("{,md:,lg:,xl:}content-{start,center,end,between,around,evenly}");
+@source inline("{,md:,lg:,xl:}self-{auto,start,center,end,stretch}");
+@source inline("{,md:,lg:,xl:}grid-cols-{1,2,3,4,5,6,7,8,9,10,11,12}");
+@source inline("{,md:,lg:,xl:}col-span-{1,2,3,4,5,6,7,8,9,10,11,12,full}");
+@source inline("{,md:,lg:,xl:}gap-{0,1,2,3,4,5,6,8,10,12}");
+@source inline("{,md:,lg:,xl:}gap-x-{0,1,2,3,4,5,6,8,10,12}");
+@source inline("{,md:,lg:,xl:}gap-y-{0,1,2,3,4,5,6,8,10,12}");
+/* Inline-axis utilities use the logical `s`/`e` forms, never `l`/`r`: the
+   package is translated, and `pl-4` silently lands on the wrong side in an
+   RTL locale where `ps-4` follows the writing direction. */
+@source inline("{,md:,lg:,xl:}{p,px,py,pt,pe,pb,ps}-{0,1,2,3,4,5,6,8,10,12}");
+@source inline("{,md:,lg:,xl:}{m,mx,my,mt,me,mb,ms}-{0,1,2,3,4,5,6,8,10,12}");
+@source inline("{,md:,lg:,xl:}{m,mx,my}-auto");
+@source inline("{,md:,lg:,xl:}w-{auto,full,screen,min,max,fit,1/2,1/3,2/3,1/4,3/4}");
+@source inline("{,md:,lg:,xl:}h-{auto,full,screen,min,max,fit}");
+@source inline("{,md:,lg:,xl:}max-w-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,full,none,prose}");
+@source inline("{,md:,lg:,xl:}min-w-{0,full}");
+@source inline("{,md:,lg:,xl:}max-h-{full,screen}");
+@source inline("{,md:,lg:,xl:}min-h-{0,full,screen}");
+@source inline("{,md:,lg:,xl:}text-{start,center,end,justify}");
+@source inline("{,md:,lg:,xl:}text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}");
+@source inline("{,md:,lg:,xl:}{static,relative,absolute,fixed,sticky}");
+@source inline("{,md:,lg:,xl:}inset{,-x,-y}-0");
+@source inline("{,md:,lg:,xl:}{top,bottom,start,end}-{0,auto}");
+@source inline("{,md:,lg:,xl:}overflow-{auto,hidden,visible,scroll}");
+@source inline("{,md:,lg:,xl:}overflow-{x,y}-auto");
+
+/* Tier B — base-only utilities: z-index, border, and typography, where a
+   breakpoint variant buys nothing. No shadow-* anywhere: daisyUI's own
+   components declare their own box-shadow (docs/utility-classes.md). */
+@source inline("z-{0,10,20,30,40,50,auto}");
+@source inline("border{,-0,-2,-4,-8}");
+@source inline("border-{t,b,s,e}");
+@source inline("rounded-{none,sm,md,lg,xl,2xl,3xl,full}");
+@source inline("rounded-{t,b,s,e}-{sm,md,lg,xl,full}");
+@source inline("opacity-{0,25,50,75,100}");
+@source inline("font-{sans,serif,mono}");
+@source inline("font-{light,normal,medium,semibold,bold,extrabold}");
+@source inline("leading-{none,tight,snug,normal,relaxed,loose}");
+@source inline("tracking-{tight,normal,wide}");
+@source inline("{truncate,whitespace-nowrap,break-words,italic,uppercase,lowercase,capitalize,underline,no-underline}");
+@source inline("cursor-{pointer,not-allowed,default}");
+@source inline("{transition,select-none,pointer-events-none,align-middle}");
+@source inline("duration-{150,200,300}");
+@source inline("object-{cover,contain,fill}");
+@source inline("list-{none,disc,decimal}");
+
+/* Tier C — daisyUI's semantic colour palette as plain Tailwind utilities,
+   base only. Tier S below reuses this list under hover:/focus-visible:. */
+@source inline("{bg,text,border}-{primary,secondary,accent,neutral,info,success,warning,error,primary-content,secondary-content,accent-content,neutral-content,info-content,success-content,warning-content,error-content,base-100,base-200,base-300,base-content}");
+
+/* Tier S — hover:/focus-visible: states over Tier C's colours, plus a small
+   state-only set (opacity/underline transitions on interaction). */
+@source inline("{hover,focus-visible}:{bg,text,border}-{primary,secondary,accent,neutral,info,success,warning,error,primary-content,secondary-content,accent-content,neutral-content,info-content,success-content,warning-content,error-content,base-100,base-200,base-300,base-content}");
+@source inline("{hover,focus-visible}:{opacity-75,opacity-100,underline}");

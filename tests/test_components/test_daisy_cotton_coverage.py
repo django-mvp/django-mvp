@@ -10,6 +10,7 @@ from pathlib import Path
 
 import daisy_cotton
 import pytest
+from django.apps import apps
 from django.core.management import call_command
 
 import mvp
@@ -61,24 +62,31 @@ class TestPrebuiltStylesheet:
         )
 
 
-class TestGeneratedEntry:
+class TestProjectBuild:
     @pytest.fixture
-    def entry_paths(self):
-        """The preset's text and the directory the generated entry scans."""
-        out = StringIO()
-        call_command("mvp_tailwind", "--paths", stdout=out)
-        lines = out.getvalue().strip().splitlines()
-        return Path(lines[0]).read_text(encoding="utf-8"), Path(lines[3])
+    def build_inputs(self, tmp_path):
+        """The text of django-mvp's sources, and the directory the build scans."""
+        entry = tmp_path / "tailwind.css"
+        entry.write_text('@import "./_apps.css";\n')
+        call_command("mvp_tailwind", "-i", str(entry), stdout=StringIO())
+        scanned = re.search(
+            r'^@source "(.+)";$', (tmp_path / "_apps.css").read_text(), re.MULTILINE
+        )
+        sources = Path(apps.get_app_config("mvp").path) / "tailwind"
+        text = "\n".join(
+            path.read_text(encoding="utf-8") for path in sources.glob("*.css")
+        )
+        return text, Path(scanned[1])
 
-    def test_every_daisy_cotton_class_is_covered(self, entry_paths):
-        preset, scanned = entry_paths
+    def test_every_daisy_cotton_class_is_covered(self, build_inputs):
+        stylesheet, scanned = build_inputs
         classes = component_classes(DAISY_COTTON_TEMPLATES)
 
-        missing = classes - written_literally(scanned) - safelisted_classes(preset)
+        missing = classes - written_literally(scanned) - safelisted_classes(stylesheet)
 
         assert classes
         assert not missing, (
             f"{len(missing)} classes daisy-cotton's components can render are "
-            f"neither written in a file under {scanned} nor declared by the "
-            f"preset: {sorted(missing)}"
+            f"neither written in a file under {scanned} nor declared by "
+            f"django-mvp's stylesheet: {sorted(missing)}"
         )

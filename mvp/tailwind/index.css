@@ -1,0 +1,24 @@
+/* django-mvp's contribution to a project's Tailwind build.
+   Named by MvpConfig.tailwind_css; `manage.py mvp_tailwind` imports it. */
+@import "./base.css";
+@import "./playground.css";
+@import "./utilities.css";
+
+/* Every class written in django-mvp's templates, Python and built script.
+   Not the built stylesheet, which holds every class there is. */
+@source "..";
+@source not "../static/css";
+
+/* daisy-cotton's templates write these plain utilities literally. Its
+   templates are scanned too (the command writes that scan into _apps.css),
+   but their annotations hold usage examples, so each class is also listed
+   here. A daisy-cotton release that writes another fails the coverage test by
+   name. */
+@source inline("end-2");
+@source inline("top-2");
+@source inline("focus-visible:outline-2");
+@source inline("focus-visible:-outline-offset-2");
+@source inline("group/item");
+@source inline("group-first/item:hidden");
+@source inline("group-last/item:hidden");
+@source inline("max-sm:megamenu-vertical");
