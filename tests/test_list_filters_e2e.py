@@ -466,35 +466,59 @@ class TestSeveralValuesApplyOnClose:
         assert loads == []
 
 
-class TestDevelopersWidgetAppliesOnLeave:
-    def _widget(self, page):
-        return page.locator('[data-mvp-toolbar-field="category"]')
+class TestDevelopersWidgetInADropdown:
+    def button(self, page):
+        return page.locator("button[popovertarget]", has_text="Category")
 
-    def test_a_changed_widget_updates_the_address_once_when_focus_leaves(
+    def panel(self, page):
+        return page.locator(".mvp-toolbar-dropdown-panel")
+
+    def choose(self, page, name):
+        self.button(page).click()
+        self.panel(page).locator(".ts-control").click()
+        page.locator(".ts-dropdown .option", has_text=name).first.click()
+        self.panel(page).locator(".mvp-toolbar-dropdown-body").click(
+            position={"x": 2, "y": 2}
+        )
+
+    def test_a_chosen_value_updates_the_address_once_on_apply(
         self, page, live_server, categories
     ):
         _open(page, live_server, LIST_PAGE)
         loads = _count_page_loads(page)
         chosen = categories[1]
-        self._widget(page).locator(".ts-control").click()
 
-        page.locator(".ts-dropdown .option", has_text=chosen.name).first.click()
-        _move_focus_away(page)
+        self.choose(page, chosen.name)
+        self.panel(page).get_by_role("button", name="Apply").click()
 
         _wait_for_query(page, {"category": [str(chosen.pk)]})
         _settle(page)
         assert len(loads) == 1
 
-    def test_leaving_the_widget_unchanged_does_not_update(
+    def test_closing_the_panel_with_a_changed_value_updates_the_address_once(
+        self, page, live_server, categories
+    ):
+        _open(page, live_server, LIST_PAGE)
+        loads = _count_page_loads(page)
+        chosen = categories[1]
+
+        self.choose(page, chosen.name)
+        page.keyboard.press("Escape")
+
+        _wait_for_query(page, {"category": [str(chosen.pk)]})
+        _settle(page)
+        assert len(loads) == 1
+
+    def test_closing_the_panel_unchanged_does_not_update(
         self, page, live_server, categories
     ):
         _open(page, live_server, LIST_PAGE)
         address = page.url
         loads = _count_page_loads(page)
-        self._widget(page).locator(".ts-control").click()
-        expect(page.locator(".ts-dropdown .option").first).to_be_visible()
+        self.button(page).click()
+        expect(self.panel(page)).to_be_visible()
 
-        _move_focus_away(page)
+        page.keyboard.press("Escape")
 
         _settle(page)
         assert loads == []

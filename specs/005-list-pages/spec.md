@@ -156,10 +156,12 @@ action shown), `filter` and `filterset`, `applied_filters`, `applied_filter_coun
 Toolbar kinds from `get_toolbar_field()`: `search`, `text` (`CharFilter`), `sort`, `choice`
 (`ChoiceFilter`, `ModelChoiceFilter`, empty choice named by `empty_label` or "Any"), `multichoice`,
 `toggle` (`BooleanFilter`), `widget` (any filter given a non-default widget, which gains
-`select w-full` or `input w-full` and an `aria-label`). Any other filter named in `toolbar_filters`
+`select w-full` or `input w-full` and an `aria-label`, and is drawn in the panel of a toolbar
+dropdown: a button of the toolbar's size with a dot while a value is set, and Clear and Apply in
+the panel, which closes with a changed value applied). Any other filter named in `toolbar_filters`
 raises `ImproperlyConfigured` on the first request. `js/list_view.js` drops empty values and the
-`unknown` choice of `NullBooleanSelect` from the address, and applies a multi-value field or custom
-widget when focus leaves it changed.
+`unknown` choice of `NullBooleanSelect` from the address, and applies a multi-value field when
+focus leaves it changed.
 
 ### `list_view.html`
 

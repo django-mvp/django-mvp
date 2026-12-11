@@ -1,18 +1,15 @@
 {# @description One filterset field drawn in the list toolbar, in its compact form, by its kind: search, text, toggle, choice, sort, multichoice or a widget the developer chose. Each control is named by its filter's label and never shows the value chosen in it. Must sit inside the filter form; the sort may sit outside it, since its input names the form. #}
 {# @prop field:text | description:"The field as the list view's get_toolbar_field() describes it: kind, name, label and its value, choices, empty label, checked state or bound field." #}
-{# @prop size:select['xs','sm','md','lg','xl'] | description:"Size of the control's buttons and inputs, DaisyUI's default when left out. A developer's own widget keeps its own size." #}
+{# @prop size:select['xs','sm','md','lg','xl'] | description:"Size of the control's buttons and inputs, DaisyUI's default when left out. A developer's own widget keeps its own size inside the panel of the button, which takes this size." #}
 {% load i18n %}
 <c-vars field size />
 {% if field.kind == "widget" %}
   {% comment %}
-    A widget the developer chose, drawn as it is at a fixed width. Whatever
-    it is, list_view.js applies it when focus leaves it with a different value
-    than focus found it with, so a control that opens a list applies once, on
-    closing.
+    A widget the developer chose, behind a button the size of the row's others,
+    with Clear and Apply in the panel. Apply submits the filter form, and the
+    button shows a dot while a value is set.
   {% endcomment %}
-  <div class="mvp-toolbar-field w-44" data-mvp-toolbar-field="{{ field.name }}">
-    {{ field.bound }}
-  </div>
+  <c-toolbar-dropdown :field="field.bound" size="{{ size }}" />
 {% elif field.kind == "search" %}
   {# The search takes whatever room the row has left. #}
   <div class="w-full md:w-auto md:flex-1 md:min-w-60">

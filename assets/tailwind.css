@@ -57,6 +57,14 @@
 @source inline("peer-checked:{float-none,grid,ms-3,px-1,py-2,text-xs,w-auto}");
 @source inline("peer-focus-visible:outline-2");
 @source inline("size-[1cap]");
+@source inline("open:flex");
+@source inline("max-sm:{block,min-h-11,px-5}");
+@source inline("*:last:mb-0");
+@source inline("[&_fieldset:last-of-type]:mb-0");
+@source inline("h-1.5");
+@source inline("w-10");
+@source inline("rounded-[999px]");
+@source inline("text-[.875rem]");
 @source inline("top-1/2");
 @source inline("w-[0.125em]");
 @source inline("group-has-checked:bg-primary");

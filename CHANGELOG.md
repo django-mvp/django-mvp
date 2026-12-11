@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A list filter with a widget of the developer's own is drawn in the panel of django-mvp-forms' toolbar dropdown instead of inline at a fixed width: a button the size of the toolbar's other buttons, a dot on it while a value is set, Clear and Apply in the panel, and a sheet across the foot of the screen on a phone. It applies on Apply, or when the panel closes with a changed value. `django-mvp-forms` is required at `>=0.11.4`.
 - **Breaking for templates:** the Add button on a list page is drawn at the end of the title's row, in the title's `actions` slot, and no longer in the toolbar. A template that fills the `page.actions` block of `list_view.html` now fills the title's actions, and a list with no filters or toolbar still has Add. The empty state still offers to add a record.
 - The page lead runs to 80 characters (`max-w-[80ch]`) in the default, inline and centred title layouts, instead of 65.
 - The demo is rebuilt on page playgrounds: one page each for a basic page, a list, a form, a detail page and a delete page, every configuration drawn from its Configure panel. The sidebar has a "Basic Pages" group (Basic page, List page, Form page, Delete page) and a "Built-in Pages" group (Install this app, Error Pages). The detail playground has no sidebar item and stays at `/playground/detail/`. The Page Title page's links to the other page types open the playgrounds at the chosen layout.
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The prebuilt stylesheet carries every utility the django-mvp-forms toolbar dropdown's templates use (`open:flex`, `max-sm:block`, `max-sm:min-h-11`, `max-sm:px-5`, `*:last:mb-0`, `[&_fieldset:last-of-type]:mb-0`, `h-1.5`, `w-10`, `rounded-[999px]`, `text-[.875rem]`), so a project linking only `django-mvp.css` gets the panel's layout. A test fails by name when a class that package's templates write has no selector in the stylesheet.
 - The demo's product card showed placeholder text for a product with a description, and the description for one without.
 
 ## [v0.48.0] - 2026-12-09

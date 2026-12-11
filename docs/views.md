@@ -386,9 +386,10 @@ Every change returns to the first page. The address carries only the fields that
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
 `NullBooleanSelect` sends `unknown`). A search for the word "unknown" is kept. The page's
 `js/list_view.js` static file does this, and finds the form by its id, `filterForm`. It
-also applies a toolbar list of several values, and a
-widget of your own, when focus leaves it with a different value than it found, so a list
-that opens applies once, on closing, and not at all when nothing changed.
+also applies a toolbar list of several values when focus leaves it with a different value
+than it found, so a list that opens applies once, on closing, and not at all when nothing
+changed. A widget of your own sits in a toolbar dropdown, which applies when its panel
+closes with a changed value or when Apply is pressed.
 
 ### Choosing which filters go in the toolbar
 
@@ -418,17 +419,20 @@ Each kind of filter has a compact form in the toolbar:
 | `MultipleChoiceFilter`, `ModelMultipleChoiceFilter` | A button opening a list of checkboxes; the list applies when it closes with a changed choice |
 | `BooleanFilter` | A switch that applies when flipped |
 | `CharFilter` | A text box |
-| Any filter given a widget other than its field's default | That widget, drawn as it is |
+| Any filter given a widget other than its field's default | That widget, in the panel of a button the size of the row's others, with Clear and Apply; the button shows a dot while a value is set |
 
 Each control is named by its filter's label for a screen reader. None shows the value
 chosen in it, so the row keeps its width: a chosen value is shown on its chip below the
 toolbar, and the chosen sort beside the count.
 
 A filter with a widget of your own, such as a Tom Select control, is drawn by that widget
-and nothing more. It gains daisyUI's `select w-full` class (`input w-full` for anything
-that is not a select) and an `aria-label` of the filter's label, unless it declares its
-own, and it applies when focus leaves it with a different value than it found. The package
-loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
+inside the panel of a toolbar dropdown from django-mvp-forms. The button is the size of the
+row's other buttons and carries the filter's label, a dot shows on it while a value is set,
+and the panel holds the widget with Clear and Apply. On a phone the panel is a sheet across
+the foot of the screen. The widget gains daisyUI's `select w-full` class (`input w-full` for
+anything that is not a select) and an `aria-label` of the filter's label, unless it declares
+its own. The filter applies when Apply is pressed, and when the panel closes with a different
+value than it opened with. The package loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
 the project loads anything else the widget relies on itself.
 
 Any other filter, such as a `RangeFilter` or a `DateFilter` with its default widget, has
