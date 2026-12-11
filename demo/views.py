@@ -569,9 +569,9 @@ class ProductListView(MVPListView):
             "<tr><td>Archived</td><td>Staff, and anyone with the link</td><td>No</td></tr>"
             "</tbody></table>"
             "<p class='mt-4'>This dialog is drawn wider than the default, with "
-            "<code>page_info = {\"text\": ..., \"content_class\": \"max-w-3xl\"}</code>.</p>"
+            "<code>page_info = {\"text\": ..., \"size\": \"lg\"}</code>.</p>"
         ),
-        "content_class": "max-w-3xl",
+        "size": "lg",
     }
     page_info_actions = [
         {
