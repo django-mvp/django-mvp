@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.50.0] - 2026-12-11
+
 ### Added
 
 - An app names a Tailwind stylesheet on its AppConfig with `tailwind_css`, a path relative to the app's directory. `python manage.py mvp_tailwind build` imports the stylesheet of every installed app that names one into the project's build, each once, with the first app in `INSTALLED_APPS` imported last so its rules win a tie. `MvpConfig` names `mvp/tailwind/index.css`, which imports the preset, the playground styles and the utility pack.
