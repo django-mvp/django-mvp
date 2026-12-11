@@ -22,6 +22,7 @@ import { themeChange } from "theme-change";
 
 import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startDropdowns } from "./dropdown.js";
+import { registerFormset } from "./formset.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
 import { startNavBranches } from "./nav_branch.js";
@@ -34,6 +35,7 @@ import { registerReorder } from "./reorder.js";
 import { registerRowActions } from "./row_actions.js";
 import { startSearch } from "./search.js";
 import { registerSheet } from "./sheet.js";
+import { registerShare } from "./share.js";
 import { startThemeColor } from "./theme_color.js";
 import { startThemeCycle } from "./theme_cycle.js";
 import { startThemeSwitch } from "./theme_switch.js";
@@ -114,6 +116,12 @@ registerInstallPage(Alpine);
 // The sheet and its trigger. See assets/js/sheet.js.
 registerSheet(Alpine);
 
+// The formset's add and remove controls. See assets/js/formset.js.
+registerFormset(Alpine);
+
+// The share sheet's Copy link row. See assets/js/share.js.
+registerShare(Alpine);
+
 // The reorderable list's drag and move buttons. See assets/js/reorder.js.
 registerReorder(Alpine);
 
@@ -126,8 +134,7 @@ registerBreadcrumbs(Alpine);
 // The nav picker's search over links a server finds (nav_picker.js).
 registerNavPicker(Alpine);
 
-// mvp/static/js/formset.js reaches for the global, as does any x-data in a
-// consuming project's own templates.
+// Any x-data in a consuming project's own templates reaches for the global.
 window.Alpine = Alpine;
 
 Alpine.start();

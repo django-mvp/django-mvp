@@ -41,7 +41,7 @@
       {% endif %}
       {{ slot }}
       {% firstof account_center_url admin_url slot as has_rows_above %}
-      {% if logout_url and has_rows_above %}<li></li>{% endif %}
+      {% if logout_url and has_rows_above %}<c-menu.divider only />{% endif %}
       {% if logout_url %}
         <c-menu.item type="submit" form="logoutForm" icon="logout" only>
           <span>{% trans "Log out" %}</span>

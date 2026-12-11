@@ -1,4 +1,4 @@
-{% load i18n l10n static mvp %}
+{% load i18n l10n mvp %}
 {# @description A whole Django formset: heading, description, set-level errors, management form, one row per form, and the add-row control. #}
 {# @prop formset:text | description:"The Django formset to render; nothing renders without it." #}
 {# @prop title:text | description:"Heading text; defaults to the set's model in plural. Left out for the only set on a rows-only page unless given here." #}
@@ -16,7 +16,7 @@
         remove-label="{% trans "Remove" %}" />
 {% if formset %}
   {% comment %}
-    Alpine behaviour is `mvpFormset` in mvp/static/js/formset.js; `total`
+    Alpine behaviour is `mvpFormset` in assets/js/formset.js; `total`
     (monotonic, seeds TOTAL_FORMS) and `visible` (not marked for removal,
     checked against max_num) are its two counters.
   {% endcomment %}
@@ -107,12 +107,4 @@
               x-bind:disabled="!canAddRow"
               x-on:click="addRow()" only />
   </div>
-  {% comment %}
-    Sent once per page to the layout's `head` portal, however many sets the
-    page draws. Not `defer`: the base template already defers Alpine, so a
-    deferred tag would run after `alpine:init` fired and never register.
-  {% endcomment %}
-  <c-portal to="head">
-    <script src="{% static 'js/formset.js' %}"></script>
-  </c-portal>
 {% endif %}

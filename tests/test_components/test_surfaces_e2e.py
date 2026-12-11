@@ -24,7 +24,7 @@ PHONE = {"width": 390, "height": 844}
 
 LIST_PAGE = "/products/"
 PLACEHOLDER_PAGE = "/components/placeholder/"
-PREVIEW_PAGE = "/theme/preview/"
+PREVIEW_PAGE = "/theme/"
 
 STOCK_THEMES = ("light", "dark", "corporate")
 
@@ -182,7 +182,7 @@ class TestAStockThemeWithNoExtraCss:
         assert _fill(page, ".mvp-filter-panel-foot") == _surface(page, "base-100")
 
     def test_a_foot_in_a_stacked_panel_is_the_page(self, page, live_server):
-        _open(page, live_server, "/layout/side/?collapse=stack", PHONE, "light")
+        _open(page, live_server, "/layout/page/?collapse=stack", PHONE, "light")
         _append(
             page,
             '<div class="mvp-filter-panel-foot bg-inherit">x</div>',

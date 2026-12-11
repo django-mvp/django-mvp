@@ -39,7 +39,9 @@ class AboutView(MVPTemplateView):
 
 A view declares its trail with a `breadcrumbs` list, or with `get_breadcrumbs()` where a step
 needs the request or the object. Each step is a dict with `text`, an optional `href` and an
-optional `icon`. The last step, the current page, has no `href`.
+optional `icon`. The last step, the current page, has no `href`. A list view's default trail is
+empty, because a list is usually at the top of the site's navigation; a list that sits lower
+declares its own.
 
 ```python
 class ProductDetailView(MVPDetailView):
@@ -63,8 +65,9 @@ trail:
 | 7 | **Breadcrumbs add to the sidebar and menus**, never replace them. |
 | 8 | **There is no maximum number of steps.** The trail folds whatever doesn't fit into the "…" menu, keeping the parent and the current page. (Fixed-count libraries default to 8, per MUI and Atlassian. The trail doesn't need one.) |
 | 9 | **Keep labels short.** Use the page's own short name. Long labels are cut short on narrow screens. |
+| 10 | **A page at the top of the site's navigation has no trail.** Its one step would only repeat the page's title, and on a phone it costs a row. The trail starts on the pages below it. A list page draws none unless its view declares one. |
 
-Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation.
+Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation, and 10, which is this package's own.
 
 The page's title draws from six arguments. Each is a class attribute with a `get_*()` method
 that returns it, so a subclass changes one argument in one line, and a method serves a value
@@ -76,7 +79,7 @@ that depends on the request or the object:
 | `page_title` | `get_page_title()` | The heading's text |
 | `page_lead` | `get_page_lead()` | A sentence or two under the title |
 | `page_actions` | `get_page_actions()` | The page's own buttons, a list of dicts spread onto `c-button` |
-| `page_info` | `get_page_info()` | The text of the info dialog (see below) |
+| `page_info` | `get_page_info()` | The info dialog: a dictionary whose `text` is the explanation (see below) |
 | `page_info_actions` | `get_page_info_actions()` | The buttons at the foot of that dialog |
 
 All six are empty by default, and the title draws nothing for an empty one. A page whose
@@ -135,9 +138,9 @@ thing in the title's row.
 To draw no title at all, set `page_title = False`. The page then has no title area: no
 heading, eyebrow, lead, info trigger or actions, so a list page has no Add button in
 the title's row either (its empty state still offers one), and the browser tab names
-nothing. The breadcrumb trail does not lose its last step: a list page's trail ends with the
-model's plural name, a detail page's with the object, and update and delete pages' with
-"Edit" and "Delete". A view that derives its title, a list, form or detail
+nothing. The breadcrumb trail does not lose its last step: a detail page's trail ends with the
+object, and update and delete pages' with "Edit" and "Delete". A list page draws no trail
+unless it declares one. A view that derives its title, a list, form or detail
 view, takes `False` as "no title" and an empty string as "use the derived one"; a
 `get_page_title()` that returns a falsy value hides the title the same way.
 
@@ -199,16 +202,38 @@ class HomeView(MVPHomeView):
 
 ### Explaining what a page is for
 
-`page_info` is text describing the page itself — what it shows, how to use it,
-what a reader is expected to do with it. Setting it puts an info icon beside the
-page title; the icon opens a dialog holding the text. Leave it unset and no icon
-is drawn, which is the default on every page.
+`page_info` is a dictionary describing the page itself. Its `text` is what the page
+shows, how to use it, what a reader is expected to do with it. Giving it a `text` puts
+an info icon beside the page title; the icon opens a dialog holding the text. Leave
+`page_info` as it is, an empty dictionary, and no icon is drawn, which is the default on
+every page.
 
 ```python
 class ProductListView(MVPListView):
     model = Product
-    page_info = _("Every product in the catalogue. Search by name, filter by price.")
+    page_info = {
+        "text": _("Every product in the catalogue. Search by name, filter by price.")
+    }
 ```
+
+Every other key is passed on to the dialog, which is django-mvp's `<c-modal>`, so
+the dialog takes whatever that component takes. A long explanation (a few paragraphs, a
+table, a picture) reads narrow in the default box, and `size` widens it:
+
+```python
+class ProductListView(MVPListView):
+    page_info = {"text": mark_safe(HELP_HTML), "size": "xl"}
+```
+
+| Key | Effect |
+|---|---|
+| `text` | The explanation. A plain string is escaped; a safe string is written out as markup. It is the dialog's body, and is never passed on as an attribute. |
+| `size` | The dialog's width: `sm`, `md`, `lg`, `xl` or `full`. |
+| `title` | The dialog's heading. It is the page title unless this is set. |
+| `id` | The dialog's id. It is `pageInfoModal` unless this is set, and the info button opens whichever id the dialog has. |
+| any other | `placement`, `class` and the rest of `<c-modal>`'s attributes. |
+
+A view that set `page_info` to a string before must now wrap it: `page_info = {"text": "…"}`.
 
 `page_info_actions` adds buttons to the foot of that dialog. Each entry is passed
 straight to the `c-button` component, so it takes any attribute that component
@@ -217,7 +242,7 @@ it:
 
 ```python
 class ProductListView(MVPListView):
-    page_info = _("Every product in the catalogue.")
+    page_info = {"text": _("Every product in the catalogue.")}
     page_info_actions = [
         {
             "text": _("Read the guide"),
@@ -232,15 +257,15 @@ Actions on their own render nothing: the dialog exists because there is somethin
 to say, and the buttons follow it.
 
 For text that has to be built when the request is served, override
-`get_page_info()`. Its return value goes through the template layer like any
-other context value, so a plain string is escaped and a string marked safe is
+`get_page_info()`. It returns the dictionary. `text` goes through the template layer like
+any other context value, so a plain string is escaped and a string marked safe is
 written out as markup — which is what lets a view render a template or a Markdown
 source into the dialog:
 
 ```python
 class ProductListView(MVPListView):
     def get_page_info(self):
-        return render_to_string("products/help.html", request=self.request)
+        return {"text": render_to_string("products/help.html", request=self.request)}
 ```
 
 Only mark text safe when you control it. A value marked safe is written into the
@@ -434,6 +459,67 @@ anything that is not a select) and an `aria-label` of the filter's label, unless
 its own. The filter applies when Apply is pressed, and when the panel closes with a different
 value than it opened with. The package loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
 the project loads anything else the widget relies on itself.
+
+#### Putting filters in toolbar dropdowns
+
+A filter is drawn in a toolbar dropdown only when it has a widget of its own. Every other filter
+keeps its inline form: a toggle stays a toggle in the row, a choice stays a menu. That suits a
+filter such as "Featured only", which reads better as the switch itself than as a button that
+opens a panel holding one switch. To have dropdown-style filters in the toolbar, either way:
+
+- **Give the filter a widget of its own.** Any widget other than its field's default, such as
+  a Tom Select control, draws the filter in a toolbar dropdown with Clear and Apply, as the table
+  above says.
+- **Use django-mvp-forms' `<c-toolbar-dropdown>` yourself**, by overriding the `page.filters`
+  block. It takes one field (`:field`), or several fields of the filterset behind one button
+  (`:fields`, with a `label`).
+
+The second way, with the demo's product filters. The fields the dropdowns draw are named in
+`toolbar_filters`, so the filter panel does not draw them a second time, and the view hands
+the template the fields that share a button:
+
+```python
+class ProductListView(MVPListView):
+    model = Product
+    filterset_class = ProductFilter
+    toolbar_filters = ["q", "status", "is_featured", "is_available"]
+    template_name = "products/list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context["filter"].form
+        context["availability"] = [form["is_featured"], form["is_available"]]
+        return context
+```
+
+```django
+{# products/list.html #}
+{% extends "list_view.html" %}
+{% block page.filters %}
+  <form id="filterForm"
+        method="get"
+        action="."
+        class="contents"
+        hx-boost="true"
+        hx-target="#{{ list_region_id }}"
+        hx-select="#{{ list_region_id }}"
+        hx-select-oob="#{{ filter_panel_id }}"
+        hx-swap="outerHTML">
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    {% for field in toolbar_fields %}
+      {% if field.name == "q" %}<c-mvp.page.list.filters.field :field="field" />{% endif %}
+    {% endfor %}
+    <c-toolbar-dropdown :field="filter.form.status" />
+    <c-toolbar-dropdown :fields="availability" label="Availability" />
+  </form>
+{% endblock page.filters %}
+```
+
+The dropdowns sit inside the filter form, the one the block draws, because their fields are
+sent with it. A dropdown's filter applies when Apply is pressed, and when its panel closes with
+a different value than it opened with. django-mvp-forms documents the component and the
+`ToolbarDropdown` layout object, which does the same in a form's `Layout`, on its
+[toolbar dropdown page](https://github.com/django-mvp/django-mvp-forms/blob/main/demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md).
 
 Any other filter, such as a `RangeFilter` or a `DateFilter` with its default widget, has
 no compact form. Naming it in `toolbar_filters` raises `ImproperlyConfigured` on the first

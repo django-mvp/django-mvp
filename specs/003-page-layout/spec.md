@@ -26,13 +26,16 @@ that is only a template, they subclass `MVPTemplateView`.
 2. **Given** a view with `page_title = False`, or a `get_page_title()` that returns `None` or an
    empty string, **When** the page is drawn, **Then** there is no title area at all: no `<h1>`,
    eyebrow, lead, info trigger or actions, and the browser tab's title draws nothing for it.
-   **Given** a list, detail, update or delete view in that state, **Then** the breadcrumb trail
-   still ends with a step: the model's plural name, the object, "Edit" or "Delete".
+   **Given** a detail, update or delete view in that state, **Then** the breadcrumb trail
+   still ends with a step: the object, "Edit" or "Delete". **Given** a list view, **Then** it
+   draws no trail unless its view declares one.
    **Given** a template whose own `page.heading` block is empty, **Then** there is no `<h1>` and
    the info trigger is still drawn when there is `page_info`.
-3. **Given** `page_info`, **When** the page is drawn, **Then** an info icon sits beside the title and
-   opens a dialog with that text and the `page_info_actions` buttons. **Given** no `page_info`,
-   **Then** no icon is drawn, whatever `page_info_actions` holds.
+3. **Given** a `page_info` dictionary with a `text`, **When** the page is drawn, **Then** an info icon
+   sits beside the title and opens a dialog with that text and the `page_info_actions` buttons.
+   **Given** every other key of the dictionary, **Then** it is passed on to the dialog, so a view
+   can widen it with `size`. **Given** no `text`, **Then** no icon is drawn, whatever
+   `page_info_actions` holds.
 4. **Given** a view that sets no `page_title_layout`, **When** the page is drawn, **Then** the title
    uses `MVP_CONFIG["page_title"]["layout"]` for the view's `page_type`. **Given**
    `page_title_layout`, **Then** that layout wins.
@@ -126,7 +129,7 @@ such as a map, a chart or an editor, without writing a template that marks the p
 | `page_eyebrow` | `get_page_eyebrow()` | `""` | Short line above the title |
 | `page_lead` | `get_page_lead()` | `""` | A sentence or two under the title |
 | `page_actions` | `get_page_actions()` | `[]` | Dicts spread onto daisy-cotton's `c-button` |
-| `page_info` | `get_page_info()` | `""` | Info dialog text; a safe string is written as markup |
+| `page_info` | `get_page_info()` | `{}` | The info dialog: `text` is the explanation (a safe string is written as markup), `title` and `id` replace its heading and id, and every other key goes onto the dialog |
 | `page_info_actions` | `get_page_info_actions()` | `[]` | Buttons at the dialog's foot |
 | `page_title_layout` | `get_page_title_layout()` | `None` | Layout name; `None` reads the setting for `page_type` |
 | `page_type` | — | `"page"` | `page`, `form`, `detail`, `delete`, `list` or `table` |
@@ -203,7 +206,7 @@ build on `page_view.html`.
 | `<c-mvp.page.content>` | `gap` (4), `class` | `flex-1 min-h-0` body region; other attributes reach its root |
 | `<c-mvp.page.layout>` | `class`; slots `header`, `side`, default | Arranges title, content and panel; draws no wrapper without a panel. Reads the panel's side from `data-mvp-side-position` |
 | `<c-mvp.page.title>` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` | `inline_actions` with no `layout` draws `inline` |
-| `<c-mvp.page.info>` | `text`, `title`, `actions` | Nothing drawn without `text` |
+| `<c-mvp.page.info>` | `info`, `title`, `actions` | Nothing drawn without `info.text` |
 | `<c-mvp.page.side>` | `label` (required), `id` (`page-side`), `width` (`sm` 14rem / `md` 16rem / `lg` 20rem), `breakpoint` (`lg`/`xl`/`2xl`, default `xl`; `False` never a column), `collapse` (`drawer`/`stack`), `align` (`title`/`content`), `position` (`end`/`start`), `sticky` (`True`), `class` | A named landmark; its `<aside>` is `{id}-panel`. While moving, the root carries `--mvp-page-side-top`. On a filled page it is full height, not sticky, and scrolls inside itself |
 | `<c-mvp.page.side.toggle>` | `for` (`page-side`), `text` (required), `icon`, `count`, `size`, `compact`, `class` | Reports `aria-expanded`; hidden from the panel's breakpoint up, when no drawer panel exists, and under `stack` |
 

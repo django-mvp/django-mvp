@@ -135,7 +135,7 @@ class PresetPlayground(BasicPlayground):
 class InfoPlayground(BasicPlayground):
     """A view with info text of its own and a badge on one size."""
 
-    page_info = "The view's own words"
+    page_info = {"text": "The view's own words"}
 
     def get_playground_badges(self):
         return {"page_width": {"narrow": "3"}}

@@ -21,8 +21,8 @@ repos:
       # stylesheet's compile check fails on a hook-added newline, and
       # rewriting the JS bundle's bytes breaks its byte-for-byte drift check.
       #
-      # Scoped to the built bundle by name: mvp/static/js/formset.js and
-      # list_view.js are hand-written and still get fixed by these hooks.
+      # Scoped to the built bundle by name: mvp/static/js/list_view.js is
+      # hand-written and still get fixed by these hooks.
       - id: trailing-whitespace
         exclude: '^(mvp/static/(css/.*\.(css|br)|js/django-mvp\.js)|demo/static/demo/vendor/.*)$'
       - id: end-of-file-fixer

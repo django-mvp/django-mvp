@@ -44,7 +44,10 @@ def _document_survived(page):
 
 def _layout_link(page):
     """The sidebar's own link to the demo's /theme/ page."""
-    return page.locator("aside.mvp-sidebar a[href='/theme/']").first
+    link = page.locator("aside.mvp-sidebar a[href='/theme/']").first
+    if not link.is_visible():
+        page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+    return link
 
 
 def _theme_changes_on_one_click(page):
@@ -210,3 +213,33 @@ class TestBoostedSidebarForms:
         assert cookies.get("django_language") == "de", (
             "the boosted POST to set_language did not set the language cookie"
         )
+
+
+@pytest.mark.django_db
+class TestFormsetAfterABoostedNavigation:
+    def test_the_add_control_works_on_a_formset_page_reached_by_a_boosted_link(
+        self, page, live_server, boosted
+    ):
+        page.set_viewport_size(DESKTOP)
+        page.goto(f"{live_server.url}/theme/")
+        _mark_document(page)
+        page.evaluate(
+            """() => {
+                const link = document.createElement("a");
+                link.id = "to-formset";
+                link.href = "/components/formset/";
+                link.textContent = "Formset";
+                link.setAttribute("hx-boost", "true");
+                document.body.appendChild(link);
+                window.htmx.process(link);
+            }"""
+        )
+
+        page.locator("#to-formset").click()
+        page.wait_for_url(f"{live_server.url}/components/formset/")
+        assert _document_survived(page), "precondition: the click was boosted"
+        rows = page.locator("[x-data^='mvpFormsetRow']")
+        before = rows.count()
+        page.get_by_role("button", name="Add row").first.click()
+
+        expect(rows).to_have_count(before + 1, timeout=3000)

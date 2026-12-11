@@ -14,4 +14,11 @@
       <c-mvp.form.formset :formset="tabular_formset" layout="tabular" />
     {% endcotton:verbatim %}
   </c-components.section>
+
+  <c-components.section title="Tabular, with a form helper layout"
+                        description="A form whose crispy helper sets a layout, here PrependedText to put × before the quantity. The layout's fields fill the row's columns, the remove control keeps its trailing column, and below the sm breakpoint the row stacks as the others do.">
+    {% cotton:verbatim %}
+      <c-mvp.form.formset :formset="layout_formset" layout="tabular" />
+    {% endcotton:verbatim %}
+  </c-components.section>
 {% endblock component.docs %}

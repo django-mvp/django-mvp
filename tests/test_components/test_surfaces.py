@@ -23,8 +23,7 @@ pytestmark = pytest.mark.django_db
 PAGES = (
     "/products/",
     "/products/create/",
-    "/layout/side/",
-    "/layout/title/",
+    "/layout/page/",
     "/components/",
     "/components/placeholder/",
     "/components/avatar/",

@@ -270,19 +270,21 @@ class TestInfoSwitch:
         view, context = get(client, "info", product)
 
         assert items(context)["page_info"]["on"] is True
-        assert view.get_page_info() == "The view's own words"
+        assert view.get_page_info() == {"text": "The view's own words"}
 
     def test_sending_on_keeps_the_views_own_text(self, client, product):
         view = get(client, "info", product, page_info="on")[0]
 
-        assert view.get_page_info() == "The view's own words"
+        assert view.get_page_info() == {"text": "The view's own words"}
 
     def test_with_no_text_of_its_own_on_shows_the_text_the_form_declares(
         self, client, product
     ):
         view, context = get(client, "basic", product, page_info="on")
 
-        assert view.get_page_info() == "What this page is for, in a few lines."
+        assert view.get_page_info() == {
+            "text": "What this page is for, in a few lines."
+        }
         assert items(context)["page_info"]["changed"] is True
 
     def test_off_shows_no_text(self, client, product):

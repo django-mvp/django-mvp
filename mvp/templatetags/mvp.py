@@ -697,3 +697,15 @@ def single_main_action(actions: Any, row_id: Any):
             "Mark one action main: it is the one a long swipe runs."
         )
     return actions
+
+
+# The keys of a view's page_info that the info component draws itself.
+INFO_OWN_KEYS = frozenset({"text", "title", "id"})
+
+
+@register.filter
+def dialog_attrs(info):
+    """Return a page_info dict without the keys the info component draws itself."""
+    if not isinstance(info, dict):
+        return {}
+    return {key: value for key, value in info.items() if key not in INFO_OWN_KEYS}

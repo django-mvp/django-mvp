@@ -3,9 +3,6 @@
 Source: mvp/templates/cotton/mvp/addons/share_dropdown.html
 """
 
-import codecs
-import re
-
 from django.test import RequestFactory
 
 from mvp.config import MVP_CONFIG
@@ -60,11 +57,8 @@ class TestShareDropdownLinks:
 
 class TestShareDropdownCopyLink:
     def copied_text(self, soup):
-        """The text the copy item hands to the clipboard, decoded from its script."""
-        script = soup.select_one("ul.menu a[onclick]")["onclick"]
-        literal = re.search(r"writeText\('((?:[^'\\]|\\.)*)'", script)
-        assert literal, script
-        return codecs.decode(literal.group(1), "unicode_escape")
+        """The address the Copy link row hands to the clipboard."""
+        return soup.select_one("[data-copy-label]")["data-url"]
 
     def test_it_copies_the_url_it_was_given(self, cotton_render_string_soup):
         url = "https://example.com/shared/?a=1&b='2'"
@@ -85,3 +79,32 @@ class TestShareDropdownCopyLink:
         )
 
         assert self.copied_text(soup) == request.build_absolute_uri()
+
+
+class TestShareSheetIds:
+    SOURCE = "<c-mvp.addons.share-dropdown {attrs} />"
+
+    def sheets_and_triggers(self, soup):
+        return soup.select("dialog[data-mvp-sheet]"), soup.select("[data-for]")
+
+    def test_each_share_sheet_has_an_id_of_its_own(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            self.SOURCE.format(attrs="") * 2, context={"mvp_config": MVP_CONFIG}
+        )
+
+        sheets, triggers = self.sheets_and_triggers(soup)
+        assert len(sheets) == 2
+        assert len({sheet["id"] for sheet in sheets}) == 2
+        assert {trigger["data-for"] for trigger in triggers} == {
+            sheet["id"] for sheet in sheets
+        }
+
+    def test_the_id_can_be_set(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup(
+            self.SOURCE.format(attrs='id="share-here"'),
+            context={"mvp_config": MVP_CONFIG},
+        )
+
+        sheets, triggers = self.sheets_and_triggers(soup)
+        assert [sheet["id"] for sheet in sheets] == ["share-here"]
+        assert [trigger["data-for"] for trigger in triggers] == ["share-here"]

@@ -28,14 +28,18 @@ class TestPageTitleArguments:
         ]
 
     def test_the_info_text_is_drawn_once_in_a_dialog(self):
-        soup = render('<c-mvp.page.title title="T" info="Unique info" />')
+        soup = render(
+            '<c-mvp.page.title title="T" :info="info" />',
+            info={"text": "Unique info"},
+        )
 
         assert str(soup).count("Unique info") == 1
         assert soup.select_one("dialog").get_text().count("Unique info") == 1
 
     def test_the_info_actions_are_drawn_in_the_dialog(self):
         soup = render(
-            '<c-mvp.page.title title="T" info="Body" :info_actions="actions" />',
+            '<c-mvp.page.title title="T" :info="info" :info_actions="actions" />',
+            info={"text": "Body"},
             actions=[{"text": "Guide", "href": "/unique-guide/"}],
         )
 
@@ -67,10 +71,11 @@ class TestPageTitleArguments:
 
     def test_the_info_trigger_slot_replaces_the_trigger_drawn_from_info(self):
         soup = render(
-            '<c-mvp.page.title title="T" info="Dialog text">'
+            '<c-mvp.page.title title="T" :info="info">'
             '<c-slot name="info_trigger"><button id="own-trigger" type="button">'
             "</button></c-slot>"
-            "</c-mvp.page.title>"
+            "</c-mvp.page.title>",
+            info={"text": "Dialog text"},
         )
 
         assert len(soup.select("#own-trigger")) == 1
@@ -104,7 +109,7 @@ class TestPageTitleArguments:
             heading="Leaked heading",
             eyebrow="Leaked eyebrow",
             lead="Leaked lead",
-            info="Leaked info",
+            info={"text": "Leaked info"},
             actions="Leaked actions",
             inline_actions=True,
         )
@@ -134,7 +139,7 @@ ARGUMENTS = {
     "eyebrow": 'eyebrow="Unique eyebrow"',
     "title": 'title="Unique title"',
     "lead": 'lead="Unique lead"',
-    "info": 'info="Unique info"',
+    "info": ':info="info"',
 }
 OWN_ACTION = '<c-slot name="actions"><a id="own-action" href="/go/">Go</a></c-slot>'
 
@@ -146,7 +151,8 @@ def render_layout(layout, leave_out=(), actions=True):
     )
     slot = OWN_ACTION if actions else ""
     return render(
-        f'<c-mvp.page.title layout="{layout}" {attributes}>{slot}</c-mvp.page.title>'
+        f'<c-mvp.page.title layout="{layout}" {attributes}>{slot}</c-mvp.page.title>',
+        info={"text": "Unique info"},
     )
 
 
@@ -252,9 +258,10 @@ class TestProjectTitleLayoutSlots:
     def test_a_project_layout_receives_the_five_slots(self):
         soup = render(
             '<c-mvp.page.title layout="fixture_title_layout" title="Unique title"'
-            ' eyebrow="Unique eyebrow" lead="Unique lead" info="Unique info">'
+            ' eyebrow="Unique eyebrow" lead="Unique lead" :info="info">'
             '<c-slot name="actions"><a id="own-action" href="/go/">Go</a></c-slot>'
-            "</c-mvp.page.title>"
+            "</c-mvp.page.title>",
+            info={"text": "Unique info"},
         )
 
         slot = {

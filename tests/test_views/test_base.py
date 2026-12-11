@@ -168,13 +168,13 @@ class TestPageTitleArgs:
     def test_the_title_and_info_stay_in_the_page_context(self):
         view = ConcretePage()
         view.page_title = "Products"
-        view.page_info = "What this page is for."
+        view.page_info = {"text": "What this page is for."}
         view.page_info_actions = [{"text": "Docs"}]
 
         ctx = view.get_page_context()
 
         assert ctx["title"] == "Products"
-        assert ctx["info"] == "What this page is for."
+        assert ctx["info"] == {"text": "What this page is for."}
         assert ctx["info_actions"] == [{"text": "Docs"}]
 
 
@@ -384,8 +384,8 @@ class TestPageMixinPageWidth:
 class TestPageMixinPageInfo:
     def test_attribute_reaches_the_page_context(self):
         view = ConcretePage()
-        view.page_info = "What this page is for."
-        assert view.get_page_context()["info"] == "What this page is for."
+        view.page_info = {"text": "What this page is for."}
+        assert view.get_page_context()["info"] == {"text": "What this page is for."}
 
     def test_actions_attribute_reaches_the_page_context(self):
         view = ConcretePage()
@@ -398,11 +398,13 @@ class TestPageMixinPageInfo:
 
         class RichInfoPage(ConcretePage):
             def get_page_info(self):
-                return mark_safe("<p>Built at <strong>request time</strong>.</p>")
+                return {
+                    "text": mark_safe("<p>Built at <strong>request time</strong>.</p>")
+                }
 
         ctx = RichInfoPage().get_page_context()
-        assert ctx["info"] == "<p>Built at <strong>request time</strong>.</p>"
-        assert isinstance(ctx["info"], SafeString)
+        assert ctx["info"]["text"] == "<p>Built at <strong>request time</strong>.</p>"
+        assert isinstance(ctx["info"]["text"], SafeString)
 
     def test_override_supplies_actions(self):
         class ActionPage(ConcretePage):
@@ -430,14 +432,16 @@ class TestPageInfoRendersThroughARealPage:
         assert "<dialog" not in self._render(page_title="Products")
 
     def test_dialog_carries_the_views_text(self):
-        html = self._render(page_title="Products", page_info="What this page is for.")
+        html = self._render(
+            page_title="Products", page_info={"text": "What this page is for."}
+        )
         assert "<dialog" in html
         assert "What this page is for." in html
 
     def test_dialog_carries_the_views_actions(self):
         html = self._render(
             page_title="Products",
-            page_info="Body",
+            page_info={"text": "Body"},
             page_info_actions=[{"text": "Read the guide", "href": "/guide/"}],
         )
         assert 'href="/guide/"' in html
@@ -720,3 +724,12 @@ class TestMVPHomeView:
         view = self._make_view(AnonymousUser())
         templates = view.get_template_names()
         assert templates == [view.landing_template_name]
+
+
+class TestPageInfoMustBeADictionary:
+    def test_a_string_names_the_wrapping_to_write(self):
+        view = ConcretePage()
+        view.page_info = "What this page is for."
+
+        with pytest.raises(ImproperlyConfigured, match=r'\{"text": "..."\}'):
+            view.get_page_info()

@@ -148,7 +148,10 @@ class TestHeaderHeight:
         page.goto(f"{live_server.url}/")
         page.evaluate("() => { window.__sameDocument = true }")
 
-        page.locator("aside.mvp-sidebar a[href='/theme/']").first.click()
+        link = page.locator("aside.mvp-sidebar a[href='/theme/']").first
+        if not link.is_visible():
+            page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+        link.click()
         page.wait_for_url(f"{live_server.url}/theme/")
         assert page.evaluate("() => window.__sameDocument === true")
 

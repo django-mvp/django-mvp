@@ -17,7 +17,7 @@
     <c-slot name="lead">{% block page.lead %}{{ page.title_args.lead }}{% endblock page.lead %}</c-slot>
     <c-slot name="info_trigger">
       {% block page.info %}
-        <c-mvp.page.info :text="page.title_args.info" :title="page.title_args.title" :actions="page.title_args.info_actions" only />
+        <c-mvp.page.info :info="page.title_args.info" :title="page.title_args.title" :actions="page.title_args.info_actions" only />
       {% endblock page.info %}
     </c-slot>
     <c-slot name="actions">

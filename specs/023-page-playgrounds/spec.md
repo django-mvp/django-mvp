@@ -94,7 +94,7 @@ Checked against `main` on 2026-12-10, where they describe what the existing code
 
 - A list view's `get_page_title()` returns the model's plural name when `page_title` is empty (`mvp/views/list.py`), and an edit page's `get_page_title()` returns an empty string when `page_title` is empty and otherwise applies `%` formatting with the model's `verbose_name` (`mvp/views/edit.py`). The title field starts at that derived title, and an emptied field still gives no title text (US-2, scenario 2). On `main` an empty title still draws the title component with no text (`mvp/templates/page_view.html`, `cotton/mvp/page/title/index.html`).
 - A title layout left unset comes from `MVP_CONFIG["page_title"]["layout"]`, one name or one per `page_type` (`mvp/views/base.py`, `get_page_title_layout()`). The layout field starts at that name.
-- `page_info` empty means no info button is drawn (`mvp/views/base.py`, `get_page_info()`). The info switch starts off.
+- A `page_info` with no `text` means no info button is drawn (`mvp/views/base.py`, `get_page_info()`). The info switch starts off.
 - A view whose getter needs something the view has not set up yet when the own value is read: the field starts at its first option or empty rather than failing the page.
 - A getter overridden by the developer to work out a value from the request or the object: the field starts at what that getter returns, and a value the reader sends still wins.
 - Two playgrounds on different addresses keep their configurations apart. One view on one address has one configuration per browser session.
@@ -185,7 +185,7 @@ Every criterion is measured on views this feature carries in its own test suite 
 - The lead's line length (https://github.com/django-mvp/django-mvp/issues/851).
 - The demo's playgrounds, its sidebar, and the demo pages they replace (https://github.com/django-mvp/django-mvp/issues/852). This feature adds no demo page.
 - Dropping the title layouts (https://github.com/django-mvp/django-mvp/issues/846). If it lands, the title layout setting leaves `PageSettings`.
-- The Page Title demo page's own form, and django-mvp-tables' Configure dialog.
+- The Page layout demo page's own form, and django-mvp-tables' Configure dialog.
 - A shell layout setting: it configures the whole app, not the page.
 
 ## Assumptions

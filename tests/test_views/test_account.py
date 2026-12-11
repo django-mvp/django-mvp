@@ -368,7 +368,7 @@ class TestAccountCenterView:
             page_eyebrow="Unique eyebrow",
             page_lead="Unique lead",
             page_actions=[{"text": "Unique action", "href": "/unique-action/"}],
-            page_info="Unique info",
+            page_info={"text": "Unique info"},
         )
 
         title = soup.select_one("main h1").find_parent(class_="page-title")

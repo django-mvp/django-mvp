@@ -38,7 +38,10 @@ class TestTheIndicatorShowsDuringARequest:
         expect(indicator).to_be_hidden()
 
         held = _hold(page, "**/theme/")
-        page.locator('[hx-boost="true"] a[href="/theme/"]').first.click()
+        link = page.locator('[hx-boost="true"] a[href="/theme/"]').first
+        if not link.is_visible():
+            page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+        link.click()
 
         expect(indicator).to_be_visible()
         expect(indicator).to_have_css("opacity", "1")

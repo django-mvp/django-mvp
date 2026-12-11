@@ -346,8 +346,9 @@ landmark at all, rather than an empty one for a screen reader to announce.
 | 7 | **Breadcrumbs add to the sidebar and menus**, never replace them. |
 | 8 | **There is no maximum number of steps.** The trail folds whatever doesn't fit into the "…" menu, keeping the parent and the current page. (Fixed-count libraries default to 8, per MUI and Atlassian. The trail doesn't need one.) |
 | 9 | **Keep labels short.** Use the page's own short name. Long labels are cut short on narrow screens. |
+| 10 | **A page at the top of the site's navigation has no trail.** Its one step would only repeat the page's title, and on a phone it costs a row. The trail starts on the pages below it. A list page draws none unless its view declares one. |
 
-Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation.
+Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation, and 10, which is this package's own.
 
 ### How the trail fits
 
@@ -730,7 +731,7 @@ links. Fill the `page.side` block of `page_view.html` with a `<c-mvp.page.side>`
 ```
 
 Left empty, the block changes nothing: the page is drawn exactly as it was, with no extra wrapper.
-The demo's Layout > Side Panel page has a form that switches every option below.
+The demo's Look & Feel > Page layout page has a form that switches every option below.
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
@@ -880,8 +881,7 @@ outside every block, so overriding one keeps it. A base template of your own tha
 ```
 
 Without it the dialogs are dropped and the buttons that open them do nothing. A template rendered
-on its own, with `render_component` or as an htmx partial, has no destination either. The
-[head portal](formsets.md#the-add-and-remove-script) works the same way for scripts and styles.
+on its own, with `render_component` or as an htmx partial, has no destination either.
 
 ## Template blocks
 
@@ -962,7 +962,8 @@ widget, change [`layout.navbar.end`](#navbar-widgets). Nothing in the navbar is 
 on a narrow window for you, so content placed in `center` or `end` has to fit a phone
 or hide itself.
 
-The demo project's Layout pages draw each region and list the blocks inside it.
+The demo project's Look & Feel > App layout page draws each region and lists the
+blocks inside it.
 
 To change a region wherever its component is used, override the component template
 itself (for example `templates/cotton/app/sidebar/footer.html`).
@@ -1013,7 +1014,7 @@ What the shipped views already put in these:
 ### Page title
 
 Every page draws its title area with `<c-mvp.page.title>` from six arguments: an eyebrow, the
-title, a lead, actions, and the info text and info actions. A view sets them (see
+title, a lead, actions, and the info dialog and info actions. A view sets them (see
 [Page basics](views.md#page-basics)), and the title arranges them in one of four layouts:
 
 | Layout | Arrangement |

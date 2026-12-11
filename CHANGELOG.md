@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `page_info` is a dictionary, and `get_page_info()` returns one. `text` is the explanation, and every other key is passed on to the info dialog's `<c-modal>`: `size` for its width, `placement`, `class`, and so on. `title` replaces the dialog's heading and `id` replaces `pageInfoModal`; the info button opens whichever id the dialog has. The default is `{}`, and a dictionary with no `text` draws no info button. A view that set `page_info` to a string must wrap it, `page_info = {"text": "..."}`, and raises `ImproperlyConfigured` until it does. `<c-mvp.page.info>` takes `info`, the dictionary, in place of `text`.
+- **Breaking:** `MVPListView.get_breadcrumbs()` returns the view's `breadcrumbs`, empty by default, so a list page draws no one-step trail that only repeats its title. A project that relied on the one-step trail declares `breadcrumbs` or overrides `get_breadcrumbs()`.
+- `<c-mvp.addons.share-dropdown>` opens its choices in a bottom sheet instead of a dropdown, rising from the foot of the screen on a phone and centred on a wider one. Copy link says "Link copied" for two seconds, in the row and to screen readers. Each share sheet gets an id of its own, and `id` sets it.
+- A tabular formset row whose form helper sets a layout keeps the column grid from `sm` up, with the remove control in its trailing column.
+- The menu dividers in the sidebar and the user menu are daisy-cotton's `<c-menu.divider>`, which assistive technology skips.
+- The demo's Layout and theme pages are one group, Look & Feel: App layout, Page layout and Theme. Theme Customization is removed.
+
+### Fixed
+
+- A formset on a page reached by a boosted link can add and remove rows. Its two Alpine components, `mvpFormset` and `mvpFormsetRow`, are built into the bundle, and `mvp/static/js/formset.js` is gone.
+
+### Documentation
+
+- Putting filters in toolbar dropdowns is documented under "Choosing which filters go in the toolbar".
+- The list-trail guideline "A page at the top of the site's navigation has no trail" is in the guidelines for a good trail.
+
+### Removed
+
+- The Leaflet stand-ins from the browser tests' setup.
+
 ## [v0.50.0] - 2026-12-11
 
 ### Added

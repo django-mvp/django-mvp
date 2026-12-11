@@ -1,6 +1,6 @@
 """Tests for a demo page that has no module of its own.
 
-It is the side panel page.
+It is the page layout page, whose form also switches the side panel.
 
 Source: demo/views.py, demo/urls.py
 """
@@ -9,8 +9,8 @@ import pytest
 from bs4 import BeautifulSoup
 
 
-class TestPageSideDemoPage:
-    URL = "/layout/side/"
+class TestPageLayoutSidePanel:
+    URL = "/layout/page/"
 
     def panel(self, client, query=""):
         response = client.get(f"{self.URL}{query}")

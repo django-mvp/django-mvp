@@ -235,7 +235,7 @@ A review names each of these as a finding. Do not write them.
   for something the server does. The one fixed wait is `Finger.tap` in the list-row tests, which
   sits out Chrome's double-tap window in real time.
 - **A browser test never reaches the network.** The browser answers the CDN addresses a page asks
-  for from files in the repository: axe-core in `tests/fixtures/axe.min.js`, and Leaflet, the
+  for from files in the repository: axe-core in `tests/fixtures/axe.min.js`, and the
   Bootstrap Icons stylesheet and its font in `tests/fixtures/vendor/`. Add a pattern to `STAND_INS`
   in `tests/conftest.py` for a new address. Any other request to a host that is not this machine is
   refused, and the test fails at its end with the addresses it asked for.

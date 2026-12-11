@@ -2,12 +2,16 @@
 
 Most of these instantiate a packaged django-mvp view directly (MVPListView,
 MVPDetailView, MVPCreateView, …) to show what a project gets with no
-customization. A few, like ``layout_demo`` and ``theme_customization_demo``,
+customization. A few, like ``layout_demo`` and ``theme_demo``,
 are plain ``DemoTemplateView`` instances that render a static demo page.
 """
 
 from pathlib import Path
 
+from crispy_forms.bootstrap import PrependedText
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from django import forms
 from django.core.paginator import Paginator
 from django.forms import modelformset_factory
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
@@ -64,8 +68,8 @@ class DemoTemplateView(MVPTemplateView):
         ]
 
     def get_breadcrumbs(self):
-        """Return the page's own title as the whole trail."""
-        return [{"text": self.page_title}]
+        """Return the declared trail, or the page's own title as the whole trail."""
+        return self.breadcrumbs or [{"text": self.page_title}]
 
 
 class ComponentIndexView(DemoTemplateView):
@@ -127,7 +131,29 @@ class ComponentDocView(DemoTemplateView):
             context["tabular_formset"] = TabularFormSet(
                 queryset=OrderLine.objects.none(), prefix="tabular"
             )
+            # A third set whose form helper sets a layout: a prefix before the
+            # quantity. The rows keep the tabular grid all the same.
+            context["layout_formset"] = modelformset_factory(
+                OrderLine, form=PrefixedOrderLineForm, extra=3, can_delete=True
+            )(queryset=OrderLine.objects.none(), prefix="layout")
         return context
+
+
+class PrefixedOrderLineForm(forms.ModelForm):
+    """An order line whose helper puts a prefix before the quantity."""
+
+    class Meta:
+        model = OrderLine
+        fields = ["product", "quantity"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            "product", PrependedText("quantity", "\N{MULTIPLICATION SIGN}")
+        )
 
 
 class ReorderDemoData:
@@ -308,195 +334,119 @@ components_demo = ComponentIndexView.as_view()
 utility_classes_demo = UtilityClassesView.as_view()
 
 
-class LayoutPageView(DemoTemplateView):
-    """One page of the Layout group: a part of the shell and the blocks in it.
-
-    ``blocks`` is the table the page shows.
-    """
-
-    blocks = ()
-    has_example = True
-
-    def get_breadcrumbs(self):
-        """Add the Layout crumb ahead of this page's own."""
-        return [
-            {"text": "Layout", "href": reverse("layout")},
-            {"text": self.page_title},
-        ]
-
-    def get_context_data(self, **kwargs):
-        """Add the block table and whether the page shows an example."""
-        context = super().get_context_data(**kwargs)
-        context["blocks"] = self.blocks
-        context["has_example"] = self.has_example
-        return context
-
-
 REPLACES = "Its content replaces the default."
 
-layout_demo = LayoutPageView.as_view(
-    template_name="layout/app.html",
-    page_title="App",
-    has_example=False,
-    blocks=[
-        {
-            "name": "announcement",
-            "default": "Nothing.",
-            "filled": "Its content sits above the shell and scrolls away.",
-        },
-        {
-            "name": "app",
-            "default": "The whole shell.",
-            "filled": "The page is drawn with no shell at all.",
-        },
-        {"name": "app.sidebar", "default": "The sidebar.", "filled": REPLACES},
-        {
-            "name": "app.header",
-            "default": "The navbar, then the tray.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.main",
-            "default": "The page content, then messages.",
-            "filled": REPLACES,
-        },
-        {"name": "content", "default": "Nothing.", "filled": "It is the page."},
-        {
-            "name": "app.messages",
-            "default": "Django messages, each one dismissible.",
-            "filled": REPLACES + " Leave it empty to draw none.",
-        },
-        {
-            "name": "app.footer",
-            "default": "An empty footer, under the page.",
-            "filled": REPLACES,
-        },
-    ],
-)
-layout_sidebar_demo = LayoutPageView.as_view(
-    template_name="layout/sidebar.html",
-    page_title="Sidebar",
-    blocks=[
-        {
-            "name": "app.sidebar",
-            "default": "The three regions below.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.sidebar.header",
-            "default": "The brand icon, the title and the collapse toggle.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.sidebar.body",
-            "default": "The menu. Inside a mounted app, a back link comes first.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.sidebar.footer",
-            "default": "The user menu or a log-in button, then theme and language.",
-            "filled": REPLACES,
-        },
-    ],
-)
-layout_header_demo = LayoutPageView.as_view(
-    template_name="layout/header.html",
-    page_title="Header",
-    blocks=[
-        {
-            "name": "app.header",
-            "default": "The navbar, then the tray.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.navbar",
-            "default": "The navbar row.",
-            "filled": REPLACES + " The tray is left alone.",
-        },
-        {
-            "name": "app.navbar.start",
-            "default": "The sidebar toggle, the site icon and the breadcrumbs.",
-            "filled": REPLACES,
-        },
-        {
-            "name": "app.breadcrumbs",
-            "default": "The breadcrumbs the view declared.",
-            "filled": "Its steps are drawn as the trail instead.",
-        },
-        {
-            "name": "app.navbar.center",
-            "default": "Nothing.",
-            "filled": "Its content sits in the middle of the row.",
-        },
-        {
-            "name": "app.navbar.end",
-            "default": "The widgets listed in settings.",
-            "filled": "Its content is added before the widgets.",
-        },
-        {
-            "name": "app.header.tray",
-            "default": "Nothing.",
-            "filled": "Its content sits under the navbar at full width.",
-        },
-    ],
-)
-# Which regions each theme in the demo's switcher recolours, as the theme page
-# lists it. Kept beside demo/static/css/themes.css by hand.
-DEMO_THEMES = [
-    {"name": "mvp", "palette": "The demo's own, light", "sets": []},
-    {"name": "mvp-dark", "palette": "The demo's own, dark", "sets": []},
+APP_BLOCKS = [
     {
-        "name": "mvp-ink",
-        "palette": "Same as mvp",
-        "sets": ["Sidebar: ink surfaces, paper text, paper current item"],
+        "name": "announcement",
+        "default": "Nothing.",
+        "filled": "Its content sits above the shell and scrolls away.",
     },
     {
-        "name": "mvp-steel",
-        "palette": "Same as mvp",
-        "sets": ["Header: steel surfaces, white text"],
+        "name": "app",
+        "default": "The whole shell.",
+        "filled": "The page is drawn with no shell at all.",
+    },
+    {"name": "app.sidebar", "default": "The sidebar.", "filled": REPLACES},
+    {
+        "name": "app.header",
+        "default": "The navbar, then the tray.",
+        "filled": REPLACES,
     },
     {
-        "name": "mvp-dark-deep",
-        "palette": "Same as mvp-dark",
-        "sets": [
-            "Header: base-100",
-            "Sidebar: a colour darker than the page, light current item",
-        ],
+        "name": "app.main",
+        "default": "The page content, then messages.",
+        "filled": REPLACES,
+    },
+    {"name": "content", "default": "Nothing.", "filled": "It is the page."},
+    {
+        "name": "app.messages",
+        "default": "Django messages, each one dismissible.",
+        "filled": REPLACES + " Leave it empty to draw none.",
     },
     {
-        "name": "nord",
-        "palette": "daisyUI's nord",
-        "sets": ["Sidebar: nord's dark surfaces and light text"],
+        "name": "app.footer",
+        "default": "An empty footer, under the page.",
+        "filled": REPLACES,
+    },
+]
+SIDEBAR_BLOCKS = [
+    {
+        "name": "app.sidebar",
+        "default": "The three regions below.",
+        "filled": REPLACES,
     },
     {
-        "name": "retro",
-        "palette": "daisyUI's retro",
-        "sets": ["Header: primary"],
+        "name": "app.sidebar.header",
+        "default": "The brand icon, the title and the collapse toggle.",
+        "filled": REPLACES,
     },
     {
-        "name": "business",
-        "palette": "daisyUI's business",
-        "sets": [
-            "Header: base-100",
-            "Sidebar: light current item",
-        ],
+        "name": "app.sidebar.body",
+        "default": "The menu. Inside a mounted app, a back link comes first.",
+        "filled": REPLACES,
     },
-    {"name": "light", "palette": "daisyUI's light", "sets": []},
-    {"name": "dark", "palette": "daisyUI's dark", "sets": []},
-    {"name": "cupcake", "palette": "daisyUI's cupcake", "sets": []},
-    {"name": "corporate", "palette": "daisyUI's corporate", "sets": []},
-    {"name": "dracula", "palette": "daisyUI's dracula", "sets": []},
-    {"name": "synthwave", "palette": "daisyUI's synthwave", "sets": []},
+    {
+        "name": "app.sidebar.footer",
+        "default": "The user menu or a log-in button, then theme and language.",
+        "filled": REPLACES,
+    },
+]
+HEADER_BLOCKS = [
+    {
+        "name": "app.header",
+        "default": "The navbar, then the tray.",
+        "filled": REPLACES,
+    },
+    {
+        "name": "app.navbar",
+        "default": "The navbar row.",
+        "filled": REPLACES + " The tray is left alone.",
+    },
+    {
+        "name": "app.navbar.start",
+        "default": "The sidebar toggle, the site icon and the breadcrumbs.",
+        "filled": REPLACES,
+    },
+    {
+        "name": "app.breadcrumbs",
+        "default": "The breadcrumbs the view declared.",
+        "filled": "Its steps are drawn as the trail instead.",
+    },
+    {
+        "name": "app.navbar.center",
+        "default": "Nothing.",
+        "filled": "Its content sits in the middle of the row.",
+    },
+    {
+        "name": "app.navbar.end",
+        "default": "The widgets listed in settings.",
+        "filled": "Its content is added before the widgets.",
+    },
+    {
+        "name": "app.header.tray",
+        "default": "Nothing.",
+        "filled": "Its content sits under the navbar at full width.",
+    },
 ]
 
-theme_customization_demo = DemoTemplateView.as_view(
-    template_name="theme_customization.html",
-    page_title="Theme Customization",
-    extra_context={"themes": DEMO_THEMES},
+layout_demo = DemoTemplateView.as_view(
+    template_name="layout/app.html",
+    page_title="App layout",
+    breadcrumbs=[{"text": "Look & Feel"}, {"text": "App layout"}],
+    extra_context={
+        "layout_docs_url": (
+            "https://django-mvp.github.io/django-mvp-layout/developer/layout-code.html"
+        ),
+        "app_blocks": APP_BLOCKS,
+        "sidebar_blocks": SIDEBAR_BLOCKS,
+        "header_blocks": HEADER_BLOCKS,
+    },
 )
-theme_preview_demo = DemoTemplateView.as_view(
-    template_name="theme_preview.html",
-    page_title="Theme Preview",
+theme_demo = DemoTemplateView.as_view(
+    template_name="theme.html",
+    page_title="Theme",
+    breadcrumbs=[{"text": "Look & Feel"}, {"text": "Theme"}],
     extra_context={
         "surfaces": ["base-100", "base-200", "base-300"],
         "colours": [
@@ -533,11 +483,23 @@ class ProductListView(MVPListView):
     show_create_action = True
     page_eyebrow = "Catalogue"
     page_lead = "Check out our amazing products!"
-    page_info = (
-        "Every product in the catalogue. Search by name or description, narrow the "
-        "list with the filters, and sort it with the ordering control. Selecting a "
-        "product opens its detail page."
-    )
+    page_info = {
+        "text": mark_safe(
+            "<p>Every product in the catalogue. Search by name or description, narrow "
+            "the list with the filters, and sort it with the ordering control. "
+            "Selecting a product opens its detail page.</p>"
+            "<table class='table table-sm mt-4'><thead><tr><th>Status</th>"
+            "<th>Who sees it</th><th>Can be ordered</th></tr></thead><tbody>"
+            "<tr><td>Draft</td><td>Staff only</td><td>No</td></tr>"
+            "<tr><td>Published</td><td>Everyone</td><td>Yes, while in stock</td></tr>"
+            "<tr><td>Archived</td><td>Staff, and anyone with the link</td>"
+            "<td>No</td></tr>"
+            "</tbody></table>"
+            "<p class='mt-4'>This dialog is drawn wider than the default, with "
+            '<code>page_info = {"text": ..., "size": "lg"}</code>.</p>'
+        ),
+        "size": "lg",
+    }
     page_info_actions = [
         {
             "text": "List view documentation",
@@ -560,11 +522,13 @@ class ProductCreateView(MVPCreateView):
     fields = ["name", "slug", "category", "description", "price", "stock", "status"]
     page_eyebrow = "Catalogue"
     page_lead = "Add a product to the catalogue. It stays a draft until you publish it."
-    page_info = (
-        "A product needs a name before it can be saved. Leave the slug empty "
-        "and it is made from the name. Price and stock can be filled in later, "
-        "and customers only see the product once its status is Published."
-    )
+    page_info = {
+        "text": (
+            "A product needs a name before it can be saved. Leave the slug empty "
+            "and it is made from the name. Price and stock can be filled in later, "
+            "and customers only see the product once its status is Published."
+        )
+    }
     show_list_action = True
     show_detail_action = True
     show_update_action = True
@@ -800,20 +764,19 @@ class CategoryDeleteWithRelatedWarningView(CategoryDeleteWithRelatedView):
     related_objects_attrs = {"variant": "warning"}
 
 
-class PageSideDemoView(DemoTemplateView):
-    """A long documentation page with an "On this page" side panel.
+class PageLayoutDemoView(DemoTemplateView):
+    """The page title and the side panel, each switched from the form at the top.
 
-    Every option of <c-mvp.page.side> is read from the query string, so the
-    page can be switched between them from the form at its top.
+    The title's layout comes from ``?set-page_title_layout=``, the name a
+    playground uses for it; its arguments and every option of <c-mvp.page.side>
+    from the other query parameters.
     """
 
-    template_name = "layout/side.html"
-    page_title = "Side Panel"
-    page_lead = (
-        "A sticky column beside the page, for contents, filters or related links."
-    )
+    template_name = "layout/page.html"
+    page_title = "Page layout"
+    breadcrumbs = [{"text": "Look & Feel"}, {"text": "Page layout"}]
 
-    OPTIONS = {
+    SIDE_OPTIONS = {
         "collapse": ("drawer", "stack"),
         "align": ("title", "content"),
         "position": ("end", "start"),
@@ -821,57 +784,16 @@ class PageSideDemoView(DemoTemplateView):
         "breakpoint": ("xl", "lg", "2xl", "off"),
     }
 
-    def get_breadcrumbs(self):
-        """Add the Layout crumb ahead of this page's own."""
-        return [
-            {"text": "Layout", "href": reverse("layout")},
-            {"text": self.page_title},
-        ]
-
-    def get_context_data(self, **kwargs):
-        """Add the side panel's options, each falling back to its default."""
-        context = super().get_context_data(**kwargs)
-        side = {}
-        for name, choices in self.OPTIONS.items():
-            value = self.request.GET.get(name)
-            side[name] = value if value in choices else choices[0]
-        side["sticky"] = self.request.GET.get("sticky", "on") == "on"
-        side["toggle"] = self.request.GET.get("toggle", "on") == "on"
-        side["long"] = self.request.GET.get("long") == "on"
-        context["options"] = [
-            (name, choices, side[name]) for name, choices in self.OPTIONS.items()
-        ]
-        # "off" is how the form spells breakpoint=False: always a drawer or stack.
-        if side["breakpoint"] == "off":
-            side["breakpoint"] = False
-        context["side"] = side
-        context["steps"] = range(1, 31)
-        return context
-
-
-page_side_demo = PageSideDemoView.as_view()
-
-
-class PageTitleDemoView(DemoTemplateView):
-    """Every title layout, with each argument switched on or off from the form at the top.
-
-    The layout comes from ``?set-page_title_layout=``, the name a playground uses
-    for it; the arguments from the other query parameters.
-    """
-
-    template_name = "layout/title.html"
-    page_title = "Page Title"
-
     SHORT = {
-        "eyebrow": "Layout",
-        "title": "Page Title",
+        "eyebrow": "Look & Feel",
+        "title": "Page layout",
         "lead": (
             "The block at the top of every page: an eyebrow, the title, a lead and the "
-            "page's actions, in the layout you choose."
+            "page's actions, in the layout you choose. Beside it, a side panel."
         ),
     }
     LONG = {
-        "eyebrow": "Layout · Page furniture · Headings and their arrangement",
+        "eyebrow": "Look & Feel · Page furniture · Headings and their arrangement",
         "title": (
             "A page title long enough to wrap onto a second line on a laptop screen"
         ),
@@ -943,22 +865,38 @@ class PageTitleDemoView(DemoTemplateView):
     def get_page_info(self):
         """Return the info dialog's text, when switched on."""
         if not self.options()["info"]:
-            return ""
-        return (
-            "The info icon opens this dialog in every layout, always beside the "
-            "heading and never inside it."
-        )
+            return {}
+        return {
+            "text": (
+                "The info icon opens this dialog in every layout, always beside the "
+                "heading and never inside it."
+            )
+        }
 
-    def get_breadcrumbs(self):
-        """Add the Layout crumb ahead of this page's own."""
-        return [
-            {"text": "Layout", "href": reverse("layout")},
-            {"text": "Page Title"},
-        ]
+    def side_options(self):
+        """Read the side panel's options, each falling back to its default."""
+        get = self.request.GET
+        side = {}
+        for name, choices in self.SIDE_OPTIONS.items():
+            value = get.get(name)
+            side[name] = value if value in choices else choices[0]
+        side["sticky"] = get.get("sticky", "on") == "on"
+        side["toggle"] = get.get("toggle", "on") == "on"
+        side["long"] = get.get("long") == "on"
+        return side
 
     def get_context_data(self, **kwargs):
-        """Add the switches, the layouts and the pages to try each layout on."""
+        """Add the switches, the layouts, the pages to try and the side panel."""
         context = super().get_context_data(**kwargs)
+        side = self.side_options()
+        context["side_options"] = [
+            (name, choices, side[name]) for name, choices in self.SIDE_OPTIONS.items()
+        ]
+        # "off" is how the form spells breakpoint=False: always a drawer or stack.
+        if side["breakpoint"] == "off":
+            side["breakpoint"] = False
+        context["side"] = side
+        context["steps"] = range(1, 31)
         context["options"] = self.options()
         context["layouts"] = TITLE_LAYOUTS
         context["current_layout"] = self.get_page_title_layout()
@@ -975,4 +913,4 @@ class PageTitleDemoView(DemoTemplateView):
         return context
 
 
-page_title_demo = PageTitleDemoView.as_view()
+page_layout_demo = PageLayoutDemoView.as_view()

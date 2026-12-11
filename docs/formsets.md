@@ -425,9 +425,13 @@ class LinkForm(forms.Form):
 
 The row keeps its own controls around the layout: the remove control, the reorder controls and
 the row's errors. The helper's `form_tag` and CSRF input are left out, because the page already
-has them. The layout takes the place of the columns in the tabular layout too, so a row with a
-layout is stacked. A form with no helper, or a helper with no `layout`, is drawn field by field
-as before.
+has them. In the tabular layout the row keeps its column grid from `sm` up: the layout's output
+fills the field cells, the remove control keeps its trailing column, and the row header and the
+layout's field labels are hidden, because the set's heading row names the columns. Below `sm` the
+row stacks. The grid gives each top-level element the layout draws one column, which holds for
+plain field names, `PrependedText`, `AppendedText` and `Join`. A layout that groups several
+fields in one `Div` draws the group in one column. A form with no helper, or a helper with no
+`layout`, is drawn field by field as before.
 
 A row's own errors render inside that row. An error belonging to a set as a whole, such as too
 few rows or a cross-row constraint, renders once above every row in that set rather than
@@ -438,29 +442,14 @@ disables the add control in the browser once the limit is reached. `validate_min
 `validate_max` are set automatically alongside `min_num` and `max_num`, since Django's factory
 defaults both to `False` and a bound on its own rejects nothing.
 
-## The add and remove script
+## The add and remove controls
 
-The add and remove controls run on `mvp/static/js/formset.js`. The component doesn't write the
-script tag where the set is drawn. It sends it to the page's `head` portal, so the page loads the
-file once however many sets it draws. `mvp/base.html` holds that portal, after the
-`{% block head %}` block, so a page that extends it, or overrides `head`, needs nothing more.
-
-A base template of your own that doesn't extend `mvp/base.html` has to hold the portal itself.
-Put it in the `<head>`, after the bundled script:
-
-```html
-<head>
-  ...
-  <script defer src="{% static 'js/django-mvp.js' %}"></script>
-  <c-portal name="head" />
-</head>
-```
-
-Without it the script is dropped and the add control does nothing. The tag has to be a plain
-one, never `defer`: the script registers its components when Alpine starts, and a deferred tag
-would run after that. A template rendered on its own, with `render_component` or as an htmx
-partial, has no portal either, so a set drawn there relies on the full page it lands in having
-loaded the script already. Dialogs travel the same way through the [`body` portal](layout.md#the-body-portal).
+The add and remove controls are two Alpine components, `mvpFormset` and `mvpFormsetRow`, built
+into the bundle (`mvp/static/js/django-mvp.js`) like the package's other behaviour. A page that
+extends `mvp/base.html` needs nothing more, and a set drawn on a page reached by a
+[boosted link](layout.md#boosted-sidebar-navigation) works the same as one on a page loaded
+directly. A base template of your own has to load the bundle, as it does for every other
+component.
 
 ## Reference
 

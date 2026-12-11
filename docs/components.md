@@ -252,7 +252,7 @@ the whole screen. `fill` takes the full width and height and ignores `width`.
 | --- | --- |
 | `c-mvp.page` | `fill`, `gap` (`6`), `class` — page wrapper. Its width comes from the `c-mvp.container` inside it |
 | `c-mvp.page.title` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` — a page's title area, drawn in one of the title layouts; any other attribute lands on the layout's root element. See [The page title](#the-page-title) |
-| `c-mvp.page.info` | `text`, `title`, `actions` — info icon beside the title, opening a dialog that explains the page; drawn by `c-mvp.page.title` from `page_info`, and nothing renders without `text`. A plain `text` string is escaped; a safe string is written out as markup |
+| `c-mvp.page.info` | `info`, `title`, `actions` — info icon beside the title, opening a dialog that explains the page; drawn by `c-mvp.page.title` from `page_info`, and nothing renders without `info.text`. `info` is the view's `page_info` dictionary: `text` is the explanation (a plain string is escaped; a safe string is written out as markup), `title` replaces the heading, `id` the dialog's id, and every other key goes onto the dialog's `c-modal`, such as `size` for its width |
 | `c-mvp.page.content` | `gap` (`4`), `class` — flexible body region that absorbs leftover height |
 | `c-mvp.page.layout` | `class`; slots `header`, `side` and the default slot — lays a page's title, content and side panel out together. With an empty `side` slot it draws the header and content and nothing else. `page_view.html` calls it; call it yourself from a template that does not extend the page template. See [Side panel](layout.md#side-panel) |
 | `c-mvp.page.side` | `label` (required), `id` (`page-side`), `width` (`sm`/`md`/`lg`, default `md`), `breakpoint` (`lg`/`xl`/`2xl`/`:breakpoint="False"`, default `xl`), `collapse` (`drawer`/`stack`, default `drawer`), `align` (`title`/`content`, default `title`), `position` (`end`/`start`, default `end`), `sticky` (`True`), `class` — a column beside the page's content, in the `page.side` block or the layout's `side` slot. See [Side panel](layout.md#side-panel) |
@@ -552,7 +552,7 @@ inside `<c-menu>`:
 | `<c-menu.item>` | one entry: a link when given `href`, a button otherwise. Takes `text`, `icon`, `active`, `disabled` and `class`. Any other attribute, such as `data-tip` or `hx-get`, lands on the link or button |
 | `<c-menu.title>` | a static heading row |
 | `<c-menu.submenu>` | a collapsible group of entries; `open` renders it expanded |
-| `<li></li>` | a divider between entries |
+| `<c-menu.divider>` | a divider between entries, hidden from assistive technology |
 
 ```html
 <c-menu aria-label="Library">
@@ -561,7 +561,7 @@ inside `<c-menu>`:
   <c-menu.submenu text="Reports">
     <c-menu.item href="/reports/loans/" text="Loans" />
   </c-menu.submenu>
-  <li></li>
+  <c-menu.divider />
   <c-menu.item type="submit" form="logoutForm" text="Log out" />
 </c-menu>
 ```
@@ -754,13 +754,17 @@ Components that sit alongside the core set rather than inside it.
 
 | Component | Attributes | Needs |
 | --- | --- | --- |
-| `c-mvp.addons.share-dropdown` | `url` (default: current page URL), `title` (default: `page.title`), `size`, `class` — social share menu (social networks, email, copy link) | nothing |
+| `c-mvp.addons.share-dropdown` | `url` (default: current page URL), `title` (default: `page.title`), `size`, `id` (default: one made for each share sheet), `class` (on the button) — a Share button that opens the choices (social networks, email, copy link) in a bottom sheet | the bundle |
 
 `c-mvp.addons.share-dropdown` shares `url` from every choice, Copy link included. Pass it
 when the page should be shared under another address, such as its canonical one.
 
-`c-mvp.addons.share-dropdown` is plain markup over hard-coded social URLs, so it renders
-anywhere — `c-mvp.page.list.actions.share` puts it on a list page unconditionally.
+The choices open in a [bottom sheet](developer/sheets.md): rising from the foot of the screen on a
+phone and centred on a wider one. The sheet closes by its grab bar, by dragging down, by tapping
+outside and by Escape, and focus goes back to the Share button. Copy link copies `url` and says
+"Link copied" for two seconds, in the row and to screen readers. Each share sheet gets an id of
+its own, so two on one page do not clash; set `id` to open the sheet from a trigger of your own.
+`c-mvp.page.list.actions.share` puts one on a list page unconditionally.
 
 ## Email
 
