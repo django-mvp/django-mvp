@@ -139,7 +139,7 @@ class TestRedraw:
         assert page.evaluate("window.sameLoad") is None
         assert "set-page_template=script" in page.url
         expect(page.locator(PANEL)).to_have_js_property("open", True)
-        assert page.locator("script[src$='formset.js']").count() == 1
+        assert page.locator("script[src$='list_view.js']").count() == 1
 
     def test_the_panel_asks_for_nothing_beyond_the_page_and_its_redraw(
         self, page, live_server

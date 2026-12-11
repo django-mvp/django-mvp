@@ -183,9 +183,8 @@ every set with `all_valid`, then saves the parent (or touches it) and every set 
   stacked.
 - Removing a row uses the `DELETE` flag and never renumbers the rows
   (docs/adr/0004-row-removal-uses-the-delete-flag-and-never-reindexes.md). Reordering rows is FS-020.
-- The add/remove behaviour is `mvp/static/js/formset.js`, sent once per page through
-  `<c-portal to="head">`; a base template that does not extend `mvp/base.html` must hold
-  `<c-portal name="head" />`.
+- The add/remove behaviour is two Alpine components, `mvpFormset` and `mvpFormsetRow`, built
+  from `assets/js/formset.js` into the bundle. A page reached by a boosted link has them too.
 
 ### htmx (`mvp.views.htmx`)
 
@@ -237,5 +236,5 @@ drained, so none appear as a stale toast on the next full page; feedback goes th
 - `mvp/views/edit.py` (`NextURLMixin`, `MVPFormBase`, `MVPModelFormBase`, `MVPFormView`)
 - `mvp/views/inline.py` (`InlineFormSet`, `InlinesMixin`), `mvp/views/htmx.py` (`HtmxMixin`, `HtmxFormMixin`)
 - `mvp/templates/form_view.html`, `mvp/templates/cotton/mvp/form/` (`index.html`, `render.html`, `formset/`)
-- `mvp/templatetags/mvp.py` (formset filters), `mvp/static/js/formset.js`
+- `mvp/templatetags/mvp.py` (formset filters), `assets/js/formset.js`
 - Docs: `docs/views.md` (Forms, Plain form pages, A parent and its related rows, htmx), `docs/formsets.md`

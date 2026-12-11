@@ -26,8 +26,8 @@ class TestBundledRuntimeBoots:
     def test_alpine_starts_and_exposes_the_global(self, page, live_server):
         page.goto(f"{live_server.url}/components/")
 
-        # Alpine sets this on itself during start(); formset.js and any x-data
-        # in a consuming project's templates reach for the same global.
+        # Alpine sets this on itself during start(); any x-data in a consuming
+        # project's templates reaches for the same global.
         version = page.evaluate("() => window.Alpine && window.Alpine.version")
 
         assert version, "window.Alpine is missing — the bundle did not start Alpine"
