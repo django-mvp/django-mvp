@@ -151,7 +151,7 @@ class PrefixedOrderLineForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
-        self.helper.layout = Layout("product", PrependedText("quantity", "×"))
+        self.helper.layout = Layout("product", PrependedText("quantity", "\N{MULTIPLICATION SIGN}"))
 
 
 class ReorderDemoData:
