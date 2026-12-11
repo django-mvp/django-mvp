@@ -73,3 +73,39 @@ The tables demo serves the prototype on port 8067.
 - django-mvp: about 50 `@source inline` lines for other packages, the hard-coded imports of
   daisy_cotton and mvp_forms in `mvp_tailwind`, and its daisy-cotton coverage test.
 - django-mvp-tables: the `<link>` to `tables.css` in both table templates.
+
+## The rebuild
+
+Accepted on 2026-12-11 with one change: **daisy-cotton names no stylesheet.** It is an upstream
+package that ships neither daisyUI nor a Tailwind file, and everything that styles daisyUI comes
+from django-mvp. So django-mvp's own stylesheet (`mvp/tailwind/index.css`) keeps daisy-cotton's
+class list and the scan of its templates, and `tests/test_components/test_daisy_cotton_coverage.py`
+stays in django-mvp. daisy-cotton's prototype branch is not built. Only a package built on
+django-mvp that writes classes of its own names a stylesheet.
+
+No new feature. Three pieces of work, one pull request each, in this order:
+
+1. **django-mvp-forms**: `MvpFormsConfig.tailwind_css` and `mvp_forms/tailwind/index.css`; a test
+   that renders every widget variant and fails on a class the file does not produce. Article XIV
+   of its constitution gains one sentence: the package names a Tailwind source file for a
+   project's build, which lists classes and adds no rules of its own. The README's "point it at
+   the whole installed `mvp_forms` package" becomes "name it to `mvp_tailwind`". Released.
+2. **django-mvp**: the `mvp_tailwind` rewrite and `MvpConfig.tailwind_css`; the forms class list,
+   the hard-coded `mvp_forms` import and `test_mvp_forms_coverage.py` removed; a new story in
+   FS-002 (a package author names a Tailwind stylesheet on its AppConfig, and a project that
+   installs it builds its classes with `mvp_tailwind build`) and US-1 scenario 3 rewritten; the
+   docs pages that describe the old command; the forms pin moved; `django-mvp.css` rebuilt
+   **minified**. The README's "No build tooling required" line and its Styling commands, and
+   Article XV of the constitution ("built by `mvp_tailwind build --minify` from the demo's
+   installed apps"), are rewritten. The old output (printing an entry, `--paths`) goes with no
+   deprecation path. Released.
+3. **django-mvp-tables**: `MvpTablesConfig.tailwind_css`, `tables.css` moved to
+   `mvp_tables/tailwind/`, the `<link>` gone from both table templates, the demo a host project,
+   the django-mvp pin moved. The README's "There is nothing to link and nothing to build", FS-001's
+   line naming `mvp_tables/tables.css` and FS-003's FR-008 are rewritten: the rules go into the
+   project's build, the script is still sent by the templates.
+
+Each merge is checked the way the prototype was: every class styled before is still styled, in the
+released `django-mvp.css` and across the tables demo's pages. django-mvp-forms' `tomselect.css` and
+`toolbar-dropdown.css` stay linked per control, as Article XIV requires. django-mvp-layout,
+django-mvp-charts and django-mvp-sphinx each get an issue to name their own stylesheet.
