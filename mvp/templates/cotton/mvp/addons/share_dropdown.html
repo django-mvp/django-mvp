@@ -1,23 +1,33 @@
-{# @description Social share menu (social networks, email, copy link), plain markup over hard-coded social URLs — renders anywhere. #}
+{# @description Share button that opens the page's share choices (social networks, email, copy link) in a bottom sheet: rising from the foot of a phone's screen, centred on a wider one. #}
 {# @prop url:text | default:"{{ request.build_absolute_uri }}" | description:"The page URL every choice shares, Copy link included. Defaults to the current page." #}
 {# @prop title:text | default:"{{ page.title|default:'' }}" | description:"The page title used in share text. Defaults to page.title." #}
 {# @prop size:text | description:"Size of the trigger button." #}
-{# @prop class:text | description:"Extra classes on the dropdown wrapper." #}
-{% load i18n %}
+{# @prop id:text | description:"The sheet's id. Each share sheet gets one of its own, so two on a page do not clash; set it to open the sheet from your own trigger." #}
+{# @prop class:text | description:"Extra classes on the trigger button." #}
+{% load i18n mvp_layout %}
 <c-vars url="{{ request.build_absolute_uri }}"
         title="{{ page.title|default:'' }}"
+        id
         size
         class />
-<c-mvp.dropdown halign="end" class="{{ class }}" only>
-  <c-slot name="button">
-    <c-button tabindex="0"
-              role="button"
-              :size="size"
-              icon="share"
-              text="{% trans "Share" %}" only />
-  </c-slot>
-  <c-menu aria-label="{% trans "Share this page" %}" class="w-full" only>
-    <c-menu.title text="{% trans "Share this page" %}" only />
+{% layout_uid "share" as generated_id %}
+{% firstof id generated_id as sheet_id %}
+<c-button type="button"
+          :size="size"
+          icon="share"
+          text="{% trans "Share" %}"
+          class="{{ class }}"
+          id="{{ sheet_id }}-trigger"
+          aria-haspopup="dialog"
+          data-for="{{ sheet_id }}"
+          x-data="mvpSheetTrigger"
+          only />
+<c-bottom-sheet id="{{ sheet_id }}"
+                title="{% trans "Share this page" %}"
+                icon="share"
+                lead="{{ title }}"
+                only>
+  <c-menu aria-label="{% trans "Share this page" %}" class="menu-lg w-full p-0" only>
     <c-menu.item text="Facebook"
                  icon="facebook"
                  href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}"
@@ -41,9 +51,15 @@
     <c-menu.item text="{% trans "Email" %}"
                  icon="email"
                  href="mailto:?subject={{ title|urlencode }}&body={{ url|urlencode }}" only />
-    <c-menu.item text="{% trans "Copy link" %}"
-                 icon="copy-link"
-                 href="#"
-                 onclick="navigator.clipboard.writeText('{{ url|escapejs }}' || window.location.href); return false;" only />
+    <li x-data="mvpShareCopy"
+        data-url="{{ url }}"
+        data-copy-label="{% trans "Copy link" %}"
+        data-copied-label="{% trans "Link copied" %}">
+      <button type="button" data-mvp-share-copy @click="copy()">
+        <c-icon name="copy-link" aria-hidden="true" />
+        <span x-text="label">{% trans "Copy link" %}</span>
+      </button>
+      <span class="sr-only" role="status" x-text="status"></span>
+    </li>
   </c-menu>
-</c-mvp.dropdown>
+</c-bottom-sheet>

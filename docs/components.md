@@ -754,13 +754,17 @@ Components that sit alongside the core set rather than inside it.
 
 | Component | Attributes | Needs |
 | --- | --- | --- |
-| `c-mvp.addons.share-dropdown` | `url` (default: current page URL), `title` (default: `page.title`), `size`, `class` — social share menu (social networks, email, copy link) | nothing |
+| `c-mvp.addons.share-dropdown` | `url` (default: current page URL), `title` (default: `page.title`), `size`, `id` (default: one made for each share sheet), `class` (on the button) — a Share button that opens the choices (social networks, email, copy link) in a bottom sheet | the bundle |
 
 `c-mvp.addons.share-dropdown` shares `url` from every choice, Copy link included. Pass it
 when the page should be shared under another address, such as its canonical one.
 
-`c-mvp.addons.share-dropdown` is plain markup over hard-coded social URLs, so it renders
-anywhere — `c-mvp.page.list.actions.share` puts it on a list page unconditionally.
+The choices open in a [bottom sheet](developer/sheets.md): rising from the foot of the screen on a
+phone and centred on a wider one. The sheet closes by its grab bar, by dragging down, by tapping
+outside and by Escape, and focus goes back to the Share button. Copy link copies `url` and says
+"Link copied" for two seconds, in the row and to screen readers. Each share sheet gets an id of
+its own, so two on one page do not clash; set `id` to open the sheet from a trigger of your own.
+`c-mvp.page.list.actions.share` puts one on a list page unconditionally.
 
 ## Email
 

@@ -35,6 +35,7 @@ import { registerReorder } from "./reorder.js";
 import { registerRowActions } from "./row_actions.js";
 import { startSearch } from "./search.js";
 import { registerSheet } from "./sheet.js";
+import { registerShare } from "./share.js";
 import { startThemeColor } from "./theme_color.js";
 import { startThemeCycle } from "./theme_cycle.js";
 import { startThemeSwitch } from "./theme_switch.js";
@@ -117,6 +118,9 @@ registerSheet(Alpine);
 
 // The formset's add and remove controls. See assets/js/formset.js.
 registerFormset(Alpine);
+
+// The share sheet's Copy link row. See assets/js/share.js.
+registerShare(Alpine);
 
 // The reorderable list's drag and move buttons. See assets/js/reorder.js.
 registerReorder(Alpine);
