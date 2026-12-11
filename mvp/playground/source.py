@@ -1,13 +1,15 @@
 """Write the view a reader's configuration describes, as Python source.
 
 ``python_source`` writes one value. ``ViewSource`` writes the class: the settings
-the playground class declares, then each value the panel changed.
+the playground class declares, then each value the panel changed, then the
+methods those values need.
 """
 
 from __future__ import annotations
 
 import enum
 import inspect
+import re
 from typing import Any
 
 from django.utils.functional import Promise
@@ -20,7 +22,7 @@ LAZY_IMPORT = "from django.utils.translation import gettext_lazy as _"
 def python_source(value: Any, imports: set[str] | None = None) -> str:
     """Write a value as it would appear in a view's source.
 
-    Text is written with ``repr()``, so it reads back unchanged. Translatable
+    Text is written in double quotes, so it reads back unchanged. Translatable
     text is marked with ``_()``, enums are written by member and classes by name.
     Each name that needs an import adds its import line to ``imports``.
 
@@ -41,7 +43,7 @@ def python_source(value: Any, imports: set[str] | None = None) -> str:
         return value.__name__
     if isinstance(value, Promise):
         imports.add(LAZY_IMPORT)
-        return f"_({str(value)!r})"
+        return f"_({python_source(str(value))})"
     if isinstance(value, list):
         return "[" + ", ".join(python_source(item, imports) for item in value) + "]"
     if isinstance(value, tuple):
@@ -53,6 +55,17 @@ def python_source(value: Any, imports: set[str] | None = None) -> str:
             for key, item in value.items()
         )
         return "{" + inner + "}"
+    if isinstance(value, str):
+        written = repr(value)
+
+        def requote(match: re.Match) -> str:
+            return {"\\'": "'", '"': '\\"'}.get(match.group(), match.group())
+
+        if written.startswith('"'):
+            return written
+        # repr chose single quotes: swap them for double ones, escaping any "
+        # in the text and no longer escaping a '.
+        return '"' + re.sub(r'\\.|"', requote, written[1:-1]) + '"'
     return repr(value)
 
 
@@ -96,17 +109,26 @@ class ViewSource:
             or isinstance(value, (str, int, float, enum.Enum, Promise))
         )
 
-    def declared(self) -> list[str]:
-        """Return the settings the playground class declares in its own body."""
-        lines = []
+    def declared(self) -> dict[str, str]:
+        """Return the settings the playground class declares in its own body.
+
+        Returns:
+            The line that writes each setting, by the setting's name.
+        """
+        lines = {}
         for attribute, value in vars(type(self.view)).items():
             if attribute.startswith(("_", "playground_")) or not self.writable(value):
                 continue
-            lines.append(f"{attribute} = {python_source(value, self.imports)}")
+            lines[attribute] = f"{attribute} = {python_source(value, self.imports)}"
         return lines
 
-    def changed(self) -> list[str]:
-        """Return a line or two for each value the panel changed."""
+    def changed(self) -> tuple[dict[str, str], list[str]]:
+        """Return what the panel changed: its settings, then the methods it needs.
+
+        Returns:
+            The line that writes each changed setting, by the setting's name, and
+            the methods that go with the settings.
+        """
         view = self.view
         applied = view.playground_applied
         getters = {
@@ -114,17 +136,20 @@ class ViewSource:
             for name, value in applied.items()
             if name.startswith("get_") and self.needs_getter(name, value)
         }
-        lines = []
+        settings = {}
+        methods = []
         for attribute, value in applied.items():
             if attribute in getters:
-                lines.append(self.getter(attribute, getters[attribute]))
+                methods.append(self.getter(attribute, getters[attribute]))
             elif attribute.startswith("get_") and callable(value):
                 continue  # the attribute is enough: the view's getter answers it
             elif f"get_{attribute}" not in getters:
-                lines.append(f"{attribute} = {python_source(value, self.imports)}")
+                settings[attribute] = (
+                    f"{attribute} = {python_source(value, self.imports)}"
+                )
         if view.playground_context:
-            lines.append(self.context())
-        return lines
+            methods.append(self.context())
+        return settings, methods
 
     def needs_getter(self, name: str, override) -> bool:
         """Say whether a value needs a getter in the code.
@@ -166,7 +191,8 @@ class ViewSource:
         ]
         for name, value in self.view.playground_context.items():
             lines.append(
-                f"    context[{name!r}] = {python_source(value, self.imports)}"
+                f"    context[{python_source(name)}] = "
+                f"{python_source(value, self.imports)}"
             )
         lines.append("    return context")
         return "\n" + "\n".join(lines)
@@ -174,8 +200,12 @@ class ViewSource:
     def render(self) -> str:
         """Return the class, with its imports."""
         base = self.base()
-        changed = self.changed()
-        body = [*self.declared(), *changed] if changed else []
+        settings, methods = self.changed()
+        # A setting the panel changed replaces its declared line, so each
+        # setting is written once, with the value the page uses.
+        body = []
+        if settings or methods:
+            body = [*{**self.declared(), **settings}.values(), *methods]
         text = "\n".join(
             "    " + line if line else line
             for chunk in body or ["pass"]

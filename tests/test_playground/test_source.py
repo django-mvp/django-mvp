@@ -54,7 +54,7 @@ class TestPythonSource:
         assert python_source([1, 2.5, None, True]) == "[1, 2.5, None, True]"
 
     def test_a_dict_and_a_tuple_are_written_by_their_parts(self):
-        assert python_source({"sm": 1, "md": (2,)}) == "{'sm': 1, 'md': (2,)}"
+        assert python_source({"sm": 1, "md": (2,)}) == '{"sm": 1, "md": (2,)}'
 
     def test_an_enum_is_written_by_member_with_its_import(self):
         imports = set()
@@ -83,7 +83,7 @@ class TestPythonSource:
 
         written = python_source(_("Hello"), imports)
 
-        assert written == "_('Hello')"
+        assert written == '_("Hello")'
         assert imports == {"from django.utils.translation import gettext_lazy as _"}
 
     def test_imports_are_optional(self):
@@ -139,15 +139,15 @@ class TestDeclaredSettings:
 
         assert body_of(code)[:2] == [
             "model = Product",
-            "list_item_template = 'cards/product_card.html'",
+            'list_item_template = "cards/product_card.html"',
         ]
         assert "from demo.models import Product" in code
 
     def test_the_forms_own_fields_are_written(self, client, product):
         code = code_of(client, "form", product, page_lead="X")
 
-        assert "fields = ['name']" in body_of(code)
-        assert "success_url = '/'" in body_of(code)
+        assert 'fields = ["name"]' in body_of(code)
+        assert 'success_url = "/"' in body_of(code)
 
     def test_nothing_the_playground_adds_is_written(self, client, product):
         code = code_of(client, "basic", product, page_lead="X")
@@ -164,15 +164,15 @@ class TestDeclaredSettings:
         code = code_of(client, "list", product, page_lead="X")
 
         lines = body_of(code)
-        assert lines.index("model = Product") < lines.index("page_lead = 'X'")
+        assert lines.index("model = Product") < lines.index('page_lead = "X"')
 
 
 class TestChangedValues:
     def test_each_changed_attribute_is_one_line(self, client, product):
         code = code_of(client, "basic", product, page_lead="X", density="loose")
 
-        assert "page_lead = 'X'" in body_of(code)
-        assert "density_value = 'loose'" in body_of(code)
+        assert 'page_lead = "X"' in body_of(code)
+        assert 'density_value = "loose"' in body_of(code)
 
     def test_a_setting_with_one_value_per_member_is_written_by_member(
         self, client, product
@@ -187,11 +187,31 @@ class TestChangedValues:
 
         assert {"preset_a = 3", "preset_b = 4"} <= set(body_of(code))
 
+    def test_a_declared_setting_a_preset_sets_is_written_once_with_the_new_value(
+        self, client, product
+    ):
+        code = code_of(client, "preset", product, preset="two")
+
+        lines = body_of(code)
+        assert [line for line in lines if line.startswith("preset_")] == [
+            "preset_a = 3",
+            "preset_b = 4",
+        ]
+
+    def test_every_setting_is_written_before_any_method(self, client, product):
+        code = code_of(
+            client, "preset", product, preset="two", page_title="", hint="on"
+        )
+
+        kinds = [type(node) for node in ast.parse(code).body[-1].body]
+        assert kinds.count(ast.FunctionDef) == 2
+        assert kinds == sorted(kinds, key=lambda kind: kind is ast.FunctionDef)
+
     def test_fields_sharing_a_dict_write_it_once_whole(self, client, product):
         code = code_of(client, "basic", product, columns="3")
 
         assert [line for line in body_of(code) if line.startswith("grid")] == [
-            "grid = {'md': 2, 'cols': 3}"
+            'grid = {"md": 2, "cols": 3}'
         ]
 
     def test_a_value_kept_only_for_the_view_is_left_out(self, client, product):
@@ -210,7 +230,7 @@ class TestChangedValues:
         )
         assert function.name == "get_page_title"
         assert ast.literal_eval(function.body[0].value) == ""
-        assert "page_title = ''" not in body_of(code)
+        assert 'page_title = ""' not in body_of(code)
 
     def test_a_hidden_title_is_page_title_false(self, client, product):
         code = code_of(client, "basic", product, hide_title="on", page_title="X")
@@ -259,19 +279,19 @@ class TestPercentSigns:
     ):
         code = code_of(client, name, product, page_title="100% sure")
 
-        assert "page_title = '100%% sure'" in body_of(code)
+        assert 'page_title = "100%% sure"' in body_of(code)
 
     @pytest.mark.parametrize("name", ["basic", "list"])
     def test_a_title_elsewhere_is_written_as_it_is(self, client, product, name):
         code = code_of(client, name, product, page_title="100% sure")
 
-        assert "page_title = '100% sure'" in body_of(code)
+        assert 'page_title = "100% sure"' in body_of(code)
 
     def test_a_title_the_view_works_out_for_itself_is_a_getter(self, client, product):
         code = code_of(client, "detail", product, page_title="100% sure")
 
         assert "def get_page_title(self):" in code
-        assert "return '100% sure'" in code
+        assert 'return "100% sure"' in code
 
     def test_a_form_view_draws_the_percent_once(self, client, product):
         response = client.get(address("form", product, page_title="100% sure"))

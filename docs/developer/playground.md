@@ -153,14 +153,17 @@ from mvp.views.base import PageWidth
 class ProductListPlayground(MVPListView):
     model = Product
     page_width = PageWidth.NARROW
-    page_lead = 'Hello'
+    page_lead = "Hello"
 ```
 
 It first writes the settings the playground class declares in its own body, such as `model`
-and `fields`, and never the `playground_` settings. Then it writes each changed value:
+and `fields`, and never the `playground_` settings. Then it writes each changed value, then
+the methods those values need. A setting the panel changed replaces the line of the same
+setting the class declares, so every setting is written once, with the value the page uses,
+and every setting comes before any method:
 
 - one line for each attribute, and a dict that fields share by `key=` once, whole;
-- text with `repr()`, so a lead with a line break and a quote reads back unchanged;
+- text in double quotes, so a lead with a line break and a quote reads back unchanged;
 - translatable text as `_("...")`, with the `gettext_lazy` import, an enum by member name
   and a class by name, each with its import;
 - text the reader emptied as a `get_<attribute>()` method that returns nothing, and a value
