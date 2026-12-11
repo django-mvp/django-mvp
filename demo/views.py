@@ -492,7 +492,8 @@ class ProductListView(MVPListView):
             "<th>Who sees it</th><th>Can be ordered</th></tr></thead><tbody>"
             "<tr><td>Draft</td><td>Staff only</td><td>No</td></tr>"
             "<tr><td>Published</td><td>Everyone</td><td>Yes, while in stock</td></tr>"
-            "<tr><td>Archived</td><td>Staff, and anyone with the link</td><td>No</td></tr>"
+            "<tr><td>Archived</td><td>Staff, and anyone with the link</td>"
+            "<td>No</td></tr>"
             "</tbody></table>"
             "<p class='mt-4'>This dialog is drawn wider than the default, with "
             '<code>page_info = {"text": ..., "size": "lg"}</code>.</p>'
@@ -764,7 +765,7 @@ class CategoryDeleteWithRelatedWarningView(CategoryDeleteWithRelatedView):
 
 
 class PageLayoutDemoView(DemoTemplateView):
-    """The page title and the side panel, each argument switched from the form at the top.
+    """The page title and the side panel, each switched from the form at the top.
 
     The title's layout comes from ``?set-page_title_layout=``, the name a
     playground uses for it; its arguments and every option of <c-mvp.page.side>
@@ -885,7 +886,7 @@ class PageLayoutDemoView(DemoTemplateView):
         return side
 
     def get_context_data(self, **kwargs):
-        """Add the switches, the layouts, the pages to try each layout on and the side panel."""
+        """Add the switches, the layouts, the pages to try and the side panel."""
         context = super().get_context_data(**kwargs)
         side = self.side_options()
         context["side_options"] = [

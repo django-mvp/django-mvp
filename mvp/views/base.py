@@ -200,12 +200,12 @@ class PageMixin:
         breadcrumbs (list): List of breadcrumb dicts. Each dict has a ``"text"`` key and
             an optional ``"href"`` key. Defaults to ``[]``.
         page_info (dict): The page's info dialog. ``text`` is the explanation: a plain
-            string is escaped and a safe string is written out as markup. Every other key is
-            passed on to the dialog's ``<c-modal>``: ``size`` for its width, ``placement``,
-            ``class``, and so on. ``title`` replaces the page title as its heading and ``id``
-            replaces ``pageInfoModal`` as its id. When set with a ``text``, an info icon
-            appears beside the page title and opens the dialog. Defaults to ``{}``, which
-            renders no icon.
+            string is escaped and a safe string is written out as markup. Every other
+            key is passed on to the dialog's ``<c-modal>``: ``size`` for its width,
+            ``placement``, ``class``, and so on. ``title`` replaces the page title as
+            its heading and ``id`` replaces ``pageInfoModal`` as its id. With a
+            ``text``, an info icon appears beside the page title and opens the
+            dialog. Defaults to ``{}``, which renders no icon.
         page_info_actions (list): Buttons shown at the foot of that dialog. Each dict is
             passed straight to daisy-cotton's ``c-button``, so it accepts any
             attribute that component declares (``text``, ``href``, ``icon``,
@@ -465,10 +465,11 @@ class PageMixin:
         icon is drawn beside the title. To set static content, assign ``page_info`` as a
         class attribute instead.
 
-        ``text`` goes through Django's template layer like any other context value: a plain
-        string is escaped, and a string marked safe is written out as markup. That is the
-        hook for text built at request time — a rendered template, a Markdown source, a
-        value read from the database. Every other key is passed on to the dialog.
+        ``text`` goes through Django's template layer like any other context value: a
+        plain string is escaped, and a string marked safe is written out as markup. That
+        is the hook for text built at request time — a rendered template, a Markdown
+        source, a value read from the database. Every other key is passed on to the
+        dialog.
 
         Returns:
             dict: The value of ``self.page_info``.

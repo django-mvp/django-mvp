@@ -481,8 +481,8 @@ class MVPListViewMixin(
         get_empty_state_message(): Return the empty-state message string (or ``None``).
         get_grid_config(): Return the grid breakpoint dict passed to context.
         get_page_title(): Return the page title; falls back to verbose_name_plural.title().
-        get_breadcrumbs(): Return the breadcrumb list. Default is empty: a list is usually at the top of the
-            site's navigation.
+        get_breadcrumbs(): Return the breadcrumb list. Default is empty: a list is
+            usually at the top of the site's navigation.
         get_filterset_class(): Return the filterset class, declared or generated.
         get_filterset(): Return this request's filterset, built once.
         get_create_form(): Instantiate and return the create form, or ``None`` if not configured.
