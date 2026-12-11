@@ -731,7 +731,7 @@ links. Fill the `page.side` block of `page_view.html` with a `<c-mvp.page.side>`
 ```
 
 Left empty, the block changes nothing: the page is drawn exactly as it was, with no extra wrapper.
-The demo's Layout > Side Panel page has a form that switches every option below.
+The demo's Look & Feel > Page layout page has a form that switches every option below.
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
@@ -963,7 +963,8 @@ widget, change [`layout.navbar.end`](#navbar-widgets). Nothing in the navbar is 
 on a narrow window for you, so content placed in `center` or `end` has to fit a phone
 or hide itself.
 
-The demo project's Layout pages draw each region and list the blocks inside it.
+The demo project's Look & Feel > App layout page draws each region and lists the
+blocks inside it.
 
 To change a region wherever its component is used, override the component template
 itself (for example `templates/cotton/app/sidebar/footer.html`).

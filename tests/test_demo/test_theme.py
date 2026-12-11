@@ -1,6 +1,6 @@
-"""Tests for demo.views.theme_customization_demo.
+"""Tests for demo.views.theme_demo.
 
-Source: demo/settings.py, demo/templates/demo/theme_customization.html
+Source: demo/settings.py, demo/templates/demo/theme.html
 
 This is FS-002 US-2's demo evidence: the page a reader checks
 docs/theming.md against. No theme definition is requested from a host
@@ -38,11 +38,11 @@ def demo_theme_choices(monkeypatch):
 
 
 @pytest.mark.django_db
-class TestThemeCustomizationDemoPage:
+class TestThemeDemoPage:
     def test_no_theme_definition_comes_from_outside_the_project(
         self, client, demo_theme_choices
     ):
-        response = client.get(reverse("customization"))
+        response = client.get(reverse("theme"))
         content = response.content.decode()
 
         assert "cdn.jsdelivr.net/npm/daisyui" not in content

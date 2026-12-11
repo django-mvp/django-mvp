@@ -16,7 +16,7 @@ from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
-PAGE = "/theme/preview/"
+PAGE = "/theme/"
 
 FILLS = {"primary": "#d9922f", "secondary": "#b0509a", "accent": "#2fa89a"}
 TEXTS = {"primary": "#96550f", "secondary": "#7a2f69", "accent": "#14665d"}

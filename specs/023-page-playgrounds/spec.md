@@ -185,7 +185,7 @@ Every criterion is measured on views this feature carries in its own test suite 
 - The lead's line length (https://github.com/django-mvp/django-mvp/issues/851).
 - The demo's playgrounds, its sidebar, and the demo pages they replace (https://github.com/django-mvp/django-mvp/issues/852). This feature adds no demo page.
 - Dropping the title layouts (https://github.com/django-mvp/django-mvp/issues/846). If it lands, the title layout setting leaves `PageSettings`.
-- The Page Title demo page's own form, and django-mvp-tables' Configure dialog.
+- The Page layout demo page's own form, and django-mvp-tables' Configure dialog.
 - A shell layout setting: it configures the whole app, not the page.
 
 ## Assumptions

@@ -1,4 +1,4 @@
-"""Tests for the demo's Page Title page, ``/layout/title/``.
+"""Tests for the demo's Page layout page, ``/layout/page/``.
 
 The page draws the title in the layout named by ``?set-page_title_layout=``, so
 the demo can show each one; the playgrounds read the same query.
@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from mvp.utils import TITLE_LAYOUTS
 
-URL = "/layout/title/"
+URL = "/layout/page/"
 
 
 def title_markup(client, query=""):
@@ -23,7 +23,7 @@ def title_markup(client, query=""):
 
 
 @pytest.mark.django_db
-class TestPageTitleDemoPage:
+class TestPageLayoutDemoPage:
     def test_each_layout_in_the_query_string_draws_the_title_differently(self, client):
         drawn = {}
         for layout in TITLE_LAYOUTS:

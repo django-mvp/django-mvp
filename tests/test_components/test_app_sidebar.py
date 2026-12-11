@@ -63,7 +63,7 @@ class TestSidebarMenuChoice:
         labels = sidebar_labels(soup)
 
         assert "Home" in labels
-        assert "Theme Customization" in labels
+        assert "Theme" in labels
         assert back_link(soup) is None
 
     def test_explicit_menu_draws_that_menu_and_no_back_link_on_an_app_page(self):

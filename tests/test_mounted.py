@@ -101,7 +101,7 @@ class TestPageBelongingToNoApp:
     def test_titled_page_title_is_the_page_then_the_site(self, client):
         response = client.get("/layout/")
 
-        assert normalised_title(response) == "App | example.com"
+        assert normalised_title(response) == "App layout | example.com"
 
     def test_untitled_page_title_is_the_site_alone_after_a_bar(self, client):
         response = client.get("/mounted/")

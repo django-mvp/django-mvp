@@ -6,8 +6,8 @@ without a browser in ``tests/test_renderers.py``; what is left here is what need
 the toggle's keyboard and pointer behaviour, the colour a press paints, and a fly-out
 the pointer has to travel to across the sidebar's resize handle.
 
-The demo's Layout and Components headings link to pages of their own, Layout holds a
-linked Header section, and Error Pages is a section with no link.
+The demo's Components heading links to a page of its own, and Look & Feel and Error
+Pages are sections with no link.
 """
 
 import pytest
@@ -16,13 +16,11 @@ from mvp.config import MVP_CONFIG
 from tests.conftest import (
     requires_browser,
     wait_for_alpine,
-    wait_for_transitions,
     wait_until_still,
 )
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
-LAYOUT = "/layout/"
 COMPONENTS = "/components/"
 
 
@@ -70,18 +68,18 @@ class TestTheToggleOfALinkedSection:
 
     def test_enter_and_space_work_it_from_the_keyboard(self, page, live_server):
         open_page(page, live_server, "/")
-        toggle = toggle_of(page, LAYOUT)
+        toggle = toggle_of(page, COMPONENTS)
 
         toggle.focus()
         page.keyboard.press("Enter")
 
         assert toggle.get_attribute("aria-expanded") == "true"
-        assert list_of(page, LAYOUT).is_visible()
+        assert list_of(page, COMPONENTS).is_visible()
 
         page.keyboard.press("Space")
 
         assert toggle.get_attribute("aria-expanded") == "false"
-        assert not list_of(page, LAYOUT).is_visible()
+        assert not list_of(page, COMPONENTS).is_visible()
 
     def test_pressing_the_link_opens_the_sections_own_page(self, page, live_server):
         open_page(page, live_server, "/")
@@ -91,79 +89,14 @@ class TestTheToggleOfALinkedSection:
 
         assert toggle_of(page, COMPONENTS).get_attribute("aria-expanded") == "true"
 
-    def test_two_sections_open_and_close_on_their_own(self, page, live_server):
+    def test_a_linked_section_opens_on_its_own(self, page, live_server):
         open_page(page, live_server, "/")
+        look_and_feel = page.locator("details", has=page.get_by_text("Look & Feel"))
 
-        toggle_of(page, LAYOUT).click()
+        toggle_of(page, COMPONENTS).click()
 
-        assert list_of(page, LAYOUT).is_visible()
-        assert not list_of(page, COMPONENTS).is_visible()
-
-    def test_a_section_inside_a_section_opens_on_its_own(self, page, live_server):
-        open_page(page, live_server, "/")
-        toggle_of(page, LAYOUT).click()
-        header = "/layout/header/"
-
-        assert not list_of(page, header).is_visible()
-
-        toggle_of(page, header).click()
-
-        assert list_of(page, header).is_visible()
-        assert list_of(page, LAYOUT).is_visible()
-
-    def test_the_sections_above_the_current_page_are_open_on_arrival(
-        self, page, live_server
-    ):
-        open_page(page, live_server, "/layout/title/")
-
-        assert toggle_of(page, LAYOUT).get_attribute("aria-expanded") == "true"
-        assert toggle_of(page, "/layout/header/").get_attribute("aria-expanded") == (
-            "true"
-        )
-        assert list_of(page, "/layout/header/").is_visible()
-
-
-PAINT = """(row) => {
-    const style = getComputedStyle(row);
-    return [style.backgroundColor, style.color, style.backgroundImage];
-}"""
-
-
-class TestPressingTheToggle:
-    def test_the_row_never_takes_the_colour_of_the_current_page(
-        self, page, live_server
-    ):
-        open_page(page, live_server, COMPONENTS)
-        current = row_of(page, COMPONENTS).element_handle()
-        row = row_of(page, LAYOUT)
-        current_paint = page.evaluate(PAINT, current)
-
-        box = toggle_of(page, LAYOUT).bounding_box()
-        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-        page.mouse.down()
-        try:
-            wait_for_transitions(page)
-            pressed_paint = page.evaluate(PAINT, row.element_handle())
-        finally:
-            page.mouse.up()
-
-        assert pressed_paint != current_paint
-
-    def test_pressing_the_link_does_take_it(self, page, live_server):
-        open_page(page, live_server, COMPONENTS)
-        current_paint = page.evaluate(PAINT, row_of(page, COMPONENTS).element_handle())
-        row = row_of(page, LAYOUT)
-
-        box = row.locator("a").bounding_box()
-        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-        page.mouse.down()
-        try:
-            wait_for_transitions(page)
-            pressed_paint = page.evaluate(PAINT, row.element_handle())
-        finally:
-            page.mouse.up()
-
-        assert pressed_paint == current_paint
+        assert list_of(page, COMPONENTS).is_visible()
+        assert look_and_feel.get_attribute("open") is None
 
 
 @pytest.fixture
@@ -241,15 +174,3 @@ class TestTheRailsFlyOuts:
         row_of(rail, COMPONENTS).locator("a").click()
 
         rail.wait_for_url("**" + COMPONENTS)
-
-    def test_a_section_inside_a_section_has_its_own_flyout(self, rail):
-        outer = flyout_of(section_of(rail, LAYOUT))
-        inner = section_of(rail, "/layout/title/")
-        icon_of(section_of(rail, LAYOUT)).first.hover()
-        outer.wait_for(state="visible")
-
-        icon_of(inner).first.hover()
-
-        assert flyout_of(inner).is_visible()
-        assert outer.is_visible()
-        assert flyout_of(inner).locator('a[href="/layout/title/"]').is_visible()
