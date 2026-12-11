@@ -8,6 +8,10 @@ are plain ``DemoTemplateView`` instances that render a static demo page.
 
 from pathlib import Path
 
+from crispy_forms.bootstrap import PrependedText
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from django import forms
 from django.core.paginator import Paginator
 from django.forms import modelformset_factory
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
@@ -127,7 +131,27 @@ class ComponentDocView(DemoTemplateView):
             context["tabular_formset"] = TabularFormSet(
                 queryset=OrderLine.objects.none(), prefix="tabular"
             )
+            # A third set whose form helper sets a layout: a prefix before the
+            # quantity. The rows keep the tabular grid all the same.
+            context["layout_formset"] = modelformset_factory(
+                OrderLine, form=PrefixedOrderLineForm, extra=3, can_delete=True
+            )(queryset=OrderLine.objects.none(), prefix="layout")
         return context
+
+
+class PrefixedOrderLineForm(forms.ModelForm):
+    """An order line whose helper puts a prefix before the quantity."""
+
+    class Meta:
+        model = OrderLine
+        fields = ["product", "quantity"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout("product", PrependedText("quantity", "×"))
 
 
 class ReorderDemoData:

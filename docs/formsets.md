@@ -425,9 +425,13 @@ class LinkForm(forms.Form):
 
 The row keeps its own controls around the layout: the remove control, the reorder controls and
 the row's errors. The helper's `form_tag` and CSRF input are left out, because the page already
-has them. The layout takes the place of the columns in the tabular layout too, so a row with a
-layout is stacked. A form with no helper, or a helper with no `layout`, is drawn field by field
-as before.
+has them. In the tabular layout the row keeps its column grid from `sm` up: the layout's output
+fills the field cells, the remove control keeps its trailing column, and the row header and the
+layout's field labels are hidden, because the set's heading row names the columns. Below `sm` the
+row stacks. The grid gives each top-level element the layout draws one column, which holds for
+plain field names, `PrependedText`, `AppendedText` and `Join`. A layout that groups several
+fields in one `Div` draws the group in one column. A form with no helper, or a helper with no
+`layout`, is drawn field by field as before.
 
 A row's own errors render inside that row. An error belonging to a set as a whole, such as too
 few rows or a cross-row constraint, renders once above every row in that set rather than

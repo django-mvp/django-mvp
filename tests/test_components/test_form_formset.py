@@ -949,10 +949,15 @@ class TestFormsetRowHelperLayout:
         assert len(soup.select("input[name='form-0-DELETE']")) == 1
         assert soup.select("button[aria-label='Remove']")
 
-    def test_the_layout_wins_in_a_tabular_set_too(self):
-        soup = self.row_soup(LayoutRowFormSet, layout="tabular")
-        assert "https://" in soup.get_text()
-        assert not soup.select("[style*='grid-template-columns']")
+    def test_a_tabular_row_with_a_layout_keeps_its_grid_and_trailing_remove_column(
+        self,
+    ):
+        soup = BeautifulSoup(_tabular(LayoutRowFormSet()), "html.parser")
+
+        field = soup.select_one("input[name='form-0-url']")
+        grid = field.find_parent(style=re.compile("grid-template-columns"))
+        assert "https://" in grid.get_text()
+        assert grid.select("button[aria-label='Remove']")
 
     def test_a_helper_with_no_layout_draws_the_row_as_before(self):
         soup = self.row_soup(HelperOnlyRowFormSet)
