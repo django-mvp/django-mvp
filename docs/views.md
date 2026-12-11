@@ -39,7 +39,9 @@ class AboutView(MVPTemplateView):
 
 A view declares its trail with a `breadcrumbs` list, or with `get_breadcrumbs()` where a step
 needs the request or the object. Each step is a dict with `text`, an optional `href` and an
-optional `icon`. The last step, the current page, has no `href`.
+optional `icon`. The last step, the current page, has no `href`. A list view's default trail is
+empty, because a list is usually at the top of the site's navigation; a list that sits lower
+declares its own.
 
 ```python
 class ProductDetailView(MVPDetailView):
@@ -63,8 +65,9 @@ trail:
 | 7 | **Breadcrumbs add to the sidebar and menus**, never replace them. |
 | 8 | **There is no maximum number of steps.** The trail folds whatever doesn't fit into the "…" menu, keeping the parent and the current page. (Fixed-count libraries default to 8, per MUI and Atlassian. The trail doesn't need one.) |
 | 9 | **Keep labels short.** Use the page's own short name. Long labels are cut short on narrow screens. |
+| 10 | **A page at the top of the site's navigation has no trail.** Its one step would only repeat the page's title, and on a phone it costs a row. The trail starts on the pages below it. A list page draws none unless its view declares one. |
 
-Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation.
+Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation, and 10, which is this package's own.
 
 The page's title draws from six arguments. Each is a class attribute with a `get_*()` method
 that returns it, so a subclass changes one argument in one line, and a method serves a value
@@ -135,9 +138,9 @@ thing in the title's row.
 To draw no title at all, set `page_title = False`. The page then has no title area: no
 heading, eyebrow, lead, info trigger or actions, so a list page has no Add button in
 the title's row either (its empty state still offers one), and the browser tab names
-nothing. The breadcrumb trail does not lose its last step: a list page's trail ends with the
-model's plural name, a detail page's with the object, and update and delete pages' with
-"Edit" and "Delete". A view that derives its title, a list, form or detail
+nothing. The breadcrumb trail does not lose its last step: a detail page's trail ends with the
+object, and update and delete pages' with "Edit" and "Delete". A list page draws no trail
+unless it declares one. A view that derives its title, a list, form or detail
 view, takes `False` as "no title" and an empty string as "use the derived one"; a
 `get_page_title()` that returns a falsy value hides the title the same way.
 

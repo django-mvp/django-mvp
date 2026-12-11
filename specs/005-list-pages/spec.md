@@ -132,7 +132,7 @@ base to compose with another view class; `MVPListView(MVPListViewMixin, ListView
 Hooks: `get_filterset_class()`, `get_filterset()` (built once per request from `request.GET` over
 `get_queryset()`), `get_create_form()`, `get_list_item_template()`, `get_empty_state_heading()`,
 `get_empty_state_message()`, `get_grid_config()`, `get_page_title()` (`page_title` or title-cased
-`verbose_name_plural`), `get_breadcrumbs()` (the title alone), `get_result_count(context)`,
+`verbose_name_plural`), `get_breadcrumbs()` (the view's `breadcrumbs`, empty by default), `get_result_count(context)`,
 `get_refinements(context)`, `get_url_without(*params)` (also drops the page number),
 `is_region_request()`. From `FilterContextMixin`: `get_active_filters()`, `get_filter_params()`,
 `get_filter_label()`, `get_filter_display()`, `get_clear_filters_url()`, `get_sort_label()`,

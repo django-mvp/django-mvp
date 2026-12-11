@@ -834,12 +834,12 @@ class MVPListViewMixin(
         """Return the breadcrumb trail for the list page.
 
         Returns:
-            The page title as the current page. The header's site icon already
-            links home, so the trail has no Home step.
+            The view's ``breadcrumbs``, empty by default. A list is usually at
+            the top of the site's navigation, where a one-step trail would only
+            repeat the title drawn below it. A list that sits lower declares its
+            own trail with ``breadcrumbs`` or by overriding this method.
         """
-        # A hidden title (page_title = False) still leaves the trail its name.
-        name = self.model._meta.verbose_name_plural.title()
-        return [{"text": self.get_page_title() or name}]
+        return list(self.breadcrumbs)
 
 
 class MVPListView(MVPListViewMixin, ListView):

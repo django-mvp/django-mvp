@@ -328,19 +328,18 @@ class TestMVPListViewMixinGridConfig:
 
 
 class TestMVPListViewMixinPageMetadata:
-    def test_default_breadcrumbs_are_the_page_title_alone(self, db):
+    def test_a_list_page_draws_no_trail_by_default(self, db):
         view = _make_list_view()
         view.object_list = view.get_queryset()
-        ctx = view.get_context_data()
-        breadcrumbs = ctx["page"]["breadcrumbs"]
-        expected_title = Product._meta.verbose_name_plural.title()
-        assert breadcrumbs == [{"text": expected_title}]
 
-    def test_a_hidden_title_still_leaves_the_models_plural_name_as_the_trail(self, db):
-        view = _make_list_view(extra_attrs={"page_title": False})
+        assert view.get_context_data()["page"]["breadcrumbs"] == []
+
+    def test_a_list_page_that_declares_a_trail_still_draws_it(self, db):
+        trail = [{"text": "Catalogue", "href": "/catalogue/"}, {"text": "Products"}]
+        view = _make_list_view(extra_attrs={"breadcrumbs": trail})
         view.object_list = view.get_queryset()
-        breadcrumbs = view.get_context_data()["page"]["breadcrumbs"]
-        assert breadcrumbs == [{"text": Product._meta.verbose_name_plural.title()}]
+
+        assert view.get_context_data()["page"]["breadcrumbs"] == trail
 
     def test_page_title_attribute_overrides_model_derived_title(self, db):
         view = _make_list_view(extra_attrs={"page_title": "Our Catalogue"})

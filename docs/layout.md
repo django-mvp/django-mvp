@@ -346,8 +346,9 @@ landmark at all, rather than an empty one for a screen reader to announce.
 | 7 | **Breadcrumbs add to the sidebar and menus**, never replace them. |
 | 8 | **There is no maximum number of steps.** The trail folds whatever doesn't fit into the "…" menu, keeping the parent and the current page. (Fixed-count libraries default to 8, per MUI and Atlassian. The trail doesn't need one.) |
 | 9 | **Keep labels short.** Use the page's own short name. Long labels are cut short on narrow screens. |
+| 10 | **A page at the top of the site's navigation has no trail.** Its one step would only repeat the page's title, and on a phone it costs a row. The trail starts on the pages below it. A list page draws none unless its view declares one. |
 
-Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation.
+Source: Nielsen Norman Group, ["Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"](https://www.nngroup.com/articles/breadcrumbs/), except 8's fixed-count note, which is from the MUI and Atlassian breadcrumb documentation, and 10, which is this package's own.
 
 ### How the trail fits
 
