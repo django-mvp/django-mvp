@@ -460,6 +460,67 @@ its own. The filter applies when Apply is pressed, and when the panel closes wit
 value than it opened with. The package loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
 the project loads anything else the widget relies on itself.
 
+#### Putting filters in toolbar dropdowns
+
+A filter is drawn in a toolbar dropdown only when it has a widget of its own. Every other filter
+keeps its inline form: a toggle stays a toggle in the row, a choice stays a menu. That suits a
+filter such as "Featured only", which reads better as the switch itself than as a button that
+opens a panel holding one switch. To have dropdown-style filters in the toolbar, either way:
+
+- **Give the filter a widget of its own.** Any widget other than its field's default, such as
+  a Tom Select control, draws the filter in a toolbar dropdown with Clear and Apply, as the table
+  above says.
+- **Use django-mvp-forms' `<c-toolbar-dropdown>` yourself**, by overriding the `page.filters`
+  block. It takes one field (`:field`), or several fields of the filterset behind one button
+  (`:fields`, with a `label`).
+
+The second way, with the demo's product filters. The fields the dropdowns draw are named in
+`toolbar_filters`, so the filter panel does not draw them a second time, and the view hands
+the template the fields that share a button:
+
+```python
+class ProductListView(MVPListView):
+    model = Product
+    filterset_class = ProductFilter
+    toolbar_filters = ["q", "status", "is_featured", "is_available"]
+    template_name = "products/list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context["filter"].form
+        context["availability"] = [form["is_featured"], form["is_available"]]
+        return context
+```
+
+```django
+{# products/list.html #}
+{% extends "list_view.html" %}
+{% block page.filters %}
+  <form id="filterForm"
+        method="get"
+        action="."
+        class="contents"
+        hx-boost="true"
+        hx-target="#{{ list_region_id }}"
+        hx-select="#{{ list_region_id }}"
+        hx-select-oob="#{{ filter_panel_id }}"
+        hx-swap="outerHTML">
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    {% for field in toolbar_fields %}
+      {% if field.name == "q" %}<c-mvp.page.list.filters.field :field="field" />{% endif %}
+    {% endfor %}
+    <c-toolbar-dropdown :field="filter.form.status" />
+    <c-toolbar-dropdown :fields="availability" label="Availability" />
+  </form>
+{% endblock page.filters %}
+```
+
+The dropdowns sit inside the filter form, the one the block draws, because their fields are
+sent with it. A dropdown's filter applies when Apply is pressed, and when its panel closes with
+a different value than it opened with. django-mvp-forms documents the component and the
+`ToolbarDropdown` layout object, which does the same in a form's `Layout`, on its
+[toolbar dropdown page](https://github.com/django-mvp/django-mvp-forms/blob/main/demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md).
+
 Any other filter, such as a `RangeFilter` or a `DateFilter` with its default widget, has
 no compact form. Naming it in `toolbar_filters` raises `ImproperlyConfigured` on the first
 request, naming the view, the field and the filter's class; leave it in the panel. So does
