@@ -41,6 +41,9 @@ HARDCODED = re.compile(r"^(?:[\w-]+:)*(?:bg-base-200|border-base-\d+)$")
 # The entrance page has no shell, so its background element is the page.
 THE_PAGE_ITSELF = "min-h-screen"
 
+# The package's dropdown panel draws its edge on its own bg-base-100 surface.
+OWN_EDGE = {"mvp-toolbar-dropdown-panel", "mvp-toolbar-dropdown-foot"}
+
 
 def hardcoded_surfaces(html):
     """Every class on the page that paints a surface against the meanings."""
@@ -49,7 +52,13 @@ def hardcoded_surfaces(html):
         classes = element["class"]
         if THE_PAGE_ITSELF in classes:
             continue
-        found += [name for name in classes if HARDCODED.match(name)]
+        own_edge = OWN_EDGE.intersection(classes)
+        found += [
+            name
+            for name in classes
+            if HARDCODED.match(name)
+            and not (own_edge and name.startswith("border-base-"))
+        ]
     return found
 
 
@@ -83,3 +92,16 @@ class TestHardcodedSurfaces:
         html = '<div class="min-h-screen bg-base-200">x</div>'
 
         assert hardcoded_surfaces(html) == []
+
+    def test_a_dropdown_panels_own_edge_is_not_reported(self):
+        html = '<div class="mvp-toolbar-dropdown-panel border-base-300">x</div>'
+
+        assert hardcoded_surfaces(html) == []
+
+    def test_an_edge_on_another_element_in_the_panel_is_found(self):
+        html = (
+            '<div class="mvp-toolbar-dropdown-panel border-base-300">'
+            '<hr class="border-base-300"></div>'
+        )
+
+        assert hardcoded_surfaces(html) == ["border-base-300"]
