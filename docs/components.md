@@ -552,7 +552,7 @@ inside `<c-menu>`:
 | `<c-menu.item>` | one entry: a link when given `href`, a button otherwise. Takes `text`, `icon`, `active`, `disabled` and `class`. Any other attribute, such as `data-tip` or `hx-get`, lands on the link or button |
 | `<c-menu.title>` | a static heading row |
 | `<c-menu.submenu>` | a collapsible group of entries; `open` renders it expanded |
-| `<li></li>` | a divider between entries |
+| `<c-menu.divider>` | a divider between entries, hidden from assistive technology |
 
 ```html
 <c-menu aria-label="Library">
@@ -561,7 +561,7 @@ inside `<c-menu>`:
   <c-menu.submenu text="Reports">
     <c-menu.item href="/reports/loans/" text="Loans" />
   </c-menu.submenu>
-  <li></li>
+  <c-menu.divider />
   <c-menu.item type="submit" form="logoutForm" text="Log out" />
 </c-menu>
 ```
