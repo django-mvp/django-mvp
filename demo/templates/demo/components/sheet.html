@@ -1,5 +1,11 @@
 {% extends "demo/components/base.html" %}
 {% block component.docs %}
+  <c-components.section title="Share this page"
+                        description="The share button opens its choices in a sheet: rising from the foot of a phone's screen, centred on a wider one. Copy link copies the page's address and says so. The list page's share action draws the same component.">
+    {% cotton:verbatim %}
+    <c-mvp.addons.share-dropdown />
+    {% endcotton:verbatim %}
+  </c-components.section>
   <c-components.section title="Menu with a confirmation"
                         description="A trigger opens the sheet and its menu lists the actions. A row switches to another view with show(name), here a question before something is deleted. The trigger's href is where a browser goes when scripts do not run.">
     {% cotton:verbatim %}
