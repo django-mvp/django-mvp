@@ -747,6 +747,7 @@ class TestTheSortIsNeverAFilter:
 
         assert context["sort_label"] == ""
 
+
 class TestListResultCount:
     def _context(self, rf, query="", **attrs):
         view_cls = type(

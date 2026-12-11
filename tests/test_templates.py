@@ -537,9 +537,7 @@ class TestShellNavbarBlocks:
         assert drawn == ["navbar", "tray"]
 
     def test_a_filled_below_block_runs_the_header_width_under_the_navbar(self):
-        header = shell_soup(fill("app.header.below", "below")).select_one(
-            ".mvp-header"
-        )
+        header = shell_soup(fill("app.header.below", "below")).select_one(".mvp-header")
 
         filled = header.select_one("[data-filled='below']")
 
@@ -1160,8 +1158,7 @@ def normalised(element):
 
 
 DIRECT_ARGUMENTS = (
-    'title="Unique title" eyebrow="Unique eyebrow" lead="Unique lead" '
-    ':info="info"'
+    'title="Unique title" eyebrow="Unique eyebrow" lead="Unique lead" :info="info"'
 )
 DIRECT_INFO = {"text": "Unique info"}
 DIRECT_ACTION = (

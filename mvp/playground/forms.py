@@ -52,8 +52,8 @@ class PageSettings(PlaygroundForm):
     """The settings every django-mvp page has: its title and its size.
 
     Subclass it and add the settings of your own view. ``page_info`` declares the
-    text the info button shows when the view has none of its own: replace the
-    field in a subclass to change it.
+    dictionary, with its ``text``, that the info button shows when the view has none
+    of its own: replace the field in a subclass to change it.
     """
 
     page_title = Text(label=_("Title"))

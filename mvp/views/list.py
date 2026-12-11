@@ -481,7 +481,8 @@ class MVPListViewMixin(
         get_empty_state_message(): Return the empty-state message string (or ``None``).
         get_grid_config(): Return the grid breakpoint dict passed to context.
         get_page_title(): Return the page title; falls back to verbose_name_plural.title().
-        get_breadcrumbs(): Return the breadcrumb list. Default is the page title alone.
+        get_breadcrumbs(): Return the breadcrumb list. Default is empty: a list is usually at the top of the
+            site's navigation.
         get_filterset_class(): Return the filterset class, declared or generated.
         get_filterset(): Return this request's filterset, built once.
         get_create_form(): Instantiate and return the create form, or ``None`` if not configured.
@@ -829,17 +830,6 @@ class MVPListViewMixin(
         if self.page_title:
             return self.page_title
         return self.model._meta.verbose_name_plural.title()
-
-    def get_breadcrumbs(self):
-        """Return the breadcrumb trail for the list page.
-
-        Returns:
-            The view's ``breadcrumbs``, empty by default. A list is usually at
-            the top of the site's navigation, where a one-step trail would only
-            repeat the title drawn below it. A list that sits lower declares its
-            own trail with ``breadcrumbs`` or by overriding this method.
-        """
-        return list(self.breadcrumbs)
 
 
 class MVPListView(MVPListViewMixin, ListView):

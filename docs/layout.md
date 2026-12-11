@@ -881,8 +881,7 @@ outside every block, so overriding one keeps it. A base template of your own tha
 ```
 
 Without it the dialogs are dropped and the buttons that open them do nothing. A template rendered
-on its own, with `render_component` or as an htmx partial, has no destination either. The
-[head portal](formsets.md#the-add-and-remove-script) works the same way for scripts and styles.
+on its own, with `render_component` or as an htmx partial, has no destination either.
 
 ## Template blocks
 

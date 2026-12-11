@@ -489,9 +489,16 @@ class PageMixin:
             class ProductListView(MVPListView):
                 def get_page_info(self):
                     return {
-                        "text": render_to_string("products/help.html", request=self.request)
+                        "text": render_to_string(
+                            "products/help.html", request=self.request
+                        )
                     }
         """
+        if self.page_info and not isinstance(self.page_info, dict):
+            raise ImproperlyConfigured(
+                f"{self.__class__.__name__}.page_info must be a dictionary, such as "
+                '{"text": "..."}, not a string.'
+            )
         return self.page_info
 
     def get_page_info_actions(self):

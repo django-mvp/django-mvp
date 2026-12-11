@@ -442,7 +442,7 @@ disables the add control in the browser once the limit is reached. `validate_min
 `validate_max` are set automatically alongside `min_num` and `max_num`, since Django's factory
 defaults both to `False` and a bound on its own rejects nothing.
 
-## The add and remove script
+## The add and remove controls
 
 The add and remove controls are two Alpine components, `mvpFormset` and `mvpFormsetRow`, built
 into the bundle (`mvp/static/js/django-mvp.js`) like the package's other behaviour. A page that

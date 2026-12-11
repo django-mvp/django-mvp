@@ -84,9 +84,10 @@ class TestPageInfoDialogKeys:
         keyed = dialog({"text": "Body", "size": "xl", "class": "extra-class"})
 
         assert "extra-class" in keyed["class"]
-        assert keyed.find(class_="modal-box")["class"] != plain.find(
-            class_="modal-box"
-        )["class"]
+        assert (
+            keyed.find(class_="modal-box")["class"]
+            != plain.find(class_="modal-box")["class"]
+        )
         assert "text" not in keyed.attrs
 
     def test_the_dialogs_id_can_be_replaced_and_the_button_opens_it(self):
@@ -124,9 +125,7 @@ class TestPageInfoText:
         assert "<p>Rendered <strong>markup</strong>.</p>" in html
 
     def test_heading_uses_the_supplied_title(self):
-        html = render(
-            '<c-mvp.page.info :info="info" title="Products" />', info=BODY
-        )
+        html = render('<c-mvp.page.info :info="info" title="Products" />', info=BODY)
         assert "Products" in html
 
 

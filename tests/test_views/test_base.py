@@ -398,7 +398,9 @@ class TestPageMixinPageInfo:
 
         class RichInfoPage(ConcretePage):
             def get_page_info(self):
-                return {"text": mark_safe("<p>Built at <strong>request time</strong>.</p>")}
+                return {
+                    "text": mark_safe("<p>Built at <strong>request time</strong>.</p>")
+                }
 
         ctx = RichInfoPage().get_page_context()
         assert ctx["info"]["text"] == "<p>Built at <strong>request time</strong>.</p>"
@@ -430,7 +432,9 @@ class TestPageInfoRendersThroughARealPage:
         assert "<dialog" not in self._render(page_title="Products")
 
     def test_dialog_carries_the_views_text(self):
-        html = self._render(page_title="Products", page_info={"text": "What this page is for."})
+        html = self._render(
+            page_title="Products", page_info={"text": "What this page is for."}
+        )
         assert "<dialog" in html
         assert "What this page is for." in html
 
@@ -720,3 +724,12 @@ class TestMVPHomeView:
         view = self._make_view(AnonymousUser())
         templates = view.get_template_names()
         assert templates == [view.landing_template_name]
+
+
+class TestPageInfoMustBeADictionary:
+    def test_a_string_names_the_wrapping_to_write(self):
+        view = ConcretePage()
+        view.page_info = "What this page is for."
+
+        with pytest.raises(ImproperlyConfigured, match=r'\{"text": "..."\}'):
+            view.get_page_info()

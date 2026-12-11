@@ -206,7 +206,7 @@ build on `page_view.html`.
 | `<c-mvp.page.content>` | `gap` (4), `class` | `flex-1 min-h-0` body region; other attributes reach its root |
 | `<c-mvp.page.layout>` | `class`; slots `header`, `side`, default | Arranges title, content and panel; draws no wrapper without a panel. Reads the panel's side from `data-mvp-side-position` |
 | `<c-mvp.page.title>` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` | `inline_actions` with no `layout` draws `inline` |
-| `<c-mvp.page.info>` | `text`, `title`, `actions` | Nothing drawn without `text` |
+| `<c-mvp.page.info>` | `info`, `title`, `actions` | Nothing drawn without `info.text` |
 | `<c-mvp.page.side>` | `label` (required), `id` (`page-side`), `width` (`sm` 14rem / `md` 16rem / `lg` 20rem), `breakpoint` (`lg`/`xl`/`2xl`, default `xl`; `False` never a column), `collapse` (`drawer`/`stack`), `align` (`title`/`content`), `position` (`end`/`start`), `sticky` (`True`), `class` | A named landmark; its `<aside>` is `{id}-panel`. While moving, the root carries `--mvp-page-side-top`. On a filled page it is full height, not sticky, and scrolls inside itself |
 | `<c-mvp.page.side.toggle>` | `for` (`page-side`), `text` (required), `icon`, `count`, `size`, `compact`, `class` | Reports `aria-expanded`; hidden from the panel's breakpoint up, when no drawer panel exists, and under `stack` |
 

@@ -11,15 +11,15 @@ class TestTheLayoutStorePage:
 
 @pytest.mark.django_db
 class TestThePagesLookAndFeelReplaced:
-    @pytest.mark.parametrize(
-        "url",
-        [
+    def test_each_old_page_is_gone(self, client):
+        urls = [
             "/layout/sidebar/",
             "/layout/header/",
             "/layout/title/",
             "/layout/side/",
             "/theme/preview/",
-        ],
-    )
-    def test_each_old_page_is_gone(self, client, url):
-        assert client.get(url).status_code == 404
+        ]
+
+        still_there = [url for url in urls if client.get(url).status_code != 404]
+
+        assert not still_there
