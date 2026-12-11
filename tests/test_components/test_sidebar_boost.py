@@ -44,7 +44,10 @@ def _document_survived(page):
 
 def _layout_link(page):
     """The sidebar's own link to the demo's /theme/ page."""
-    return page.locator("aside.mvp-sidebar a[href='/theme/']").first
+    link = page.locator("aside.mvp-sidebar a[href='/theme/']").first
+    if not link.is_visible():
+        page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+    return link
 
 
 def _theme_changes_on_one_click(page):
