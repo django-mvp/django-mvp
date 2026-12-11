@@ -10,6 +10,7 @@ class MvpConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "mvp"
     verbose_name = "Django MVP"
+    tailwind_css = "tailwind/index.css"
 
     def ready(self):
         """Register the system checks."""
