@@ -67,7 +67,7 @@ class TestOffThisMachine:
             "https://localhost/": False,
             "https://example.com/localhost/": True,
             "http://localhost.example.com/": True,
-            "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js": True,
+            "https://unpkg.com/library@1.0.0/dist/library.js": True,
         }
 
         matched = {url: bool(OFF_THIS_MACHINE.match(url)) for url in addresses}

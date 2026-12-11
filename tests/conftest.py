@@ -4,7 +4,6 @@ Standardized per Phase 2: all model fixtures and view factory helpers live here
 so individual test files stay focused on assertions, not setup boilerplate.
 """
 
-import base64
 import importlib
 import importlib.util
 import os
@@ -299,13 +298,7 @@ BROWSER_TIMEOUT_MS = 20_000
 VENDORED = Path(__file__).resolve().parent / "fixtures" / "vendor"
 AXE_SCRIPT = Path(__file__).resolve().parent / "fixtures" / "axe.min.js"
 
-#: A transparent 1 x 1 PNG, answered for every map tile.
-BLANK_TILE = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII="
-)
-
 _ICONS = r"https://cdn\.jsdelivr\.net/npm/bootstrap-icons@1\.13\.1/font/"
-_LEAFLET = r"https://unpkg\.com/leaflet@1\.9\.4/dist/"
 
 #: What the browser tests serve in place of the hosts a page asks for, so no
 #: browser test needs the network: ``(address pattern, answer, content type)``.
@@ -329,26 +322,6 @@ STAND_INS = (
         re.compile(_ICONS + r"fonts/bootstrap-icons\.woff2(?:\?.*)?"),
         lambda match: VENDORED / "bootstrap-icons.woff2",
         "font/woff2",
-    ),
-    (
-        re.compile(_LEAFLET + r"leaflet\.css"),
-        lambda match: VENDORED / "leaflet.css",
-        "text/css",
-    ),
-    (
-        re.compile(_LEAFLET + r"leaflet\.js"),
-        lambda match: VENDORED / "leaflet.js",
-        "application/javascript",
-    ),
-    (
-        re.compile(_LEAFLET + r"images/([\w-]+\.png)"),
-        lambda match: VENDORED / "images" / match.group(1),
-        "image/png",
-    ),
-    (
-        re.compile(r"https://tile\.openstreetmap\.org/\d+/\d+/\d+\.png"),
-        BLANK_TILE,
-        "image/png",
     ),
 )
 
