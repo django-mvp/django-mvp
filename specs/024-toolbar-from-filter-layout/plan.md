@@ -127,14 +127,32 @@ reduced motion. Browser tests drive every scenario on test views with layouts.
   scrolls it into view, so a keyboard reaches everything without the row itself taking focus.
   A component reference note says so, and a developer filling it with non-focusable items
   passes `tabindex="0"` and an `aria-label` through `attrs`.
-- **A field in a toolbar object and in the panel's part is an error too.** FR-006 names two
-  toolbar objects; a field in a toolbar object and named again in a `Fieldset` would be drawn
-  twice, which SC-002 forbids. Same message shape.
+- **Any field the layout holds twice is an error.** FR-006 names two toolbar objects. crispy
+  draws a field named twice a second time (it only logs a warning), so a field twice in the
+  panel, twice in one toolbar object, or in a toolbar object and the panel would break SC-002.
+  One count over every name `layout.get_field_names()` returns covers every case, with the same
+  message shape as FR-006.
+- **Deprecation warnings are `mvp.warnings.MVPDeprecationWarning`**, the package's own category,
+  so the filter its documentation gives catches them.
+- **The filter form's helper gives only its layout.** The list page draws the toolbar and the
+  panel itself, so the helper's other settings (form tag, attributes, label classes) do not
+  apply there. The guide says so.
 - **The row's layout is the same for lists with and without a layout.** FR-007 and SC-003 are
   read as the same fields in the toolbar and the panel: the rows themselves are the agreed new
   design for every list.
 - **The toolbar's search is still drawn by `<c-mvp.page.list.filters.field>`** with a layout,
   described by `get_toolbar_field`, so its look does not depend on how the layout draws.
+
+## Pre-existing tests this changes
+
+| Test (`tests/test_list_filters_e2e.py`) | Why | Change | Task |
+|---|---|---|---|
+| `TestToolbarApplies.test_picking_a_choice_updates_the_address`, `test_the_toggle_updates_the_address`, `test_a_change_on_page_two_lands_on_page_one` | `/products/` moves to a layout, so its compact Status menu and Featured switch go | Point them at a test-only list view that keeps `toolbar_filters` on a filterset with no layout; assertions unchanged | T017 |
+| `TestSeveralValuesApplyOnClose` (its `SeveralValuesFilter` subclasses `ProductFilter`) | It would inherit the demo form's layout | Its filterset takes a plain form (`Meta.form = forms.Form`) or the test-only view; assertions unchanged | T017 |
+| `TestTheFiltersButtonOnAPhone` (both tests), `TestFilterPanel.test_applying_from_an_open_drawer_leaves_it_closed_and_nothing_inert` | On a phone the panel's button is now More, inside the collapsible filter row; the spec changes this | Rewritten onto the row's button and More | T021 |
+
+No other existing test is edited. Any other test turned red is a defect in the change, not
+a test to adjust.
 
 ## Testing
 
@@ -143,5 +161,5 @@ Unit tests for the placement, errors, warnings, context and the tag in
 `<c-mvp.scroller>` and the toolbar markup; browser tests (Playwright, the existing `e2e`
 marker) for the scroller's fades and overflow, the menus not being cut off, the inline apply,
 the dropdown Apply, the chips, the row toggle, More and the panel-only filter button, at 390 and
-1280 px. The CSS coverage test that already checks the prebuilt stylesheet catches any class the
-new templates write without a selector.
+1280 px. The built stylesheet is checked for the selectors of the new rules; the classes the new
+templates write are in the package's templates, which the Tailwind build scans.

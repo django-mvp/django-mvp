@@ -5,7 +5,7 @@ Read against `main` at `5d032d5e` with django-mvp-forms 0.12.0 installed.
 ## Assumptions checked
 
 - **A filterset's form can carry a crispy helper and layout.** A `FilterSet` whose `Meta.form` sets `self.helper = FormHelper()` with a `Layout` in `__init__` exposes it on `filterset.form.helper.layout`, with the layout objects in `layout.fields`.
-- **Both layout objects report the fields they hold.** django-mvp-forms 0.12.0 ships `ToolbarItem`, the base class of `ToolbarInline` and `ToolbarDropdown`, with `held_names(form)`. `held_names` leaves out names the form lacks, so it cannot be used to find a misspelt name: `Layout.get_field_names()` returns every name the layout holds, at any depth, whether the form has it or not.
+- **Both layout objects report the fields they hold.** django-mvp-forms 0.12.0 ships `ToolbarItem`, the base class of `ToolbarInline` and `ToolbarDropdown`, with `held_names(form)`. `held_names` leaves out names the form lacks, so it cannot be used to find a misspelt name: `Layout.get_field_names()` returns a crispy `Pointer` for every name the layout holds, at any depth, whether the form has it or not; the name is `pointer.name`, as `held_names` reads it.
 - **One layout object can be drawn on its own.** `FormHelper().render_layout(form, context, TEMPLATE_PACK)` with `helper.layout = Layout(item)` draws one object with no `<form>` around it. This is how django-mvp-forms' own `<c-toolbar-inline>` draws its fields. Tried on the demo's `ProductFilter`: `ToolbarInline("is_featured")`, `ToolbarDropdown("status")`, `ToolbarDropdown("category", "priority", label="More")` and `Fieldset("Price", "price")` each draw as expected.
 - **A toolbar field in error shows it where it is drawn.** With `status=zzz` in the request, the Status dropdown's button carries `btn-error` and its panel the message; an inline field in error is drawn in error with its message under the control (django-mvp-forms). FR-011 needs nothing from this package beyond drawing the bound form.
 - **Panel fields join the toolbar's form by attribute.** `get_context_data()` sets `form="filterForm"` on each panel field's widget (`mvp/views/list.py`), so fields drawn in the panel through a layout instead of one by one still submit with the toolbar's form, as long as the attribute is set before the layout is drawn.
@@ -43,7 +43,7 @@ From `PROTOTYPE.md` and the branch's diff:
 - **Errors.** A name the layout holds that the form lacks, or a field held by two toolbar objects, or held by a toolbar object and also named in the panel's part, raises `ImproperlyConfigured` naming the view, the field and the reason. A name in `dropped_filters` is skipped, as `toolbar_filters` skips it.
 - **Removing a field from a copy of a layout.** A deep copy of the object, with the name removed from every `fields` list at any depth. crispy's layout objects all keep their children in `fields`.
 - **Drawing.** A template tag in `mvp/templatetags/mvp.py`, `{% mvp_filter_layout layout form %}`, wraps the layout piece in a `FormHelper` and calls `render_layout` with the template's context, as django-mvp-forms' own toolbar component does.
-- **Deprecation.** `warnings.warn(..., DeprecationWarning)` from `get_context_data()` when `toolbar_filters` is non-empty, with one message for a view with a layout (ignored) and one for a view without (use the layout objects).
+- **Deprecation.** `warnings.warn(..., MVPDeprecationWarning)` (`mvp/warnings.py`) from `get_context_data()` when `toolbar_filters` is non-empty, with one message for a view with a layout (ignored) and one for a view without (use the layout objects).
 - **Applying inline fields.** `list_view.js` listens for `change` inside `.mvp-toolbar-inline` in the filter form and submits the form, except for text-like inputs (text, search, number, email, url, tel), which apply on Enter through the form's hidden submit button.
 - **The scroller's fades.** Scroll-driven animations where the browser has them; elsewhere a script sets `--fade-start` and `--fade-end` on scroll, resize, load and every htmx settle.
 - **No migrations, no new dependency** beyond the django-mvp-forms floor.
@@ -57,7 +57,9 @@ From `PROTOTYPE.md` and the branch's diff:
 | Every name in a layout | an installed package | crispy `LayoutObject.get_field_names` |
 | Toolbar against panel, applied counts, chips, clear URLs | this repo | `FilterContextMixin` in `mvp/views/list.py` |
 | The panel's button and More | this repo | `<c-mvp.page.side.toggle>` |
-| Submitting on change and on focus leaving | this repo | `mvp/static/js/list_view.js` |
+| Submitting a multi-value field when focus leaves it | this repo | `mvp/static/js/list_view.js` |
+| Submitting an inline field on change | new code | a `change` listener in `list_view.js` |
+| The toolbar's row rules | new code | `mvp/tailwind/list_toolbar.css`, ported from the prototype's inline style |
 | A row that scrolls with no scroll bar | new code | `<c-mvp.scroller>`, ported from the prototype |
 | The fades where scroll-driven animations are missing | new code | a short script in the bundle, ported from the prototype |
 | The show/hide button of the filter row | new code | a handler in `list_view.js`, ported from the prototype's `onclick` |
