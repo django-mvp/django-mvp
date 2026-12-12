@@ -11,7 +11,9 @@
 
 A list page splits its filterset's fields between the toolbar above the results and the filter panel beside them. Today the view names the toolbar's fields in `toolbar_filters`, and the toolbar picks each one's drawing from its filter class: a choice becomes a menu, a boolean a toggle, a filter with a widget of its own a toolbar dropdown. A developer cannot put two filters behind one button, keep one filter inline while another sits in a dropdown, or set a size for the toolbar alone, without overriding the template.
 
-With this feature the developer says where every filter goes in one place, the crispy layout of the filterset's form, using two layout objects from django-mvp-forms. Fields inside a `ToolbarInline` are drawn in the toolbar row as they are. Fields inside a `ToolbarDropdown` are drawn behind a button in the toolbar. Every other field goes to the filter panel, which is a side panel on a wide screen and a dialog on a phone. The search and the sort keep their fixed places at the start and end of the toolbar. A view with no layout keeps today's toolbar, and `toolbar_filters` is deprecated.
+With this feature the developer says where every filter goes in one place, the crispy layout of the filterset's form, using two layout objects from django-mvp-forms. Fields inside a `ToolbarInline` are drawn in the toolbar row as they are. Fields inside a `ToolbarDropdown` are drawn behind a button in the toolbar. Every other field goes to the filter panel, which is a side panel on a wide screen and a dialog on a phone. The search and the sort keep their fixed places at the start and end of the toolbar. A view with no layout keeps today's toolbar filters, and `toolbar_filters` is deprecated.
+
+The toolbar itself is laid out anew, as agreed on the `prototype-toolbar-row` branch (https://github.com/django-mvp/django-mvp/issues/882). On a phone the first row holds the search, the sort and a filter button; the toolbar filters sit on a second row that scrolls sideways with no scroll bar and ends with a More button that opens the filter panel. The filter button shows and hides that row. From a tablet's width up it is one row: the search, which never scrolls, the filter row, then the sort. The scrolling row is a component of its own, `<c-mvp.scroller>`, that a developer can use anywhere.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -32,7 +34,9 @@ The developer gives the filterset's form a crispy helper whose layout wraps some
 5. **Given** a view with `filter_layout` set and a filterset whose form has no helper, **When** the page is drawn, **Then** the toolbar and panel follow `filter_layout`. **Given** both, **Then** the form's own layout is used.
 6. **Given** a layout that names a field the filterset does not have, or places one field in two toolbar objects, **When** the page is first requested, **Then** `ImproperlyConfigured` names the view, the field and the reason.
 7. **Given** a view with a layout and a non-empty `toolbar_filters`, **When** the page is drawn, **Then** the layout decides, and a deprecation warning says `toolbar_filters` is ignored because the filter form has a layout.
-8. **Given** a view with no layout, **When** the page is drawn, **Then** the toolbar and the panel are exactly what they are today, and a non-empty `toolbar_filters` gives a deprecation warning that names the layout objects to use instead.
+8. **Given** a view with no layout, **When** the page is drawn, **Then** the toolbar filters and the panel hold the same fields as today, and a non-empty `toolbar_filters` gives a deprecation warning that names the layout objects to use instead.
+9. **Given** a view with `toolbar_collapsible = False`, **When** the page is drawn on a phone, **Then** the filter row is always shown and there is no button in the first row to hide it.
+10. **Given** a view with `toolbar_wrap = True`, **When** the page is drawn, **Then** the toolbar filters wrap onto more lines instead of scrolling.
 
 ---
 
@@ -53,6 +57,29 @@ The visitor uses the toolbar and the panel the developer arranged. An inline fie
 5. **Given** a value set inline and a value set in the panel but not yet applied, **When** the visitor presses the panel's Apply, **Then** both are applied.
 6. **Given** a phone-width screen, **When** the visitor opens the filters, **Then** the panel's fields are in the filter dialog and the toolbar's inline fields and dropdown buttons stay in the toolbar.
 7. **Given** a toolbar field whose value fails validation, **When** the page is drawn, **Then** the field shows its error where it sits, inline or on its dropdown button.
+8. **Given** a phone-width screen and a list with a search, a sort, toolbar filters and panel filters, **When** the page is drawn, **Then** the search, the sort and the filter button share the first row, and the toolbar filters sit on a second row, closed unless one of them is applied.
+9. **Given** that second row closed, **When** the visitor presses the filter button, **Then** the row opens, and pressing it again closes it. The button says whether the row is open and how many of its filters are applied.
+10. **Given** more toolbar filters than fit, **When** the visitor swipes or scrolls the filter row sideways, **Then** it moves on its own with no visible scroll bar, the end with more to show fades, and the search and the sort stay where they are.
+11. **Given** a list with panel filters, **When** the visitor reaches the end of the filter row and presses More, **Then** the filter panel opens. More shows how many panel filters are applied.
+12. **Given** a list whose filters all go in the panel, **When** the page is drawn, **Then** there is no filter row, and the filter button opens the filter panel directly.
+13. **Given** a screen at least a tablet wide, **When** the page is drawn, **Then** the search, the filter row and the sort are on one row, the filter row is always shown, and only the filter row scrolls.
+
+---
+
+### User Story 3 - A developer puts a row that scrolls sideways anywhere (Priority: P2)
+
+The developer wraps any items, such as buttons, chips or links, in `<c-mvp.scroller>`. They stay on one line, the row scrolls sideways with no scroll bar, and the end with more to show fades, so the row reads as scrollable without one.
+
+**Why this priority**: The toolbar's filter row is built from it, and other pages need the same row: tabs, chips, quick actions.
+
+**Independent Test**: Draw `<c-mvp.scroller>` around more buttons than fit, in a narrow container, and check in a browser that they stay on one line, the row scrolls, no scroll bar shows and the fades follow the scroll.
+
+**Acceptance Scenarios**:
+
+1. **Given** `<c-mvp.scroller>` around more items than fit, **When** it is drawn, **Then** the items keep their widths on one line and the row scrolls sideways.
+2. **Given** the row at its start, **When** it is drawn, **Then** only its end fades; scrolled to the middle, both ends fade; at its end, only the start fades. A row whose items fit does not fade.
+3. **Given** a dropdown menu or a toolbar dropdown inside the row, **When** it is opened, **Then** its menu or panel is drawn whole, not cut off by the row.
+4. **Given** a visitor who asks for reduced motion, **When** the row is used, **Then** it behaves the same with no added motion.
 
 ---
 
@@ -82,12 +109,20 @@ The visitor uses the toolbar and the panel the developer arranged. An inline fie
 - **FR-011**: A toolbar field that fails validation MUST show its error where it is drawn. (US-2)
 - **FR-012**: The documentation of list pages MUST describe arranging the toolbar and the panel with a layout as the way to choose what goes where, and `toolbar_filters` as deprecated. (US-1)
 - **FR-013**: The demo's product list MUST arrange its toolbar with a layout. (US-1)
+- **FR-014**: On a phone the toolbar's first row MUST hold the search, the sort and the filter button, and the toolbar filters MUST sit on a second row in a `<c-mvp.scroller>`. From 48rem the search, the filter row and the sort MUST share one row, and only the filter row scrolls. (US-2)
+- **FR-015**: When the panel has fields, the filter row's last item MUST be a More button that opens the filter panel and shows the count of applied panel filters. When every filter is in the panel there MUST be no filter row, and the filter button opens the panel. (US-2)
+- **FR-016**: `toolbar_collapsible`, true by default, MUST make the filter button show and hide the filter row on a phone, the row closed unless one of its filters is applied, with the button reporting whether it is open and how many of its filters are applied. False, the row is always shown and the filter button is not drawn unless every filter is in the panel. (US-1, US-2)
+- **FR-017**: `toolbar_wrap`, false by default, MUST draw the toolbar filters in a row that wraps instead of a `<c-mvp.scroller>`. (US-1)
+- **FR-018**: `<c-mvp.scroller>` MUST keep its items on one line, scroll sideways with no visible scroll bar, and fade each end with more to show by at most 1.25rem in step with the scroll, without cutting off the menus and panels of what it holds. (US-3)
+- **FR-019**: The component reference MUST document `<c-mvp.scroller>`, and the list page docs MUST describe the toolbar's rows, More, `toolbar_collapsible` and `toolbar_wrap`. (US-1, US-3)
 
 ### Key Entities
 
 - **Filter layout**: the crispy `Layout` on the filterset form's helper, or the view's `filter_layout`. It is the one declaration of where each filter goes.
 - **Toolbar filter**: a filterset field inside a top-level `ToolbarInline` or `ToolbarDropdown` of the filter layout.
 - **Filter panel**: every filterset field the filter layout does not put in the toolbar, other than the search and the sort.
+- **Filter row**: the toolbar's row of toolbar filters, ending with More; its own row on a phone.
+- **Scroller**: `<c-mvp.scroller>`, a row of items that scrolls sideways with no scroll bar.
 
 ## Success Criteria *(mandatory)*
 
@@ -97,6 +132,7 @@ The visitor uses the toolbar and the panel the developer arranged. An inline fie
 - **SC-002**: Every filterset field is drawn exactly once on a list page arranged by a layout, in the toolbar or in the panel, for every combination in US-1's scenarios.
 - **SC-003**: A list view with no layout draws the same page before and after this feature.
 - **SC-004**: Each kind of inline field and each toolbar dropdown updates the list in a browser without a full page load.
+- **SC-005**: At 390 px and 1280 px wide, the toolbar never makes the page scroll sideways, whatever number of toolbar filters a list has.
 
 ## Clarifications
 
@@ -115,12 +151,23 @@ The reading of the feature was agreed with the maintainer in the session. The co
 - **Q: Is `toolbar_filters` removed now?**
   A: No. It keeps working with a deprecation warning for views with no layout, and is removed in a later release. The projects that use it need time to move. Recorded as FR-007 and FR-008.
 
+### Session 2026-12-13
+
+The toolbar's layout was prototyped and agreed (https://github.com/django-mvp/django-mvp/issues/882).
+
+- **Q: What does the filter button do on a list whose filters all go in the panel?**
+  A: It opens the panel, since there is no filter row to show. Recorded as US-2 scenario 12 and FR-015.
+- **Q: Does `<c-mvp.scroller>` wrap?**
+  A: No. Its purpose is a row that never wraps. `toolbar_wrap` draws the toolbar filters in a plain wrapping row instead of a scroller. Recorded as FR-017 and FR-018.
+- **Q: Is the filter row collapsible by default?**
+  A: Yes, on a phone. A developer turns it off with `toolbar_collapsible = False`. Recorded as FR-016.
+
 ## Out of scope
 
 - Removing `toolbar_filters`. A later release does that.
 - The `ToolbarInline` layout object itself, which django-mvp-forms provides (https://github.com/django-mvp/django-mvp-forms/issues/312).
 - Documenting `<c-toolbar-dropdown>` placed by hand in a template override (https://github.com/django-mvp/django-mvp/issues/868).
-- Changing how the search and the sort are drawn.
+- Changing how the search box and the sort menu themselves are drawn; only where they sit changes.
 
 ## Assumptions
 
