@@ -15,7 +15,48 @@
     Below sm the controls sit closer, so a phone fits two filters, the sort
     and the add button on that row.
   {% endcomment %}
-  <div class="mvp-list-toolbar flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 w-full {{ class }}"
+  {% if bare %}
+  <style>
+    /* Prototype: phone, the search takes the first row and the filters scroll in the second,
+       beside the sort and the Filters button. From md, one row: search, filters, controls. */
+    .mvp-list-toolbar-bare { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; row-gap: .75rem; width: 100%; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-search { flex: 0 0 100%; min-width: 0; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-search > div { width: 100%; }
+    .mvp-list-toolbar-scroll { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: .5rem;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      padding-block: .375rem; margin-block: -.375rem; padding-inline: 2px; margin-inline: -2px;
+      scroll-padding-inline: 1rem; }
+    .mvp-list-toolbar-scroll::-webkit-scrollbar { display: none; }
+    .mvp-list-toolbar-scroll > * { flex: none; }
+    .mvp-list-toolbar-scroll[data-overflow~="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+    .mvp-list-toolbar-scroll[data-overflow~="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+    .mvp-list-toolbar-scroll[data-overflow~="start"][data-overflow~="end"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+    .mvp-list-toolbar-scroll.mvp-list-toolbar-wrap { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .mvp-list-toolbar-controls { flex: none; margin-inline-start: auto; }
+    @media (min-width: 48rem) {
+      .mvp-list-toolbar-bare { flex-wrap: nowrap; column-gap: .75rem; }
+      .mvp-list-toolbar-bare .mvp-list-toolbar-search { flex: 0 0 20rem; }
+    }
+  </style>
+  <script>
+    (function () {
+      // Prototype: mark which ends of the filter row have more to scroll to, for the fades.
+      function mark(row) {
+        var max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft), on = [];
+        if (max > 1 && x > 1) on.push("start");
+        if (max > 1 && x < max - 1) on.push("end");
+        row.dataset.overflow = on.join(" ");
+      }
+      function all() { document.querySelectorAll("[data-mvp-toolbar-scroll]").forEach(mark); }
+      document.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("[data-mvp-toolbar-scroll]")) mark(e.target); }, true);
+      window.addEventListener("resize", all);
+      document.addEventListener("DOMContentLoaded", all);
+      document.addEventListener("htmx:afterSettle", all);
+      all();
+    })();
+  </script>
+  {% endif %}
+  <div class="mvp-list-toolbar {% if bare %}mvp-list-toolbar-bare{% else %}flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 w-full{% endif %} {{ class }}"
        {{ attrs }}>
     {% if bare %}
       {{ slot }}

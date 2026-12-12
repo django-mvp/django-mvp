@@ -65,13 +65,30 @@
                     hx-swap="outerHTML">
                 {# Enter in a text field submits only through a submit button, and some forms have none. #}
                 <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+                {% comment %}
+                  Prototype: the search keeps its own place and never scrolls. Every
+                  other toolbar filter sits in one row that scrolls sideways, with no
+                  visible scroll bar, unless the view asks for the row to wrap.
+                {% endcomment %}
                 {% for field in toolbar_fields %}
-                  <c-mvp.page.list.filters.field :field="field" />
+                  {% if field.kind == "search" %}
+                    <div class="mvp-list-toolbar-search">
+                      <c-mvp.page.list.filters.field :field="field" />
+                    </div>
+                  {% endif %}
                 {% endfor %}
+                <div class="mvp-list-toolbar-scroll{% if toolbar_wrap %} mvp-list-toolbar-wrap{% endif %}"
+                     data-mvp-toolbar-scroll>
+                  {% for field in toolbar_fields %}
+                    {% if field.kind != "search" %}
+                      <c-mvp.page.list.filters.field :field="field" />
+                    {% endif %}
+                  {% endfor %}
+                </div>
               </form>
             {% endif %}
           {% endblock page.filters %}
-          <div class="flex items-center gap-2 ms-auto">
+          <div class="mvp-list-toolbar-controls flex items-center gap-2">
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
               {% if panel_fields %}

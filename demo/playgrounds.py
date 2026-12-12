@@ -119,6 +119,7 @@ class ListSettings(PageSettings):
         choices=[
             ("both", "Both"),
             ("toolbar", "Toolbar"),
+            ("many", "Many in the toolbar"),
             ("panel", "Panel"),
             ("none", "None"),
         ],
@@ -131,6 +132,13 @@ class ListSettings(PageSettings):
                 "filterset_class": ProductQuickFilter,
                 "toolbar_filters": ["q", "status", "is_featured", "o"],
             },
+            "many": {
+                "filterset_class": ProductFilter,
+                "toolbar_filters": [
+                    "q", "status", "category", "priority", "sku",
+                    "is_featured", "is_available", "o",
+                ],
+            },
             "panel": {"filterset_class": ProductFilter, "toolbar_filters": []},
             "none": {"filterset_class": None, "toolbar_filters": []},
         },
@@ -141,6 +149,10 @@ class ListSettings(PageSettings):
         label="Add in a dialog",
         values=(None, ProductForm),
         help_text="Off, the Add button links to the create page.",
+    )
+    toolbar_wrap = Toggle(
+        label="Wrap toolbar filters",
+        help_text="Off, the filters stay on one row that scrolls sideways.",
     )
     page_info = Toggle(label="Info button", values=({}, {"text": PAGE_INFO}))
     grid_mobile = Choice(
