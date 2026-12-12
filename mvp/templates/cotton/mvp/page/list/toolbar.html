@@ -28,9 +28,23 @@
       scroll-padding-inline: 1rem; }
     .mvp-list-toolbar-scroll::-webkit-scrollbar { display: none; }
     .mvp-list-toolbar-scroll > * { flex: none; }
-    .mvp-list-toolbar-scroll[data-overflow~="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
-    .mvp-list-toolbar-scroll[data-overflow~="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
-    .mvp-list-toolbar-scroll[data-overflow~="start"][data-overflow~="end"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+    /* Each end fades over at most 1.25rem, in step with how far there is left to scroll that way,
+       so a fade grows and shrinks with the scroll rather than switching on and off. */
+    .mvp-list-toolbar-scroll { --fade-start: 0px; --fade-end: 0px;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+    /* Where the browser has scroll-driven animations, the fades follow the scroll on the
+       compositor, in the same frame, with no script. */
+    @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+    @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+    @keyframes mvp-fade-start { from { --fade-start: 0px; } to { --fade-start: 1.25rem; } }
+    @keyframes mvp-fade-end { from { --fade-end: 1.25rem; } to { --fade-end: 0px; } }
+    @supports (animation-timeline: scroll()) {
+      .mvp-list-toolbar-scroll { scroll-timeline: --mvp-toolbar-row x;
+        animation: mvp-fade-start linear both, mvp-fade-end linear both;
+        animation-timeline: --mvp-toolbar-row, --mvp-toolbar-row;
+        animation-range: 0 1.25rem, calc(100% - 1.25rem) 100%; }
+    }
     .mvp-list-toolbar-scroll.mvp-list-toolbar-wrap { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
     .mvp-list-toolbar-controls { flex: none; margin-inline-start: auto; }
     @media (min-width: 48rem) {
@@ -41,11 +55,13 @@
   <script>
     (function () {
       // Prototype: mark which ends of the filter row have more to scroll to, for the fades.
+      var FADE = 20; // px, 1.25rem
       function mark(row) {
-        var max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft), on = [];
-        if (max > 1 && x > 1) on.push("start");
-        if (max > 1 && x < max - 1) on.push("end");
-        row.dataset.overflow = on.join(" ");
+        var max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft);
+        var start = max > 1 ? Math.min(x, FADE) : 0, end = max > 1 ? Math.min(max - x, FADE) : 0;
+        row.style.setProperty("--fade-start", start + "px");
+        row.style.setProperty("--fade-end", end + "px");
+        row.dataset.overflow = [start > 1 ? "start" : "", end > 1 ? "end" : ""].join(" ").trim();
       }
       function all() { document.querySelectorAll("[data-mvp-toolbar-scroll]").forEach(mark); }
       document.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("[data-mvp-toolbar-scroll]")) mark(e.target); }, true);

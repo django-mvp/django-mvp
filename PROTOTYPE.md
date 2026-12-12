@@ -9,7 +9,7 @@ On a phone the search takes the full width, as it does now, and every other tool
 ## What was built
 
 - `mvp/templates/list_view.html`: the search is drawn first in its own wrapper (`mvp-list-toolbar-search`); every other toolbar field goes in one row (`mvp-list-toolbar-scroll`, `data-mvp-toolbar-scroll`); the sort and the Filters button sit after it (`mvp-list-toolbar-controls`) and never scroll.
-- `mvp/templates/cotton/mvp/page/list/toolbar.html`: the styles for the three parts, and a short script that marks which ends of the row have more to scroll to. Those ends fade out, which is the only sign the row scrolls. Phone: search on the first row, filters and controls on the second. From 48rem: one row, the search 20rem wide.
+- `mvp/templates/cotton/mvp/page/list/toolbar.html`: the styles for the three parts, and a short script that marks which ends of the row have more to scroll to. Those ends fade out, which is the only sign the row scrolls. Each fade is at most 1.25rem and grows with how far there is left to scroll that way; where the browser has scroll-driven animations the fades follow the scroll in the same frame with no script, and elsewhere the script sets them on each scroll. Phone: search on the first row, filters and controls on the second. From 48rem: one row, the search 20rem wide.
 - `toolbar_wrap = True` on a list view wraps the filters onto more rows instead of scrolling.
 - Demo: the list playground's Filters setting gains "Many in the toolbar", and a "Wrap toolbar filters" toggle.
 
