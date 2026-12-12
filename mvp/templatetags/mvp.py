@@ -262,6 +262,27 @@ def theme_choices(choices: Any) -> list[tuple[str, Any]]:
     return [(c, c) if isinstance(c, str) else tuple(c) for c in choices or []]
 
 
+@register.simple_tag
+def without_attrs(attrs: Any, names: str):
+    """Return a component's attributes without the ones a component owns.
+
+    A component that passes its undeclared attributes on to an element it
+    renders uses this to keep the hooks it sets itself out of reach of a caller.
+    Assign the result with ``as`` and hand it on: ``{% without_attrs attrs
+    "x-data" as passed %}`` then ``<c-modal :attrs="passed">``.
+
+    Args:
+        attrs: A component's ``attrs``.
+        names: The attribute names to drop, separated by commas.
+
+    Returns:
+        A dict of the remaining attributes, empty for ``None``.
+    """
+    dropped = {name.strip() for name in names.split(",")}
+    written = attrs.attrs_dict() if attrs else {}
+    return {key: value for key, value in written.items() if key not in dropped}
+
+
 @register.filter
 def root_attr(html: Any, name: str):
     """Return one attribute of the first element of an HTML string.

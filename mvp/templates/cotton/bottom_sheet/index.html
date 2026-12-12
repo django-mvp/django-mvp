@@ -1,4 +1,4 @@
-{# @description A dialog that rises from the foot of a phone's screen and sits in the middle of a wider one: a grab bar, a head (art, icon, title and the line under it, with a close button at its right on a wide screen), a body that scrolls, and a foot. Pressing Escape, tapping outside it, dragging it down or, on a wide screen, its close button in the head closes it and changes nothing. Open it with an c-bottom-sheet.trigger or by dispatching mvp-sheet-open on the window with the sheet's id. #}
+{# @description A dialog that rises from the foot of a phone's screen and sits in the middle of a wider one: a grab bar, a head (art, icon, title and the line under it, with a close button at its right on a wide screen), a body that scrolls, and a foot. Pressing Escape, tapping outside it, dragging it down or, on a wide screen, its close button in the head closes it and changes nothing. Open it with an c-bottom-sheet.trigger or by dispatching mvp-sheet-open on the window with the sheet's id. An attribute the component does not declare goes on the dialog. #}
 {# @prop id:text | required | description:"The sheet's id, unique on the page. A trigger names it in its for prop." #}
 {# @prop title:text | required | description:"What the sheet is about, shown in its head. It is the dialog's accessible name." #}
 {# @prop lead:text | description:"The line under the title. The line is always in the head, in an element with the id of the sheet followed by -lead, hidden while it is empty, so a step can swap it together with the title (the id of the sheet followed by -title)." #}
@@ -6,15 +6,19 @@
 {# @prop full:boolean | description:"Open at the full height of the screen instead of the resting height." #}
 {# @prop fixed:boolean | description:"Keep the sheet at its resting height. It still closes when dragged down." #}
 {# @prop wide:boolean | description:"Give the centred dialog the wide size. A phone is unaffected." #}
+{# @prop lang:text | description:"The language of the title and the line under it, as a language tag such as ja or fr, when it is not the page's. A name in another language is then read out with its own pronunciation." #}
 {# @prop class:text | description:"Extra classes added to the dialog." #}
+{# @prop attrs | description:"Any other attribute written on the component, such as a data- hook, an x-ref or an aria- attribute, goes on the dialog. The sheet's own data-mvp-sheet hooks, x-data, aria-labelledby and aria-describedby are always the component's." #}
 {# @slot <p>What the sheet holds.</p> — The body: a c-menu of c-menu.item rows (class="menu-lg w-full p-0"), c-bottom-sheet.view panels, a short form. It scrolls when it is taller than the box. #}
 {# @slot:art <img src="cover.jpg" alt=""> — Optional. Small art drawn before the title and hidden from assistive technology. #}
 {# @slot:description Text that describes the sheet. — Optional. Becomes the dialog's accessible description. #}
 {# @slot:actions <button type="button">Save</button> — Optional. The buttons in the foot. The foot is empty without them: a phone closes by the grab bar, dragging down, tapping outside or Escape, and a wide screen by the close button in the head. A button that only closes the sheet is type="button". #}
-{% load i18n %}
-<c-vars id title lead icon full fixed wide class art="" description="" actions="" />
+{% load i18n mvp %}
+<c-vars id title lead lang icon full fixed wide class art="" description="" actions="" />
+{% without_attrs attrs "data-mvp-sheet,data-mvp-sheet-full,data-mvp-sheet-fixed,x-data,aria-labelledby,aria-describedby" as passed %}
 {% if description.strip %}{% firstof id|add:"-description" as described_by %}{% endif %}
-<c-modal id="{{ id }}"
+<c-modal :attrs="passed"
+         id="{{ id }}"
          size=""
          class="modal-bottom sm:modal-middle mvp-sheet {{ class }}"
          content_class="mvp-sheet-box hbf gap-y-2 overflow-hidden px-4 pt-0 pb-0 mb-(--mvp-sheet-keyboard) sm:w-11/12 sm:max-w-lg sm:pt-5{% if wide %} sm:max-w-2xl{% endif %}"
@@ -39,8 +43,8 @@
     <div class="flex flex-none items-center gap-3.5 border-b border-base-content/12 pb-3.5 touch-none" data-mvp-sheet-head>
       {% if art.strip %}<span class="grid size-12 flex-none overflow-hidden rounded-field bg-base-content/8 *:size-full *:min-w-0 *:object-cover *:pointer-events-none" aria-hidden="true">{{ art }}</span>{% endif %}
       <div class="flex min-w-0 flex-col gap-0.5">
-        <c-title :title="title" :icon="icon" id="{{ id }}-title" class="m-0 wrap-anywhere" only />
-        <span class="text-sm text-base-content/64 wrap-anywhere" id="{{ id }}-lead" data-mvp-sheet-lead{% if not lead %} hidden{% endif %}>{{ lead }}</span>
+        <c-title :title="title" :icon="icon" :lang="lang" id="{{ id }}-title" class="m-0 wrap-anywhere" only />
+        <span class="text-sm text-base-content/64 wrap-anywhere" id="{{ id }}-lead"{% if lang %} lang="{{ lang }}"{% endif %} data-mvp-sheet-lead{% if not lead %} hidden{% endif %}>{{ lead }}</span>
       </div>
       <button type="button"
               class="btn btn-ghost btn-sm btn-circle ms-auto hidden flex-none self-start sm:inline-flex"
