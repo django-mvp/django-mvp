@@ -17,60 +17,26 @@
   {% endcomment %}
   {% if bare %}
   <style>
-    /* Prototype: phone, the search takes the first row and the filters scroll in the second,
-       beside the sort and the Filters button. From md, one row: search, filters, controls. */
+    /* Prototype. Phone: search, sort and the row's toggle share the first row; the filter row
+       takes the second. From md: one row, search (20rem), filters, then sort. */
     .mvp-list-toolbar-bare { display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; row-gap: .75rem; width: 100%; }
-    .mvp-list-toolbar-bare .mvp-list-toolbar-search { flex: 0 0 100%; min-width: 0; }
-    .mvp-list-toolbar-bare .mvp-list-toolbar-search > div { width: 100%; }
-    .mvp-list-toolbar-scroll { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: .5rem;
-      overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-      padding-block: .375rem; margin-block: -.375rem; padding-inline: 2px; margin-inline: -2px;
-      scroll-padding-inline: 1rem; }
-    .mvp-list-toolbar-scroll::-webkit-scrollbar { display: none; }
-    .mvp-list-toolbar-scroll > * { flex: none; }
-    /* Each end fades over at most 1.25rem, in step with how far there is left to scroll that way,
-       so a fade grows and shrinks with the scroll rather than switching on and off. */
-    .mvp-list-toolbar-scroll { --fade-start: 0px; --fade-end: 0px;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
-      mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
-    /* Where the browser has scroll-driven animations, the fades follow the scroll on the
-       compositor, in the same frame, with no script. */
-    @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
-    @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
-    @keyframes mvp-fade-start { from { --fade-start: 0px; } to { --fade-start: 1.25rem; } }
-    @keyframes mvp-fade-end { from { --fade-end: 1.25rem; } to { --fade-end: 0px; } }
-    @supports (animation-timeline: scroll()) {
-      .mvp-list-toolbar-scroll { scroll-timeline: --mvp-toolbar-row x;
-        animation: mvp-fade-start linear both, mvp-fade-end linear both;
-        animation-timeline: --mvp-toolbar-row, --mvp-toolbar-row;
-        animation-range: 0 1.25rem, calc(100% - 1.25rem) 100%; }
-    }
-    .mvp-list-toolbar-scroll.mvp-list-toolbar-wrap { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-    .mvp-list-toolbar-controls { flex: none; margin-inline-start: auto; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-search { flex: 1 1 0; min-width: 0; order: 1; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-search > div { width: 100%; min-width: 0; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-controls { flex: none; order: 2; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row { flex: 0 0 100%; min-width: 0; order: 3; display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row > * { min-height: 0; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] { grid-template-rows: 0fr; margin-top: -.75rem; }
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] > * { visibility: hidden; }
     @media (min-width: 48rem) {
       .mvp-list-toolbar-bare { flex-wrap: nowrap; column-gap: .75rem; }
       .mvp-list-toolbar-bare .mvp-list-toolbar-search { flex: 0 0 20rem; }
+      .mvp-list-toolbar-bare .mvp-list-toolbar-row,
+      .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] { flex: 1 1 0; order: 2; grid-template-rows: 1fr; margin-top: 0; }
+      .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] > * { visibility: visible; }
+      .mvp-list-toolbar-bare .mvp-list-toolbar-controls { order: 3; }
     }
+    @media (prefers-reduced-motion: reduce) { .mvp-list-toolbar-bare .mvp-list-toolbar-row { transition: none; } }
   </style>
-  <script>
-    (function () {
-      // Prototype: mark which ends of the filter row have more to scroll to, for the fades.
-      var FADE = 20; // px, 1.25rem
-      function mark(row) {
-        var max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft);
-        var start = max > 1 ? Math.min(x, FADE) : 0, end = max > 1 ? Math.min(max - x, FADE) : 0;
-        row.style.setProperty("--fade-start", start + "px");
-        row.style.setProperty("--fade-end", end + "px");
-        row.dataset.overflow = [start > 1 ? "start" : "", end > 1 ? "end" : ""].join(" ").trim();
-      }
-      function all() { document.querySelectorAll("[data-mvp-toolbar-scroll]").forEach(mark); }
-      document.addEventListener("scroll", function (e) { if (e.target.matches && e.target.matches("[data-mvp-toolbar-scroll]")) mark(e.target); }, true);
-      window.addEventListener("resize", all);
-      document.addEventListener("DOMContentLoaded", all);
-      document.addEventListener("htmx:afterSettle", all);
-      all();
-    })();
-  </script>
   {% endif %}
   <div class="mvp-list-toolbar {% if bare %}mvp-list-toolbar-bare{% else %}flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 w-full{% endif %} {{ class }}"
        {{ attrs }}>

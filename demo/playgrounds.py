@@ -154,6 +154,10 @@ class ListSettings(PageSettings):
         label="Wrap toolbar filters",
         help_text="Off, the filters stay on one row that scrolls sideways.",
     )
+    toolbar_collapsible = Toggle(
+        label="Collapsible filter row",
+        help_text="On a phone, the filter button shows and hides the row of filters.",
+    )
     page_info = Toggle(label="Info button", values=({}, {"text": PAGE_INFO}))
     grid_mobile = Choice(
         label="Mobile columns",

@@ -66,9 +66,10 @@
                 {# Enter in a text field submits only through a submit button, and some forms have none. #}
                 <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
                 {% comment %}
-                  Prototype: the search keeps its own place and never scrolls. Every
-                  other toolbar filter sits in one row that scrolls sideways, with no
-                  visible scroll bar, unless the view asks for the row to wrap.
+                  Prototype. Phone: the search, the sort and (when the row collapses)
+                  the button that shows the filter row share the first row; the filter
+                  row scrolls sideways beneath them and ends with More, which opens the
+                  filter panel. From md: one row, search, filters, sort.
                 {% endcomment %}
                 {% for field in toolbar_fields %}
                   {% if field.kind == "search" %}
@@ -77,13 +78,22 @@
                     </div>
                   {% endif %}
                 {% endfor %}
-                <div class="mvp-list-toolbar-scroll{% if toolbar_wrap %} mvp-list-toolbar-wrap{% endif %}"
-                     data-mvp-toolbar-scroll>
-                  {% for field in toolbar_fields %}
-                    {% if field.kind != "search" %}
-                      <c-mvp.page.list.filters.field :field="field" />
+                <div id="{{ list_region_id }}-filter-row"
+                     class="mvp-list-toolbar-row{% if toolbar_collapsible %} mvp-list-toolbar-collapsible{% endif %}"
+                     {% if toolbar_collapsible and not toolbar_applied %}data-collapsed{% endif %}>
+                  <c-mvp.scroller :wrap="toolbar_wrap">
+                    {% for field in toolbar_fields %}
+                      {% if field.kind != "search" %}
+                        <c-mvp.page.list.filters.field :field="field" />
+                      {% endif %}
+                    {% endfor %}
+                    {% if panel_fields %}
+                      <c-mvp.page.side.toggle :for="filter_panel_id"
+                                              text="{% trans "More" %}"
+                                              icon=""
+                                              :count="panel_applied_count" />
                     {% endif %}
-                  {% endfor %}
+                  </c-mvp.scroller>
                 </div>
               </form>
             {% endif %}
@@ -91,12 +101,16 @@
           <div class="mvp-list-toolbar-controls flex items-center gap-2">
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
-              {% if panel_fields %}
-                <c-mvp.page.side.toggle compact
-                                        :for="filter_panel_id"
-                                        text="{% trans "Filters" %}"
-                                        icon="filter"
-                                        :count="panel_applied_count" />
+              {% if toolbar_collapsible %}
+                <button type="button"
+                        class="btn max-sm:btn-square md:hidden mvp-list-toolbar-row-toggle"
+                        aria-controls="{{ list_region_id }}-filter-row"
+                        aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}"
+                        onclick="var r=document.getElementById(this.getAttribute('aria-controls'));var open=r.hasAttribute('data-collapsed');r.toggleAttribute('data-collapsed',!open);this.setAttribute('aria-expanded',open);">
+                  <c-icon name="filter" aria-hidden="true" />
+                  <span class="sr-only">{% trans "Filters" %}</span>
+                  {% if toolbar_applied %}<span class="badge badge-secondary badge-sm">{{ toolbar_applied }}</span>{% endif %}
+                </button>
               {% endif %}
             {% endblock page.controls %}
           </div>

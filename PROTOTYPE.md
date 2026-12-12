@@ -8,15 +8,19 @@ On a phone the search takes the full width, as it does now, and every other tool
 
 ## What was built
 
-- `mvp/templates/list_view.html`: the search is drawn first in its own wrapper (`mvp-list-toolbar-search`); every other toolbar field goes in one row (`mvp-list-toolbar-scroll`, `data-mvp-toolbar-scroll`); the sort and the Filters button sit after it (`mvp-list-toolbar-controls`) and never scroll.
-- `mvp/templates/cotton/mvp/page/list/toolbar.html`: the styles for the three parts, and a short script that marks which ends of the row have more to scroll to. Those ends fade out, which is the only sign the row scrolls. Each fade is at most 1.25rem and grows with how far there is left to scroll that way; where the browser has scroll-driven animations the fades follow the scroll in the same frame with no script, and elsewhere the script sets them on each scroll. Phone: search on the first row, filters and controls on the second. From 48rem: one row, the search 20rem wide.
-- `toolbar_wrap = True` on a list view wraps the filters onto more rows instead of scrolling.
-- Demo: the list playground's Filters setting gains "Many in the toolbar", and a "Wrap toolbar filters" toggle.
+- **`<c-mvp.scroller>`** (`mvp/templates/cotton/mvp/scroller.html`): a reusable row that scrolls sideways with no scroll bar. The ends with more to scroll to fade out, each by at most 1.25rem, in step with the scroll: on the compositor through scroll-driven animations where the browser has them, by a short script elsewhere. Props: `wrap` (wrap onto more lines instead of scrolling), `gap`, `class`.
+- **The toolbar** (`mvp/templates/list_view.html`, `mvp/templates/cotton/mvp/page/list/toolbar.html`):
+  - Phone: the first row holds the search, the sort and, when the filter row collapses, the button that shows and hides it. The second row is the filter row, a `<c-mvp.scroller>` of every other toolbar filter.
+  - From 48rem: one row. The search (20rem) does not scroll, the filter row takes the room between it and the sort.
+  - The filter row's last item is **More**, which opens the filter panel (the drawer on a phone). It is drawn only when the panel has fields, carries the count of applied panel filters, and is hidden while the panel is a column beside the list, as the Filters button was.
+- **`toolbar_wrap = True`**: the filter row wraps instead of scrolling.
+- **`toolbar_collapsible = True`**: on a phone, the filter button in the first row shows and hides the filter row, which opens and closes with a short height transition (none with reduced motion). The row starts closed unless one of its filters is applied; the button carries the count of applied row filters and `aria-expanded`. From 48rem the row is always shown and the button is hidden.
+- Demo: the list playground's Filters setting gains "Many in the toolbar", with "Wrap toolbar filters" and "Collapsible filter row" toggles.
 
-Screens: `/playground/list/?set-filters=many` at 390 px and 1280 px, scrolled to the start and the end, with `set-toolbar_wrap=on`; `/products/`.
+Screens: `/playground/list/?set-filters=many`, with `&set-toolbar_collapsible=on` and `&set-toolbar_wrap=on`, at 390 px and 1280 px; `/products/`.
 
 ## For the rebuild
 
-- **Faked**: the styles and script are inline in the toolbar component. The rebuild moves them to the package's stylesheet and `list_view.js`, and uses the utilities the prebuilt stylesheet can carry.
+- **Faked**: the styles and script are inline in the toolbar component and in `<c-mvp.scroller>`, which writes its style block once per instance. The rebuild moves them to the package's stylesheet and `list_view.js`, and uses the utilities the prebuilt stylesheet can carry.
 - The menus of today's compact choice filters and the toolbar dropdown panels open outside the scrolling row, so nothing is clipped. Checked in a browser for both.
 - No tests.

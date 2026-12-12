@@ -1,0 +1,50 @@
+{# @description A row that scrolls sideways with no scroll bar, for buttons, chips or filters that must stay on one line. The ends with more to scroll to fade out, each by at most 1.25rem, in step with the scroll. #}
+{# @prop wrap:boolean | description:"Wrap the items onto more lines instead of scrolling. No fades." #}
+{# @prop gap:select['1','2','3','4'] | default:"2" | description:"Space between the items, on Tailwind's spacing scale." #}
+{# @prop class:text | description:"Extra classes on the row." #}
+{# @slot The items, left to right. Each keeps its own width. #}
+<c-vars wrap gap="2" class />
+{% if not request.mvp_scroller_assets %}
+<style>
+  .mvp-scroller { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+    padding-block: .375rem; margin-block: -.375rem; padding-inline: 2px; margin-inline: -2px;
+    --fade-start: 0px; --fade-end: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+  .mvp-scroller::-webkit-scrollbar { display: none; }
+  .mvp-scroller > * { flex: none; }
+  .mvp-scroller-gap-1 { gap: .25rem; } .mvp-scroller-gap-2 { gap: .5rem; } .mvp-scroller-gap-3 { gap: .75rem; } .mvp-scroller-gap-4 { gap: 1rem; }
+  @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  @keyframes mvp-fade-start { from { --fade-start: 0px; } to { --fade-start: 1.25rem; } }
+  @keyframes mvp-fade-end { from { --fade-end: 1.25rem; } to { --fade-end: 0px; } }
+  @supports (animation-timeline: scroll()) {
+    .mvp-scroller { scroll-timeline: --mvp-scroller x;
+      animation: mvp-fade-start linear both, mvp-fade-end linear both;
+      animation-timeline: --mvp-scroller, --mvp-scroller;
+      animation-range: 0 1.25rem, calc(100% - 1.25rem) 100%; }
+  }
+  .mvp-scroller.mvp-scroller-wrap { flex-wrap: wrap; overflow: visible; animation: none; -webkit-mask-image: none; mask-image: none; }
+</style>
+<script>
+  (function () {
+    // Browsers without scroll-driven animations: set the fades on each scroll.
+    if (window.mvpScroller || (window.CSS && CSS.supports("animation-timeline: scroll()"))) return;
+    window.mvpScroller = true;
+    var FADE = 20;
+    function mark(row) {
+      var max = row.scrollWidth - row.clientWidth, x = Math.abs(row.scrollLeft);
+      row.style.setProperty("--fade-start", (max > 1 ? Math.min(x, FADE) : 0) + "px");
+      row.style.setProperty("--fade-end", (max > 1 ? Math.min(max - x, FADE) : 0) + "px");
+    }
+    function all() { document.querySelectorAll(".mvp-scroller:not(.mvp-scroller-wrap)").forEach(mark); }
+    document.addEventListener("scroll", function (e) { if (e.target.classList && e.target.classList.contains("mvp-scroller")) mark(e.target); }, true);
+    window.addEventListener("resize", all);
+    document.addEventListener("DOMContentLoaded", all);
+    document.addEventListener("htmx:afterSettle", all);
+    all();
+  })();
+</script>
+{% endif %}
+<div class="mvp-scroller mvp-scroller-gap-{{ gap }}{% if wrap %} mvp-scroller-wrap{% endif %} {{ class }}" {{ attrs }}>{{ slot }}</div>

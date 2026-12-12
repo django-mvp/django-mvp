@@ -92,6 +92,9 @@ class FilterContextMixin:
             filterset.form.fields[name].widget.attrs["form"] = "filterForm"
         context["panel_fields"] = [filterset.form[n] for n in panel_names]
         context["toolbar_wrap"] = getattr(self, "toolbar_wrap", False)
+        context["toolbar_collapsible"] = getattr(self, "toolbar_collapsible", False)
+        row_names = [f["name"] for f in context["toolbar_fields"] if f["kind"] != "search"]
+        context["toolbar_applied"] = len([n for n in active if n in row_names])
         panel_active = [n for n in active if n in panel_names]
         context["panel_applied_count"] = len(panel_active)
         if panel_active:
@@ -551,6 +554,7 @@ class MVPListViewMixin(
     filterset_fields = None
     toolbar_filters: list[str] = []
     toolbar_wrap: bool = False
+    toolbar_collapsible: bool = False
     list_region_id = "mvp-list"
     filter_panel_attrs: dict = {"position": "end"}
     filter_panel_id = "filters"
