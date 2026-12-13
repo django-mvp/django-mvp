@@ -283,8 +283,8 @@ navigation is the sidebar's. Do not render `AccountCenterMenu` again on the page
 that does now shows it twice.
 
 Fill `account.content` or `content`, whichever the page already uses. The two are nested,
-so a page from another package that fills `content`, as every django-mvp-accounts page does,
-lands in the same container without its templates being renamed.
+so a page from another package that fills only `content` lands in the same container
+without its templates being renamed.
 
 The layout draws the container by filling `app.main`. A project whose own `base.html`
 replaces the whole `app` block has to keep an `app.main` block inside it, or the Account
@@ -415,9 +415,9 @@ with the page around it rather than getting one of its own.
 
 A card that depends on an optional app often needs to tell "nothing here yet" apart from
 "this project doesn't have that app at all" — a notifications card, for instance, wants
-a different empty state when the project's `notifications` app isn't installed than when it
-is installed and simply has no rows. The `app_is_installed` filter answers that from the template, the same
-question `mvp.utils.app_is_installed` answers from Python:
+a different empty state when the project's `notifications` app isn't installed than when
+it is installed and simply has no rows. The `app_is_installed` filter answers that from
+the template, the same question `mvp.utils.app_is_installed` answers from Python:
 
 ```django
 {% load i18n mvp %}
