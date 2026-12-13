@@ -21,6 +21,7 @@ from mvp.views.list import (
     MVPListView,
     MVPListViewMixin,
 )
+from mvp.warnings import MVPDeprecationWarning
 from tests.factories import CategoryFactory, ProductFactory
 
 CARD = "cards/product_card.html"
@@ -2452,3 +2453,125 @@ class TestLayoutWithout:
         trimmed = view.layout_without(layout, ["status"])
 
         assert trimmed.fields == ["price"]
+
+
+class TestLayoutContext:
+    def list_context(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        view_cls = type(
+            "StubLayoutContextListView",
+            (MVPListView,),
+            {
+                "model": Product,
+                "list_item_template": CARD,
+                "filterset_class": filterset_class,
+                "render_to_response": lambda self, context, **kwargs: context,
+                **attrs,
+            },
+        )
+        view = view_cls()
+        view.setup(rf.get(f"/products/{query}"))
+        return view.get(view.request)
+
+    def test_the_toolbar_is_the_layouts_items_with_search_and_sort_in_place(
+        self, rf, db
+    ):
+        context = self.list_context(rf)
+
+        assert len(context["toolbar_items"]) == 3
+        assert context["toolbar_search"]["name"] == "q"
+        assert context["toolbar_sort"]["name"] == "o"
+        assert context["toolbar_fields"] == []
+
+    def test_the_panel_is_the_rest_and_its_fields_join_the_toolbar_form(self, rf, db):
+        context = self.list_context(rf)
+
+        assert [bound.name for bound in context["panel_fields"]] == ["price", "name"]
+        assert all(
+            bound.field.widget.attrs["form"] == "filterForm"
+            for bound in context["panel_fields"]
+        )
+        assert [p.name for p in context["panel_layout"].get_field_names()] == [
+            "price",
+            "name",
+        ]
+
+    def test_applied_counts_split_between_toolbar_and_panel(self, rf, db):
+        context = self.list_context(rf, "?status=draft&q=lamp&name=x")
+
+        assert context["toolbar_applied"] == 1
+        assert context["panel_applied_count"] == 1
+        assert "status=draft" in context["clear_panel_url"]
+        assert "name=x" not in context["clear_panel_url"]
+
+    def test_the_filter_row_exists_when_the_toolbar_has_an_item(self, rf, db):
+        assert self.list_context(rf)["filter_row"] is True
+
+    def test_a_layout_with_only_panel_fields_has_no_filter_row(self, rf, db):
+        layout = Layout("status", "price")
+
+        context = self.list_context(
+            rf, filterset_class=PlainFormFilter, filter_layout=layout
+        )
+
+        assert context["filter_row"] is False
+        assert context["toolbar_items"] == []
+
+    def test_every_field_in_the_toolbar_leaves_no_panel(self, rf, db):
+        layout = Layout(
+            ToolbarInline("is_featured", "name"),
+            ToolbarDropdown("status", "category", "statuses", "price"),
+        )
+
+        context = self.list_context(
+            rf, filterset_class=PlainFormFilter, filter_layout=layout
+        )
+
+        assert context["panel_fields"] == []
+        assert context["panel_layout"] is None
+
+    def test_the_settings_reach_the_context(self, rf, db):
+        context = self.list_context(rf, toolbar_collapsible=False, toolbar_wrap=True)
+
+        assert context["toolbar_collapsible"] is False
+        assert context["toolbar_wrap"] is True
+
+    def test_a_layout_makes_toolbar_filters_ignored_with_a_warning(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning, match="ignored"):
+            context = self.list_context(rf, toolbar_filters=["status"])
+
+        assert context["toolbar_fields"] == []
+
+
+class TestNoLayoutContext:
+    def list_context(self, rf, query="", **attrs):
+        return TestToolbarPlacement()._context(rf, query, **attrs)
+
+    def test_toolbar_filters_still_draw_and_warn_they_are_deprecated(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning, match="deprecated"):
+            context = self.list_context(rf, toolbar_filters=["q", "status", "o"])
+
+        assert [f["name"] for f in context["toolbar_fields"]] == ["q", "status"]
+        assert context["toolbar_search"]["name"] == "q"
+        assert context["toolbar_sort"]["name"] == "o"
+        assert context["filter_row"] is True
+
+    def test_search_and_sort_alone_make_no_filter_row(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning):
+            context = self.list_context(rf, toolbar_filters=["q", "o"])
+
+        assert context["filter_row"] is False
+
+    def test_the_applied_count_leaves_the_search_out(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning):
+            context = self.list_context(
+                rf, "?q=lamp&status=draft", toolbar_filters=["q", "status"]
+            )
+
+        assert context["toolbar_applied"] == 1
+
+    def test_no_toolbar_filters_no_warning(self, rf, db, recwarn):
+        context = self.list_context(rf)
+
+        assert not [w for w in recwarn if issubclass(w.category, MVPDeprecationWarning)]
+        assert context["toolbar_search"] is None
+        assert context["toolbar_applied"] == 0
