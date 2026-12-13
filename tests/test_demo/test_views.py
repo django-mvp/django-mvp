@@ -96,6 +96,13 @@ class TestFeaturedOnly:
 
         assert self.names(context) == ["Desk", "Lamp"]
 
+    def test_a_no_in_the_address_is_not_applied(self, client):
+        context = self.view(client, "?is_featured=false")
+
+        assert context["refinements"] == []
+        assert "clear_refinements_url" not in context
+        assert context["toolbar_applied"] == 0
+
     @pytest.mark.parametrize(
         ("query", "ticked"), [("?is_featured=on", True), ("", False)]
     )
