@@ -5,6 +5,10 @@ out its sort, since a table sorts by its column headers.
 """
 
 import django_filters
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Fieldset, Layout
+from django import forms
+from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
 from mvp.filters import SearchFilter, SortFilter
@@ -18,6 +22,92 @@ def sku_choices():
         Product.objects.exclude(sku=None).order_by("sku").values_list("sku", flat=True)
     )
     return [(sku, sku) for sku in skus]
+
+
+class LaidOutFilterForm(forms.Form):
+    """A filter form whose layout says where each filter is drawn.
+
+    Subclasses return the layout's items from ``layout_items``. Search and sort
+    are left out of it, so they keep their places in the toolbar.
+    """
+
+    def __init__(self, *args, **kwargs):
+        """Attach the layout to the form's helper."""
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(*self.layout_items())
+
+    def layout_items(self):
+        """Return the items of the layout."""
+        return []
+
+
+class ProductFilterForm(LaidOutFilterForm):
+    """The product list's form: three filters in the toolbar, the rest in the panel."""
+
+    def layout_items(self):
+        """Return the toolbar's items, then the panel's."""
+        return [
+            ToolbarInline("is_featured"),
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category"),
+            Fieldset("Catalogue", "priority", "sku"),
+            Fieldset("Price and stock", "price", "stock"),
+            "release_date",
+            "is_available",
+        ]
+
+
+class InlineFilterForm(LaidOutFilterForm):
+    """Three filters inline in the toolbar, the rest in the panel."""
+
+    def layout_items(self):
+        """Return one inline group, then the panel's fields."""
+        return [
+            ToolbarInline("status", "is_featured", "is_available"),
+            "category",
+            "priority",
+            "sku",
+            "price",
+            "stock",
+            "release_date",
+        ]
+
+
+class DropdownsFilterForm(LaidOutFilterForm):
+    """Enough dropdowns to make the toolbar scroll, with price and stock in the panel."""
+
+    def layout_items(self):
+        """Return one dropdown for each of seven filters, then the panel's."""
+        return [
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category"),
+            ToolbarDropdown("priority"),
+            ToolbarDropdown("sku"),
+            ToolbarDropdown("is_featured"),
+            ToolbarDropdown("is_available"),
+            ToolbarDropdown("release_date"),
+            "price",
+            "stock",
+        ]
+
+
+class PanelOnlyFilterForm(LaidOutFilterForm):
+    """Every filter in the panel, none in the toolbar."""
+
+    def layout_items(self):
+        """Return the filters as the panel's fields."""
+        return [
+            "status",
+            "category",
+            "is_featured",
+            "priority",
+            "sku",
+            "price",
+            "stock",
+            "release_date",
+            "is_available",
+        ]
 
 
 class ProductFilter(django_filters.FilterSet):
@@ -59,6 +149,7 @@ class ProductFilter(django_filters.FilterSet):
     class Meta:
         model = Product
         fields: list[str] = []
+        form = ProductFilterForm
 
     def __init__(self, *args, **kwargs):
         """Read the SKUs on offer for this request."""
@@ -68,6 +159,27 @@ class ProductFilter(django_filters.FilterSet):
     def filter_sku(self, queryset, name, value):
         """Keep the products whose SKU was chosen."""
         return queryset.filter(sku__in=value) if value else queryset
+
+
+class InlineProductFilter(ProductFilter):
+    """The product filters with three of them inline in the toolbar."""
+
+    class Meta(ProductFilter.Meta):
+        form = InlineFilterForm
+
+
+class DropdownsProductFilter(ProductFilter):
+    """The product filters with seven dropdowns, so the toolbar scrolls."""
+
+    class Meta(ProductFilter.Meta):
+        form = DropdownsFilterForm
+
+
+class PanelOnlyProductFilter(ProductFilter):
+    """The product filters with none of them in the toolbar."""
+
+    class Meta(ProductFilter.Meta):
+        form = PanelOnlyFilterForm
 
 
 class ProductQuickFilter(django_filters.FilterSet):
