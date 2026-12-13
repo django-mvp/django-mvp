@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.51.0] - 2026-12-13
+
 ### Added
 
 - A list page takes where every filter goes from the crispy layout of its filterset's form. A top-level `ToolbarInline` or `ToolbarDropdown` is a toolbar item; everything else in the layout is the filter panel's, arranged as the layout arranges it, followed by every field the layout never names. The search and the sort keep their places. A view whose filterset has no form of its own sets `filter_layout`, and `toolbar_collapsible` and `toolbar_wrap` shape the filter row. A field the layout holds twice, or the filterset lacks, raises `ImproperlyConfigured`.
