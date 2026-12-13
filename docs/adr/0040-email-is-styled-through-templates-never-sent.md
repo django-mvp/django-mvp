@@ -10,7 +10,7 @@ A package built on django-mvp brands the email of a third-party package it wraps
 
 ## Why
 
-Sending is usually built into the package being wrapped, and a package built on django-mvp cannot change it. django-mvp-accounts cannot change how allauth sends mail, only override the templates allauth renders. A helper class for sending would have worked only for code that called it, which excludes the packages whose email most needs the brand. Inlining while the template renders, rather than at send time, is what lets the look survive any sender.
+Sending is usually built into the package being wrapped, and a package built on django-mvp cannot change it. django-mvp-accounts cannot change how the account package it wraps sends mail, only override the templates that package renders. A helper class for sending would have worked only for code that called it, which excludes the packages whose email most needs the brand. Inlining while the template renders, rather than at send time, is what lets the look survive any sender.
 
 This follows the package's aim of a consistent face around the packages projects rely on, without extending or replacing them.
 

@@ -14,12 +14,11 @@ import types
 from pathlib import Path
 
 import pytest
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
 from django.core.signals import request_finished, request_started
-from django.test import RequestFactory, override_settings
+from django.test import RequestFactory
 from django.urls import URLResolver, clear_url_caches
 from django.views.generic import TemplateView
 
@@ -50,48 +49,6 @@ def urlconf_of(*patterns, **attributes):
     for name, value in attributes.items():
         setattr(urlconf, name, value)
     return urlconf
-
-
-def _reload_urlconfs(module):
-    """Rebuild every resolver in ``module`` against ``mvp.urls``'s current
-    ``urlpatterns`` (T011, D17).
-
-    ``include("mvp.urls")`` hands a ``URLResolver`` the module object, and
-    the resolver's ``url_patterns`` is a ``cached_property`` frozen to the
-    list it first read. Reloading ``mvp.urls`` alone rebinds
-    ``mvp.urls.urlpatterns`` but leaves any resolver that already read the
-    old list stale, so ``module`` — the test module that built its own
-    urlconf by calling ``include("mvp.urls")`` at import time, the way
-    ``tests/test_urls.py`` and ``tests/test_views/test_account.py`` both do
-    — is reloaded too, rebuilding it with a resolver whose cached property
-    has not been read yet. ``clear_url_caches()`` drops ``get_resolver()``'s
-    cache, which is keyed by urlconf identity.
-    """
-    importlib.reload(mvp_urls)
-    importlib.reload(module)
-    clear_url_caches()
-
-
-@pytest.fixture
-def allauth_installed(request):
-    middleware = override_settings(
-        MIDDLEWARE=[
-            *settings.MIDDLEWARE,
-            "allauth.account.middleware.AccountMiddleware",
-        ]
-    )
-    installed_apps = override_settings(
-        INSTALLED_APPS=[*settings.INSTALLED_APPS, "allauth", "allauth.account"]
-    )
-    middleware.enable()
-    installed_apps.enable()
-    _reload_urlconfs(request.module)
-    try:
-        yield
-    finally:
-        installed_apps.disable()
-        middleware.disable()
-        _reload_urlconfs(request.module)
 
 
 PWA_URLCONF_MODULES = (

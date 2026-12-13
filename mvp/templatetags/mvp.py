@@ -58,7 +58,7 @@ def app_is_installed(app_name):
     Example::
 
         {% load mvp %}
-        {% if "allauth.mfa"|app_is_installed %}
+        {% if "notifications"|app_is_installed %}
           ...
         {% endif %}
 

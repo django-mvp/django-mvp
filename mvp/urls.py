@@ -28,9 +28,10 @@ installable-app files, ``manifest.webmanifest`` and ``sw.js``, and the page that
 tells a visitor how to install the site, ``install/``. With the setting off
 those three routes do not exist. See docs/installable-app.md.
 
-Once allauth's account application is installed, this URLconf contributes
-neither name, so which view answers those two addresses never depends on the
-order two URLconfs were mounted in. The reasoning is in
+Once django-mvp-accounts (``mvp_accounts``) is installed, this URLconf
+contributes neither name: that package's sign-in and sign-out pages answer
+them, and which view answers those two addresses never depends on the order
+two URLconfs were mounted in. The reasoning is in
 docs/adr/0024-a-stand-in-page-withdraws-when-the-real-app-arrives.md.
 """
 
@@ -55,7 +56,7 @@ if MVP_CONFIG["pwa"]:
         path("install/", InstallView.as_view(), name="mvp-pwa-install"),
     ]
 
-if not app_is_installed("allauth.account"):
+if not app_is_installed("mvp_accounts"):
     urlpatterns += [
         path("account/login/", SignInView.as_view(), name="account_login"),
         path("account/logout/", SignOutView.as_view(), name="account_logout"),

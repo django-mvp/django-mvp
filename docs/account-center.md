@@ -110,9 +110,11 @@ does not exist.
 Both pages carry a notice naming what they do not do and pointing at
 [django-accounts-center](https://github.com/django-mvp/django-accounts-center) as what
 to install for a production site: no sign-up, no password reset, no multi-factor flow,
-and no styling beyond the shell's own entrance page. Installing `allauth.account`
-stands them down entirely — the URLconf answers with allauth's own pages at the same
-two names instead, and django-accounts-center is the app that wires that in.
+and no styling beyond the shell's own entrance page. Installing
+[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts), the companion
+account app, stands them down entirely: with `mvp_accounts` in `INSTALLED_APPS` this
+URLconf registers neither name, and that package's own sign-in and sign-out pages answer
+at the same two names instead.
 
 They authenticate through whichever backends your project configures. The guarantee
 that a failed sign-in does not disclose whether an account exists holds for a backend
@@ -281,8 +283,8 @@ navigation is the sidebar's. Do not render `AccountCenterMenu` again on the page
 that does now shows it twice.
 
 Fill `account.content` or `content`, whichever the page already uses. The two are nested,
-so a page from another package that fills `content`, as every django-allauth page does,
-lands in the same container without its templates being renamed.
+so a page from another package that fills only `content` lands in the same container
+without its templates being renamed.
 
 The layout draws the container by filling `app.main`. A project whose own `base.html`
 replaces the whole `app` block has to keep an `app.main` block inside it, or the Account
@@ -412,16 +414,16 @@ custom template tag or filter is the natural place — since the block shares it
 with the page around it rather than getting one of its own.
 
 A card that depends on an optional app often needs to tell "nothing here yet" apart from
-"this project doesn't have that app at all" — a connected-accounts card, for instance, wants
-a different empty state when `allauth.mfa` isn't installed than when it is installed and
-simply has no rows. The `app_is_installed` filter answers that from the template, the same
-question `mvp.utils.app_is_installed` answers from Python:
+"this project doesn't have that app at all" — a notifications card, for instance, wants
+a different empty state when the project's `notifications` app isn't installed than when
+it is installed and simply has no rows. The `app_is_installed` filter answers that from
+the template, the same question `mvp.utils.app_is_installed` answers from Python:
 
 ```django
 {% load i18n mvp %}
-{% if "allauth.mfa"|app_is_installed %}
+{% if "notifications"|app_is_installed %}
   <c-card>
-    <c-card.header title="{% trans "Two-Factor Authentication" %}" icon="lock" />
+    <c-card.header title="{% trans "Notifications" %}" icon="bell" />
     <c-card.body>...</c-card.body>
   </c-card>
 {% endif %}

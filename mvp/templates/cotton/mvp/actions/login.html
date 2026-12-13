@@ -5,7 +5,7 @@
 {% load i18n %}
 <c-vars variant full size="sm" />
 {% if not request.user.is_authenticated %}
-  {% comment %} Prefer allauth's login URL when present, else Django's. {% endcomment %}
+  {% comment %} Prefer the account app's sign-in page, account_login, else Django's login. {% endcomment %}
   {% url "account_login" as login_url %}
   {% if not login_url %}
     {% url "login" as login_url %}
