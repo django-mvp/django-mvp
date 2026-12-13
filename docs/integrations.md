@@ -74,7 +74,7 @@ class ProductListView(MVPListView):
 The view puts `applied_filters` and `applied_filter_count` in the context, covering every
 filter. When at least one is applied, it also puts `clear_filters_url` there: the current
 list URL with the filterset's fields removed, except the sort, and with pagination reset.
-Use these for your own controls. The list page's own Filters button badges
+Use these for your own controls. The list page's own More button badges
 `panel_applied_count`, the applied filters that sit in the filter panel, and the panel's
 Clear link is `clear_panel_url`, which keeps the toolbar's filters and the
 search. The context table in [views](views.md#what-the-view-tells-the-template) lists them

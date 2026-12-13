@@ -403,7 +403,7 @@ How each control applies:
 - The search applies on Enter or its Search button.
 - The filter panel's fields apply with its Apply button, which sends the toolbar's values
   with them. A toolbar change likewise sends what the panel's fields hold, applied or not.
-- The Filters button's badge counts the panel's applied filters only. The panel's Clear
+- The badge on More counts the panel's applied filters only. The panel's Clear
   link removes those and keeps the toolbar's filters, the search and the sort, wherever
   the sort is drawn. The count row's "Clear all" removes the search and every filter and
   keeps the sort.
@@ -463,7 +463,7 @@ The list view needs nothing more. Reading the layout:
   layout object is the panel's too, drawn there as the layout arranges it.
 - Every filterset field the layout never names follows the layout's own pieces in the
   panel, as a plain field. A layout that names nothing leaves the whole form in the
-  panel. Put every field in the toolbar and the page draws no panel and no Filters button.
+  panel. Put every field in the toolbar and the page draws no panel and no More.
 - The search (`SearchFilter`) and the sort (`SortFilter`) keep their places: the search
   first in the toolbar and the sort at the end of its row. They are taken out of every
   piece of the layout, so naming them there changes nothing.
@@ -491,11 +491,24 @@ To change where a field goes in code, override `get_filter_layout(filterset)`, w
 returns the layout, or `get_filter_placement(filterset, layout)`, which returns a
 `FilterPlacement` of `toolbar_items`, `panel_layout`, `toolbar_names` and `panel_names`.
 
-Two more settings shape the toolbar's second row, the one holding the layout's items:
+The toolbar is laid out in rows that depend on the screen:
+
+- **On a phone** the first row holds the search, the sort and the filter button. The
+  filter row is the second row, holding the layout's toolbar items and, last, **More**,
+  which opens the filter panel (drawn only when the panel has fields). The row is closed
+  until the filter button opens it, unless one of its filters is applied; the button
+  shows how many are, and the row's filters scroll sideways with no scroll bar. When the
+  layout leaves nothing for the filter row, there is no row and the filter button opens
+  the filter panel itself.
+- **From 48rem** the toolbar is one row: the search, the filter row, then the sort. The
+  filter row is always shown and the filter button is hidden. Only the filter row
+  scrolls; the search and the sort stay where they are.
+
+Two more settings shape the filter row:
 
 | Attribute | What it does |
 | --- | --- |
-| `toolbar_collapsible` | The row is folded away on a phone until a button opens it, unless something in it is applied. Default: `True` |
+| `toolbar_collapsible` | On a phone, the row is closed until the filter button opens it, unless something in it is applied. With `False` the row is always shown and the filter button is not drawn. Default: `True` |
 | `toolbar_wrap` | The row wraps onto more lines in place of scrolling sideways. Default: `False` |
 
 A layout that cannot be drawn raises `ImproperlyConfigured` on the first request, naming
@@ -607,8 +620,8 @@ Every dict carries `name`, `label` and `kind`. The package's kinds add:
 The filterset fields the toolbar does not draw are drawn in a filter panel, a
 [side panel](layout.md#side-panel) beside the results. From its breakpoint (`xl` by
 default) it is a column at the end of the page, level with the results, that sticks under
-the header. Below the breakpoint it is a drawer, opened by the Filters button in the
-toolbar. The button's badge counts the panel's applied filters. A list whose fields are
+the header. Below the breakpoint it is a drawer, opened by More in the
+toolbar, or by the Filters button when the toolbar holds no filter row. The badge counts the panel's applied filters. A list whose fields are
 all in the toolbar draws neither the panel nor the button.
 
 The panel draws no form of its own. The view sets `form="filterForm"` on each panel
@@ -636,7 +649,7 @@ class ProductListView(MVPListView):
 | Attribute | What it does |
 | --- | --- |
 | `filter_panel_attrs` | A dict handed to the panel's `<c-mvp.page.side>`: `width`, `position`, `align`, `breakpoint` (`False` keeps the filters behind the button at every width), `collapse` and `class`. Default: `{"position": "end"}`. The panel sticks under the header, and one taller than the screen moves with the page rather than scrolling on its own, so its Apply and Clear are never out of reach. Unless `align` is set, the panel is level with the results at the end and with the title at the start. A dict you set replaces the default whole |
-| `filter_panel_id` | The id of the panel's root element, which the Filters button opens and every update refreshes. Default: `"filters"` |
+| `filter_panel_id` | The id of the panel's root element, which More opens and every update refreshes. Default: `"filters"` |
 
 To draw the panel yourself, call
 [`<c-mvp.page.list.filters.panel>`](components.md#list-components-driven-by-view-context)
@@ -698,10 +711,11 @@ had a filterset already adds the two filters to it, and one that composed
 From top to bottom, the list template draws:
 
 1. **The title row.** The eyebrow, the title, the lead and the info button.
-2. **The toolbar.** The filter form with the fields named in `toolbar_filters`, then the
-   sort when it is named, the Filters button that opens the filter panel, and the add
-   button last. The filter panel itself is a [side panel](layout.md#side-panel) beside the
-   results.
+2. **The toolbar.** The search, the filter row holding the toolbar's filters and More,
+   which opens the filter panel, then the sort and, on a phone, the filter button that
+   shows and hides the row; see [Choosing which filters go in the
+   toolbar](#choosing-which-filters-go-in-the-toolbar). The filter panel itself is a
+   [side panel](layout.md#side-panel) beside the results.
 3. **The count row.** A count of what the list holds, the chosen sort, then what is
    narrowing the list: the search and each applied filter, each drawn as a control that
    removes it. Two or more also get a single "Clear all".
@@ -710,7 +724,7 @@ From top to bottom, the list template draws:
    being shown and numbered pages. A phone gets Previous, "Page 2 of 6" and Next.
 
 Each control follows the thing it drives, so there is no separate list to keep in step
-with the view. A filterset draws the filter form, the filter panel and the Filters button, and
+with the view. A filterset draws the filter form, the filter row, the filter panel and its buttons, and
 `show_create_action` the add button. Leave one unconfigured and its control does not
 appear. A list with no records and nothing applied draws no toolbar at all, since there
 is nothing to search or sort. Its empty state carries the add button, and the create
@@ -770,7 +784,7 @@ These context keys describe the state of the list:
 | `filter_row` | Whether the toolbar holds any item besides the search and the sort |
 | `toolbar_collapsible`, `toolbar_wrap` | The view's settings of the same names |
 | `panel_fields` | The bound fields of every other field of the filterset, for the filter panel. Each widget carries `form="filterForm"`, so the field joins the toolbar's form from outside it |
-| `panel_applied_count` | How many of the panel's fields are applied filters: the Filters button's badge. Present only when the view has a filterset |
+| `panel_applied_count` | How many of the panel's fields are applied filters: the badge on More, or on the Filters button when there is no filter row. Present only when the view has a filterset |
 | `clear_panel_url` | The current URL without the panel's fields and the page number. The toolbar's fields and the sort are kept. Present only when a panel field is applied |
 | `filter_panel_attrs` | The attributes the filter panel's `<c-mvp.page.side>` is drawn with |
 | `filter_panel_id` | The id of the filter panel's root element |
