@@ -12,6 +12,8 @@ import re
 from importlib import import_module
 
 import pytest
+from crispy_forms.layout import Fieldset, Layout
+from django import forms
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.template import Context, Template
@@ -19,6 +21,7 @@ from django.urls import path
 from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import gettext_lazy
 from django.views.generic import TemplateView
+from mvp_forms.layout import ToolbarDropdown
 
 from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px
 from tests.conftest import urlconf_of
@@ -304,3 +307,33 @@ class TestThemeChoicesFilter:
         from mvp.templatetags.mvp import theme_choices
 
         assert theme_choices([]) == []
+
+
+class TestMvpFilterLayout:
+    class SampleForm(forms.Form):
+        status = forms.ChoiceField(choices=[("a", "Active"), ("b", "Blocked")])
+        price = forms.CharField()
+
+    def draw(self, layout):
+        form = self.SampleForm()
+        template = Template("{% load mvp %}{% mvp_filter_layout layout form %}")
+        return template.render(Context({"layout": layout, "form": form}))
+
+    def test_a_layout_is_drawn_without_a_form_tag(self):
+        html = self.draw(Layout("price"))
+
+        assert 'name="price"' in html
+        assert "<form" not in html
+
+    def test_a_fieldset_keeps_its_legend(self):
+        html = self.draw(Layout(Fieldset("Cost", "price")))
+
+        assert "<legend" in html
+        assert "Cost" in html
+
+    def test_one_layout_object_is_drawn_as_it_is(self):
+        html = self.draw(ToolbarDropdown("status", label="Pick"))
+
+        assert "Pick" in html
+        assert 'name="status"' in html
+        assert "<form" not in html
