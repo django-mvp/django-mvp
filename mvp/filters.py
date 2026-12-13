@@ -137,10 +137,12 @@ class OnOffToggle(forms.CheckboxInput):
     """A checkbox that sends ``true`` when on and nothing when off."""
 
     def __init__(self, attrs: dict[str, Any] | None = None) -> None:
-        super().__init__(attrs, check_test=lambda value: value in (True, "true", "True"))
+        super().__init__(
+            attrs, check_test=lambda value: value in (True, "true", "True")
+        )
 
     def format_value(self, value: Any) -> str:
-        """Always send ``true``; an unchecked box sends nothing."""
+        """Send ``true`` whatever the value; an unticked box sends nothing."""
         return "true"
 
     def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:

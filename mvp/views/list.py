@@ -27,7 +27,7 @@ from django_filters.filterset import filterset_factory
 from django_filters.views import FilterMixin
 from mvp_forms.layout import ToolbarItem
 
-from ..filters import SearchFilter, SortFilter
+from ..filters import OnOffToggle, SearchFilter, SortFilter, ToggleFilter
 from ..warnings import MVPDeprecationWarning
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
@@ -409,9 +409,11 @@ class FilterContextMixin:
         widget = bound.field.widget
         value = bound.value()
 
-        if type(widget) is not type(bound.field).widget and not isinstance(
-            flt, SortFilter
-        ):
+        # A ToggleFilter's switch is its own widget, not one a developer chose.
+        own_widget = (
+            OnOffToggle if isinstance(flt, ToggleFilter) else type(bound.field).widget
+        )
+        if type(widget) is not own_widget and not isinstance(flt, SortFilter):
             control = "select" if isinstance(widget, forms.Select) else "input"
             widget.attrs.setdefault("class", f"{control} w-full")
             widget.attrs.setdefault("aria-label", item["label"])

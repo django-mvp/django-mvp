@@ -12,7 +12,7 @@ from mvp_forms.choices import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
-from mvp.filters import ToggleFilter, SearchFilter, SortFilter
+from mvp.filters import SearchFilter, SortFilter, ToggleFilter
 
 from .models import Category, Product
 
