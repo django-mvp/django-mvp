@@ -51,13 +51,10 @@ class TestProductListView:
         assert row.find("select", attrs={"name": "is_featured"}) is not None
         assert row.find("button", attrs={"aria-controls": "filters"}) is not None
 
-    def test_the_panel_holds_the_rest_inside_its_fieldsets(self, client):
+    def test_the_panel_holds_the_rest(self, client):
         _, soup = self.draw(client)
 
         panel = soup.find(id="filters")
-        legends = [legend.get_text(strip=True) for legend in panel.find_all("legend")]
-        assert "Catalogue" in legends
-        assert "Price and stock" in legends
         names = {el["name"] for el in panel.find_all(attrs={"name": True})}
         assert {"priority", "sku", "price_min", "stock_min", "is_available"} <= names
         assert not names & {"is_featured", "status", "category"}

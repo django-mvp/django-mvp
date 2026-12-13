@@ -67,3 +67,9 @@ Moving the demo's product list to a layout removes the compact controls several 
 An existing test pinned the toolbar's form order to the order `toolbar_filters` names, with the search second. FR-004 puts the search first in every toolbar, and the new rows draw it in its own place before the filter row, so the test now expects the search first and the other fields in the order named.
 
 **ADR:** none — follows FR-004.
+
+## D9 The demo's panel has no fieldsets
+
+django-mvp-forms draws a `Fieldset` as a card on the page's raised surface, and inside the filter panel that paints one surface on another. The check that no demo page names a surface against its meaning caught it on the product list. The demo's layout lists its panel fields without fieldsets; the guide still shows a `Fieldset`, because the panel draws whatever the layout says.
+
+**ADR:** none — a choice in the demo.

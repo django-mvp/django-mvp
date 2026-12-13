@@ -6,7 +6,7 @@ out its sort, since a table sorts by its column headers.
 
 import django_filters
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Fieldset, Layout
+from crispy_forms.layout import Layout
 from django import forms
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
@@ -51,8 +51,10 @@ class ProductFilterForm(LaidOutFilterForm):
             ToolbarInline("is_featured"),
             ToolbarDropdown("status"),
             ToolbarDropdown("category"),
-            Fieldset("Catalogue", "priority", "sku"),
-            Fieldset("Price and stock", "price", "stock"),
+            "priority",
+            "sku",
+            "price",
+            "stock",
             "release_date",
             "is_available",
         ]
