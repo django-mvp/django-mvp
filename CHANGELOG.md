@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `<c-mvp.scroller>`: a row that stays on one line and scrolls sideways with no scroll bar, fading the end or ends that have more to show. `gap` sets the space between its items, `1` to `4`.
+
 ### Changed
 
 - django-mvp-forms 0.12 is allowed (`>=0.11.5,<0.13`), so django-mvp-forms can release its next minor version, which locks django-mvp in its development dependencies.

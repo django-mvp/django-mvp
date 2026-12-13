@@ -228,6 +228,7 @@ Empty, unopinionated building blocks — you provide the content.
 | `c-mvp.grid` | `cols`, `sm`, `md`, `lg`, `xl`, `xxl` (column counts 1–6, 12), `gap` |
 | `c-mvp.group` | `row`, `collapse`, `wrap`, `gap` — flex group |
 | `c-mvp.toolbar` | `row` (True or breakpoint), `gap`; slots: default (left), `actions` (right) |
+| `c-mvp.scroller` | `gap` (`1` to `4`, default `2`), `class` — a row that scrolls sideways |
 | `c-mvp.rule` | `class` — a hairline between items in one list, where a divider would be too loud |
 | `c-mvp.backdrop` | `opacity` — absolute overlay (e.g. over hero images) |
 
@@ -244,6 +245,34 @@ the whole screen. `fill` takes the full width and height and ignores `width`.
 <c-mvp.container width="medium">
   ...
 </c-mvp.container>
+```
+
+### A row that scrolls sideways
+
+`c-mvp.scroller` holds buttons, chips or filters that must stay on one line. Its items keep
+their own widths and are never wrapped. When they do not fit, the row scrolls sideways
+with no scroll bar, and the end or ends with more to scroll to fade out, each by at most
+1.25rem, following the scroll. A row whose items fit has no fade.
+
+`gap` sets the space between the items on the spacing scale, `1` to `4`, and defaults to
+`2`. `class` and any other attribute go on the row.
+
+A menu or panel opened from an item inside the row is drawn whole, not cut off by the row,
+when it opens in the top layer: a `<c-mvp.dropdown>` menu and a django-mvp-forms
+`<c-toolbar-dropdown>` panel do.
+
+The row cannot take keyboard focus itself, so a keyboard user reaches the items that are
+scrolled out of sight only by tabbing to them. A row of items that cannot take focus, such
+as plain text or chips, should be given `tabindex="0"` and an `aria-label` through
+attributes, as [ADR 0013](adr/0013-a-scrollable-region-is-focusable-and-named.md) asks of
+every scrollable region.
+
+```html
+<c-mvp.scroller gap="3" aria-label="Quick filters" tabindex="0">
+  <span class="badge">Open</span>
+  <span class="badge">Assigned to me</span>
+  <span class="badge">Updated this week</span>
+</c-mvp.scroller>
 ```
 
 ## Page structure
