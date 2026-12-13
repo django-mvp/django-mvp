@@ -6,7 +6,7 @@ What these tests settle happens only in a browser: an inline field applying when
 it changes, a text field on Enter, a dropdown on Apply, the values of the toolbar
 and the panel travelling together, and the toolbar's lines at phone and desktop
 width. The markup and the server's states are tested without a browser in
-test_list.py.
+tests/test_views/test_list.py.
 """
 
 import re
