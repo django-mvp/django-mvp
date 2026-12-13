@@ -52,15 +52,15 @@ One applied search or filter, shown in the refinements row with its own remove a
 
 ### Toolbar
 
-The row above a list's results: the filter form with the toolbar filters, then the Filters button and the add button.
+The row above a list's results: the search, the filter row holding the filterset form's layout items, the sort, then the Filters button and the add button. The layout says which filters are in it.
 
 ### Toolbar filter
 
-A filterset field a view names for the toolbar, drawn there in its compact form.
+A filterset field held by a `ToolbarInline` or `ToolbarDropdown` at the top level of the filter form's layout (or the view's `filter_layout`), drawn in the toolbar. The search and the sort are never toolbar filters: they keep fixed places.
 
 ### Filter panel
 
-The side panel beside a list's results, holding every filterset field that is not a toolbar filter. It sits outside the filter form and joins it through the HTML `form` attribute, and holds no form of its own.
+The side panel beside a list's results, holding every filterset field that is not a toolbar filter, arranged as the layout arranges the rest of the form, followed by the fields the layout never names. It sits outside the filter form and joins it through the HTML `form` attribute, and holds no form of its own.
 
 ### Config
 

@@ -393,8 +393,9 @@ and neither clear action removes it. The page names the chosen sort beside the c
 instead (`sort_label` in the context). The search is an applied filter like any other,
 labelled by its own label.
 
-Every field of the filterset is drawn in the filter panel, unless the view names it in
-`toolbar_filters`. See [The filter panel](#the-filter-panel).
+Every field of the filterset is drawn in the filter panel, unless the filterset's layout
+puts it in the toolbar. See [Choosing which filters go in the toolbar](#choosing-which-filters-go-in-the-toolbar)
+and [The filter panel](#the-filter-panel).
 
 How each control applies:
 
@@ -418,8 +419,113 @@ closes with a changed value or when Apply is pressed.
 
 ### Choosing which filters go in the toolbar
 
-`toolbar_filters` names the filterset fields drawn in the toolbar itself, where they can be
-reached without opening anything:
+Where every filter goes is said in one place: the crispy layout of the filterset's form.
+Give the filterset a `Meta.form` whose helper has a `Layout`, and put a `ToolbarInline`
+or a `ToolbarDropdown` from django-mvp-forms around each filter that belongs in the
+toolbar:
+
+```python
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Fieldset, Layout
+from django import forms
+from mvp_forms.layout import ToolbarDropdown, ToolbarInline
+
+
+class ProductFilterForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(
+            ToolbarInline("is_featured"),
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category", "priority", label="More"),
+            Fieldset("Price", "price"),
+        )
+
+
+class ProductFilter(django_filters.FilterSet):
+    q = SearchFilter(fields=["name"])
+    o = SortFilter(options=[("name", "Name", ["name", "pk"])])
+    # status, category, priority, is_featured, price ...
+
+    class Meta:
+        model = Product
+        form = ProductFilterForm
+        fields: list[str] = []
+```
+
+The list view needs nothing more. Reading the layout:
+
+- A `ToolbarInline` or `ToolbarDropdown` at the top level of the layout is a toolbar item.
+  The items are drawn in the toolbar in the order the layout has them.
+- Everything else in the layout is the filter panel's, arranged as the layout arranges
+  it: the `Fieldset` above keeps its legend. A toolbar object nested inside another
+  layout object is the panel's too, drawn there as the layout arranges it.
+- Every filterset field the layout never names follows the layout's own pieces in the
+  panel, as a plain field. A layout that names nothing leaves the whole form in the
+  panel. Put every field in the toolbar and the page draws no panel and no Filters button.
+- The search (`SearchFilter`) and the sort (`SortFilter`) keep their places: the search
+  first in the toolbar and the sort at the end of its row. They are taken out of every
+  piece of the layout, so naming them there changes nothing.
+- A name in the view's `dropped_filters` is skipped.
+- Only the helper's `layout` is read. The helper's other settings, such as `form_tag`,
+  `form_class` or `form_method`, do not apply on the list page, which draws one filter
+  form of its own.
+
+A filterset with no form of its own takes its layout from the view instead:
+
+```python
+class ProductListView(MVPListView):
+    model = Product
+    filterset_class = ProductFilter
+    filter_layout = Layout(
+        ToolbarInline("is_featured"),
+        ToolbarDropdown("status"),
+    )
+```
+
+When the filterset's form has a layout as well, the form's layout wins and
+`filter_layout` is not read.
+
+Two more settings shape the toolbar's second row, the one holding the layout's items:
+
+| Attribute | What it does |
+| --- | --- |
+| `toolbar_collapsible` | The row is folded away on a phone until a button opens it, unless something in it is applied. Default: `True` |
+| `toolbar_wrap` | The row wraps onto more lines in place of scrolling sideways. Default: `False` |
+
+A layout that cannot be drawn raises `ImproperlyConfigured` on the first request, naming
+the view and the field:
+
+- The layout names a field the filterset does not have.
+- The layout holds a field more than once: in two toolbar objects, in a toolbar object
+  and in the panel, twice in the panel, or twice in one toolbar object. A field is drawn
+  in one place.
+
+#### Drawing the layout in your own template
+
+A template that overrides the `page.filters` block draws the layout's pieces with
+`{% mvp_filter_layout %}`. The view puts the toolbar's objects in `toolbar_items` and the
+panel's layout in `panel_layout`; the tag draws one layout object, or a whole `Layout`,
+against the filter form and leaves the `<form>` tag to the page:
+
+```django
+{% load mvp %}
+{% block page.filters %}
+  <form id="filterForm" method="get" action="." class="contents">
+    {% for item in toolbar_items %}{% mvp_filter_layout item filter.form %}{% endfor %}
+  </form>
+{% endblock page.filters %}
+```
+
+#### Deprecated: toolbar_filters
+
+`toolbar_filters` names the filterset fields drawn in the toolbar by their compact forms.
+It still works when the form has no layout, and warns with `MVPDeprecationWarning` that it
+is deprecated. Replace it with `ToolbarInline` for a field that is set without opening
+anything, such as a toggle, and `ToolbarDropdown` for a field behind a button. When the
+form has a layout, `toolbar_filters` is ignored, with a warning that says so. An empty
+`toolbar_filters` never warns.
 
 ```python
 class ProductListView(MVPListView):
@@ -428,11 +534,8 @@ class ProductListView(MVPListView):
     toolbar_filters = ["q", "status", "o"]
 ```
 
-The named fields are drawn in the toolbar in that order, each once. The sort is the
-exception: wherever it is named, it is drawn at the end of the row, before the Filters and
-add buttons. Every field not named is drawn in the filter panel. Name every field and the
-page draws no Filters button and no panel. The default, `[]`, leaves every field in the
-panel.
+The named fields are drawn in the toolbar in that order, each once; the sort is drawn at
+the end of the row. Every field not named is in the filter panel.
 
 Each kind of filter has a compact form in the toolbar:
 
@@ -460,71 +563,13 @@ its own. The filter applies when Apply is pressed, and when the panel closes wit
 value than it opened with. The package loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
 the project loads anything else the widget relies on itself.
 
-#### Putting filters in toolbar dropdowns
-
-A filter is drawn in a toolbar dropdown only when it has a widget of its own. Every other filter
-keeps its inline form: a toggle stays a toggle in the row, a choice stays a menu. That suits a
-filter such as "Featured only", which reads better as the switch itself than as a button that
-opens a panel holding one switch. To have dropdown-style filters in the toolbar, either way:
-
-- **Give the filter a widget of its own.** Any widget other than its field's default, such as
-  a Tom Select control, draws the filter in a toolbar dropdown with Clear and Apply, as the table
-  above says.
-- **Use django-mvp-forms' `<c-toolbar-dropdown>` yourself**, by overriding the `page.filters`
-  block. It takes one field (`:field`), or several fields of the filterset behind one button
-  (`:fields`, with a `label`).
-
-The second way, with the demo's product filters. The fields the dropdowns draw are named in
-`toolbar_filters`, so the filter panel does not draw them a second time, and the view hands
-the template the fields that share a button:
-
-```python
-class ProductListView(MVPListView):
-    model = Product
-    filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "is_featured", "is_available"]
-    template_name = "products/list.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        form = context["filter"].form
-        context["availability"] = [form["is_featured"], form["is_available"]]
-        return context
-```
-
-```django
-{# products/list.html #}
-{% extends "list_view.html" %}
-{% block page.filters %}
-  <form id="filterForm"
-        method="get"
-        action="."
-        class="contents"
-        hx-boost="true"
-        hx-target="#{{ list_region_id }}"
-        hx-select="#{{ list_region_id }}"
-        hx-select-oob="#{{ filter_panel_id }}"
-        hx-swap="outerHTML">
-    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
-    {% for field in toolbar_fields %}
-      {% if field.name == "q" %}<c-mvp.page.list.filters.field :field="field" />{% endif %}
-    {% endfor %}
-    <c-toolbar-dropdown :field="filter.form.status" />
-    <c-toolbar-dropdown :fields="availability" label="Availability" />
-  </form>
-{% endblock page.filters %}
-```
-
-The dropdowns sit inside the filter form, the one the block draws, because their fields are
-sent with it. A dropdown's filter applies when Apply is pressed, and when its panel closes with
-a different value than it opened with. django-mvp-forms documents the component and the
-`ToolbarDropdown` layout object, which does the same in a form's `Layout`, on its
-[toolbar dropdown page](https://github.com/django-mvp/django-mvp-forms/blob/main/demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md).
-
-Any other filter, such as a `RangeFilter` or a `DateFilter` with its default widget, has
-no compact form. Naming it in `toolbar_filters` raises `ImproperlyConfigured` on the first
-request, naming the view, the field and the filter's class; leave it in the panel. So does
-a name the filterset has no field for, naming the view, the name and the filterset.
+A filter with a widget of your own is drawn in a toolbar dropdown: the widget gains
+daisyUI's `select w-full` class (`input w-full` for anything that is not a select) and an
+`aria-label` of the filter's label, unless it declares its own. The package loads no asset
+such a widget needs: the page still writes `{{ filter.form.media }}`, and the project loads
+anything else the widget relies on itself. A filter with no compact form, such as a
+`RangeFilter` with its default widget, named in `toolbar_filters` raises
+`ImproperlyConfigured` naming the view, the field and the filter's class.
 
 To draw a filter the toolbar does not cover, override `get_toolbar_field(filterset, name)`
 and return a dict with a `kind` of your own, then draw it in an override of the
@@ -580,7 +625,6 @@ Two attributes on the view set the panel up:
 class ProductListView(MVPListView):
     model = Product
     filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "o"]
     filter_panel_attrs = {"position": "start", "width": "lg"}
     filter_panel_id = "refine"
 ```
