@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The list page no longer draws a chip under the toolbar for each applied search and filter. The count row holds the count, the chosen sort and "Clear all", which is now shown whenever a search or a filter is applied rather than from two. `<c-mvp.page.list.refinements>` is still shipped: a project that wants the chips adds it in the `page.refinements` block, as "Adding the chips back" in the list page docs shows.
+- On a phone the filter button shows a dot on its corner while any filter in its row is set, as a toolbar dropdown's button does, in place of a count. A screen reader hears "Filters, some set".
+- From 48rem the toolbar's search is 18rem wide and narrows to 12rem before the filter row has to scroll.
+
 ## [v0.51.0] - 2026-12-13
 
 ### Added
@@ -19,9 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The list toolbar is laid out in rows. On a phone the search, the sort and a filter button share the first row, and the filters sit on a second row that scrolls sideways, closed until the button opens it unless one of its filters is applied. From 48rem it is one row: the search, the filters, then the sort. **More** ends the filter row and opens the filter panel, in place of the Filters button; a list whose filters all go in the panel keeps a Filters button that opens it. `toolbar_collapsible` and `toolbar_wrap` shape the row.
-- The list page no longer draws a chip under the toolbar for each applied search and filter. The count row holds the count, the chosen sort and "Clear all", which is now shown whenever a search or a filter is applied rather than from two. `<c-mvp.page.list.refinements>` is still shipped: a project that wants the chips adds it in the `page.refinements` block, as "Adding the chips back" in the list page docs shows.
-- On a phone the filter button shows a dot on its corner while any filter in its row is set, as a toolbar dropdown's button does, in place of a count. A screen reader hears "Filters, some set".
-- From 48rem the toolbar's search is 18rem wide and narrows to 12rem before the filter row has to scroll.
 - django-mvp-forms 0.12.0 or later is required (`>=0.12.0,<0.13`), the first release with `ToolbarInline`.
 - **Breaking:** `page_info` is a dictionary, and `get_page_info()` returns one. `text` is the explanation, and every other key is passed on to the info dialog's `<c-modal>`: `size` for its width, `placement`, `class`, and so on. `title` replaces the dialog's heading and `id` replaces `pageInfoModal`; the info button opens whichever id the dialog has. The default is `{}`, and a dictionary with no `text` draws no info button. A view that set `page_info` to a string must wrap it, `page_info = {"text": "..."}`, and raises `ImproperlyConfigured` until it does. `<c-mvp.page.info>` takes `info`, the dictionary, in place of `text`.
 - **Breaking:** `MVPListView.get_breadcrumbs()` returns the view's `breadcrumbs`, empty by default, so a list page draws no one-step trail that only repeats its title. A project that relied on the one-step trail declares `breadcrumbs` or overrides `get_breadcrumbs()`.
