@@ -46,8 +46,8 @@ the grid, page size, empty state, a create form for a dialog, and overrides temp
 
 ### US-2 — A developer offers search, sort and filters from a filterset
 
-The developer writes a django-filter `FilterSet` with `SearchFilter` and `SortFilter` from
-`mvp.filters` beside ordinary filters, sets it as `filterset_class` (or lists
+The developer writes a django-filter `FilterSet` with `SearchFilter`, `SortFilter` and
+`ToggleFilter` from `mvp.filters` beside ordinary filters, sets it as `filterset_class` (or lists
 `filterset_fields`), and chooses which fields appear in the toolbar with `toolbar_filters`.
 
 **Acceptance scenarios**
@@ -71,12 +71,17 @@ The developer writes a django-filter `FilterSet` with `SearchFilter` and `SortFi
 7. **Given** a view that scopes `get_queryset()`, **When** the filterset is built, **Then** it
    filters that queryset, and `filter.qs` is scoped the same way.
 8. **Given** an override of `get_refinements(context)` adding an entry, **When** the page is drawn,
-   **Then** it appears as a removable chip with the others.
+   **Then** it is among the refinements that Clear all removes, and a template that adds
+   `<c-mvp.page.list.refinements>` back in `page.refinements` draws it as a removable chip with the
+   others.
+9. **Given** `is_featured = ToggleFilter()`, **When** `?is_featured=true` is requested, **Then** only
+   the matching records are listed. **When** it is off, or the address carries
+   `?is_featured=false`, **Then** nothing is narrowed and it is not an applied filter.
 
 ### US-3 — A user finds records in a list and adds one
 
 A visitor searches, filters, sorts and pages through the records without the page reloading, sees
-what is narrowing the list and removes it, and adds a record from the list.
+that the list is narrowed and clears it, and adds a record from the list.
 
 **Acceptance scenarios**
 
@@ -88,9 +93,9 @@ what is narrowing the list and removes it, and adds a record from the list.
    changed choice.
 3. **Given** filters in the panel, **When** the visitor presses Apply, **Then** they apply together
    with the toolbar's values. On a narrow screen the panel is a drawer opened by the Filters button.
-4. **Given** applied search and filters, **When** the page is drawn, **Then** the count row reads
-   "N results", names the chosen sort, and shows each as a chip that removes it; two or more add
-   "Clear all", which keeps the sort.
+4. **Given** an applied search or filter, one or several, **When** the page is drawn, **Then** the
+   count row reads "N results", names the chosen sort, and offers "Clear all", which removes the
+   search and every filter and keeps the sort. No chip is drawn for each.
 5. **Given** a search or filter that matches nothing, **When** the page is drawn, **Then** it says
    nothing matched and offers to clear them.
 6. **Given** more than one page, **When** the visitor uses the pager, **Then** the next page loads in
@@ -152,10 +157,11 @@ action shown), `filter` and `filterset`, `applied_filters`, `applied_filter_coun
 |---|---|---|
 | `SearchFilter` | `fields`, `max_words` (10), `label` ("Search") | `icontains` per word per field, OR-ed, `distinct()`; empty term or no fields narrows nothing |
 | `SortFilter` | `options` `[(key, label, columns)]`, `label` ("Sort"), `empty_label` ("Default order") | Orders by `columns`; only the key is in the address; an unknown key fails validation and is ignored |
+| `ToggleFilter` | those of `BooleanFilter` | On keeps the records whose field is true; off narrows nothing and is never "No". Its widget `OnOffToggle` sends `true` when ticked and nothing when not, and reads anything else as not set |
 
 Toolbar kinds from `get_toolbar_field()`: `search`, `text` (`CharFilter`), `sort`, `choice`
 (`ChoiceFilter`, `ModelChoiceFilter`, empty choice named by `empty_label` or "Any"), `multichoice`,
-`toggle` (`BooleanFilter`), `widget` (any filter given a non-default widget, which gains
+`toggle` (`BooleanFilter`, `ToggleFilter`), `widget` (any filter given a non-default widget, which gains
 `select w-full` or `input w-full` and an `aria-label`, and is drawn in the panel of a toolbar
 dropdown: a button of the toolbar's size with a dot while a value is set, and Clear and Apply in
 the panel, which closes with a changed value applied). Any other filter named in `toolbar_filters`
@@ -172,7 +178,7 @@ holds, top to bottom:
 | Block | Holds |
 |---|---|
 | `page.toolbar` | `<c-mvp.page.list.toolbar>`: `page.filters` (the `#filterForm` GET form with `toolbar_fields`) and `page.controls` (sort and Filters toggle). Not drawn when the list has no records and nothing applied |
-| `page.refinements` | Count row: `page.summary` ("32 products" / "3 results"), "Sorted by …", `<c-mvp.page.list.refinements>` chips |
+| `page.refinements` | Count row: `page.summary` ("32 products" / "3 results"), "Sorted by …", and "Clear all" to `clear_refinements_url` whenever `refinements` is not empty. `<c-mvp.page.list.refinements>`, the chips, is not drawn; a project adds it back in this block |
 | `page.results` | `<c-mvp.page.list>` grid; `page.empty` holds `<c-mvp.page.list.empty>` (no records, or no match) |
 | `page.pagination` | `<c-mvp.page.list.footer>` (prop `param`, default `page`); nothing for one page |
 
@@ -181,7 +187,7 @@ filterset no form, panel or filter context is drawn.
 
 ### In-place updates
 
-The filter form, chips, Clear all, the panel and the pager carry `hx-boost`,
+The filter form, Clear all, the panel and the pager carry `hx-boost`,
 `hx-target="#<list_region_id>"`, `hx-select` of the region, `hx-select-oob="#<filter_panel_id>"`
 and `hx-swap="outerHTML"`. A request whose `HX-Target` header equals `list_region_id` is answered
 with `page_base_template = "mvp/partial.html"`: the `<title>` and the `content` block without the
@@ -206,7 +212,13 @@ Table views, templates and settings are django-mvp-tables'.
   cannot order by an arbitrary column.
 - `SearchFilter` caps the words it searches, because each word adds a branch per field and the term
   is chosen by the visitor.
-- The sort is never an applied filter: not counted, not a chip, not removed by either clear action.
+- The sort is never an applied filter: not counted, not a refinement, not removed by either clear
+  action.
+- A set filter shows on its own control, by a dot on its button, rather than as a chip under the
+  toolbar, so the count row stays one line on a phone. Clear all is therefore offered from one
+  refinement, since no chip removes it.
+- A filter that means "show me just these" is a `ToggleFilter`: one switch whose off state applies
+  nothing, so a visitor is never shown a "No" they did not choose.
 - A value a filter cannot accept is ignored for that filter alone, so a stale bookmark never empties
   the list.
 - The swap sits on each control, not on the region, so htmx a project adds inside a result keeps its

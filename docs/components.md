@@ -293,7 +293,7 @@ every scrollable region.
 | `c-mvp.page.list.filters.panel` | `fields`, `layout`, `form`, `clear_url`, `id` (`filters`), `region`; every other attribute goes to the `c-mvp.page.side` it draws — the filter panel holding the filterset fields it is given, with Apply and Clear in a foot at its bottom; draws nothing with no fields and no layout. A `layout` (with its `form`) is drawn in place of `fields`, arranged as the layout arranges it. See [The filter panel](views.md#the-filter-panel) |
 | `c-mvp.page.list.filters.field` | `field` — one filterset field in the toolbar, in its compact form, from a dict `get_toolbar_field()` returns; must sit inside the filter form. `size` sets the size of its buttons and inputs |
 | `c-mvp.page.list.summary` | `class` — the count of what the list holds |
-| `c-mvp.page.list.refinements` | `class` — the applied search and filters, each as a control that removes it |
+| `c-mvp.page.list.refinements` | `class` — the applied search and filters as chips, each a control that removes it, with a "Clear all" once two are applied. The list page does not draw it; a project adds it back as [Adding the chips back](views.md#adding-the-chips-back) shows |
 | `c-mvp.page.list.footer` | `page_obj`, `param`, `size`, `class` — the foot of a list page: the range shown and the pager. Its spacing comes from `class`, `size` sets the pager's button size and `param` the query parameter its links set |
 | `c-mvp.page.list.actions` | `actions` — renders the action components below, default `['create']` |
 | `c-mvp.page.list.actions.{create,share}` | individual list actions — see [below](#list-components-driven-by-view-context) for the context each one needs |
@@ -846,8 +846,10 @@ inside one form with the id `filterForm`, which a page draws only when the view 
 filterset. The filter panel's fields sit outside it and belong to it through the HTML
 `form` attribute that the view sets on each widget, and Apply names the form the same way;
 the panel draws no form of its own. The `c-mvp.page.side.toggle` that opens the panel may
-sit anywhere. The count, the sort in use and the refinements
-make the row under the toolbar; the toolbar holds no count. A page that draws these
+sit anywhere. The count and the sort in use make the row under the toolbar, and a page may
+add the refinements there as chips, as the example below does; the toolbar holds no count.
+The package's own list page draws no chips, and a "Clear all" link to
+`clear_refinements_url` in their place. A page that draws these
 components itself loads the package's `js/list_view.js`, as `list_view.html` does: it
 keeps the fields nobody set out of the address, and submits the form when focus leaves a
 `[data-mvp-toolbar-field]` wrapper with a different value than it found. The create action draws itself only when
