@@ -2728,3 +2728,86 @@ class TestListPageFilterRow:
         assert field.has_attr("aria-invalid") or "error" in " ".join(
             field.get("class", [])
         )
+
+
+class TestListPageControls:
+    def draw(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        return _list_page(rf, query, filterset_class=filterset_class, **attrs)
+
+    def controls(self, soup):
+        return soup.find(class_="mvp-list-toolbar-controls")
+
+    def test_the_row_button_follows_the_sort_with_its_name_and_target(self, rf, cat):
+        _product(cat, "Lamp")
+
+        controls = self.controls(self.draw(rf))
+
+        button = controls.find("button", attrs={"data-mvp-filter-row-toggle": True})
+        assert controls.find(attrs={"name": "o"}) is not None
+        assert button["aria-controls"] == "mvp-list-filter-row"
+        assert button["aria-expanded"] == "false"
+        assert "md:hidden" in button["class"]
+        assert button.find(class_="sr-only").get_text(strip=True) == "Filters"
+        assert button.find(class_="badge") is None
+
+    def test_the_row_button_counts_what_is_applied_in_the_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        button = self.controls(self.draw(rf, "?status=draft&name=x")).find(
+            "button", attrs={"data-mvp-filter-row-toggle": True}
+        )
+
+        assert button["aria-expanded"] == "true"
+        assert button.find(class_="badge").get_text(strip=True) == "1"
+
+    def test_no_row_button_when_the_row_does_not_collapse(self, rf, cat):
+        _product(cat, "Lamp")
+
+        controls = self.controls(self.draw(rf, toolbar_collapsible=False))
+
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert controls.find("button", attrs={"aria-controls": "filters"}) is None
+
+    def test_a_list_with_no_row_has_the_panels_own_button(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(
+            rf,
+            "?name=x",
+            filterset_class=PlainFormFilter,
+            filter_layout=Layout("status", "name"),
+        )
+
+        controls = self.controls(soup)
+        button = controls.find("button", attrs={"aria-controls": "filters"})
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert button.find(string="Filters") is not None
+        assert button.find(class_="badge").get_text(strip=True) == "1"
+
+    def test_a_list_with_no_row_and_no_panel_has_no_filter_button(self, rf, cat):
+        _product(cat, "Lamp")
+
+        layout = Layout(
+            ToolbarInline(
+                "q",
+                "o",
+                "status",
+                "name",
+                "price",
+                "is_featured",
+                "category",
+                "statuses",
+            )
+        )
+
+        controls = self.controls(
+            self.draw(
+                rf,
+                toolbar_collapsible=False,
+                filterset_class=PlainFormFilter,
+                filter_layout=layout,
+            )
+        )
+
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert controls.find("button", attrs={"aria-controls": "filters"}) is None

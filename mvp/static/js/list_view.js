@@ -17,6 +17,10 @@
  *   at all when nothing changed (FS-005 US-3). The check waits a task: a
  *   widget may move focus inside itself through a moment where nothing in it
  *   has focus.
+ *
+ * click — on a phone the button marked [data-mvp-filter-row-toggle] opens and
+ *   closes the filter row its aria-controls names: the row's data-collapsed
+ *   is flipped and the button's aria-expanded follows it.
  */
 (() => {
   const FORM_ID = "filterForm";
@@ -60,6 +64,15 @@
   document.addEventListener("focusin", (event) => {
     const wrapper = event.target.closest?.("[data-mvp-toolbar-field]");
     if (wrapper && !started.has(wrapper)) started.set(wrapper, valueOf(wrapper));
+  });
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-mvp-filter-row-toggle]");
+    if (!button) return;
+    const row = document.getElementById(button.getAttribute("aria-controls"));
+    if (!row) return;
+    const collapsed = row.toggleAttribute("data-collapsed");
+    button.setAttribute("aria-expanded", String(!collapsed));
   });
 
   document.addEventListener("focusout", (event) => {

@@ -330,16 +330,17 @@ class TestFilterPanel:
         page.set_viewport_size(NARROW)
         page.goto(f"{live_server.url}{LIST_PAGE}")
         wait_for_alpine(page)
-        page.locator("button[aria-controls=filters]").click()
+        page.locator("[data-mvp-filter-row-toggle]").click()
+        page.locator("#mvp-list-filter-row button[aria-controls=filters]").click()
         expect(page.locator("#filters-panel")).to_be_visible()
         page.locator("#filters input[name=price_min]").fill("5")
 
         _apply(page)
 
         _wait_for_query(page, {"price_min": ["5"]})
-        expect(page.locator("button[aria-controls=filters]")).to_have_attribute(
-            "aria-expanded", "false"
-        )
+        expect(
+            page.locator("#mvp-list-filter-row button[aria-controls=filters]")
+        ).to_have_attribute("aria-expanded", "false")
         expect(page.locator("#filters-panel")).to_be_hidden()
         expect(page.locator("[inert]")).to_have_count(0)
 
@@ -636,24 +637,23 @@ PHONE_TOOLBAR_PANEL_URLCONF = urlconf_of(
 
 @pytest.mark.urls(PHONE_TOOLBAR_PANEL_URLCONF)
 class TestTheFiltersButtonOnAPhone:
-    def _filters_button(self, page, live_server, query=""):
+    def filters_button(self, page, live_server, query=""):
         page.set_viewport_size({"width": 375, "height": 800})
         page.goto(f"{live_server.url}{PHONE_TOOLBAR_PANEL_PAGE}{query}")
         wait_for_alpine(page)
-        return page.locator(".mvp-list-toolbar .mvp-page-side-toggle")
+        return page.locator(".mvp-list-toolbar [data-mvp-filter-row-toggle]")
 
     def test_it_is_drawn_as_its_icon_alone(self, page, live_server, products):
-        button = self._filters_button(page, live_server)
+        button = self.filters_button(page, live_server)
 
         box = button.bounding_box()
         assert box["width"] == pytest.approx(box["height"], abs=1)
         expect(button).to_have_accessible_name("Filters")
 
-    def test_it_still_shows_how_many_filters_are_applied(
+    def test_it_shows_how_many_filters_in_the_row_are_applied(
         self, page, live_server, products
     ):
-        category = CategoryFactory()
-        button = self._filters_button(page, live_server, f"?category={category.pk}")
+        button = self.filters_button(page, live_server, "?status=draft")
 
         expect(button.locator(".badge")).to_be_visible()
         expect(button.locator(".badge")).to_have_text("1")
