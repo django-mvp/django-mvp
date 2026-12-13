@@ -1,0 +1,6 @@
+{# @description A row that scrolls sideways with no scroll bar, for buttons, chips or filters that must stay on one line. The ends with more to scroll to fade out, each by at most 1.25rem, in step with the scroll. #}
+{# @prop gap:select['1','2','3','4'] | default:"2" | description:"Space between the items, on Tailwind's spacing scale." #}
+{# @prop class:text | description:"Extra classes on the row." #}
+{# @slot The items, left to right. Each keeps its own width. #}
+<c-vars gap="2" class />
+<div class="mvp-scroller mvp-scroller-gap-{{ gap }} {{ class }}" {{ attrs }}>{{ slot }}</div>
