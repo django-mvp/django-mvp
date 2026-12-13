@@ -2575,3 +2575,156 @@ class TestNoLayoutContext:
         assert not [w for w in recwarn if issubclass(w.category, MVPDeprecationWarning)]
         assert context["toolbar_search"] is None
         assert context["toolbar_applied"] == 0
+
+
+class InlineStatusForm(forms.Form):
+    """A filter form that draws two choice fields inline."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(ToolbarInline("status", "is_featured"), "price")
+
+
+class InlineStatusFilter(LaidOutFilter):
+    class Meta(LaidOutFilter.Meta):
+        form = InlineStatusForm
+
+
+class TestListPageFilterRow:
+    def draw(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        return _list_page(rf, query, filterset_class=filterset_class, **attrs)
+
+    def row(self, soup):
+        return soup.find(id="mvp-list-filter-row")
+
+    def test_the_page_draws_search_then_the_row_then_the_sort(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf)
+
+        toolbar = soup.find(class_="mvp-list-toolbar")
+        search = toolbar.find(class_="mvp-list-toolbar-search")
+        row = self.row(soup)
+        controls = toolbar.find(class_="mvp-list-toolbar-controls")
+        order = [
+            tag for tag in toolbar.find_all(True) if tag in (search, row, controls)
+        ]
+        assert order == [search, row, controls]
+        assert search.find(attrs={"name": "q"}) is not None
+        assert controls.find(attrs={"name": "o"}) is not None
+
+    def test_the_row_scrolls_and_holds_the_items_in_layout_order_then_more(
+        self, rf, cat
+    ):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf)
+
+        scroller = self.row(soup).find(class_="mvp-scroller")
+        names = [
+            el["name"]
+            for el in scroller.find_all(attrs={"name": True})
+            if el["name"] in ("is_featured", "status", "category")
+        ]
+        assert list(dict.fromkeys(names)) == ["is_featured", "status", "category"]
+        more = scroller.find("button", attrs={"aria-controls": "filters"})
+        assert more is not None
+        assert scroller.find_all(["button", "label"])[-1] is more
+
+    def test_a_row_that_wraps_is_a_plain_wrapping_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, toolbar_wrap=True)
+
+        row = self.row(soup)
+        assert row.find(class_="mvp-scroller") is None
+        assert row.find(class_="flex-wrap") is not None
+        assert row.find("button", attrs={"aria-controls": "filters"}) is not None
+
+    def test_the_row_is_drawn_closed_with_nothing_in_it_applied(self, rf, cat):
+        _product(cat, "Lamp")
+
+        assert self.row(self.draw(rf)).has_attr("data-collapsed")
+
+    def test_the_row_is_drawn_open_with_one_of_its_filters_applied(self, rf, cat):
+        _product(cat, "Lamp")
+
+        assert not self.row(self.draw(rf, "?status=draft")).has_attr("data-collapsed")
+
+    def test_a_row_that_does_not_collapse_is_never_drawn_closed(self, rf, cat):
+        _product(cat, "Lamp")
+
+        row = self.row(self.draw(rf, toolbar_collapsible=False))
+
+        assert not row.has_attr("data-collapsed")
+
+    def test_a_layout_with_nothing_in_the_toolbar_draws_no_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(
+            rf,
+            filterset_class=PlainFormFilter,
+            filter_layout=Layout("status", "price"),
+        )
+
+        assert self.row(soup) is None
+        assert soup.find(id="filters") is not None
+
+    def test_a_list_with_no_layout_and_no_toolbar_filters_draws_no_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _filtered_list_page(rf)
+
+        assert soup.find(id="mvp-list-filter-row") is None
+
+    def test_a_list_with_no_layout_draws_its_toolbar_filters_in_the_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _filtered_list_page(rf, toolbar_filters=["q", "status"])
+
+        row = self.row(soup)
+        assert row.find(attrs={"name": "status"}) is not None
+        assert row.find(attrs={"name": "q"}) is None
+        assert soup.find(class_="mvp-list-toolbar-search").find(attrs={"name": "q"})
+
+    def test_there_is_no_more_when_every_field_is_in_the_toolbar(self, rf, cat):
+        _product(cat, "Lamp")
+        layout = Layout(
+            ToolbarInline(
+                "q",
+                "o",
+                "status",
+                "name",
+                "price",
+                "is_featured",
+                "category",
+                "statuses",
+            )
+        )
+
+        soup = self.draw(
+            rf,
+            filterset_class=PlainFormFilter,
+            filter_layout=layout,
+        )
+
+        assert soup.find("button", attrs={"aria-controls": "filters"}) is None
+
+    def test_a_dropdown_in_error_is_drawn_in_error(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, "?status=zzz")
+
+        button = self.row(soup).find("button", class_="btn-error")
+        assert button is not None
+
+    def test_an_inline_field_in_error_shows_its_error(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, "?status=zzz", filterset_class=InlineStatusFilter)
+
+        field = self.row(soup).find(attrs={"name": "status"})
+        assert field.has_attr("aria-invalid") or "error" in " ".join(
+            field.get("class", [])
+        )

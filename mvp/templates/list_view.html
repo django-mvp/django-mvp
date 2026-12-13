@@ -67,13 +67,30 @@
                     hx-swap="outerHTML">
                 {# Enter in a text field submits only through a submit button, and some forms have none. #}
                 <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
-                {% for field in toolbar_fields %}
-                  <c-mvp.page.list.filters.field :field="field" />
-                {% endfor %}
+                {% if toolbar_search %}
+                  <div class="mvp-list-toolbar-search">
+                    <c-mvp.page.list.filters.field :field="toolbar_search" />
+                  </div>
+                {% endif %}
+                {% if filter_row %}
+                  <div id="{{ list_region_id }}-filter-row"
+                       class="mvp-list-toolbar-row"
+                       {% if toolbar_collapsible and not toolbar_applied %}data-collapsed{% endif %}>
+                    {% if toolbar_wrap %}
+                      <div class="flex flex-wrap items-center gap-2">
+                        {% include "mvp/list/filter_row_items.html" %}
+                      </div>
+                    {% else %}
+                      <c-mvp.scroller>
+                        {% include "mvp/list/filter_row_items.html" %}
+                      </c-mvp.scroller>
+                    {% endif %}
+                  </div>
+                {% endif %}
               </form>
             {% endif %}
           {% endblock page.filters %}
-          <div class="flex items-center gap-2 ms-auto">
+          <div class="mvp-list-toolbar-controls flex items-center gap-2">
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
               {% if panel_fields %}
