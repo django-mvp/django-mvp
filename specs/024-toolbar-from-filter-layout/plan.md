@@ -114,10 +114,10 @@ the scroll position and animate nothing, so there is nothing to turn off; a test
   deprecated `toolbar_filters`, and describes the rows, More, `toolbar_collapsible` and
   `toolbar_wrap`. `CHANGELOG.md`.
 
-**US-2, the visitor.** `list_view.js` gains: a `change` listener that submits the filter form
-when the change happened inside `.mvp-toolbar-inline` in it, except from text-like inputs; and a
+**US-2, the visitor.** `list_view.js` gains a `change` listener that submits the filter form
+when the change happened inside `.mvp-toolbar-inline` in it, except from text-like inputs. The
 click listener on `[data-mvp-filter-row-toggle]` that flips the row's `data-collapsed` and the
-button's `aria-expanded`. The row's height transition is in the stylesheet and turned off for
+button's `aria-expanded` comes with the button, in T015. The row's height transition is in the stylesheet and turned off for
 reduced motion. Browser tests drive every scenario on test views with layouts.
 
 ## Decisions
@@ -149,7 +149,7 @@ reduced motion. Browser tests drive every scenario on test views with layouts.
 |---|---|---|---|
 | `TestToolbarApplies.test_picking_a_choice_updates_the_address`, `test_the_toggle_updates_the_address`, `test_a_change_on_page_two_lands_on_page_one` | `/products/` moves to a layout, so its compact Status menu and Featured switch go | Point them at a test-only list view that keeps `toolbar_filters` on a filterset with no layout; assertions unchanged | T017 |
 | `TestSeveralValuesApplyOnClose` (its `SeveralValuesFilter` subclasses `ProductFilter`) | It would inherit the demo form's layout | Its filterset takes a plain form (`Meta.form = forms.Form`) or the test-only view; assertions unchanged | T017 |
-| `TestTheFiltersButtonOnAPhone` (both tests), `TestFilterPanel.test_applying_from_an_open_drawer_leaves_it_closed_and_nothing_inert` | On a phone the panel's button is now More, inside the collapsible filter row; the spec changes this | Rewritten onto the row's button and More | T021 |
+| `TestTheFiltersButtonOnAPhone` (both tests), `TestFilterPanel.test_applying_from_an_open_drawer_leaves_it_closed_and_nothing_inert` | On a phone the panel's button is now More, inside the collapsible filter row; the spec changes this | Rewritten onto the row's button and More | T015 |
 
 No other existing test is edited. Any other test turned red is a defect in the change, not
 a test to adjust.
