@@ -46,8 +46,8 @@ the grid, page size, empty state, a create form for a dialog, and overrides temp
 
 ### US-2 — A developer offers search, sort and filters from a filterset
 
-The developer writes a django-filter `FilterSet` with `SearchFilter`, `SortFilter` and
-`ToggleFilter` from `mvp.filters` beside ordinary filters, sets it as `filterset_class` (or lists
+The developer writes a django-filter `FilterSet` with `SearchFilter` and `SortFilter` from
+`mvp.filters` beside ordinary filters, sets it as `filterset_class` (or lists
 `filterset_fields`), and chooses which fields appear in the toolbar with `toolbar_filters`.
 
 **Acceptance scenarios**
@@ -74,9 +74,6 @@ The developer writes a django-filter `FilterSet` with `SearchFilter`, `SortFilte
    **Then** it is among the refinements that Clear all removes, and a template that adds
    `<c-mvp.page.list.refinements>` back in `page.refinements` draws it as a removable chip with the
    others.
-9. **Given** `is_featured = ToggleFilter()`, **When** `?is_featured=true` is requested, **Then** only
-   the matching records are listed. **When** it is off, or the address carries
-   `?is_featured=false`, **Then** nothing is narrowed and it is not an applied filter.
 
 ### US-3 — A user finds records in a list and adds one
 
@@ -157,11 +154,10 @@ action shown), `filter` and `filterset`, `applied_filters`, `applied_filter_coun
 |---|---|---|
 | `SearchFilter` | `fields`, `max_words` (10), `label` ("Search") | `icontains` per word per field, OR-ed, `distinct()`; empty term or no fields narrows nothing |
 | `SortFilter` | `options` `[(key, label, columns)]`, `label` ("Sort"), `empty_label` ("Default order") | Orders by `columns`; only the key is in the address; an unknown key fails validation and is ignored |
-| `ToggleFilter` | those of `BooleanFilter` | On keeps the records whose field is true; off narrows nothing and is never "No". Its widget `OnOffToggle` sends `true` when ticked and nothing when not, and reads anything else as not set |
 
 Toolbar kinds from `get_toolbar_field()`: `search`, `text` (`CharFilter`), `sort`, `choice`
 (`ChoiceFilter`, `ModelChoiceFilter`, empty choice named by `empty_label` or "Any"), `multichoice`,
-`toggle` (`BooleanFilter`, `ToggleFilter`), `widget` (any filter given a non-default widget, which gains
+`toggle` (`BooleanFilter`), `widget` (any filter given a non-default widget, which gains
 `select w-full` or `input w-full` and an `aria-label`, and is drawn in the panel of a toolbar
 dropdown: a button of the toolbar's size with a dot while a value is set, and Clear and Apply in
 the panel, which closes with a changed value applied). Any other filter named in `toolbar_filters`
@@ -217,8 +213,6 @@ Table views, templates and settings are django-mvp-tables'.
 - A set filter shows on its own control, by a dot on its button, rather than as a chip under the
   toolbar, so the count row stays one line on a phone. Clear all is therefore offered from one
   refinement, since no chip removes it.
-- A filter that means "show me just these" is a `ToggleFilter`: one switch whose off state applies
-  nothing, so a visitor is never shown a "No" they did not choose.
 - A value a filter cannot accept is ignored for that filter alone, so a stale bookmark never empties
   the list.
 - The swap sits on each control, not on the region, so htmx a project adds inside a result keeps its

@@ -9,7 +9,7 @@ from django.core.paginator import Paginator
 from django.db.models.functions import Lower
 
 from demo.models import Category, Product
-from mvp.filters import OnOffToggle, SearchFilter, SortFilter, ToggleFilter
+from mvp.filters import SearchFilter, SortFilter
 from tests.factories import CategoryFactory, ProductFactory
 
 
@@ -195,76 +195,3 @@ class TestSortFilter:
 
         assert list(filterset.qs) == default
         assert filterset.qs.query.order_by == Product.objects.all().query.order_by
-
-
-class ProductToggle(django_filters.FilterSet):
-    is_featured = ToggleFilter()
-
-    class Meta:
-        model = Product
-        fields: list[str] = []
-
-
-@pytest.mark.django_db
-class TestToggleFilter:
-    def test_on_keeps_only_the_matching_records(self):
-        ProductFactory(name="Alpha", is_featured=True)
-        ProductFactory(name="Beta", is_featured=False)
-
-        filterset = ProductToggle(
-            {"is_featured": "true"}, queryset=Product.objects.all()
-        )
-
-        assert names(filterset) == ["Alpha"]
-
-    def test_off_narrows_nothing(self):
-        ProductFactory(name="Alpha", is_featured=True)
-        ProductFactory(name="Beta", is_featured=False)
-
-        filterset = ProductToggle({}, queryset=Product.objects.all())
-
-        assert names(filterset) == ["Alpha", "Beta"]
-
-    def test_a_no_in_the_address_is_read_as_not_set(self):
-        ProductFactory(name="Alpha", is_featured=True)
-        ProductFactory(name="Beta", is_featured=False)
-
-        filterset = ProductToggle(
-            {"is_featured": "false"}, queryset=Product.objects.all()
-        )
-
-        assert names(filterset) == ["Alpha", "Beta"]
-        assert filterset.form.cleaned_data["is_featured"] is None
-
-    def test_it_is_drawn_with_the_on_off_toggle(self):
-        filterset = ProductToggle(queryset=Product.objects.all())
-
-        assert isinstance(filterset.form.fields["is_featured"].widget, OnOffToggle)
-
-    def test_a_widget_it_is_given_is_kept(self):
-        class OwnWidget(OnOffToggle):
-            pass
-
-        assert isinstance(ToggleFilter(widget=OwnWidget).field.widget, OwnWidget)
-
-
-class TestOnOffToggle:
-    @pytest.mark.parametrize("sent", ["true", "True", "on", "1"])
-    def test_a_ticked_box_reads_as_on(self, sent):
-        assert OnOffToggle().value_from_datadict({"f": sent}, {}, "f") is True
-
-    @pytest.mark.parametrize("data", [{}, {"f": ""}, {"f": "false"}, {"f": "0"}])
-    def test_anything_else_reads_as_not_set(self, data):
-        assert OnOffToggle().value_from_datadict(data, {}, "f") is None
-
-    def test_on_is_drawn_ticked_and_sends_true(self):
-        html = OnOffToggle().render("f", True)
-
-        assert "checked" in html
-        assert 'value="true"' in html
-
-    def test_not_set_is_drawn_unticked_and_still_sends_true_when_ticked(self):
-        html = OnOffToggle().render("f", None)
-
-        assert "checked" not in html
-        assert 'value="true"' in html

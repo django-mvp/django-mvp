@@ -15,7 +15,7 @@ from django.views.generic import ListView
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 from demo.models import Category, Product
-from mvp.filters import SearchFilter, SortFilter, ToggleFilter
+from mvp.filters import SearchFilter, SortFilter
 from mvp.fixtures import _beautiful_soup
 from mvp.views.list import (
     MVPListView,
@@ -2237,51 +2237,6 @@ class TestAYesNoFilterSetToNo:
         context = self._context(rf, "?status=published")
 
         assert [r["name"] for r in context["refinements"]] == ["status"]
-
-
-class ToggleProductFilter(django_filters.FilterSet):
-    is_featured = ToggleFilter()
-
-    class Meta:
-        model = Product
-        fields: list[str] = []
-
-
-class TestAToggleFilter:
-    def toggle_context(self, rf, query=""):
-        view_cls = type(
-            "StubToggleListView",
-            (MVPListView,),
-            {
-                "model": Product,
-                "filterset_class": ToggleProductFilter,
-                "toolbar_filters": ["is_featured"],
-                "render_to_response": lambda self, context, **kwargs: context,
-            },
-        )
-        view = view_cls()
-        view.setup(rf.get(f"/products/{query}"))
-        return view.get(view.request)
-
-    @pytest.mark.parametrize(
-        ("query", "checked"),
-        [("", False), ("?is_featured=true", True), ("?is_featured=false", False)],
-    )
-    def test_it_is_drawn_as_a_toggle_in_the_toolbar(self, rf, db, query, checked):
-        [field] = self.toggle_context(rf, query)["toolbar_fields"]
-
-        assert field["kind"] == "toggle"
-        assert field["checked"] is checked
-
-    def test_on_is_a_refinement(self, rf, db):
-        context = self.toggle_context(rf, "?is_featured=true")
-
-        assert [r["name"] for r in context["refinements"]] == ["is_featured"]
-
-    def test_a_no_in_the_address_is_not_a_refinement(self, rf, db):
-        context = self.toggle_context(rf, "?is_featured=false")
-
-        assert context["refinements"] == []
 
 
 class TestListPageToolbarRow:

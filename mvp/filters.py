@@ -27,7 +27,6 @@ from collections.abc import Sequence
 from typing import Any
 
 import django_filters
-from django import forms
 from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 
@@ -131,33 +130,3 @@ class SortFilter(django_filters.ChoiceFilter):
                     return qs.order_by(*columns)
                 return qs.order_by(columns)
         return qs
-
-
-class OnOffToggle(forms.CheckboxInput):
-    """A checkbox that sends ``true`` when on and nothing when off."""
-
-    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
-        super().__init__(
-            attrs, check_test=lambda value: value in (True, "true", "True")
-        )
-
-    def format_value(self, value: Any) -> str:
-        """Send ``true`` whatever the value; an unticked box sends nothing."""
-        return "true"
-
-    def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
-        """Read ``True`` for on, and ``None`` (not set) for off."""
-        return True if data.get(name) in ("true", "True", "on", "1") else None
-
-
-class ToggleFilter(django_filters.BooleanFilter):
-    """A filter that is either on or not set, drawn as a single switch.
-
-    A ``BooleanFilter`` offers Yes, No and Any in a select. A toggle has two
-    states, so here off means the filter is not applied, never "No". Place it
-    in a layout with ``Choice(drawing="toggle")`` to draw it as a switch.
-    """
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        kwargs.setdefault("widget", OnOffToggle)
-        super().__init__(*args, **kwargs)

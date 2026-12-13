@@ -12,7 +12,7 @@ from mvp_forms.choices import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
-from mvp.filters import SearchFilter, SortFilter, ToggleFilter
+from mvp.filters import SearchFilter, SortFilter
 
 from .models import Category, Product
 
@@ -123,7 +123,9 @@ class ProductFilter(django_filters.FilterSet):
         label="Category",
         widget=TomSelectMultiple(counted=True, none_text="Category"),
     )
-    is_featured = ToggleFilter(label="Featured only")
+    is_featured = django_filters.BooleanFilter(
+        label="Featured only", widget=forms.CheckboxInput, method="filter_featured"
+    )
     priority = django_filters.ChoiceFilter(
         choices=Product.PRIORITY_CHOICES,
         label="Priority",
@@ -162,6 +164,10 @@ class ProductFilter(django_filters.FilterSet):
     def filter_sku(self, queryset, name, value):
         """Keep the products whose SKU was chosen."""
         return queryset.filter(sku__in=value) if value else queryset
+
+    def filter_featured(self, queryset, name, value):
+        """Keep the featured products when ticked; unticked narrows nothing."""
+        return queryset.filter(is_featured=True) if value else queryset
 
 
 class InlineProductFilter(ProductFilter):

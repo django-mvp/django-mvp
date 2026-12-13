@@ -361,28 +361,38 @@ has: `?q=lamp&o=-created`.
 | --- | --- | --- |
 | `SearchFilter` | `fields`, the ORM paths to search; `max_words`, default `10`; `label`, default "Search" | Ignoring case, keeps a record in which some word of the term appears in some named field, once, however many fields or joined rows it matched. Only the first `max_words` words are searched: the query grows by one branch per word per field and the term arrives from the URL, so the limit keeps its size out of a visitor's hands. An empty term narrows nothing |
 | `SortFilter` | `options`, a list of `(key, label, columns)`; `label`, default "Sort" | Orders the list by the chosen option's `columns`, one expression or a sequence, the later ones deciding ties. Only the key ever appears in the address and the columns never come from it. The first choice is empty, labelled "Default order" (`empty_label`), and sends no sort |
-| `ToggleFilter` | Those of django-filter's `BooleanFilter` | Keeps the records whose field is true when on, and narrows nothing when off. It is never "No": off sends nothing, and a `false` in the address is read as not set |
 
 A `BooleanFilter` offers Yes, No and Any. A filter that only ever means "show me just
-these", such as "Featured only", is a `ToggleFilter`, drawn as one switch. Its widget,
-`OnOffToggle`, sends `true` when ticked and nothing when not. In a layout, draw it as a
-switch with django-mvp-forms' `Choice`; without it, it is drawn as a checkbox:
+these", such as "Featured only", is on or not applied, never "No". Give the
+`BooleanFilter` a `CheckboxInput` widget and a method that narrows only when it is ticked.
+An unticked checkbox sends nothing, so off leaves the filter out of the address and out of
+the applied filters. In the filter form's layout, django-mvp-forms' `Choice` with
+`drawing="toggle"` draws the checkbox as a switch:
 
 ```python
+import django_filters
+from django import forms
 from mvp_forms.choices import Choice
 from mvp_forms.layout import ToolbarInline
 
-from mvp.filters import ToggleFilter
-
 
 class ProductFilter(django_filters.FilterSet):
-    is_featured = ToggleFilter(label=_("Featured only"))
+    is_featured = django_filters.BooleanFilter(
+        label=_("Featured only"), widget=forms.CheckboxInput, method="filter_featured"
+    )
     ...
+
+    def filter_featured(self, queryset, name, value):
+        return queryset.filter(is_featured=True) if value else queryset
 
 
 # In the filter form's layout:
 ToolbarInline(Choice("is_featured", drawing="toggle"))
 ```
+
+Ticked, the switch sends `is_featured=on`. Named in `toolbar_filters` rather than placed by
+a layout, the filter is drawn by its `CheckboxInput`, as any filter given a widget of its
+own is.
 
 A single column is not a total order unless it is unique, and rows tying on it can move
 between pages, so end each option's columns with a unique one, usually `"pk"`.
@@ -597,7 +607,7 @@ Each kind of filter has a compact form in the toolbar:
 | `SortFilter` | A button opening its options; picking one applies it |
 | `ChoiceFilter`, `ModelChoiceFilter` | A button opening the choices, with the empty choice first; picking one applies it. The empty choice is named by the filter's `empty_label`, or "Any" when that is left at its default dashes. `empty_label=None` leaves it out |
 | `MultipleChoiceFilter`, `ModelMultipleChoiceFilter` | A button opening a list of checkboxes; the list applies when it closes with a changed choice |
-| `BooleanFilter`, `ToggleFilter` | A switch that applies when flipped |
+| `BooleanFilter` | A switch that applies when flipped |
 | `CharFilter` | A text box |
 | Any filter given a widget other than its field's default | That widget, in the panel of a button the size of the row's others, with Clear and Apply; the button shows a dot while a value is set |
 
