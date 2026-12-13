@@ -2,6 +2,7 @@
    Named by MvpConfig.tailwind_css; `manage.py mvp_tailwind` imports it. */
 @import "./base.css";
 @import "./playground.css";
+@import "./scroller.css";
 @import "./utilities.css";
 
 /* Every class written in django-mvp's templates, Python and built script.
