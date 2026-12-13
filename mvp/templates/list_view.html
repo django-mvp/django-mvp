@@ -94,15 +94,18 @@
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
               {% if filter_row and toolbar_collapsible %}
-                <button type="button"
-                        class="btn md:hidden{% if not toolbar_applied %} max-sm:btn-square{% endif %}"
-                        data-mvp-filter-row-toggle
-                        aria-controls="{{ list_region_id }}-filter-row"
-                        aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
-                  <c-icon name="filter" aria-hidden="true" />
-                  <span class="sr-only">{% trans "Filters" %}</span>
-                  {% if toolbar_applied %}<span class="badge badge-secondary badge-sm">{{ toolbar_applied }}</span>{% endif %}
-                </button>
+                {# A dot on the corner while a filter in the row is set, as on a toolbar dropdown's button. #}
+                <div class="indicator shrink-0 md:hidden">
+                  <button type="button"
+                          class="btn max-sm:btn-square"
+                          data-mvp-filter-row-toggle
+                          aria-controls="{{ list_region_id }}-filter-row"
+                          aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
+                    <c-icon name="filter" aria-hidden="true" />
+                    <span class="sr-only">{% trans "Filters" %}{% if toolbar_applied %}, {% trans "some set" %}{% endif %}</span>
+                  </button>
+                  {% if toolbar_applied %}<span class="indicator-item indicator-top indicator-end status status-primary" aria-hidden="true"></span>{% endif %}
+                </div>
               {% elif not filter_row and panel_fields %}
                 <c-mvp.page.side.toggle compact
                                         :for="filter_panel_id"
