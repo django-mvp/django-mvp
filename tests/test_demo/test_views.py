@@ -40,7 +40,7 @@ class TestProductListView:
     def test_the_view_names_no_toolbar_filters(self):
         assert not getattr(ProductListView, "toolbar_filters", None)
 
-    def test_the_filter_row_holds_the_featured_select_status_category_and_more(
+    def test_the_filter_row_holds_the_featured_toggle_status_category_and_more(
         self, client
     ):
         _, soup = self.draw(client)
@@ -48,7 +48,8 @@ class TestProductListView:
         row = soup.find(id="mvp-list-filter-row")
         names = [el["name"] for el in row.find_all(attrs={"name": True})]
         assert list(dict.fromkeys(names))[:3] == ["is_featured", "status", "category"]
-        assert row.find("select", attrs={"name": "is_featured"}) is not None
+        assert row.find("input", attrs={"name": "is_featured", "type": "checkbox"})
+        assert row.find("select", attrs={"name": "is_featured"}) is None
         assert row.find("button", attrs={"aria-controls": "filters"}) is not None
 
     def test_the_panel_holds_the_rest(self, client):

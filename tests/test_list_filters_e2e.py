@@ -616,7 +616,7 @@ class TestTheListUpdatesInPlace:
         field.press("Enter")
 
         _wait_for_query(page, {"q": ["lamp"]})
-        expect(page.locator(".mvp-list-refinements li")).to_have_count(1)
+        expect(page.locator(".mvp-list-status a")).to_have_count(1)
         assert _same_document(page)
 
     @pytest.mark.urls(NO_LAYOUT_URLCONF)
@@ -630,7 +630,7 @@ class TestTheListUpdatesInPlace:
         page.go_back()
 
         _wait_for_query(page, {})
-        expect(page.locator(".mvp-list-refinements")).to_have_count(0)
+        expect(page.locator(".mvp-list-status a")).to_have_count(0)
 
 
 class PhoneToolbarFilter(django_filters.FilterSet):
@@ -679,10 +679,12 @@ class TestTheFiltersButtonOnAPhone:
         assert box["width"] == pytest.approx(box["height"], abs=1)
         expect(button).to_have_accessible_name("Filters")
 
-    def test_it_shows_how_many_filters_in_the_row_are_applied(
+    def test_it_shows_a_dot_and_no_count_while_a_filter_in_the_row_is_set(
         self, page, live_server, products
     ):
         button = self.filters_button(page, live_server, "?status=draft")
 
-        expect(button.locator(".badge")).to_be_visible()
-        expect(button.locator(".badge")).to_have_text("1")
+        dot = page.locator(".mvp-list-toolbar [data-mvp-filter-row-toggle] ~ .status")
+        expect(dot).to_be_visible()
+        expect(button.locator(".badge")).to_have_count(0)
+        expect(button).not_to_have_accessible_name("Filters")

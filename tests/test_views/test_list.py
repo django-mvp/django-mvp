@@ -1035,13 +1035,13 @@ class TestListPageCountRow:
 
 
 class TestListPageRefinements:
-    def _row_links(self, soup):
+    def row_links(self, soup):
         return soup.find(class_="mvp-list-status").find_all("a")
 
     def test_a_list_that_is_not_narrowed_offers_nothing_to_clear(self, rf, cat):
         _product(cat, "Lamp")
 
-        assert self._row_links(_list_page(rf, "?o=name_asc")) == []
+        assert self.row_links(_list_page(rf, "?o=name_asc")) == []
 
     def test_no_chip_is_drawn_for_an_applied_search_or_filter(self, rf, cat):
         _product(cat, "Lamp")
@@ -1058,14 +1058,14 @@ class TestListPageRefinements:
 
         soup = _filtered_list_page(rf, "?q=lamp&o=name_asc")
 
-        assert [a["href"] for a in self._row_links(soup)] == ["/products/?o=name_asc"]
+        assert [a["href"] for a in self.row_links(soup)] == ["/products/?o=name_asc"]
 
     def test_several_refinements_get_one_link_that_clears_them_all(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, "?q=lamp&name=Lamp&o=name_asc")
 
-        assert [a["href"] for a in self._row_links(soup)] == ["/products/?o=name_asc"]
+        assert [a["href"] for a in self.row_links(soup)] == ["/products/?o=name_asc"]
 
     def test_a_searched_value_never_becomes_markup(self, rf, cat):
         _product(cat, "Lamp")

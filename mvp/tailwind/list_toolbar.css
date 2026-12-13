@@ -86,7 +86,7 @@
     }
   }
 
-  /* The count, the sort order and the chips stay on one line. */
+  /* The count and the sort order each stay on one line. */
   .mvp-list-status > p:first-child,
   .mvp-list-status .mvp-list-summary { white-space: nowrap; }
 }
