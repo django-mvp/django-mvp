@@ -428,6 +428,8 @@ closes with a changed value or when Apply is pressed.
 
 ### Choosing which filters go in the toolbar
 
+Why the layout decides: [ADR 0051](adr/0051-the-filter-forms-layout-places-each-filter.md).
+
 Where every filter goes is said in one place: the crispy layout of the filterset's form.
 Give the filterset a `Meta.form` whose helper has a `Layout`, and put a `ToolbarInline`
 or a `ToolbarDropdown` from django-mvp-forms around each filter that belongs in the

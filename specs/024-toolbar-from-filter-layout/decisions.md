@@ -30,7 +30,7 @@ SC-003 and FR-007 say a list with no layout draws its toolbar and panel as it do
 
 FR-006 refuses a field in two toolbar objects. crispy draws a field named twice a second time and only logs a warning, so a field twice in the panel, twice in one toolbar object, or in the toolbar and the panel would be drawn twice. One count over every name the layout holds refuses all of them, with the view, the field and where it appears.
 
-**ADR:** none — a validation rule local to the list view.
+**ADR:** docs/adr/0051-the-filter-forms-layout-places-each-filter.md
 
 ## D3 The deprecation warning is the package's own
 
