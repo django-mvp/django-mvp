@@ -87,7 +87,8 @@ class FilterContextMixin:
         toolbar_collapsible (bool): The view's ``toolbar_collapsible``.
         toolbar_wrap (bool): The view's ``toolbar_wrap``.
         panel_fields (list[BoundField]): Every field the toolbar does not draw,
-            for the filter panel. Each widget carries ``form="filterForm"``, so
+            for the filter panel, and the fields of ``panel_layout`` with a layout.
+            Each widget carries ``form="filterForm"``, so
             the field joins the toolbar's form from outside it.
         panel_applied_count (int): How many of the panel's fields are applied
             filters — the panel button's badge.

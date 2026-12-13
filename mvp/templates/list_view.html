@@ -35,6 +35,8 @@
   {# The filterset fields the toolbar does not draw. They join the toolbar's form through the form #}
   {# attribute their widgets carry; the panel draws nothing when there are none. #}
   <c-mvp.page.list.filters.panel :fields="panel_fields"
+                                 :layout="panel_layout"
+                                 :form="filter.form"
                                  :clear_url="clear_panel_url"
                                  :id="filter_panel_id"
                                  :region="list_region_id"

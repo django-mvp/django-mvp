@@ -11,6 +11,7 @@ Source: mvp/templates/cotton/mvp/page/list/filters/panel.html
 
 import django_filters
 import pytest
+from crispy_forms.layout import Fieldset, Layout
 
 from demo.models import Product
 from mvp.filters import SearchFilter, SortFilter
@@ -223,3 +224,31 @@ class TestFilterPanelActions:
         assert foot.find(attrs={"name": True}) is None
         last_field = _root(soup).find_all(attrs={"name": "o"})[-1]
         assert last_field in foot.find_all_previous()
+
+
+class TestFilterPanelLayout:
+    def draw_panel(self, render, layout):
+        form = PanelProductFilter(queryset=Product.objects.none()).form
+        return render(
+            '<c-mvp.page.list.filters.panel :layout="layout" :form="form" />',
+            layout=layout,
+            form=form,
+        )
+
+    def test_a_layout_is_drawn_in_the_panel_body_with_its_fieldset(self, render):
+        soup = self.draw_panel(render, Layout(Fieldset("Cost", "price"), "status"))
+
+        aside = _root(soup).find("aside")
+        assert aside.find("legend").get_text(strip=True) == "Cost"
+        assert len(aside.find_all(attrs={"name": "status"})) == 1
+        assert len(aside.find_all(attrs={"name": "price_min"})) == 1
+
+    def test_the_foot_still_follows_the_layout(self, render):
+        soup = self.draw_panel(render, Layout("status"))
+
+        assert _root(soup).find(class_="mvp-filter-panel-foot") is not None
+
+    def test_no_layout_and_no_fields_draw_nothing(self, render):
+        soup = render('<c-mvp.page.list.filters.panel :layout="None" />')
+
+        assert _root(soup) is None
