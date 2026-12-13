@@ -103,6 +103,26 @@ class FilterContextMixin:
             context["clear_panel_url"] = self.get_url_without(*params)  # type: ignore[attr-defined]
         return context
 
+    def get_filter_layout(self, filterset: Any) -> Any:
+        """Return the layout that says where every filter goes, or ``None``.
+
+        The filter form's own layout wins; ``filter_layout`` on the view serves a
+        filterset whose form has none. Only the layout is read: the helper's other
+        settings do not apply on the list page.
+
+        Args:
+            filterset: The django-filter ``FilterSet`` from the context.
+
+        Returns:
+            The form's ``helper.layout`` when it has one, else the view's
+            ``filter_layout``, else ``None``.
+        """
+        helper = getattr(filterset.form, "helper", None)
+        layout = getattr(helper, "layout", None)
+        if layout is not None:
+            return layout
+        return getattr(self, "filter_layout", None)
+
     def get_toolbar_names(self, filterset: Any) -> list[str]:
         """Return the names of the fields the toolbar draws, each once.
 
@@ -456,6 +476,14 @@ class MVPListViewMixin(
         toolbar_filters (list[str]): The filterset fields drawn in the toolbar, in this order;
             the sort among them is drawn at the end of the row. Every other field is drawn
             in the filter panel. Default: ``[]``.
+        filter_layout (Layout | None): Where every filter goes, for a filterset whose
+            form has no layout of its own: top-level ``ToolbarInline`` and
+            ``ToolbarDropdown`` objects are the toolbar's, everything else is the filter
+            panel's. A layout on the filterset's form wins. Default: ``None``.
+        toolbar_collapsible (bool): Whether the filter row folds away on a phone while
+            nothing in it is applied. Default: ``True``.
+        toolbar_wrap (bool): Whether the filter row wraps onto more lines in place of
+            scrolling sideways. Default: ``False``.
         create_form_class (type[Form] | None): Django form class for inline object creation
             in a modal. When ``None`` (the default), inline create is disabled. When set, the
             mixin injects an unbound form instance into context as ``create_form`` (if the user
@@ -549,6 +577,9 @@ class MVPListViewMixin(
     filterset_class = None
     filterset_fields = None
     toolbar_filters: list[str] = []
+    filter_layout = None
+    toolbar_collapsible = True
+    toolbar_wrap = False
     list_region_id = "mvp-list"
     filter_panel_attrs: dict = {"position": "end"}
     filter_panel_id = "filters"

@@ -5,11 +5,14 @@ Source: mvp/views/list.py
 
 import django_filters
 import pytest
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Fieldset, Layout
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory
 from django.urls import reverse
 from django.views.generic import ListView
+from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
@@ -2247,3 +2250,81 @@ class TestListPageToolbarRow:
         assert soup.find("button", attrs={"aria-controls": "filters"}) is None
         assert soup.find(id="filters") is None
         assert soup.find("form", id="filterForm") is not None
+
+
+class LaidOutForm(forms.Form):
+    """A filter form that arranges its fields in a layout."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(
+            ToolbarInline("is_featured"),
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category", "statuses", label="More"),
+            Fieldset("Price", "price"),
+        )
+
+
+class LaidOutFilter(django_filters.FilterSet):
+    q = SearchFilter(fields=["name"])
+    name = django_filters.CharFilter(lookup_expr="icontains")
+    status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES)
+    category = django_filters.ModelChoiceFilter(queryset=Category.objects.all())
+    statuses = django_filters.MultipleChoiceFilter(
+        field_name="status", choices=Product.STATUS_CHOICES
+    )
+    is_featured = django_filters.BooleanFilter()
+    price = django_filters.RangeFilter()
+    o = SortFilter(options=[("name", "Name", ["name", "pk"])])
+
+    class Meta:
+        model = Product
+        form = LaidOutForm
+        fields: list[str] = []
+
+
+class PlainFormFilter(LaidOutFilter):
+    class Meta(LaidOutFilter.Meta):
+        form = forms.Form
+
+
+class TestFilterLayout:
+    def laid_out_view(self, rf, filterset_class, **attrs):
+        view_cls = type(
+            "StubLayoutListView",
+            (MVPListView,),
+            {"model": Product, "filterset_class": filterset_class, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def test_the_forms_own_layout_is_the_layout(self, rf, db):
+        view = self.laid_out_view(rf, LaidOutFilter)
+        filterset = view.get_filterset()
+
+        assert view.get_filter_layout(filterset) is filterset.form.helper.layout
+
+    def test_the_view_supplies_one_when_the_form_has_none(self, rf, db):
+        layout = Layout("status")
+        view = self.laid_out_view(rf, PlainFormFilter, filter_layout=layout)
+
+        assert view.get_filter_layout(view.get_filterset()) is layout
+
+    def test_the_forms_layout_wins_over_the_views(self, rf, db):
+        view = self.laid_out_view(rf, LaidOutFilter, filter_layout=Layout("status"))
+        filterset = view.get_filterset()
+
+        assert view.get_filter_layout(filterset) is filterset.form.helper.layout
+
+    def test_there_is_none_when_neither_is_given(self, rf, db):
+        view = self.laid_out_view(rf, PlainFormFilter)
+
+        assert view.get_filter_layout(view.get_filterset()) is None
+
+    def test_the_toolbar_settings_default_to_a_collapsible_row_that_scrolls(self):
+        assert (MVPListView.toolbar_collapsible, MVPListView.toolbar_wrap) == (
+            True,
+            False,
+        )
