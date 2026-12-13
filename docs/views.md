@@ -399,8 +399,17 @@ and [The filter panel](#the-filter-panel).
 
 How each control applies:
 
-- A choice, the sort and a toggle in the toolbar apply the moment they are picked.
+- A field in a `ToolbarInline` that is a choice, a toggle, a checkbox or a radio applies
+  the moment it changes. A text field there (text, search, number, email, url, tel or a
+  textarea) applies on Enter, so typing is never cut short.
+- A `ToolbarDropdown` applies when Apply is pressed, or when its panel closes with a
+  changed value. Closing it unchanged sends nothing.
+- A choice, the sort and a toggle drawn by `toolbar_filters` apply the moment they are
+  picked.
 - The search applies on Enter or its Search button.
+- On a phone the filter button opens and closes the filter row, and shows how many of the
+  row's filters are applied. **More**, at the end of the row, opens the filter panel and
+  shows how many of the panel's filters are applied.
 - The filter panel's fields apply with its Apply button, which sends the toolbar's values
   with them. A toolbar change likewise sends what the panel's fields hold, applied or not.
 - The badge on More counts the panel's applied filters only. The panel's Clear
@@ -412,7 +421,7 @@ Every change returns to the first page. The address carries only the fields that
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
 `NullBooleanSelect` sends `unknown`). A search for the word "unknown" is kept. The page's
 `js/list_view.js` static file does this, and finds the form by its id, `filterForm`. It
-also applies a toolbar list of several values when focus leaves it with a different value
+also submits the form when an inline field changes (see above), and applies a toolbar list of several values when focus leaves it with a different value
 than it found, so a list that opens applies once, on closing, and not at all when nothing
 changed. A widget of your own sits in a toolbar dropdown, which applies when its panel
 closes with a changed value or when Apply is pressed.

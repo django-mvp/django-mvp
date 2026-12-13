@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A list page takes where every filter goes from the crispy layout of its filterset's form. A top-level `ToolbarInline` or `ToolbarDropdown` is a toolbar item; everything else in the layout is the filter panel's, arranged as the layout arranges it, followed by every field the layout never names. The search and the sort keep their places. A view whose filterset has no form of its own sets `filter_layout`, and `toolbar_collapsible` and `toolbar_wrap` shape the filter row. A field the layout holds twice, or the filterset lacks, raises `ImproperlyConfigured`. django-mvp-forms 0.12.0 or later is required.
 - `{% mvp_filter_layout layout form %}` draws a layout, or one object of it, against the filter form, for a template that overrides `page.filters`. `<c-mvp.page.list.filters.panel>` takes `layout` and `form` to draw a layout in the panel.
+- A choice, toggle, checkbox or radio in a `ToolbarInline` applies the filters when it changes, and a text field there applies on Enter.
 - `<c-mvp.scroller>`: a row that stays on one line and scrolls sideways with no scroll bar, fading the end or ends that have more to show. `gap` sets the space between its items, `1` to `4`.
 
 ### Changed
