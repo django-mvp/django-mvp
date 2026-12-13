@@ -393,16 +393,26 @@ and neither clear action removes it. The page names the chosen sort beside the c
 instead (`sort_label` in the context). The search is an applied filter like any other,
 labelled by its own label.
 
-Every field of the filterset is drawn in the filter panel, unless the view names it in
-`toolbar_filters`. See [The filter panel](#the-filter-panel).
+Every field of the filterset is drawn in the filter panel, unless the filterset's layout
+puts it in the toolbar. See [Choosing which filters go in the toolbar](#choosing-which-filters-go-in-the-toolbar)
+and [The filter panel](#the-filter-panel).
 
 How each control applies:
 
-- A choice, the sort and a toggle in the toolbar apply the moment they are picked.
+- A field in a `ToolbarInline` that is a choice, a toggle, a checkbox or a radio applies
+  the moment it changes. A text field there (text, search, number, email, url, tel or a
+  textarea) applies on Enter, so typing is never cut short.
+- A `ToolbarDropdown` applies when Apply is pressed, or when its panel closes with a
+  changed value. Closing it unchanged sends nothing.
+- A choice, the sort and a toggle drawn by `toolbar_filters` apply the moment they are
+  picked.
 - The search applies on Enter or its Search button.
+- On a phone the filter button opens and closes the filter row, and shows how many of the
+  row's filters are applied. **More**, at the end of the row, opens the filter panel and
+  shows how many of the panel's filters are applied.
 - The filter panel's fields apply with its Apply button, which sends the toolbar's values
   with them. A toolbar change likewise sends what the panel's fields hold, applied or not.
-- The Filters button's badge counts the panel's applied filters only. The panel's Clear
+- The badge on More counts the panel's applied filters only. The panel's Clear
   link removes those and keeps the toolbar's filters, the search and the sort, wherever
   the sort is drawn. The count row's "Clear all" removes the search and every filter and
   keeps the sort.
@@ -411,15 +421,139 @@ Every change returns to the first page. The address carries only the fields that
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
 `NullBooleanSelect` sends `unknown`). A search for the word "unknown" is kept. The page's
 `js/list_view.js` static file does this, and finds the form by its id, `filterForm`. It
-also applies a toolbar list of several values when focus leaves it with a different value
+also submits the form when an inline field changes (see above), and applies a toolbar list of several values when focus leaves it with a different value
 than it found, so a list that opens applies once, on closing, and not at all when nothing
 changed. A widget of your own sits in a toolbar dropdown, which applies when its panel
 closes with a changed value or when Apply is pressed.
 
 ### Choosing which filters go in the toolbar
 
-`toolbar_filters` names the filterset fields drawn in the toolbar itself, where they can be
-reached without opening anything:
+Why the layout decides: [ADR 0051](adr/0051-the-filter-forms-layout-places-each-filter.md).
+
+Where every filter goes is said in one place: the crispy layout of the filterset's form.
+Give the filterset a `Meta.form` whose helper has a `Layout`, and put a `ToolbarInline`
+or a `ToolbarDropdown` from django-mvp-forms around each filter that belongs in the
+toolbar:
+
+```python
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Fieldset, Layout
+from django import forms
+from mvp_forms.layout import ToolbarDropdown, ToolbarInline
+
+
+class ProductFilterForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(
+            ToolbarInline("is_featured"),
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category", "priority", label="More"),
+            Fieldset("Price", "price"),
+        )
+
+
+class ProductFilter(django_filters.FilterSet):
+    q = SearchFilter(fields=["name"])
+    o = SortFilter(options=[("name", "Name", ["name", "pk"])])
+    # status, category, priority, is_featured, price ...
+
+    class Meta:
+        model = Product
+        form = ProductFilterForm
+        fields: list[str] = []
+```
+
+The list view needs nothing more. Reading the layout:
+
+- A `ToolbarInline` or `ToolbarDropdown` at the top level of the layout is a toolbar item.
+  The items are drawn in the toolbar in the order the layout has them.
+- Everything else in the layout is the filter panel's, arranged as the layout arranges
+  it: the `Fieldset` above keeps its legend. A toolbar object nested inside another
+  layout object is the panel's too, drawn there as the layout arranges it.
+- Every filterset field the layout never names follows the layout's own pieces in the
+  panel, as a plain field. A layout that names nothing leaves the whole form in the
+  panel. Put every field in the toolbar and the page draws no panel and no More.
+- The search (`SearchFilter`) and the sort (`SortFilter`) keep their places: the search
+  first in the toolbar and the sort at the end of its row. They are taken out of every
+  piece of the layout, so naming them there changes nothing.
+- A name in the view's `dropped_filters` is skipped.
+- Only the helper's `layout` is read. The helper's other settings, such as `form_tag`,
+  `form_class` or `form_method`, do not apply on the list page, which draws one filter
+  form of its own.
+
+A filterset with no form of its own takes its layout from the view instead:
+
+```python
+class ProductListView(MVPListView):
+    model = Product
+    filterset_class = ProductFilter
+    filter_layout = Layout(
+        ToolbarInline("is_featured"),
+        ToolbarDropdown("status"),
+    )
+```
+
+When the filterset's form has a layout as well, the form's layout wins and
+`filter_layout` is not read.
+
+To change where a field goes in code, override `get_filter_layout(filterset)`, which
+returns the layout, or `get_filter_placement(filterset, layout)`, which returns a
+`FilterPlacement` of `toolbar_items`, `panel_layout`, `toolbar_names` and `panel_names`.
+
+The toolbar is laid out in rows that depend on the screen:
+
+- **On a phone** the first row holds the search, the sort and the filter button. The
+  filter row is the second row, holding the layout's toolbar items and, last, **More**,
+  which opens the filter panel (drawn only when the panel has fields). The row is closed
+  until the filter button opens it, unless one of its filters is applied; the button
+  shows how many are, and the row's filters scroll sideways with no scroll bar. When the
+  layout leaves nothing for the filter row, there is no row and the filter button opens
+  the filter panel itself.
+- **From 48rem** the toolbar is one row: the search, the filter row, then the sort. The
+  filter row is always shown and the filter button is hidden. Only the filter row
+  scrolls; the search and the sort stay where they are.
+
+Two more settings shape the filter row:
+
+| Attribute | What it does |
+| --- | --- |
+| `toolbar_collapsible` | On a phone, the row is closed until the filter button opens it, unless something in it is applied. With `False` the row is always shown and the filter button is not drawn. Default: `True` |
+| `toolbar_wrap` | The row wraps onto more lines in place of scrolling sideways. Default: `False` |
+
+A layout that cannot be drawn raises `ImproperlyConfigured` on the first request, naming
+the view and the field:
+
+- The layout names a field the filterset does not have.
+- The layout holds a field more than once: in two toolbar objects, in a toolbar object
+  and in the panel, twice in the panel, or twice in one toolbar object. A field is drawn
+  in one place.
+
+#### Drawing the layout in your own template
+
+A template that overrides the `page.filters` block draws the layout's pieces with
+`{% mvp_filter_layout %}`. The view puts the toolbar's objects in `toolbar_items` and the
+panel's layout in `panel_layout`; the tag draws one layout object, or a whole `Layout`,
+against the filter form and leaves the `<form>` tag to the page:
+
+```django
+{% load mvp %}
+{% block page.filters %}
+  <form id="filterForm" method="get" action="." class="contents">
+    {% for item in toolbar_items %}{% mvp_filter_layout item filter.form %}{% endfor %}
+  </form>
+{% endblock page.filters %}
+```
+
+#### Deprecated: toolbar_filters
+
+`toolbar_filters` names the filterset fields drawn in the toolbar by their compact forms.
+It still works when the form has no layout, and warns with `MVPDeprecationWarning` that it
+is deprecated. Replace it with `ToolbarInline` for a field that is set without opening
+anything, such as a toggle, and `ToolbarDropdown` for a field behind a button. When the
+form has a layout, `toolbar_filters` is ignored, with a warning that says so. An empty
+`toolbar_filters` never warns.
 
 ```python
 class ProductListView(MVPListView):
@@ -428,11 +562,8 @@ class ProductListView(MVPListView):
     toolbar_filters = ["q", "status", "o"]
 ```
 
-The named fields are drawn in the toolbar in that order, each once. The sort is the
-exception: wherever it is named, it is drawn at the end of the row, before the Filters and
-add buttons. Every field not named is drawn in the filter panel. Name every field and the
-page draws no Filters button and no panel. The default, `[]`, leaves every field in the
-panel.
+The named fields are drawn in the toolbar in that order, each once; the sort is drawn at
+the end of the row. Every field not named is in the filter panel.
 
 Each kind of filter has a compact form in the toolbar:
 
@@ -460,71 +591,13 @@ its own. The filter applies when Apply is pressed, and when the panel closes wit
 value than it opened with. The package loads no asset such a widget needs: the page still writes `{{ filter.form.media }}`, and
 the project loads anything else the widget relies on itself.
 
-#### Putting filters in toolbar dropdowns
-
-A filter is drawn in a toolbar dropdown only when it has a widget of its own. Every other filter
-keeps its inline form: a toggle stays a toggle in the row, a choice stays a menu. That suits a
-filter such as "Featured only", which reads better as the switch itself than as a button that
-opens a panel holding one switch. To have dropdown-style filters in the toolbar, either way:
-
-- **Give the filter a widget of its own.** Any widget other than its field's default, such as
-  a Tom Select control, draws the filter in a toolbar dropdown with Clear and Apply, as the table
-  above says.
-- **Use django-mvp-forms' `<c-toolbar-dropdown>` yourself**, by overriding the `page.filters`
-  block. It takes one field (`:field`), or several fields of the filterset behind one button
-  (`:fields`, with a `label`).
-
-The second way, with the demo's product filters. The fields the dropdowns draw are named in
-`toolbar_filters`, so the filter panel does not draw them a second time, and the view hands
-the template the fields that share a button:
-
-```python
-class ProductListView(MVPListView):
-    model = Product
-    filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "is_featured", "is_available"]
-    template_name = "products/list.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        form = context["filter"].form
-        context["availability"] = [form["is_featured"], form["is_available"]]
-        return context
-```
-
-```django
-{# products/list.html #}
-{% extends "list_view.html" %}
-{% block page.filters %}
-  <form id="filterForm"
-        method="get"
-        action="."
-        class="contents"
-        hx-boost="true"
-        hx-target="#{{ list_region_id }}"
-        hx-select="#{{ list_region_id }}"
-        hx-select-oob="#{{ filter_panel_id }}"
-        hx-swap="outerHTML">
-    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
-    {% for field in toolbar_fields %}
-      {% if field.name == "q" %}<c-mvp.page.list.filters.field :field="field" />{% endif %}
-    {% endfor %}
-    <c-toolbar-dropdown :field="filter.form.status" />
-    <c-toolbar-dropdown :fields="availability" label="Availability" />
-  </form>
-{% endblock page.filters %}
-```
-
-The dropdowns sit inside the filter form, the one the block draws, because their fields are
-sent with it. A dropdown's filter applies when Apply is pressed, and when its panel closes with
-a different value than it opened with. django-mvp-forms documents the component and the
-`ToolbarDropdown` layout object, which does the same in a form's `Layout`, on its
-[toolbar dropdown page](https://github.com/django-mvp/django-mvp-forms/blob/main/demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md).
-
-Any other filter, such as a `RangeFilter` or a `DateFilter` with its default widget, has
-no compact form. Naming it in `toolbar_filters` raises `ImproperlyConfigured` on the first
-request, naming the view, the field and the filter's class; leave it in the panel. So does
-a name the filterset has no field for, naming the view, the name and the filterset.
+A filter with a widget of your own is drawn in a toolbar dropdown: the widget gains
+daisyUI's `select w-full` class (`input w-full` for anything that is not a select) and an
+`aria-label` of the filter's label, unless it declares its own. The package loads no asset
+such a widget needs: the page still writes `{{ filter.form.media }}`, and the project loads
+anything else the widget relies on itself. A filter with no compact form, such as a
+`RangeFilter` with its default widget, named in `toolbar_filters` raises
+`ImproperlyConfigured` naming the view, the field and the filter's class.
 
 To draw a filter the toolbar does not cover, override `get_toolbar_field(filterset, name)`
 and return a dict with a `kind` of your own, then draw it in an override of the
@@ -558,8 +631,8 @@ Every dict carries `name`, `label` and `kind`. The package's kinds add:
 The filterset fields the toolbar does not draw are drawn in a filter panel, a
 [side panel](layout.md#side-panel) beside the results. From its breakpoint (`xl` by
 default) it is a column at the end of the page, level with the results, that sticks under
-the header. Below the breakpoint it is a drawer, opened by the Filters button in the
-toolbar. The button's badge counts the panel's applied filters. A list whose fields are
+the header. Below the breakpoint it is a drawer, opened by More in the
+toolbar, or by the Filters button when the toolbar holds no filter row. The badge counts the panel's applied filters. A list whose fields are
 all in the toolbar draws neither the panel nor the button.
 
 The panel draws no form of its own. The view sets `form="filterForm"` on each panel
@@ -580,7 +653,6 @@ Two attributes on the view set the panel up:
 class ProductListView(MVPListView):
     model = Product
     filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "o"]
     filter_panel_attrs = {"position": "start", "width": "lg"}
     filter_panel_id = "refine"
 ```
@@ -588,7 +660,7 @@ class ProductListView(MVPListView):
 | Attribute | What it does |
 | --- | --- |
 | `filter_panel_attrs` | A dict handed to the panel's `<c-mvp.page.side>`: `width`, `position`, `align`, `breakpoint` (`False` keeps the filters behind the button at every width), `collapse` and `class`. Default: `{"position": "end"}`. The panel sticks under the header, and one taller than the screen moves with the page rather than scrolling on its own, so its Apply and Clear are never out of reach. Unless `align` is set, the panel is level with the results at the end and with the title at the start. A dict you set replaces the default whole |
-| `filter_panel_id` | The id of the panel's root element, which the Filters button opens and every update refreshes. Default: `"filters"` |
+| `filter_panel_id` | The id of the panel's root element, which More opens and every update refreshes. Default: `"filters"` |
 
 To draw the panel yourself, call
 [`<c-mvp.page.list.filters.panel>`](components.md#list-components-driven-by-view-context)
@@ -650,10 +722,11 @@ had a filterset already adds the two filters to it, and one that composed
 From top to bottom, the list template draws:
 
 1. **The title row.** The eyebrow, the title, the lead and the info button.
-2. **The toolbar.** The filter form with the fields named in `toolbar_filters`, then the
-   sort when it is named, the Filters button that opens the filter panel, and the add
-   button last. The filter panel itself is a [side panel](layout.md#side-panel) beside the
-   results.
+2. **The toolbar.** The search, the filter row holding the toolbar's filters and More,
+   which opens the filter panel, then the sort and, on a phone, the filter button that
+   shows and hides the row; see [Choosing which filters go in the
+   toolbar](#choosing-which-filters-go-in-the-toolbar). The filter panel itself is a
+   [side panel](layout.md#side-panel) beside the results.
 3. **The count row.** A count of what the list holds, the chosen sort, then what is
    narrowing the list: the search and each applied filter, each drawn as a control that
    removes it. Two or more also get a single "Clear all".
@@ -662,7 +735,7 @@ From top to bottom, the list template draws:
    being shown and numbered pages. A phone gets Previous, "Page 2 of 6" and Next.
 
 Each control follows the thing it drives, so there is no separate list to keep in step
-with the view. A filterset draws the filter form, the filter panel and the Filters button, and
+with the view. A filterset draws the filter form, the filter row, the filter panel and its buttons, and
 `show_create_action` the add button. Leave one unconfigured and its control does not
 appear. A list with no records and nothing applied draws no toolbar at all, since there
 is nothing to search or sort. Its empty state carries the add button, and the create
@@ -714,10 +787,15 @@ These context keys describe the state of the list:
 | `clear_refinements_url` | The current URL with the search and every filter removed, and the sort kept. Present only when `refinements` is not empty |
 | `sort_label` | The label of the chosen sort option, or `""`. Present only when the view has a filterset |
 | `filter`, `filterset` | The request's filterset, under both names. Present only when the view has one |
-| `toolbar_fields` | The fields `toolbar_filters` names, as `get_toolbar_field()` describes them, in that order and without the sort. Present only when the view has a filterset |
-| `toolbar_sort` | The sort, described the same way, when `toolbar_filters` names it; otherwise `None` |
+| `toolbar_items` | With a layout, its top-level `ToolbarInline` and `ToolbarDropdown` objects in order, with the search and the sort taken out. Draw each with `{% mvp_filter_layout %}`. Absent without a layout |
+| `panel_layout` | With a layout, the `Layout` the filter panel draws: everything the layout leaves to the panel, then every field it never names. `None` when the panel has no field, and without a layout |
+| `toolbar_search`, `toolbar_sort` | The search and the sort, as `get_toolbar_field()` describes them, or `None` |
+| `toolbar_fields` | Without a layout, the fields `toolbar_filters` names, as `get_toolbar_field()` describes them, in that order and without the sort. Empty with a layout. Present only when the view has a filterset |
+| `toolbar_applied` | How many of the toolbar's fields, the search aside, are applied filters |
+| `filter_row` | Whether the toolbar holds any item besides the search and the sort |
+| `toolbar_collapsible`, `toolbar_wrap` | The view's settings of the same names |
 | `panel_fields` | The bound fields of every other field of the filterset, for the filter panel. Each widget carries `form="filterForm"`, so the field joins the toolbar's form from outside it |
-| `panel_applied_count` | How many of the panel's fields are applied filters: the Filters button's badge. Present only when the view has a filterset |
+| `panel_applied_count` | How many of the panel's fields are applied filters: the badge on More, or on the Filters button when there is no filter row. Present only when the view has a filterset |
 | `clear_panel_url` | The current URL without the panel's fields and the page number. The toolbar's fields and the sort are kept. Present only when a panel field is applied |
 | `filter_panel_attrs` | The attributes the filter panel's `<c-mvp.page.side>` is drawn with |
 | `filter_panel_id` | The id of the filter panel's root element |

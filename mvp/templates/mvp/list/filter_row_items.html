@@ -1,0 +1,16 @@
+{% load i18n mvp %}
+{% comment %}
+  What the filter row holds, left to right: the layout's toolbar items, or with
+  no layout the toolbar fields other than the search, then More. The list page
+  draws it inside the scroller, or inside a wrapping row.
+{% endcomment %}
+{% for item in toolbar_items %}{% mvp_filter_layout item filter.form %}{% endfor %}
+{% for field in toolbar_fields %}
+  {% if field.kind != "search" %}<c-mvp.page.list.filters.field :field="field" />{% endif %}
+{% endfor %}
+{% if panel_fields %}
+  <c-mvp.page.side.toggle :for="filter_panel_id"
+                          text="{% trans "More" %}"
+                          icon=""
+                          :count="panel_applied_count" />
+{% endif %}

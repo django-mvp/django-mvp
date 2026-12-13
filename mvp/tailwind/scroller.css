@@ -1,0 +1,64 @@
+/* The scroller (<c-mvp.scroller>): a row that stays on one line, scrolls
+   sideways with no scroll bar, and fades the end or ends with more to show.
+   Where the browser has scroll-driven animations the fades follow the scroll
+   in CSS; elsewhere assets/js/scroller.js sets --fade-start and --fade-end. */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes mvp-fade-start {
+  from { --fade-start: 0px; }
+  to { --fade-start: 1.25rem; }
+}
+
+@keyframes mvp-fade-end {
+  from { --fade-end: 1.25rem; }
+  to { --fade-end: 0px; }
+}
+
+@layer components {
+  .mvp-scroller {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    padding-block: .375rem;
+    margin-block: -.375rem;
+    padding-inline: 2px;
+    margin-inline: -2px;
+    --fade-start: 0px;
+    --fade-end: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  .mvp-scroller::-webkit-scrollbar { display: none; }
+  .mvp-scroller > * { flex: none; }
+
+  .mvp-scroller-gap-1 { gap: .25rem; }
+  .mvp-scroller-gap-2 { gap: .5rem; }
+  .mvp-scroller-gap-3 { gap: .75rem; }
+  .mvp-scroller-gap-4 { gap: 1rem; }
+
+  @supports (animation-timeline: scroll()) {
+    .mvp-scroller {
+      scroll-timeline: --mvp-scroller x;
+      animation: mvp-fade-start linear both, mvp-fade-end linear both;
+      animation-timeline: --mvp-scroller, --mvp-scroller;
+      animation-range: 0 1.25rem, calc(100% - 1.25rem) 100%;
+    }
+  }
+}

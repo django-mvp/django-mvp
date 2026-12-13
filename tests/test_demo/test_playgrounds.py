@@ -63,29 +63,108 @@ class TestListPlayground:
         response = client.get(playground_url("list"))
 
         toolbar, panel = placed_fields(response.content)
-        assert toolbar == ["q", "status", "category", "is_featured"]
+        assert toolbar == ["q", "is_featured", "status", "category"]
         assert "priority" in panel
+        assert not set(toolbar) & set(panel)
 
-    def test_toolbar_filters_only_draw_no_filter_panel(self, client):
+    def test_the_filters_choice_offers_five_presets(self, client):
         ProductFactory()
 
-        response = client.get(playground_url("list", "?set-filters=toolbar"))
+        response = client.get(playground_url("list"))
 
-        content = response.content.decode()
+        field = next(
+            item
+            for section in response.context["playground"]["sections"]
+            for item in section["fields"]
+            if item["label"] == "Filters"
+        )
+        assert [choice["label"] for choice in field["choices"]] == [
+            "Both",
+            "Inline",
+            "Dropdowns",
+            "Panel only",
+            "None",
+        ]
+
+    def test_the_inline_preset_draws_one_inline_group_and_the_rest_in_the_panel(
+        self, client
+    ):
+        ProductFactory()
+
+        response = client.get(playground_url("list", "?set-filters=inline"))
+
         toolbar, panel = placed_fields(response.content)
-        assert toolbar == ["q", "status", "is_featured"]
-        assert panel == []
-        assert 'aria-controls="filters"' not in content
+        assert toolbar == ["q", "status", "is_featured", "is_available"]
+        assert {"category", "priority", "price_min"} <= set(panel)
 
-    def test_panel_filters_only_draw_no_toolbar_fields(self, client):
+    def test_the_dropdowns_preset_draws_a_scrolling_row_of_dropdowns(self, client):
+        ProductFactory()
+
+        response = client.get(playground_url("list", "?set-filters=dropdowns"))
+
+        soup = BeautifulSoup(response.content, "html.parser")
+        row = soup.find(id="mvp-list-filter-row")
+        assert row.find(class_="mvp-scroller") is not None
+        assert len(row.find_all(class_="mvp-toolbar-dropdown-panel")) == 7
+        toolbar, panel = placed_fields(response.content)
+        assert "priority" in toolbar
+        assert {"price_min", "stock_min"} <= set(panel)
+
+    def test_the_panel_only_preset_draws_no_toolbar_field_but_the_search(self, client):
         ProductFactory()
 
         response = client.get(playground_url("list", "?set-filters=panel"))
 
         toolbar, panel = placed_fields(response.content)
-        assert toolbar == []
-        assert panel[:4] == ["q", "status", "category", "is_featured"]
+        assert toolbar == ["q"]
+        assert panel[:3] == ["status", "category", "is_featured"]
         assert 'aria-controls="filters"' in response.content.decode()
+
+    def test_the_old_toolbar_preset_is_gone(self, client):
+        ProductFactory()
+
+        response = client.get(playground_url("list", "?set-filters=toolbar"))
+
+        assert response.status_code == 200
+        assert response.context["playground"]["changes"] == 0
+
+    def test_turning_the_collapsible_row_off_draws_no_row_button(self, client):
+        ProductFactory()
+
+        on = client.get(playground_url("list"))
+        off = client.get(playground_url("list", "?set-toolbar_collapsible="))
+
+        assert 'aria-controls="mvp-list-filter-row"' in on.content.decode()
+        assert 'aria-controls="mvp-list-filter-row"' not in off.content.decode()
+
+    def test_turning_wrap_on_draws_a_wrapping_row_and_no_scroller(self, client):
+        ProductFactory()
+
+        response = client.get(playground_url("list", "?set-toolbar_wrap=on"))
+
+        row = BeautifulSoup(response.content, "html.parser").find(
+            id="mvp-list-filter-row"
+        )
+        assert row.find(class_="mvp-scroller") is None
+        assert row.find(class_="flex-wrap") is not None
+
+    def test_the_code_names_the_presets_filterset_class(self, client):
+        ProductFactory()
+
+        response = client.get(playground_url("list", "?set-filters=dropdowns"))
+
+        assert "DropdownsProductFilter" in response.context["playground"]["code"]
+
+    def test_the_code_names_the_two_settings_when_changed(self, client):
+        ProductFactory()
+
+        response = client.get(
+            playground_url("list", "?set-toolbar_wrap=on&set-toolbar_collapsible=")
+        )
+
+        code = response.context["playground"]["code"]
+        assert "toolbar_wrap = True" in code
+        assert "toolbar_collapsible = False" in code
 
     def test_no_filters_draw_neither(self, client):
         ProductFactory()

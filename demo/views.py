@@ -512,7 +512,6 @@ class ProductListView(MVPListView):
     grid = {"cols": 1, "md": 2, "xl": 3, "gap": 2}
     paginate_by = 10
     filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "category", "is_featured", "o"]
 
 
 class ProductCreateView(MVPCreateView):

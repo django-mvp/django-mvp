@@ -5,11 +5,14 @@ Source: mvp/views/list.py
 
 import django_filters
 import pytest
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import HTML, Fieldset, Layout, Submit
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory
 from django.urls import reverse
 from django.views.generic import ListView
+from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
@@ -18,6 +21,7 @@ from mvp.views.list import (
     MVPListView,
     MVPListViewMixin,
 )
+from mvp.warnings import MVPDeprecationWarning
 from tests.factories import CategoryFactory, ProductFactory
 
 CARD = "cards/product_card.html"
@@ -2223,12 +2227,14 @@ class TestListPageToolbarRow:
     def _position(self, soup, element):
         return next(i for i, tag in enumerate(soup.find_all(True)) if tag is element)
 
-    def test_toolbar_fields_are_in_the_filter_form_in_the_order_named(self, rf, cat):
+    def test_the_search_leads_and_the_other_fields_follow_in_the_order_named(
+        self, rf, cat
+    ):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, toolbar_filters=["status", "q", "name"])
 
-        assert self._names_in_form(soup) == ["status", "q", "name"]
+        assert self._names_in_form(soup) == ["q", "status", "name"]
 
     def test_the_sort_is_drawn_once(self, rf, cat):
         _product(cat, "Lamp")
@@ -2247,3 +2253,583 @@ class TestListPageToolbarRow:
         assert soup.find("button", attrs={"aria-controls": "filters"}) is None
         assert soup.find(id="filters") is None
         assert soup.find("form", id="filterForm") is not None
+
+
+class LaidOutForm(forms.Form):
+    """A filter form that arranges its fields in a layout."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(
+            ToolbarInline("is_featured"),
+            ToolbarDropdown("status"),
+            ToolbarDropdown("category", "statuses", label="More"),
+            Fieldset("Price", "price"),
+        )
+
+
+class LaidOutFilter(django_filters.FilterSet):
+    q = SearchFilter(fields=["name"])
+    name = django_filters.CharFilter(lookup_expr="icontains")
+    status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES)
+    category = django_filters.ModelChoiceFilter(queryset=Category.objects.all())
+    statuses = django_filters.MultipleChoiceFilter(
+        field_name="status", choices=Product.STATUS_CHOICES
+    )
+    is_featured = django_filters.BooleanFilter()
+    price = django_filters.RangeFilter()
+    o = SortFilter(options=[("name", "Name", ["name", "pk"])])
+
+    class Meta:
+        model = Product
+        form = LaidOutForm
+        fields: list[str] = []
+
+
+class PlainFormFilter(LaidOutFilter):
+    class Meta(LaidOutFilter.Meta):
+        form = forms.Form
+
+
+class TestFilterLayout:
+    def laid_out_view(self, rf, filterset_class, **attrs):
+        view_cls = type(
+            "StubLayoutListView",
+            (MVPListView,),
+            {"model": Product, "filterset_class": filterset_class, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def test_the_forms_own_layout_is_the_layout(self, rf, db):
+        view = self.laid_out_view(rf, LaidOutFilter)
+        filterset = view.get_filterset()
+
+        assert view.get_filter_layout(filterset) is filterset.form.helper.layout
+
+    def test_the_view_supplies_one_when_the_form_has_none(self, rf, db):
+        layout = Layout("status")
+        view = self.laid_out_view(rf, PlainFormFilter, filter_layout=layout)
+
+        assert view.get_filter_layout(view.get_filterset()) is layout
+
+    def test_the_forms_layout_wins_over_the_views(self, rf, db):
+        view = self.laid_out_view(rf, LaidOutFilter, filter_layout=Layout("status"))
+        filterset = view.get_filterset()
+
+        assert view.get_filter_layout(filterset) is filterset.form.helper.layout
+
+    def test_there_is_none_when_neither_is_given(self, rf, db):
+        view = self.laid_out_view(rf, PlainFormFilter)
+
+        assert view.get_filter_layout(view.get_filterset()) is None
+
+    def test_the_toolbar_settings_default_to_a_collapsible_row_that_scrolls(self):
+        assert (MVPListView.toolbar_collapsible, MVPListView.toolbar_wrap) == (
+            True,
+            False,
+        )
+
+
+class TestFilterPlacement:
+    def laid_out_view(self, rf, filterset_class=LaidOutFilter, **attrs):
+        view_cls = type(
+            "StubPlacementListView",
+            (MVPListView,),
+            {"model": Product, "filterset_class": filterset_class, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def place(self, rf, layout=None, **attrs):
+        view = self.laid_out_view(rf, **attrs)
+        filterset = view.get_filterset()
+        layout = layout if layout is not None else view.get_filter_layout(filterset)
+        return view.get_filter_placement(filterset, layout)
+
+    def test_toolbar_objects_are_the_toolbars_in_order(self, rf, db):
+        placement = self.place(rf)
+
+        assert placement.toolbar_names == [
+            "is_featured",
+            "status",
+            "category",
+            "statuses",
+        ]
+        assert len(placement.toolbar_items) == 3
+
+    def test_the_rest_is_the_panels_with_unmentioned_fields_after_it(self, rf, db):
+        placement = self.place(rf)
+
+        assert placement.panel_names == ["price", "name"]
+        assert isinstance(placement.panel_layout.fields[0], Fieldset)
+        assert placement.panel_layout.fields[1:] == ["name"]
+
+    def test_search_and_sort_belong_to_neither(self, rf, db):
+        layout = Layout(ToolbarInline("q", "is_featured"), "o", "price")
+
+        placement = self.place(rf, layout)
+
+        assert placement.toolbar_names == ["is_featured"]
+        assert "q" not in placement.panel_names + placement.toolbar_names
+        assert "o" not in placement.panel_names + placement.toolbar_names
+
+    def test_a_toolbar_object_left_with_nothing_is_dropped(self, rf, db):
+        layout = Layout(ToolbarInline("q"), ToolbarDropdown("status"))
+
+        placement = self.place(rf, layout)
+
+        assert len(placement.toolbar_items) == 1
+
+    def test_a_dropdown_nested_in_another_object_is_the_panels(self, rf, db):
+        layout = Layout(Fieldset("More", ToolbarDropdown("status")), "price")
+
+        placement = self.place(rf, layout)
+
+        assert placement.toolbar_items == []
+        assert "status" in placement.panel_names
+
+    def test_a_dropped_filter_is_skipped(self, rf, db):
+        layout = Layout(ToolbarInline("is_featured"), "price")
+
+        placement = self.place(rf, layout, dropped_filters=["is_featured", "name"])
+
+        assert placement.toolbar_items == []
+        assert "name" not in placement.panel_names
+        assert "is_featured" not in placement.panel_names
+
+    def test_a_name_the_filterset_lacks_is_refused(self, rf, db):
+        layout = Layout(ToolbarInline("nope"))
+
+        with pytest.raises(ImproperlyConfigured) as error:
+            self.place(rf, layout)
+
+        assert "StubPlacementListView" in str(error.value)
+        assert "'nope'" in str(error.value)
+
+    @pytest.mark.parametrize(
+        "layout",
+        [
+            Layout(ToolbarInline("status"), ToolbarDropdown("status")),
+            Layout(ToolbarInline("status"), "status"),
+            Layout("status", Fieldset("Again", "status")),
+            Layout(ToolbarInline("status", "status")),
+        ],
+        ids=[
+            "two-toolbar-objects",
+            "toolbar-and-panel",
+            "twice-in-panel",
+            "twice-in-one",
+        ],
+    )
+    def test_a_name_held_twice_is_refused(self, rf, db, layout):
+        with pytest.raises(ImproperlyConfigured) as error:
+            self.place(rf, layout)
+
+        assert "StubPlacementListView" in str(error.value)
+        assert "'status'" in str(error.value)
+        assert "twice" in str(error.value)
+
+
+class TestLayoutWithout:
+    def test_the_names_go_from_every_depth_and_the_original_stays(self, rf, db):
+        layout = Layout(Fieldset("A", "status", "price"), "name")
+        view = TestFilterPlacement().laid_out_view(rf)
+
+        trimmed = view.layout_without(layout, ["status", "name"])
+
+        assert [p.name for p in trimmed.get_field_names()] == ["price"]
+        assert [p.name for p in layout.get_field_names()] == [
+            "status",
+            "price",
+            "name",
+        ]
+
+    def test_a_piece_emptied_by_the_removal_goes_with_it(self, rf, db):
+        layout = Layout(Fieldset("A", "status"), "price")
+        view = TestFilterPlacement().laid_out_view(rf)
+
+        trimmed = view.layout_without(layout, ["status"])
+
+        assert trimmed.fields == ["price"]
+
+    def test_a_piece_that_holds_no_field_stays_in_the_panel(self, rf, db):
+        layout = Layout(
+            HTML("<p>Narrow the list</p>"),
+            ToolbarInline("is_featured"),
+            Fieldset("Price", HTML("<hr>"), "price"),
+            Submit("go", "Go"),
+        )
+
+        placement = TestFilterPlacement().place(rf, layout=layout)
+
+        assert placement.toolbar_names == ["is_featured"]
+        kinds = [type(piece).__name__ for piece in placement.panel_layout.fields]
+        assert kinds[:3] == ["HTML", "Fieldset", "Submit"]
+        assert "price" in placement.panel_names
+
+
+class TestLayoutContext:
+    def list_context(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        view_cls = type(
+            "StubLayoutContextListView",
+            (MVPListView,),
+            {
+                "model": Product,
+                "list_item_template": CARD,
+                "filterset_class": filterset_class,
+                "render_to_response": lambda self, context, **kwargs: context,
+                **attrs,
+            },
+        )
+        view = view_cls()
+        view.setup(rf.get(f"/products/{query}"))
+        return view.get(view.request)
+
+    def test_a_toolbar_field_in_error_counts_so_the_row_is_drawn_open(self, rf, db):
+        context = self.list_context(rf, "?status=zzz")
+
+        assert context["toolbar_applied"] == 1
+
+    def test_the_toolbar_is_the_layouts_items_with_search_and_sort_in_place(
+        self, rf, db
+    ):
+        context = self.list_context(rf)
+
+        assert len(context["toolbar_items"]) == 3
+        assert context["toolbar_search"]["name"] == "q"
+        assert context["toolbar_sort"]["name"] == "o"
+        assert context["toolbar_fields"] == []
+
+    def test_the_panel_is_the_rest_and_its_fields_join_the_toolbar_form(self, rf, db):
+        context = self.list_context(rf)
+
+        assert [bound.name for bound in context["panel_fields"]] == ["price", "name"]
+        assert all(
+            bound.field.widget.attrs["form"] == "filterForm"
+            for bound in context["panel_fields"]
+        )
+        assert [p.name for p in context["panel_layout"].get_field_names()] == [
+            "price",
+            "name",
+        ]
+
+    def test_applied_counts_split_between_toolbar_and_panel(self, rf, db):
+        context = self.list_context(rf, "?status=draft&q=lamp&name=x")
+
+        assert context["toolbar_applied"] == 1
+        assert context["panel_applied_count"] == 1
+        assert "status=draft" in context["clear_panel_url"]
+        assert "name=x" not in context["clear_panel_url"]
+
+    def test_the_filter_row_exists_when_the_toolbar_has_an_item(self, rf, db):
+        assert self.list_context(rf)["filter_row"] is True
+
+    def test_a_layout_with_only_panel_fields_has_no_filter_row(self, rf, db):
+        layout = Layout("status", "price")
+
+        context = self.list_context(
+            rf, filterset_class=PlainFormFilter, filter_layout=layout
+        )
+
+        assert context["filter_row"] is False
+        assert context["toolbar_items"] == []
+
+    def test_every_field_in_the_toolbar_leaves_no_panel(self, rf, db):
+        layout = Layout(
+            ToolbarInline("is_featured", "name"),
+            ToolbarDropdown("status", "category", "statuses", "price"),
+        )
+
+        context = self.list_context(
+            rf, filterset_class=PlainFormFilter, filter_layout=layout
+        )
+
+        assert context["panel_fields"] == []
+        assert context["panel_layout"] is None
+
+    def test_the_settings_reach_the_context(self, rf, db):
+        context = self.list_context(rf, toolbar_collapsible=False, toolbar_wrap=True)
+
+        assert context["toolbar_collapsible"] is False
+        assert context["toolbar_wrap"] is True
+
+    def test_a_layout_makes_toolbar_filters_ignored_with_a_warning(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning, match="ignored"):
+            context = self.list_context(rf, toolbar_filters=["status"])
+
+        assert context["toolbar_fields"] == []
+
+
+class TestNoLayoutContext:
+    def list_context(self, rf, query="", **attrs):
+        return TestToolbarPlacement()._context(rf, query, **attrs)
+
+    def test_toolbar_filters_still_draw_and_warn_they_are_deprecated(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning, match="deprecated"):
+            context = self.list_context(rf, toolbar_filters=["q", "status", "o"])
+
+        assert [f["name"] for f in context["toolbar_fields"]] == ["q", "status"]
+        assert context["toolbar_search"]["name"] == "q"
+        assert context["toolbar_sort"]["name"] == "o"
+        assert context["filter_row"] is True
+
+    def test_search_and_sort_alone_make_no_filter_row(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning):
+            context = self.list_context(rf, toolbar_filters=["q", "o"])
+
+        assert context["filter_row"] is False
+
+    def test_the_applied_count_leaves_the_search_out(self, rf, db):
+        with pytest.warns(MVPDeprecationWarning):
+            context = self.list_context(
+                rf, "?q=lamp&status=draft", toolbar_filters=["q", "status"]
+            )
+
+        assert context["toolbar_applied"] == 1
+
+    def test_no_toolbar_filters_no_warning(self, rf, db, recwarn):
+        context = self.list_context(rf)
+
+        assert not [w for w in recwarn if issubclass(w.category, MVPDeprecationWarning)]
+        assert context["toolbar_search"] is None
+        assert context["toolbar_applied"] == 0
+
+
+class InlineStatusForm(forms.Form):
+    """A filter form that draws two choice fields inline."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(ToolbarInline("status", "is_featured"), "price")
+
+
+class InlineStatusFilter(LaidOutFilter):
+    class Meta(LaidOutFilter.Meta):
+        form = InlineStatusForm
+
+
+class TestListPageFilterRow:
+    def draw(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        return _list_page(rf, query, filterset_class=filterset_class, **attrs)
+
+    def row(self, soup):
+        return soup.find(id="mvp-list-filter-row")
+
+    def test_the_page_draws_search_then_the_row_then_the_sort(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf)
+
+        toolbar = soup.find(class_="mvp-list-toolbar")
+        search = toolbar.find(class_="mvp-list-toolbar-search")
+        row = self.row(soup)
+        controls = toolbar.find(class_="mvp-list-toolbar-controls")
+        order = [
+            tag for tag in toolbar.find_all(True) if tag in (search, row, controls)
+        ]
+        assert order == [search, row, controls]
+        assert search.find(attrs={"name": "q"}) is not None
+        assert controls.find(attrs={"name": "o"}) is not None
+
+    def test_the_row_scrolls_and_holds_the_items_in_layout_order_then_more(
+        self, rf, cat
+    ):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf)
+
+        scroller = self.row(soup).find(class_="mvp-scroller")
+        names = [
+            el["name"]
+            for el in scroller.find_all(attrs={"name": True})
+            if el["name"] in ("is_featured", "status", "category")
+        ]
+        assert list(dict.fromkeys(names)) == ["is_featured", "status", "category"]
+        more = scroller.find("button", attrs={"aria-controls": "filters"})
+        assert more is not None
+        assert scroller.find_all(["button", "label"])[-1] is more
+
+    def test_a_row_that_wraps_is_a_plain_wrapping_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, toolbar_wrap=True)
+
+        row = self.row(soup)
+        assert row.find(class_="mvp-scroller") is None
+        assert row.find(class_="flex-wrap") is not None
+        assert row.find("button", attrs={"aria-controls": "filters"}) is not None
+
+    def test_the_row_is_drawn_closed_with_nothing_in_it_applied(self, rf, cat):
+        _product(cat, "Lamp")
+
+        assert self.row(self.draw(rf)).has_attr("data-collapsed")
+
+    def test_the_row_is_drawn_open_with_one_of_its_filters_applied(self, rf, cat):
+        _product(cat, "Lamp")
+
+        assert not self.row(self.draw(rf, "?status=draft")).has_attr("data-collapsed")
+
+    def test_a_row_that_does_not_collapse_is_never_drawn_closed(self, rf, cat):
+        _product(cat, "Lamp")
+
+        row = self.row(self.draw(rf, toolbar_collapsible=False))
+
+        assert not row.has_attr("data-collapsed")
+
+    def test_a_layout_with_nothing_in_the_toolbar_draws_no_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(
+            rf,
+            filterset_class=PlainFormFilter,
+            filter_layout=Layout("status", "price"),
+        )
+
+        assert self.row(soup) is None
+        assert soup.find(id="filters") is not None
+
+    def test_a_list_with_no_layout_and_no_toolbar_filters_draws_no_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _filtered_list_page(rf)
+
+        assert soup.find(id="mvp-list-filter-row") is None
+
+    def test_a_list_with_no_layout_draws_its_toolbar_filters_in_the_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _filtered_list_page(rf, toolbar_filters=["q", "status"])
+
+        row = self.row(soup)
+        assert row.find(attrs={"name": "status"}) is not None
+        assert row.find(attrs={"name": "q"}) is None
+        assert soup.find(class_="mvp-list-toolbar-search").find(attrs={"name": "q"})
+
+    def test_there_is_no_more_when_every_field_is_in_the_toolbar(self, rf, cat):
+        _product(cat, "Lamp")
+        layout = Layout(
+            ToolbarInline(
+                "q",
+                "o",
+                "status",
+                "name",
+                "price",
+                "is_featured",
+                "category",
+                "statuses",
+            )
+        )
+
+        soup = self.draw(
+            rf,
+            filterset_class=PlainFormFilter,
+            filter_layout=layout,
+        )
+
+        assert soup.find("button", attrs={"aria-controls": "filters"}) is None
+
+    def test_a_dropdown_in_error_is_drawn_in_error(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, "?status=zzz")
+
+        button = self.row(soup).find("button", class_="btn-error")
+        assert button is not None
+
+    def test_an_inline_field_in_error_shows_its_error(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(rf, "?status=zzz", filterset_class=InlineStatusFilter)
+
+        field = self.row(soup).find(attrs={"name": "status"})
+        assert field.has_attr("aria-invalid") or "error" in " ".join(
+            field.get("class", [])
+        )
+
+
+class TestListPageControls:
+    def draw(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
+        return _list_page(rf, query, filterset_class=filterset_class, **attrs)
+
+    def controls(self, soup):
+        return soup.find(class_="mvp-list-toolbar-controls")
+
+    def test_the_row_button_follows_the_sort_with_its_name_and_target(self, rf, cat):
+        _product(cat, "Lamp")
+
+        controls = self.controls(self.draw(rf))
+
+        button = controls.find("button", attrs={"data-mvp-filter-row-toggle": True})
+        assert controls.find(attrs={"name": "o"}) is not None
+        assert button["aria-controls"] == "mvp-list-filter-row"
+        assert button["aria-expanded"] == "false"
+        assert "md:hidden" in button["class"]
+        assert button.find(class_="sr-only").get_text(strip=True) == "Filters"
+        assert button.find(class_="badge") is None
+
+    def test_the_row_button_counts_what_is_applied_in_the_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        button = self.controls(self.draw(rf, "?status=draft&name=x")).find(
+            "button", attrs={"data-mvp-filter-row-toggle": True}
+        )
+
+        assert button["aria-expanded"] == "true"
+        assert button.find(class_="badge").get_text(strip=True) == "1"
+
+    def test_no_row_button_when_the_row_does_not_collapse(self, rf, cat):
+        _product(cat, "Lamp")
+
+        controls = self.controls(self.draw(rf, toolbar_collapsible=False))
+
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert controls.find("button", attrs={"aria-controls": "filters"}) is None
+
+    def test_a_list_with_no_row_has_the_panels_own_button(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = self.draw(
+            rf,
+            "?name=x",
+            filterset_class=PlainFormFilter,
+            filter_layout=Layout("status", "name"),
+        )
+
+        controls = self.controls(soup)
+        button = controls.find("button", attrs={"aria-controls": "filters"})
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert button.find(string="Filters") is not None
+        assert button.find(class_="badge").get_text(strip=True) == "1"
+
+    def test_a_list_with_no_row_and_no_panel_has_no_filter_button(self, rf, cat):
+        _product(cat, "Lamp")
+
+        layout = Layout(
+            ToolbarInline(
+                "q",
+                "o",
+                "status",
+                "name",
+                "price",
+                "is_featured",
+                "category",
+                "statuses",
+            )
+        )
+
+        controls = self.controls(
+            self.draw(
+                rf,
+                toolbar_collapsible=False,
+                filterset_class=PlainFormFilter,
+                filter_layout=layout,
+            )
+        )
+
+        assert controls.find(attrs={"data-mvp-filter-row-toggle": True}) is None
+        assert controls.find("button", attrs={"aria-controls": "filters"}) is None

@@ -35,6 +35,8 @@
   {# The filterset fields the toolbar does not draw. They join the toolbar's form through the form #}
   {# attribute their widgets carry; the panel draws nothing when there are none. #}
   <c-mvp.page.list.filters.panel :fields="panel_fields"
+                                 :layout="panel_layout"
+                                 :form="filter.form"
                                  :clear_url="clear_panel_url"
                                  :id="filter_panel_id"
                                  :region="list_region_id"
@@ -65,16 +67,43 @@
                     hx-swap="outerHTML">
                 {# Enter in a text field submits only through a submit button, and some forms have none. #}
                 <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
-                {% for field in toolbar_fields %}
-                  <c-mvp.page.list.filters.field :field="field" />
-                {% endfor %}
+                {% if toolbar_search %}
+                  <div class="mvp-list-toolbar-search">
+                    <c-mvp.page.list.filters.field :field="toolbar_search" />
+                  </div>
+                {% endif %}
+                {% if filter_row %}
+                  <div id="{{ list_region_id }}-filter-row"
+                       class="mvp-list-toolbar-row"
+                       {% if toolbar_collapsible and not toolbar_applied %}data-collapsed{% endif %}>
+                    {% if toolbar_wrap %}
+                      <div class="flex flex-wrap items-center gap-2">
+                        {% include "mvp/list/filter_row_items.html" %}
+                      </div>
+                    {% else %}
+                      <c-mvp.scroller>
+                        {% include "mvp/list/filter_row_items.html" %}
+                      </c-mvp.scroller>
+                    {% endif %}
+                  </div>
+                {% endif %}
               </form>
             {% endif %}
           {% endblock page.filters %}
-          <div class="flex items-center gap-2 ms-auto">
+          <div class="mvp-list-toolbar-controls flex items-center gap-2">
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
-              {% if panel_fields %}
+              {% if filter_row and toolbar_collapsible %}
+                <button type="button"
+                        class="btn max-sm:btn-square md:hidden"
+                        data-mvp-filter-row-toggle
+                        aria-controls="{{ list_region_id }}-filter-row"
+                        aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
+                  <c-icon name="filter" aria-hidden="true" />
+                  <span class="sr-only">{% trans "Filters" %}</span>
+                  {% if toolbar_applied %}<span class="badge badge-secondary badge-sm">{{ toolbar_applied }}</span>{% endif %}
+                </button>
+              {% elif not filter_row and panel_fields %}
                 <c-mvp.page.side.toggle compact
                                         :for="filter_panel_id"
                                         text="{% trans "Filters" %}"

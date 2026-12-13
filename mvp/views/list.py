@@ -1,8 +1,11 @@
 """List views, which take their search, sort and filters from one filterset."""
 
+import copy
+import warnings
 from numbers import Number
-from typing import Any
+from typing import Any, NamedTuple
 
+from crispy_forms.layout import Layout
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import BLANK_CHOICE_DASH, Model, QuerySet
@@ -22,10 +25,30 @@ from django_filters import (
 )
 from django_filters.filterset import filterset_factory
 from django_filters.views import FilterMixin
+from mvp_forms.layout import ToolbarItem
 
 from ..filters import SearchFilter, SortFilter
+from ..warnings import MVPDeprecationWarning
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
+
+
+class FilterPlacement(NamedTuple):
+    """Where a filter layout puts every field of a filterset.
+
+    Attributes:
+        toolbar_items: The layout's top-level toolbar objects, in order, with the
+            search and the sort taken out.
+        panel_layout: Everything else, followed by every field the layout never
+            names, as a ``Layout`` the filter panel draws.
+        toolbar_names: The fields the toolbar objects hold, in order.
+        panel_names: The fields the panel draws, in order.
+    """
+
+    toolbar_items: list[Any]
+    panel_layout: Layout
+    toolbar_names: list[str]
+    panel_names: list[str]
 
 
 class FilterContextMixin:
@@ -47,11 +70,26 @@ class FilterContextMixin:
         sort_label (str): The label of the chosen sort option, or ``""``.
         toolbar_fields (list[dict]): The fields ``toolbar_filters`` names, in
             that order and each once, as ``get_toolbar_field()`` describes
-            them. The sort is never among them.
-        toolbar_sort (dict | None): The sort, when ``toolbar_filters`` names
-            it, described the same way. The page draws it at the end of the row.
+            them. The sort is never among them. Empty with a layout.
+        toolbar_sort (dict | None): The sort, described the same way. The page
+            draws it at the end of the row. With a layout it is the filterset's
+            sort; without one, the sort ``toolbar_filters`` names.
+        toolbar_search (dict | None): The search, described the same way.
+        toolbar_items (list): With a layout, its top-level toolbar objects in
+            order, drawn with ``{% mvp_filter_layout %}``. Absent without one.
+        panel_layout (Layout | None): With a layout, everything it leaves to the
+            filter panel, then every field it never names. ``None`` when the
+            panel has no field, and without a layout.
+        toolbar_applied (int): How many of the toolbar's fields, the search
+            aside, are applied filters or carry an error, so the filter row is
+            drawn open to show it.
+        filter_row (bool): Whether the toolbar holds any item besides the search
+            and the sort.
+        toolbar_collapsible (bool): The view's ``toolbar_collapsible``.
+        toolbar_wrap (bool): The view's ``toolbar_wrap``.
         panel_fields (list[BoundField]): Every field the toolbar does not draw,
-            for the filter panel. Each widget carries ``form="filterForm"``, so
+            for the filter panel, and the fields of ``panel_layout`` with a layout.
+            Each widget carries ``form="filterForm"``, so
             the field joins the toolbar's form from outside it.
         panel_applied_count (int): How many of the panel's fields are applied
             filters — the panel button's badge.
@@ -83,11 +121,55 @@ class FilterContextMixin:
             context["clear_filters_url"] = self.get_clear_filters_url(filterset)
         context["sort_label"] = self.get_sort_label(filterset)
 
-        toolbar_names = self.get_toolbar_names(filterset)
-        fields = [self.get_toolbar_field(filterset, name) for name in toolbar_names]
-        context["toolbar_fields"] = [f for f in fields if f["kind"] != "sort"]
-        context["toolbar_sort"] = next((f for f in fields if f["kind"] == "sort"), None)
-        panel_names = [n for n in filterset.form.fields if n not in toolbar_names]
+        layout = self.get_filter_layout(filterset)
+        if layout is None:
+            toolbar_names = self.get_toolbar_names(filterset)
+            fields = [self.get_toolbar_field(filterset, n) for n in toolbar_names]
+            context["toolbar_fields"] = [f for f in fields if f["kind"] != "sort"]
+            context["toolbar_sort"] = next(
+                (f for f in fields if f["kind"] == "sort"), None
+            )
+            context["toolbar_search"] = next(
+                (f for f in fields if f["kind"] == "search"), None
+            )
+            panel_names = [n for n in filterset.form.fields if n not in toolbar_names]
+            panel_layout = None
+            filter_row = any(f["kind"] not in ("search", "sort") for f in fields)
+            if toolbar_names:
+                warnings.warn(
+                    "toolbar_filters is deprecated, use ToolbarInline and "
+                    "ToolbarDropdown in the filter form's layout.",
+                    MVPDeprecationWarning,
+                    stacklevel=2,
+                )
+        else:
+            placement = self.get_filter_placement(filterset, layout)
+            toolbar_names = placement.toolbar_names
+            panel_names = placement.panel_names
+            panel_layout = placement.panel_layout if panel_names else None
+            context["toolbar_items"] = placement.toolbar_items
+            context["toolbar_fields"] = []
+            context["toolbar_search"] = self.get_fixed_field(filterset, SearchFilter)
+            context["toolbar_sort"] = self.get_fixed_field(filterset, SortFilter)
+            filter_row = bool(toolbar_names)
+            if getattr(self, "toolbar_filters", ()):
+                warnings.warn(
+                    "toolbar_filters is ignored because the filter form has a layout.",
+                    MVPDeprecationWarning,
+                    stacklevel=2,
+                )
+        context["panel_layout"] = panel_layout
+        context["filter_row"] = filter_row
+        context["toolbar_collapsible"] = getattr(self, "toolbar_collapsible", True)
+        context["toolbar_wrap"] = getattr(self, "toolbar_wrap", False)
+        context["toolbar_applied"] = len(
+            [
+                n
+                for n in toolbar_names
+                if (n in active or n in filterset.form.errors)
+                and not isinstance(filterset.filters.get(n), SearchFilter)
+            ]
+        )
         for name in panel_names:
             filterset.form.fields[name].widget.attrs["form"] = "filterForm"
         context["panel_fields"] = [filterset.form[n] for n in panel_names]
@@ -102,6 +184,167 @@ class FilterContextMixin:
             ]
             context["clear_panel_url"] = self.get_url_without(*params)  # type: ignore[attr-defined]
         return context
+
+    def get_filter_layout(self, filterset: Any) -> Any:
+        """Return the layout that says where every filter goes, or ``None``.
+
+        The filter form's own layout wins; ``filter_layout`` on the view serves a
+        filterset whose form has none. Only the layout is read: the helper's other
+        settings do not apply on the list page.
+
+        Args:
+            filterset: The django-filter ``FilterSet`` from the context.
+
+        Returns:
+            The form's ``helper.layout`` when it has one, else the view's
+            ``filter_layout``, else ``None``.
+        """
+        helper = getattr(filterset.form, "helper", None)
+        layout = getattr(helper, "layout", None)
+        if layout is not None:
+            return layout
+        return getattr(self, "filter_layout", None)
+
+    @staticmethod
+    def layout_without(obj: Any, names: Any) -> Any:
+        """Return a copy of a layout object with some fields taken out.
+
+        The names go from every ``fields`` list at any depth. A nested piece the
+        removal leaves with no field goes too. The original is untouched.
+
+        Args:
+            obj: A crispy layout object, such as a ``Layout`` or a ``Fieldset``.
+            names: The field names to remove.
+
+        Returns:
+            The trimmed copy.
+        """
+        trimmed = copy.deepcopy(obj)
+        FilterContextMixin.strip_names(trimmed, set(names))
+        return trimmed
+
+    @staticmethod
+    def strip_names(obj: Any, names: set[str]) -> None:
+        """Remove ``names`` from ``obj`` and the pieces inside it, in place.
+
+        A piece left holding no field once the names are gone is dropped. A piece
+        that never held one, such as an ``HTML`` block, is kept.
+
+        Args:
+            obj: A crispy layout object, or anything a layout may hold.
+            names: The field names to remove.
+        """
+        kept = []
+        for child in getattr(obj, "fields", []):
+            if isinstance(child, str):
+                if child not in names:
+                    kept.append(child)
+                continue
+            held = bool(Layout(child).get_field_names())
+            FilterContextMixin.strip_names(child, names)
+            if held and not Layout(child).get_field_names():
+                continue
+            kept.append(child)
+        if hasattr(obj, "fields"):
+            obj.fields = kept
+
+    def get_filter_placement(self, filterset: Any, layout: Any) -> FilterPlacement:
+        """Say where a layout puts every field of the filterset.
+
+        Top-level ``ToolbarItem`` objects are the toolbar's, in order. Everything
+        else in the layout is the panel's, arranged as the layout arranges it, and
+        so is every field the layout never names. The search and the sort keep
+        their fixed places and are taken out of every piece. A name in
+        ``dropped_filters`` is skipped.
+
+        Args:
+            filterset: The django-filter ``FilterSet`` from the context.
+            layout: The layout from ``get_filter_layout()``.
+
+        Returns:
+            Where the toolbar and the panel get each field.
+
+        Raises:
+            ImproperlyConfigured: The layout names a field the filterset lacks, or
+                holds a field more than once.
+        """
+        form = filterset.form
+        view = self.__class__.__name__
+        dropped = set(getattr(self, "dropped_filters", ()))
+        fixed = {
+            name
+            for name, flt in filterset.filters.items()
+            if isinstance(flt, (SearchFilter, SortFilter))
+        }
+        wheres: dict[str, list[str]] = {}
+        for index, piece in enumerate(layout.fields, start=1):
+            where = (
+                f"toolbar item {index}"
+                if isinstance(piece, ToolbarItem)
+                else "the panel"
+            )
+            for pointer in Layout(piece).get_field_names():
+                wheres.setdefault(pointer.name, []).append(where)
+        for name, places in wheres.items():
+            if name not in form.fields and name not in dropped:
+                raise ImproperlyConfigured(
+                    f"The filter layout of {view} names {name!r}, which "
+                    f"{filterset.__class__.__name__} has no field for."
+                )
+            if len(places) > 1:
+                raise ImproperlyConfigured(
+                    f"The filter layout of {view} holds {name!r} twice, in "
+                    f"{' and in '.join(places)}. A field is drawn in one place."
+                )
+
+        removed = fixed | dropped
+        toolbar_items = []
+        panel_pieces = []
+        for piece in layout.fields:
+            if isinstance(piece, str):
+                if piece not in removed:
+                    panel_pieces.append(piece)
+                continue
+            held = bool(Layout(piece).get_field_names())
+            trimmed = self.layout_without(piece, removed)
+            if held and not Layout(trimmed).get_field_names():
+                continue
+            if isinstance(piece, ToolbarItem):
+                toolbar_items.append(trimmed)
+            else:
+                panel_pieces.append(trimmed)
+
+        toolbar_names = [
+            name for item in toolbar_items for name in item.held_names(form)
+        ]
+        panel_layout = Layout(*panel_pieces)
+        panel_names = [
+            pointer.name
+            for pointer in panel_layout.get_field_names()
+            if pointer.name in form.fields
+        ]
+        named = set(wheres)
+        for name in form.fields:
+            if name not in named and name not in removed:
+                panel_layout.fields.append(name)
+                panel_names.append(name)
+        return FilterPlacement(toolbar_items, panel_layout, toolbar_names, panel_names)
+
+    def get_fixed_field(self, filterset: Any, kind: type) -> dict[str, Any] | None:
+        """Describe the filterset's search or sort the way the toolbar draws it.
+
+        Args:
+            filterset: The django-filter ``FilterSet`` from the context.
+            kind: ``SearchFilter`` or ``SortFilter``.
+
+        Returns:
+            ``get_toolbar_field()`` of the first filter of that class the form
+            has, or ``None``.
+        """
+        for name, flt in filterset.filters.items():
+            if isinstance(flt, kind) and name in filterset.form.fields:
+                return self.get_toolbar_field(filterset, name)
+        return None
 
     def get_toolbar_names(self, filterset: Any) -> list[str]:
         """Return the names of the fields the toolbar draws, each once.
@@ -456,6 +699,14 @@ class MVPListViewMixin(
         toolbar_filters (list[str]): The filterset fields drawn in the toolbar, in this order;
             the sort among them is drawn at the end of the row. Every other field is drawn
             in the filter panel. Default: ``[]``.
+        filter_layout (Layout | None): Where every filter goes, for a filterset whose
+            form has no layout of its own: top-level ``ToolbarInline`` and
+            ``ToolbarDropdown`` objects are the toolbar's, everything else is the filter
+            panel's. A layout on the filterset's form wins. Default: ``None``.
+        toolbar_collapsible (bool): Whether the filter row folds away on a phone while
+            nothing in it is applied. Default: ``True``.
+        toolbar_wrap (bool): Whether the filter row wraps onto more lines in place of
+            scrolling sideways. Default: ``False``.
         create_form_class (type[Form] | None): Django form class for inline object creation
             in a modal. When ``None`` (the default), inline create is disabled. When set, the
             mixin injects an unbound form instance into context as ``create_form`` (if the user
@@ -549,6 +800,9 @@ class MVPListViewMixin(
     filterset_class = None
     filterset_fields = None
     toolbar_filters: list[str] = []
+    filter_layout = None
+    toolbar_collapsible = True
+    toolbar_wrap = False
     list_region_id = "mvp-list"
     filter_panel_attrs: dict = {"position": "end"}
     filter_panel_id = "filters"

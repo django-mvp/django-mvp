@@ -12,7 +12,12 @@ from django.db.models.functions import Length
 from django.http import Http404
 from django.shortcuts import redirect
 
-from demo.filters import ProductFilter, ProductQuickFilter
+from demo.filters import (
+    DropdownsProductFilter,
+    InlineProductFilter,
+    PanelOnlyProductFilter,
+    ProductFilter,
+)
 from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
@@ -118,23 +123,36 @@ class ListSettings(PageSettings):
         attributes=True,
         choices=[
             ("both", "Both"),
-            ("toolbar", "Toolbar"),
-            ("panel", "Panel"),
+            ("inline", "Inline"),
+            ("dropdowns", "Dropdowns"),
+            ("panel", "Panel only"),
             ("none", "None"),
         ],
         values={
-            "both": {
-                "filterset_class": ProductFilter,
-                "toolbar_filters": ["q", "status", "category", "is_featured", "o"],
+            "both": {"filterset_class": ProductFilter, "toolbar_filters": []},
+            "inline": {
+                "filterset_class": InlineProductFilter,
+                "toolbar_filters": [],
             },
-            "toolbar": {
-                "filterset_class": ProductQuickFilter,
-                "toolbar_filters": ["q", "status", "is_featured", "o"],
+            "dropdowns": {
+                "filterset_class": DropdownsProductFilter,
+                "toolbar_filters": [],
             },
-            "panel": {"filterset_class": ProductFilter, "toolbar_filters": []},
+            "panel": {
+                "filterset_class": PanelOnlyProductFilter,
+                "toolbar_filters": [],
+            },
             "none": {"filterset_class": None, "toolbar_filters": []},
         },
         help_text="Which filters sit in the toolbar, and which in the side panel.",
+    )
+    toolbar_collapsible = Toggle(
+        label="Collapsible filter row",
+        help_text="On a phone, the filter button shows and hides the row of filters.",
+    )
+    toolbar_wrap = Toggle(
+        label="Wrap toolbar filters",
+        help_text="Off, the filters stay on one row that scrolls sideways.",
     )
     show_create_action = Toggle(label="Add button")
     create_form_class = Toggle(
@@ -179,7 +197,7 @@ class ListSettings(PageSettings):
             [*PageSettings.sections[0][1], "show_create_action", "create_form_class"],
         ),
         *PageSettings.sections[1:],
-        ("Toolbar", ["filters"]),
+        ("Toolbar", ["filters", "toolbar_collapsible", "toolbar_wrap"]),
         ("List results", ["grid_mobile", "grid_desktop", "paginate_by"]),
         ("Records", ["records", "empty_state_heading", "empty_state_message"]),
     ]
@@ -200,7 +218,8 @@ class ListPlayground(PlaygroundMixin, MVPListView):
     grid = {"cols": 1, "md": 2, "xl": 3, "gap": 2}
     paginate_by = 10
     filterset_class = ProductFilter
-    toolbar_filters = ["q", "status", "category", "is_featured", "o"]
+    toolbar_collapsible = True
+    toolbar_wrap = False
 
     def get_playground_badges(self):
         """Count the products beside "All"."""

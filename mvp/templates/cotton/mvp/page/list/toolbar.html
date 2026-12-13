@@ -15,7 +15,7 @@
     Below sm the controls sit closer, so a phone fits two filters, the sort
     and the add button on that row.
   {% endcomment %}
-  <div class="mvp-list-toolbar flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 w-full {{ class }}"
+  <div class="mvp-list-toolbar {% if bare %}mvp-list-toolbar-bare{% else %}flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 w-full{% endif %} {{ class }}"
        {{ attrs }}>
     {% if bare %}
       {{ slot }}

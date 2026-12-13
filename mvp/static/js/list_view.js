@@ -17,6 +17,16 @@
  *   at all when nothing changed (FS-005 US-3). The check waits a task: a
  *   widget may move focus inside itself through a moment where nothing in it
  *   has focus.
+ *
+ * change — a field a layout draws inline in the toolbar (inside
+ *   `.mvp-toolbar-inline`, and in the filter form) submits the form when its
+ *   value changes. A typed input (text, search, number, email, url, tel, a
+ *   date or a time, or a textarea) is left out: it applies on Enter, through the form's hidden
+ *   submit button, so typing is never cut short (FS-024 US-2).
+ *
+ * click — on a phone the button marked [data-mvp-filter-row-toggle] opens and
+ *   closes the filter row its aria-controls names: the row's data-collapsed
+ *   is flipped and the button's aria-expanded follows it.
  */
 (() => {
   const FORM_ID = "filterForm";
@@ -60,6 +70,29 @@
   document.addEventListener("focusin", (event) => {
     const wrapper = event.target.closest?.("[data-mvp-toolbar-field]");
     if (wrapper && !started.has(wrapper)) started.set(wrapper, valueOf(wrapper));
+  });
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-mvp-filter-row-toggle]");
+    if (!button) return;
+    const row = document.getElementById(button.getAttribute("aria-controls"));
+    if (!row) return;
+    const collapsed = row.toggleAttribute("data-collapsed");
+    button.setAttribute("aria-expanded", String(!collapsed));
+  });
+
+  const TEXT_LIKE = [
+    "text", "search", "number", "email", "url", "tel",
+    "date", "time", "datetime-local", "month", "week",
+  ];
+
+  document.addEventListener("change", (event) => {
+    const field = event.target;
+    if (!field.closest?.(".mvp-toolbar-inline")) return;
+    if (field.tagName === "TEXTAREA") return;
+    if (field.tagName === "INPUT" && TEXT_LIKE.includes(field.type)) return;
+    const form = field.form;
+    if (form && form.id === FORM_ID) form.requestSubmit();
   });
 
   document.addEventListener("focusout", (event) => {

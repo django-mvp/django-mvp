@@ -33,6 +33,7 @@ import { startPlayground } from "./playground.js";
 import { startRail } from "./rail.js";
 import { registerReorder } from "./reorder.js";
 import { registerRowActions } from "./row_actions.js";
+import { startScrollers } from "./scroller.js";
 import { startSearch } from "./search.js";
 import { registerSheet } from "./sheet.js";
 import { registerShare } from "./share.js";
@@ -60,6 +61,9 @@ startThemeCycle();
 // room for it. See assets/js/dropdown.js for why this runs here rather
 // than being written into the template.
 startDropdowns();
+
+// Sets the fades of a sideways-scrolling row where CSS cannot. See assets/js/scroller.js.
+startScrollers();
 
 // Keeps the browser toolbar the colour of the header in the applied theme.
 startThemeColor();

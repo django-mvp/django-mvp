@@ -72,30 +72,52 @@ def products(db):
     return ProductFactory.create_batch(15, status="published", is_featured=False)
 
 
+class NoLayoutFilter(ProductFilter):
+    """The demo's filterset on a plain form, so the form lays nothing out."""
+
+    class Meta(ProductFilter.Meta):
+        form = forms.Form
+
+
+class NoLayoutListView(ProductListView):
+    """The product list drawn from ``toolbar_filters``, with no layout."""
+
+    filterset_class = NoLayoutFilter
+    toolbar_filters = ["q", "status", "category", "is_featured", "o"]
+
+
+NO_LAYOUT_PAGE = "/no-layout/"
+NO_LAYOUT_URLCONF = urlconf_of(
+    path(NO_LAYOUT_PAGE.strip("/") + "/", NoLayoutListView.as_view()),
+    *demo_patterns,
+)
+
+
+@pytest.mark.urls(NO_LAYOUT_URLCONF)
 class TestToolbarApplies:
     def test_picking_a_choice_updates_the_address(self, page, live_server, products):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
 
         _pick(page, "status", STATUS_LABELS["draft"])
 
         _wait_for_query(page, {"status": ["draft"]})
 
     def test_the_toggle_updates_the_address(self, page, live_server, products):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
 
         page.locator("input[name=is_featured]").click()
 
         _wait_for_query(page, {"is_featured": ["true"]})
 
     def test_choosing_a_sort_updates_the_address(self, page, live_server, products):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
 
         _pick(page, "o", SORT_LABELS["-price"])
 
         _wait_for_query(page, {"o": ["-price"]})
 
     def test_enter_in_the_search_submits_it(self, page, live_server, products):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
 
         page.locator("input[name=q]").fill("lamp")
         page.locator("input[name=q]").press("Enter")
@@ -106,7 +128,7 @@ class TestToolbarApplies:
         self, page, live_server, products
     ):
         """Only a choice's ``unknown`` is dropped from the address, never typed text."""
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
 
         page.locator("input[name=q]").fill("unknown")
         page.locator("input[name=q]").press("Enter")
@@ -114,7 +136,7 @@ class TestToolbarApplies:
         _wait_for_query(page, {"q": ["unknown"]})
 
     def test_a_change_on_page_two_lands_on_page_one(self, page, live_server, products):
-        _open(page, live_server, f"{LIST_PAGE}?page=2")
+        _open(page, live_server, f"{NO_LAYOUT_PAGE}?page=2")
 
         page.locator("input[name=is_featured]").click()
 
@@ -214,10 +236,11 @@ class TestFilterPanel:
 
         _wait_for_query(page, {"q": ["lamp"], "o": ["price"], "price_min": ["10"]})
 
+    @pytest.mark.urls(NO_LAYOUT_URLCONF)
     def test_a_toolbar_change_keeps_the_panels_values(
         self, page, live_server, products
     ):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
         page.locator("#filters input[name=price_min]").fill("10")
 
         page.locator("#filterForm input[name=is_featured]").click()
@@ -330,22 +353,26 @@ class TestFilterPanel:
         page.set_viewport_size(NARROW)
         page.goto(f"{live_server.url}{LIST_PAGE}")
         wait_for_alpine(page)
-        page.locator("button[aria-controls=filters]").click()
+        page.locator("[data-mvp-filter-row-toggle]").click()
+        page.locator("#mvp-list-filter-row button[aria-controls=filters]").click()
         expect(page.locator("#filters-panel")).to_be_visible()
         page.locator("#filters input[name=price_min]").fill("5")
 
         _apply(page)
 
         _wait_for_query(page, {"price_min": ["5"]})
-        expect(page.locator("button[aria-controls=filters]")).to_have_attribute(
-            "aria-expanded", "false"
-        )
+        expect(
+            page.locator("#mvp-list-filter-row button[aria-controls=filters]")
+        ).to_have_attribute("aria-expanded", "false")
         expect(page.locator("#filters-panel")).to_be_hidden()
         expect(page.locator("[inert]")).to_have_count(0)
 
 
 class SeveralValuesFilter(ProductFilter):
     """The demo's filterset with its category on the default multi-select widget."""
+
+    class Meta(ProductFilter.Meta):
+        form = forms.Form
 
     category = django_filters.ModelMultipleChoiceFilter(
         queryset=Category.objects.order_by("name"), label="Category"
@@ -356,6 +383,7 @@ class SeveralValuesListView(ProductListView):
     """The product list with a default multi-select in the toolbar."""
 
     filterset_class = SeveralValuesFilter
+    toolbar_filters = ["q", "status", "category", "is_featured", "o"]
 
 
 SEVERAL_VALUES_PAGE = "/several-values/"
@@ -466,6 +494,7 @@ class TestSeveralValuesApplyOnClose:
         assert loads == []
 
 
+@pytest.mark.urls(NO_LAYOUT_URLCONF)
 class TestDevelopersWidgetInADropdown:
     def button(self, page):
         return page.locator("button[popovertarget]", has_text="Category")
@@ -484,7 +513,7 @@ class TestDevelopersWidgetInADropdown:
     def test_a_chosen_value_updates_the_address_once_on_apply(
         self, page, live_server, categories
     ):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
         loads = _count_page_loads(page)
         chosen = categories[1]
 
@@ -498,7 +527,7 @@ class TestDevelopersWidgetInADropdown:
     def test_closing_the_panel_with_a_changed_value_updates_the_address_once(
         self, page, live_server, categories
     ):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
         loads = _count_page_loads(page)
         chosen = categories[1]
 
@@ -512,7 +541,7 @@ class TestDevelopersWidgetInADropdown:
     def test_closing_the_panel_unchanged_does_not_update(
         self, page, live_server, categories
     ):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
         address = page.url
         loads = _count_page_loads(page)
         self.button(page).click()
@@ -590,10 +619,11 @@ class TestTheListUpdatesInPlace:
         expect(page.locator(".mvp-list-refinements li")).to_have_count(1)
         assert _same_document(page)
 
+    @pytest.mark.urls(NO_LAYOUT_URLCONF)
     def test_the_back_button_returns_to_the_list_before_the_filter(
         self, page, live_server, products
     ):
-        _open(page, live_server, LIST_PAGE)
+        _open(page, live_server, NO_LAYOUT_PAGE)
         _pick(page, "status", STATUS_LABELS["draft"])
         _wait_for_query(page, {"status": ["draft"]})
 
@@ -636,24 +666,23 @@ PHONE_TOOLBAR_PANEL_URLCONF = urlconf_of(
 
 @pytest.mark.urls(PHONE_TOOLBAR_PANEL_URLCONF)
 class TestTheFiltersButtonOnAPhone:
-    def _filters_button(self, page, live_server, query=""):
+    def filters_button(self, page, live_server, query=""):
         page.set_viewport_size({"width": 375, "height": 800})
         page.goto(f"{live_server.url}{PHONE_TOOLBAR_PANEL_PAGE}{query}")
         wait_for_alpine(page)
-        return page.locator(".mvp-list-toolbar .mvp-page-side-toggle")
+        return page.locator(".mvp-list-toolbar [data-mvp-filter-row-toggle]")
 
     def test_it_is_drawn_as_its_icon_alone(self, page, live_server, products):
-        button = self._filters_button(page, live_server)
+        button = self.filters_button(page, live_server)
 
         box = button.bounding_box()
         assert box["width"] == pytest.approx(box["height"], abs=1)
         expect(button).to_have_accessible_name("Filters")
 
-    def test_it_still_shows_how_many_filters_are_applied(
+    def test_it_shows_how_many_filters_in_the_row_are_applied(
         self, page, live_server, products
     ):
-        category = CategoryFactory()
-        button = self._filters_button(page, live_server, f"?category={category.pk}")
+        button = self.filters_button(page, live_server, "?status=draft")
 
         expect(button.locator(".badge")).to_be_visible()
         expect(button.locator(".badge")).to_have_text("1")
