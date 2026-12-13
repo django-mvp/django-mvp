@@ -2328,3 +2328,127 @@ class TestFilterLayout:
             True,
             False,
         )
+
+
+class TestFilterPlacement:
+    def laid_out_view(self, rf, filterset_class=LaidOutFilter, **attrs):
+        view_cls = type(
+            "StubPlacementListView",
+            (MVPListView,),
+            {"model": Product, "filterset_class": filterset_class, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def place(self, rf, layout=None, **attrs):
+        view = self.laid_out_view(rf, **attrs)
+        filterset = view.get_filterset()
+        layout = layout if layout is not None else view.get_filter_layout(filterset)
+        return view.get_filter_placement(filterset, layout)
+
+    def test_toolbar_objects_are_the_toolbars_in_order(self, rf, db):
+        placement = self.place(rf)
+
+        assert placement.toolbar_names == [
+            "is_featured",
+            "status",
+            "category",
+            "statuses",
+        ]
+        assert len(placement.toolbar_items) == 3
+
+    def test_the_rest_is_the_panels_with_unmentioned_fields_after_it(self, rf, db):
+        placement = self.place(rf)
+
+        assert placement.panel_names == ["price", "name"]
+        assert isinstance(placement.panel_layout.fields[0], Fieldset)
+        assert placement.panel_layout.fields[1:] == ["name"]
+
+    def test_search_and_sort_belong_to_neither(self, rf, db):
+        layout = Layout(ToolbarInline("q", "is_featured"), "o", "price")
+
+        placement = self.place(rf, layout)
+
+        assert placement.toolbar_names == ["is_featured"]
+        assert "q" not in placement.panel_names + placement.toolbar_names
+        assert "o" not in placement.panel_names + placement.toolbar_names
+
+    def test_a_toolbar_object_left_with_nothing_is_dropped(self, rf, db):
+        layout = Layout(ToolbarInline("q"), ToolbarDropdown("status"))
+
+        placement = self.place(rf, layout)
+
+        assert len(placement.toolbar_items) == 1
+
+    def test_a_dropdown_nested_in_another_object_is_the_panels(self, rf, db):
+        layout = Layout(Fieldset("More", ToolbarDropdown("status")), "price")
+
+        placement = self.place(rf, layout)
+
+        assert placement.toolbar_items == []
+        assert "status" in placement.panel_names
+
+    def test_a_dropped_filter_is_skipped(self, rf, db):
+        layout = Layout(ToolbarInline("is_featured"), "price")
+
+        placement = self.place(rf, layout, dropped_filters=["is_featured", "name"])
+
+        assert placement.toolbar_items == []
+        assert "name" not in placement.panel_names
+        assert "is_featured" not in placement.panel_names
+
+    def test_a_name_the_filterset_lacks_is_refused(self, rf, db):
+        layout = Layout(ToolbarInline("nope"))
+
+        with pytest.raises(ImproperlyConfigured) as error:
+            self.place(rf, layout)
+
+        assert "StubPlacementListView" in str(error.value)
+        assert "'nope'" in str(error.value)
+
+    @pytest.mark.parametrize(
+        "layout",
+        [
+            Layout(ToolbarInline("status"), ToolbarDropdown("status")),
+            Layout(ToolbarInline("status"), "status"),
+            Layout("status", Fieldset("Again", "status")),
+            Layout(ToolbarInline("status", "status")),
+        ],
+        ids=[
+            "two-toolbar-objects",
+            "toolbar-and-panel",
+            "twice-in-panel",
+            "twice-in-one",
+        ],
+    )
+    def test_a_name_held_twice_is_refused(self, rf, db, layout):
+        with pytest.raises(ImproperlyConfigured) as error:
+            self.place(rf, layout)
+
+        assert "StubPlacementListView" in str(error.value)
+        assert "'status'" in str(error.value)
+        assert "twice" in str(error.value)
+
+
+class TestLayoutWithout:
+    def test_the_names_go_from_every_depth_and_the_original_stays(self, rf, db):
+        layout = Layout(Fieldset("A", "status", "price"), "name")
+        view = TestFilterPlacement().laid_out_view(rf)
+
+        trimmed = view.layout_without(layout, ["status", "name"])
+
+        assert [p.name for p in trimmed.get_field_names()] == ["price"]
+        assert [p.name for p in layout.get_field_names()] == [
+            "status",
+            "price",
+            "name",
+        ]
+
+    def test_a_piece_emptied_by_the_removal_goes_with_it(self, rf, db):
+        layout = Layout(Fieldset("A", "status"), "price")
+        view = TestFilterPlacement().laid_out_view(rf)
+
+        trimmed = view.layout_without(layout, ["status"])
+
+        assert trimmed.fields == ["price"]

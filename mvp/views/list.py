@@ -1,8 +1,10 @@
 """List views, which take their search, sort and filters from one filterset."""
 
+import copy
 from numbers import Number
-from typing import Any
+from typing import Any, NamedTuple
 
+from crispy_forms.layout import Layout
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import BLANK_CHOICE_DASH, Model, QuerySet
@@ -22,10 +24,29 @@ from django_filters import (
 )
 from django_filters.filterset import filterset_factory
 from django_filters.views import FilterMixin
+from mvp_forms.layout import ToolbarItem
 
 from ..filters import SearchFilter, SortFilter
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
+
+
+class FilterPlacement(NamedTuple):
+    """Where a filter layout puts every field of a filterset.
+
+    Attributes:
+        toolbar_items: The layout's top-level toolbar objects, in order, with the
+            search and the sort taken out.
+        panel_layout: Everything else, followed by every field the layout never
+            names, as a ``Layout`` the filter panel draws.
+        toolbar_names: The fields the toolbar objects hold, in order.
+        panel_names: The fields the panel draws, in order.
+    """
+
+    toolbar_items: list[Any]
+    panel_layout: Layout
+    toolbar_names: list[str]
+    panel_names: list[str]
 
 
 class FilterContextMixin:
@@ -122,6 +143,123 @@ class FilterContextMixin:
         if layout is not None:
             return layout
         return getattr(self, "filter_layout", None)
+
+    @staticmethod
+    def layout_without(obj: Any, names: Any) -> Any:
+        """Return a copy of a layout object with some fields taken out.
+
+        The names go from every ``fields`` list at any depth. A nested piece the
+        removal leaves with no field goes too. The original is untouched.
+
+        Args:
+            obj: A crispy layout object, such as a ``Layout`` or a ``Fieldset``.
+            names: The field names to remove.
+
+        Returns:
+            The trimmed copy.
+        """
+        trimmed = copy.deepcopy(obj)
+        FilterContextMixin.strip_names(trimmed, set(names))
+        return trimmed
+
+    @staticmethod
+    def strip_names(obj: Any, names: set[str]) -> None:
+        """Remove ``names`` from ``obj`` and the pieces inside it, in place."""
+        kept = []
+        for child in getattr(obj, "fields", []):
+            if isinstance(child, str):
+                if child not in names:
+                    kept.append(child)
+                continue
+            held = bool(child.get_field_names())
+            FilterContextMixin.strip_names(child, names)
+            if held and not child.get_field_names():
+                continue
+            kept.append(child)
+        if hasattr(obj, "fields"):
+            obj.fields = kept
+
+    def get_filter_placement(self, filterset: Any, layout: Any) -> FilterPlacement:
+        """Say where a layout puts every field of the filterset.
+
+        Top-level ``ToolbarItem`` objects are the toolbar's, in order. Everything
+        else in the layout is the panel's, arranged as the layout arranges it, and
+        so is every field the layout never names. The search and the sort keep
+        their fixed places and are taken out of every piece. A name in
+        ``dropped_filters`` is skipped.
+
+        Args:
+            filterset: The django-filter ``FilterSet`` from the context.
+            layout: The layout from ``get_filter_layout()``.
+
+        Returns:
+            Where the toolbar and the panel get each field.
+
+        Raises:
+            ImproperlyConfigured: The layout names a field the filterset lacks, or
+                holds a field more than once.
+        """
+        form = filterset.form
+        view = self.__class__.__name__
+        dropped = set(getattr(self, "dropped_filters", ()))
+        fixed = {
+            name
+            for name, flt in filterset.filters.items()
+            if isinstance(flt, (SearchFilter, SortFilter))
+        }
+        wheres: dict[str, list[str]] = {}
+        for index, piece in enumerate(layout.fields, start=1):
+            where = (
+                f"toolbar item {index}"
+                if isinstance(piece, ToolbarItem)
+                else "the panel"
+            )
+            for pointer in Layout(piece).get_field_names():
+                wheres.setdefault(pointer.name, []).append(where)
+        for name, places in wheres.items():
+            if name not in form.fields and name not in dropped:
+                raise ImproperlyConfigured(
+                    f"The filter layout of {view} names {name!r}, which "
+                    f"{filterset.__class__.__name__} has no field for."
+                )
+            if len(places) > 1:
+                raise ImproperlyConfigured(
+                    f"The filter layout of {view} holds {name!r} twice, in "
+                    f"{' and in '.join(places)}. A field is drawn in one place."
+                )
+
+        removed = fixed | dropped
+        toolbar_items = []
+        panel_pieces = []
+        for piece in layout.fields:
+            if isinstance(piece, str):
+                if piece not in removed:
+                    panel_pieces.append(piece)
+                continue
+            held = bool(piece.get_field_names())
+            trimmed = self.layout_without(piece, removed)
+            if held and not trimmed.get_field_names():
+                continue
+            if isinstance(piece, ToolbarItem):
+                toolbar_items.append(trimmed)
+            else:
+                panel_pieces.append(trimmed)
+
+        toolbar_names = [
+            name for item in toolbar_items for name in item.held_names(form)
+        ]
+        panel_layout = Layout(*panel_pieces)
+        panel_names = [
+            pointer.name
+            for pointer in panel_layout.get_field_names()
+            if pointer.name in form.fields
+        ]
+        named = set(wheres)
+        for name in form.fields:
+            if name not in named and name not in removed:
+                panel_layout.fields.append(name)
+                panel_names.append(name)
+        return FilterPlacement(toolbar_items, panel_layout, toolbar_names, panel_names)
 
     def get_toolbar_names(self, filterset: Any) -> list[str]:
         """Return the names of the fields the toolbar draws, each once.
