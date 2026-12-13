@@ -182,16 +182,3 @@ class PanelOnlyProductFilter(ProductFilter):
 
     class Meta(ProductFilter.Meta):
         form = PanelOnlyFilterForm
-
-
-class ProductQuickFilter(django_filters.FilterSet):
-    """A short filterset: everything fits in the toolbar, so there is no modal."""
-
-    q = SearchFilter(fields=["name", "description"])
-    status = django_filters.ChoiceFilter(choices=Product.STATUS_CHOICES, label="Status")
-    is_featured = django_filters.BooleanFilter(label="Featured only")
-    o = ProductFilter.base_filters["o"]
-
-    class Meta:
-        model = Product
-        fields: list[str] = []

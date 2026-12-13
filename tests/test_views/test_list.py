@@ -6,7 +6,7 @@ Source: mvp/views/list.py
 import django_filters
 import pytest
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Fieldset, Layout
+from crispy_forms.layout import HTML, Fieldset, Layout, Submit
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory
@@ -2456,6 +2456,21 @@ class TestLayoutWithout:
 
         assert trimmed.fields == ["price"]
 
+    def test_a_piece_that_holds_no_field_stays_in_the_panel(self, rf, db):
+        layout = Layout(
+            HTML("<p>Narrow the list</p>"),
+            ToolbarInline("is_featured"),
+            Fieldset("Price", HTML("<hr>"), "price"),
+            Submit("go", "Go"),
+        )
+
+        placement = TestFilterPlacement().place(rf, layout=layout)
+
+        assert placement.toolbar_names == ["is_featured"]
+        kinds = [type(piece).__name__ for piece in placement.panel_layout.fields]
+        assert kinds[:3] == ["HTML", "Fieldset", "Submit"]
+        assert "price" in placement.panel_names
+
 
 class TestLayoutContext:
     def list_context(self, rf, query="", filterset_class=LaidOutFilter, **attrs):
@@ -2473,6 +2488,11 @@ class TestLayoutContext:
         view = view_cls()
         view.setup(rf.get(f"/products/{query}"))
         return view.get(view.request)
+
+    def test_a_toolbar_field_in_error_counts_so_the_row_is_drawn_open(self, rf, db):
+        context = self.list_context(rf, "?status=zzz")
+
+        assert context["toolbar_applied"] == 1
 
     def test_the_toolbar_is_the_layouts_items_with_search_and_sort_in_place(
         self, rf, db

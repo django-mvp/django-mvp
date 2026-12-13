@@ -41,7 +41,7 @@ class ArrangedForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.layout = Layout(
-            ToolbarInline("status", "name"),
+            ToolbarInline("status", "name", "released"),
             ToolbarDropdown("priority", "is_available", label="Rank"),
             "sku",
         )
@@ -56,6 +56,11 @@ class ArrangedFilter(django_filters.FilterSet):
     )
     is_available = django_filters.BooleanFilter(label="Available")
     sku = django_filters.CharFilter(label="SKU")
+    released = django_filters.DateFilter(
+        field_name="release_date",
+        label="Released",
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
     o = ProductFilter.base_filters["o"]
 
     class Meta:
@@ -89,6 +94,18 @@ def wait_for_query(page, expected):
     )
 
 
+def count_submits(page):
+    """Count the filter form's submissions from now on, in window.mvpSubmits.
+
+    A submission starts in the same task as the change that asks for it, so a
+    count read straight after an input event says whether that input submitted.
+    """
+    page.evaluate(
+        "window.mvpSubmits = 0;"
+        "document.addEventListener('submit', () => window.mvpSubmits++, true)"
+    )
+
+
 @pytest.fixture
 def products(db):
     return ProductFactory.create_batch(6, status="published", is_featured=False)
@@ -112,13 +129,27 @@ class TestInlineFieldsApply:
     ):
         open_page(page, live_server, ARRANGED_PAGE)
 
+        count_submits(page)
+
         field = page.locator(".mvp-toolbar-inline input[name=name]")
         field.fill("lamp")
-        page.wait_for_timeout(300)
-        assert parse_qs(urlparse(page.url).query) == {}
+        assert page.evaluate("window.mvpSubmits") == 0
         field.press("Enter")
 
         wait_for_query(page, {"name": ["lamp"]})
+
+    def test_a_date_waits_for_enter_rather_than_applying_while_typed(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, ARRANGED_PAGE)
+        count_submits(page)
+
+        field = page.locator(".mvp-toolbar-inline input[name=released]")
+        field.fill("2026-01-31")
+        assert page.evaluate("window.mvpSubmits") == 0
+        field.press("Enter")
+
+        wait_for_query(page, {"released": ["2026-01-31"]})
 
     def test_a_dropdown_of_two_fields_applies_both_on_apply(
         self, page, live_server, products

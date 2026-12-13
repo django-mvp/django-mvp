@@ -81,7 +81,8 @@ class FilterContextMixin:
             filter panel, then every field it never names. ``None`` when the
             panel has no field, and without a layout.
         toolbar_applied (int): How many of the toolbar's fields, the search
-            aside, are applied filters.
+            aside, are applied filters or carry an error, so the filter row is
+            drawn open to show it.
         filter_row (bool): Whether the toolbar holds any item besides the search
             and the sort.
         toolbar_collapsible (bool): The view's ``toolbar_collapsible``.
@@ -164,8 +165,8 @@ class FilterContextMixin:
         context["toolbar_applied"] = len(
             [
                 n
-                for n in active
-                if n in toolbar_names
+                for n in toolbar_names
+                if (n in active or n in filterset.form.errors)
                 and not isinstance(filterset.filters.get(n), SearchFilter)
             ]
         )
@@ -224,16 +225,24 @@ class FilterContextMixin:
 
     @staticmethod
     def strip_names(obj: Any, names: set[str]) -> None:
-        """Remove ``names`` from ``obj`` and the pieces inside it, in place."""
+        """Remove ``names`` from ``obj`` and the pieces inside it, in place.
+
+        A piece left holding no field once the names are gone is dropped. A piece
+        that never held one, such as an ``HTML`` block, is kept.
+
+        Args:
+            obj: A crispy layout object, or anything a layout may hold.
+            names: The field names to remove.
+        """
         kept = []
         for child in getattr(obj, "fields", []):
             if isinstance(child, str):
                 if child not in names:
                     kept.append(child)
                 continue
-            held = bool(child.get_field_names())
+            held = bool(Layout(child).get_field_names())
             FilterContextMixin.strip_names(child, names)
-            if held and not child.get_field_names():
+            if held and not Layout(child).get_field_names():
                 continue
             kept.append(child)
         if hasattr(obj, "fields"):
@@ -296,9 +305,9 @@ class FilterContextMixin:
                 if piece not in removed:
                     panel_pieces.append(piece)
                 continue
-            held = bool(piece.get_field_names())
+            held = bool(Layout(piece).get_field_names())
             trimmed = self.layout_without(piece, removed)
-            if held and not trimmed.get_field_names():
+            if held and not Layout(trimmed).get_field_names():
                 continue
             if isinstance(piece, ToolbarItem):
                 toolbar_items.append(trimmed)

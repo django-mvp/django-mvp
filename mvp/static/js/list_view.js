@@ -20,8 +20,8 @@
  *
  * change — a field a layout draws inline in the toolbar (inside
  *   `.mvp-toolbar-inline`, and in the filter form) submits the form when its
- *   value changes. A text-like input (text, search, number, email, url, tel
- *   or a textarea) is left out: it applies on Enter, through the form's hidden
+ *   value changes. A typed input (text, search, number, email, url, tel, a
+ *   date or a time, or a textarea) is left out: it applies on Enter, through the form's hidden
  *   submit button, so typing is never cut short (FS-024 US-2).
  *
  * click — on a phone the button marked [data-mvp-filter-row-toggle] opens and
@@ -81,7 +81,10 @@
     button.setAttribute("aria-expanded", String(!collapsed));
   });
 
-  const TEXT_LIKE = ["text", "search", "number", "email", "url", "tel"];
+  const TEXT_LIKE = [
+    "text", "search", "number", "email", "url", "tel",
+    "date", "time", "datetime-local", "month", "week",
+  ];
 
   document.addEventListener("change", (event) => {
     const field = event.target;
