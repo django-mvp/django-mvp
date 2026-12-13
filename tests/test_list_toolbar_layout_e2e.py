@@ -9,6 +9,7 @@ width. The markup and the server's states are tested without a browser in
 tests/test_views/test_list.py.
 """
 
+import re
 from urllib.parse import parse_qs, urlparse
 
 import django_filters
@@ -173,3 +174,140 @@ class TestInlineFieldsApply:
         ).to_be_visible()
         expect(toolbar.get_by_role("button", name="Rank")).to_be_visible()
         expect(toolbar.locator("input[name=sku]")).to_have_count(0)
+
+
+PRODUCTS_PAGE = "/products/"
+# A page, and a query that applies one filter in its row and one in its panel.
+LAID_OUT_PAGES = [
+    pytest.param(ARRANGED_PAGE, "status=draft", "sku=ABC", id="arranged"),
+    pytest.param(PRODUCTS_PAGE, "is_featured=true", "price_min=5", id="products"),
+]
+DROPDOWNS_PAGE = "/playground/list/?set-filters=dropdowns"
+PANEL_ONLY_PAGE = "/playground/list/?set-filters=panel"
+
+
+def box(locator):
+    return locator.bounding_box()
+
+
+def sideways_overflow(page):
+    return page.evaluate("document.scrollingElement.scrollWidth - window.innerWidth")
+
+
+@pytest.mark.urls(ARRANGED_URLCONF)
+class TestToolbarOnAPhone:
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_search_sort_and_button_share_a_line_with_the_row_below(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, address, PHONE)
+
+        search = box(page.locator(".mvp-list-toolbar-search"))
+        button = box(page.locator("[data-mvp-filter-row-toggle]"))
+        sort = box(page.locator(".mvp-list-toolbar-controls"))
+        assert abs(search["y"] - button["y"]) <= 6
+        assert abs(search["y"] - sort["y"]) <= 6
+        page.locator("[data-mvp-filter-row-toggle]").click()
+        row = box(page.locator(".mvp-list-toolbar-row"))
+        assert row["y"] >= search["y"] + search["height"] - 2
+
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_the_button_opens_and_closes_the_row(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, address, PHONE)
+        button = page.locator("[data-mvp-filter-row-toggle]")
+        row = page.locator(".mvp-list-toolbar-row")
+        expect(button).to_have_attribute("aria-expanded", "false")
+        expect(row).to_be_hidden()
+
+        button.click()
+
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(row).to_be_visible()
+
+        button.click()
+
+        expect(button).to_have_attribute("aria-expanded", "false")
+        expect(row).to_be_hidden()
+
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_the_badge_counts_the_filters_applied_in_the_row(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, f"{address}?{in_row}&{in_panel}", PHONE)
+
+        expect(page.locator("[data-mvp-filter-row-toggle] .badge")).to_have_text("1")
+
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_more_opens_the_panel_and_shows_how_many_it_has_applied(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, f"{address}?{in_row}&{in_panel}", PHONE)
+        more = page.locator(".mvp-list-toolbar-row").get_by_role(
+            "button", name=re.compile("^More")
+        )
+        expect(more.locator(".badge")).to_have_text("1")
+
+        more.click()
+
+        expect(page.locator("#filters-panel")).to_be_visible()
+
+    def test_scrolling_the_row_leaves_the_search_and_sort_where_they_are(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, f"{DROPDOWNS_PAGE}&status=draft", PHONE)
+        search = page.locator(".mvp-list-toolbar-search")
+        sort = page.locator(".mvp-list-toolbar-controls")
+        scroller = page.locator(".mvp-list-toolbar-row .mvp-scroller")
+        first = scroller.locator("> *").first
+        before = (box(search), box(sort), box(first))
+
+        scroller.evaluate("el => { el.scrollLeft = 200; }")
+        page.wait_for_function("el => el.scrollLeft > 0", arg=scroller.element_handle())
+
+        assert (box(search), box(sort)) == before[:2]
+        assert box(first)["x"] < before[2]["x"]
+
+    def test_a_list_with_only_a_panel_has_a_button_that_opens_it(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, PANEL_ONLY_PAGE, PHONE)
+        expect(page.locator(".mvp-list-toolbar-row")).to_have_count(0)
+
+        page.locator(".mvp-list-toolbar-controls button[aria-controls=filters]").click()
+
+        expect(page.locator("#filters-panel")).to_be_visible()
+
+
+@pytest.mark.urls(ARRANGED_URLCONF)
+class TestToolbarOnADesktop:
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_search_row_and_sort_share_a_line_and_the_row_needs_no_button(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, address)
+
+        row = page.locator(".mvp-list-toolbar-row")
+        expect(row).to_be_visible()
+        expect(page.locator("[data-mvp-filter-row-toggle]")).to_be_hidden()
+        centres = [
+            (b["y"] + b["height"] / 2)
+            for b in (
+                box(page.locator(".mvp-list-toolbar-search")),
+                box(row.locator("> *").first),
+                box(page.locator(".mvp-list-toolbar-controls")),
+            )
+        ]
+        assert max(centres) - min(centres) <= 12
+
+
+@pytest.mark.urls(ARRANGED_URLCONF)
+class TestManyFiltersNeverWidenThePage:
+    @pytest.mark.parametrize("viewport", [PHONE, DESKTOP], ids=["390", "1280"])
+    def test_the_page_does_not_scroll_sideways(
+        self, page, live_server, products, viewport
+    ):
+        open_page(page, live_server, DROPDOWNS_PAGE, viewport)
+
+        assert sideways_overflow(page) <= 0
