@@ -324,7 +324,7 @@ dialog still says what it creates.
 ### Searching, sorting and filtering with a filterset
 
 A list page takes every search, sort and filter it offers from one
-[django-filter](https://django-filter.readthedocs.io/) filterset. The package ships three
+[django-filter](https://django-filter.readthedocs.io/) filterset. The package ships two
 filters for it, in `mvp.filters`:
 
 ```python

@@ -88,8 +88,8 @@ parameter is in the request: it only comes from a chosen "No". A `SortFilter` is
 applied filter. Override the hook on the view when a dropped value is a real choice in
 your filterset.
 
-A `BooleanFilter` drawn as a checkbox sends nothing when unticked, so it is applied only
-when ticked.
+A `BooleanFilter` drawn as a checkbox sends nothing when it is unticked, so an unticked
+box is never an applied filter.
 
 Each applied filter, a search among them, is also one of the page's
 [refinements](views.md#what-the-view-tells-the-template). The list page clears them all
