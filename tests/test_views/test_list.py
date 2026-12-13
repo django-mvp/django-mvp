@@ -2227,12 +2227,14 @@ class TestListPageToolbarRow:
     def _position(self, soup, element):
         return next(i for i, tag in enumerate(soup.find_all(True)) if tag is element)
 
-    def test_toolbar_fields_are_in_the_filter_form_in_the_order_named(self, rf, cat):
+    def test_the_search_leads_and_the_other_fields_follow_in_the_order_named(
+        self, rf, cat
+    ):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, toolbar_filters=["status", "q", "name"])
 
-        assert self._names_in_form(soup) == ["status", "q", "name"]
+        assert self._names_in_form(soup) == ["q", "status", "name"]
 
     def test_the_sort_is_drawn_once(self, rf, cat):
         _product(cat, "Lamp")

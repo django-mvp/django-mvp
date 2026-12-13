@@ -61,3 +61,9 @@ ADR 0013 asks a scrollable region to be focusable and named, so a keyboard can s
 Moving the demo's product list to a layout removes the compact controls several browser tests drive. Those tests keep their assertions and move to a test-only list view that keeps `toolbar_filters`, which makes them the browser check of the no-layout path. The tests of the phone's Filters button are rewritten for the row's button and More, whose behaviour the spec changes. No other existing test changes.
 
 **ADR:** none — test arrangement.
+
+## D8 The search leads the toolbar for every list
+
+An existing test pinned the toolbar's form order to the order `toolbar_filters` names, with the search second. FR-004 puts the search first in every toolbar, and the new rows draw it in its own place before the filter row, so the test now expects the search first and the other fields in the order named.
+
+**ADR:** none — follows FR-004.
