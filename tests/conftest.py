@@ -65,9 +65,13 @@ def _reload_urlconfs(module):
     ``tests/test_urls.py`` and ``tests/test_views/test_account.py`` both do
     — is reloaded too, rebuilding it with a resolver whose cached property
     has not been read yet. ``clear_url_caches()`` drops ``get_resolver()``'s
-    cache, which is keyed by urlconf identity.
+    cache, which is keyed by urlconf identity. ``demo.urls`` mounts
+    ``mvp.urls`` too and is never reloaded, so its include is swapped for a
+    fresh one: otherwise a resolver that first read ``mvp.urls`` while allauth
+    was installed keeps that list, without ``account_login``, for every later
+    test in the process.
     """
-    importlib.reload(mvp_urls)
+    reload_pwa_urlconfs()
     importlib.reload(module)
     clear_url_caches()
 
