@@ -21,9 +21,10 @@ from django.urls import path
 from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import gettext_lazy
 from django.views.generic import TemplateView
+from django_cotton.templatetags import Attrs
 from mvp_forms.layout import ToolbarDropdown
 
-from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px
+from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px, without_attrs
 from tests.conftest import urlconf_of
 
 
@@ -337,3 +338,13 @@ class TestMvpFilterLayout:
         assert "Pick" in html
         assert 'name="status"' in html
         assert "<form" not in html
+
+
+class TestWithoutAttrs:
+    def test_it_drops_the_named_attributes_and_keeps_the_rest(self):
+        attrs = Attrs({"data-a": True, "x-data": "mine", "x-ref": "r"})
+
+        assert without_attrs(attrs, "x-data, data-b") == {"data-a": True, "x-ref": "r"}
+
+    def test_no_attributes_give_an_empty_dict(self):
+        assert without_attrs(None, "x-data") == {}

@@ -155,7 +155,13 @@ prefer reduced motion get no slide.
 | `full` | Open at the full height. |
 | `fixed` | Keep the resting height. |
 | `wide` | Give the centred dialog the wide size. |
+| `lang` | The language of the title and of the line under it, such as `ja`, when it is not the page's. |
 | `class` | Extra classes added to the dialog. |
+
+Any other attribute written on `c-bottom-sheet` goes on the `<dialog>`: a `data-`
+hook, an `x-ref`, an `aria-` attribute. The sheet's own `data-mvp-sheet` hooks,
+`x-data`, `aria-labelledby` and `aria-describedby` are always the component's, so a
+passed attribute of the same name is dropped.
 
 Its slots are the default slot, which is the body and scrolls under a pinned head;
 `art`, small art drawn before the title and hidden from assistive technology;
@@ -193,6 +199,33 @@ A sheet's actions are daisy-cotton's own menu: `<c-menu class="menu-lg w-full p-
 the width of the sheet body. A `c-menu.item` takes `text`, `icon`, `href` (a link; without it
 a button), `type` and `class`. Attributes it does not list, such as `@click`, land on the
 link or button. A destructive row is last and has `class="text-error"`.
+
+## Find a sheet by an attribute of your own
+
+A script that finds its sheet by an attribute writes that attribute on the
+component, and it lands on the dialog:
+
+```django
+<c-bottom-sheet id="speed" title="Speed" data-player-speed-sheet x-ref="speed">
+  ...
+</c-bottom-sheet>
+```
+
+```js
+const sheet = document.querySelector("[data-player-speed-sheet]");
+```
+
+## Give the title a language
+
+A title that is a name in another language, such as a song, a book or a place, is
+read out with the page's pronunciation unless it says what language it is in. `lang`
+sets it on the title and on the line under it:
+
+```django
+<c-bottom-sheet id="song_sheet" title="上を向いて歩こう" lead="Sukiyaki" lang="ja">
+  ...
+</c-bottom-sheet>
+```
 
 ## Why a sheet's title is required
 

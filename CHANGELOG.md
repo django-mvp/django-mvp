@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `<c-bottom-sheet>` puts any attribute it does not declare on its `<dialog>`: a `data-` hook, an `x-ref` or an `aria-` attribute written on the component reaches the dialog. The sheet's own `data-mvp-sheet` hooks, `x-data`, `aria-labelledby` and `aria-describedby` always win over a passed one. A new `lang` property puts the language on the title and on the line under it.
 - A formset on a page reached by a boosted link can add and remove rows. Its two Alpine components, `mvpFormset` and `mvpFormsetRow`, are built into the bundle, and `mvp/static/js/formset.js` is gone.
 
 ### Documentation

@@ -158,6 +158,51 @@ class TestSheetHead:
         assert not soup.select_one("dialog#more").has_attr("aria-describedby")
 
 
+class TestSheetAttributes:
+    def test_attributes_the_sheet_does_not_declare_reach_the_dialog(self, render_sheet):
+        soup = render_sheet('data-player-speed-sheet x-ref="speed" aria-live="polite"')
+
+        dialog = soup.select_one("dialog#more")
+        assert dialog.has_attr("data-player-speed-sheet")
+        assert dialog["x-ref"] == "speed"
+        assert dialog["aria-live"] == "polite"
+
+    def test_the_sheets_own_hooks_cannot_be_overridden(self, render_sheet):
+        soup = render_sheet(
+            'data-mvp-sheet="other" x-data="other" aria-labelledby="other" '
+            'aria-describedby="other" data-mvp-sheet-full="other" '
+            'data-mvp-sheet-fixed="other"',
+        )
+
+        dialog = soup.select_one("dialog#more")
+        assert dialog["data-mvp-sheet"] == ""
+        assert dialog["x-data"] == "mvpSheet"
+        assert dialog["aria-labelledby"] == "more-title"
+        assert not dialog.has_attr("aria-describedby")
+        assert not dialog.has_attr("data-mvp-sheet-full")
+        assert not dialog.has_attr("data-mvp-sheet-fixed")
+
+    def test_a_passed_class_is_added_to_the_dialogs_classes(self, render_sheet):
+        soup = render_sheet('class="mine"')
+
+        classes = soup.select_one("dialog#more")["class"]
+        assert "mine" in classes
+        assert "mvp-sheet" in classes
+
+    def test_lang_goes_on_the_title_and_on_the_lead(self, render_sheet):
+        soup = render_sheet('lang="ja" lead="Second line"')
+
+        assert soup.select_one("#more-title")["lang"] == "ja"
+        assert soup.select_one("#more-lead")["lang"] == "ja"
+        assert not soup.select_one("dialog#more").has_attr("lang")
+
+    def test_without_lang_neither_the_title_nor_the_lead_has_one(self, render_sheet):
+        soup = render_sheet('lead="Second line"')
+
+        assert not soup.select_one("#more-title").has_attr("lang")
+        assert not soup.select_one("#more-lead").has_attr("lang")
+
+
 class TestSheetFoot:
     def test_the_foot_is_empty_without_actions(self, render_sheet):
         soup = render_sheet()
