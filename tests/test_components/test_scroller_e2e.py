@@ -90,7 +90,8 @@ class TestScroller:
     def test_items_stay_on_one_line_at_their_own_width(self, page, row):
         geometry = row.evaluate(
             """el => ({
-              tops: [...el.children].map(c => Math.round(c.getBoundingClientRect().top)),
+              tops: [...el.children].map(
+                c => Math.round(c.getBoundingClientRect().top)),
               widths: [...el.children].map(c => c.getBoundingClientRect().width),
               natural: [...el.children].map(c => c.scrollWidth),
               scrolls: el.scrollWidth > el.clientWidth,
@@ -153,7 +154,8 @@ class TestScroller:
               const inWindow = box.left >= 0 && box.top >= 0
                 && box.right <= innerWidth && box.bottom <= innerHeight;
               const shown = el.contains(topmost);
-              return inWindow && shown && (box.bottom > row.bottom || box.top < row.top);
+              const outside = box.bottom > row.bottom || box.top < row.top;
+              return inWindow && shown && outside;
             }"""
         )
 
@@ -163,7 +165,8 @@ class TestScroller:
         page.goto(f"{live_server.url}/scroller/")
         wait_for_alpine(page)
         assert page.evaluate(
-            "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+            "document.documentElement.scrollWidth"
+            " <= document.documentElement.clientWidth"
         )
 
 
