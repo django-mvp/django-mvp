@@ -1,6 +1,6 @@
-"""A sender that knows nothing of django-mvp, and sends mail the way allauth's adapter does.
+"""A sender that knows nothing of django-mvp, and sends mail the way an account package does.
 
-``ConfirmationMailer.render_mail`` follows ``allauth.account.adapter.DefaultAccountAdapter``:
+``ConfirmationMailer.render_mail`` works the way such a package usually does:
 it renders ``<prefix>_subject.txt``, ``<prefix>_message.txt`` and ``<prefix>_message.html``
 with the request, and sends the text as the body with the HTML attached. A project
 changes what the email looks like by overriding the templates, never this code.

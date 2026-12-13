@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The list page no longer draws a chip under the toolbar for each applied search and filter. The count row holds the count, the chosen sort and "Clear all", which is now shown whenever a search or a filter is applied rather than from two. `<c-mvp.page.list.refinements>` is still shipped: a project that wants the chips adds it in the `page.refinements` block, as "Adding the chips back" in the list page docs shows.
 - On a phone the filter button shows a dot on its corner while any filter in its row is set, as a toolbar dropdown's button does, in place of a count. A screen reader hears "Filters, some set".
 - From 48rem the toolbar's search is 18rem wide and narrows to 12rem before the filter row has to scroll.
+- **Breaking:** the development sign-in and sign-out pages at `account_login` and `account_logout` now stand down when [django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts) (`mvp_accounts`) is installed, rather than when django-allauth's `allauth.account` is. A project that installs django-allauth without django-mvp-accounts now gets both packages' pages under the same two names, and `reverse()` and the request can reach different ones. Install django-mvp-accounts, or leave `mvp.urls` out of the project's URLconf.
+- django-allauth is no longer a development dependency, and the test suite no longer installs it.
 
 ## [v0.51.0] - 2026-12-13
 

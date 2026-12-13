@@ -255,20 +255,6 @@ class TestPackagedTemplatesAreOverridable:
         assert response.content.decode().strip() == "project-overridden-sign-in-page"
 
 
-def _urlconf_with_allauth():
-    """``mvp.urls`` mounted alongside allauth's own URLconf, the same order
-    ``tests/test_urls.py``'s T012 exercises: the packaged pages stand down
-    and allauth's own answer instead (T015, US-3 scenario 3). Not built at
-    module scope: ``allauth.account`` is only importable once it is in
-    ``INSTALLED_APPS`` (R11)."""
-    patterns = [
-        path("", include("mvp.urls")),
-        path("account/", include("allauth.account.urls")),
-        path("", include("demo.urls")),
-    ]
-    return type("_URLConf", (), {"urlpatterns": patterns})
-
-
 @pytest.mark.django_db
 @pytest.mark.usefixtures("account_urlconf")
 class TestDevelopmentNotice:
@@ -290,15 +276,6 @@ class TestDevelopmentNotice:
 
 @pytest.mark.django_db
 class TestDevelopmentNoticeAbsence:
-    def test_with_allauth_installed_the_sign_in_page_carries_no_notice_of_ours(
-        self, client, allauth_installed
-    ):
-        with override_settings(ROOT_URLCONF=_urlconf_with_allauth()):
-            content = client.get(reverse("account_login")).content.decode()
-        soup = BeautifulSoup(content, "html.parser")
-
-        assert soup.select_one("[role=alert]") is None
-
     def test_a_projects_own_template_carries_no_notice_of_ours(self, client, settings):
         templates_config = copy.deepcopy(settings.TEMPLATES)
         templates_config[0]["DIRS"] = [str(PROJECT_OVERRIDE_TEMPLATES_DIR)]

@@ -26,21 +26,24 @@ app for. Nothing raises, and nothing warns.
 
 ## Decision
 
-When `allauth.account` is in `INSTALLED_APPS`, `mvp/urls.py` does not register `account_login` or
-`account_logout` at all. It is a guard around the two `path()` entries:
+When `mvp_accounts`, the app of the companion package
+[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts), is in `INSTALLED_APPS`,
+`mvp/urls.py` does not register `account_login` or `account_logout` at all. It is a guard around
+the two `path()` entries:
 
 ```python
-if not app_is_installed("allauth.account"):
+if not app_is_installed("mvp_accounts"):
     urlpatterns += [
-        path("login/", SignInView.as_view(), name="account_login"),
-        path("logout/", SignOutView.as_view(), name="account_logout"),
+        path("account/login/", SignInView.as_view(), name="account_login"),
+        path("account/logout/", SignOutView.as_view(), name="account_logout"),
     ]
 ```
 
 The landing page at `account-center` is unaffected and always registered.
 
-The guard keys on `allauth.account` rather than on any particular account-management distribution,
-because allauth is what registers the competing addresses and a project may install it directly.
+Installing django-mvp-accounts is what stands the packaged pages down. That package supplies the
+real sign-in and sign-out pages under the same two names, so a project that installs it gets
+them in place of the stand-ins, whatever order the URLconfs are included in.
 
 This generalises: anything this package ships as a stand-in for software a project will eventually
 install withdraws when that software appears. It does not try to win a contest of precedence.
@@ -48,19 +51,18 @@ install withdraws when that software appears. It does not try to win a contest o
 ## Consequences
 
 Which view answers those two addresses never depends on the order two URLconfs were mounted in.
-Each name is registered exactly once in every supported combination, which is asserted directly
-rather than assumed.
 
-A project cannot keep the packaged pages alongside a real account application. That is intended:
-wanting both means wanting two sign-in pages, and the one a person reaches would be decided by
-something as incidental as a line's position in a list.
+A project cannot keep the packaged pages alongside django-mvp-accounts. That is intended: wanting
+both means wanting two sign-in pages, and the one a person reaches would be decided by something
+as incidental as a line's position in a list.
 
-Testing this requires allauth to be importable, so it is a test-group dependency of this package.
-It is not, and must not become, a runtime dependency.
+A project that brings its own account app without django-mvp-accounts keeps the packaged pages,
+and its app's pages compete with them for the same two names. Such a project leaves `mvp.urls`
+out of its URLconf, or names its own pages differently.
 
-The guard runs at import time, which means a test that changes `INSTALLED_APPS` has to reload the
-URLconf modules and clear Django's resolver caches to see the effect. The fixture that does this
-lives in `tests/conftest.py`.
+This package has no dependency on any account app, at runtime or in development. The stand-down
+itself is a one-line check on `INSTALLED_APPS`, and django-mvp-accounts' own tests are where
+its pages are exercised.
 
 ## Alternatives considered
 

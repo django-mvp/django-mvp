@@ -4,7 +4,7 @@
 
 The Account Center is the part of the shell where a signed-in person manages their own account. It has a landing page at `/account/` and a preferences page at `/account/preferences/`, where the person chooses their timezone, their language and whatever preferences the project's installed apps declare. Any installed app can add a page, a menu entry, a landing-page card or a preferences group to it without importing from any other account package.
 
-A project gets it by including the package's URLconf, `mvp.urls`, at the site root. The same URLconf registers a development-only sign-in and sign-out, so a page guarded by `LoginRequiredMixin` is reachable before the project installs an account-management app. Once allauth's account app is installed, those two pages stand down and allauth's own pages answer at the same URL names. The Account Center is a mounted app (FS-014): on its pages the sidebar draws `AccountCenterMenu` under a "Back to *site name*" link.
+A project gets it by including the package's URLconf, `mvp.urls`, at the site root. The same URLconf registers a development-only sign-in and sign-out, so a page guarded by `LoginRequiredMixin` is reachable before the project installs an account-management app. Once django-mvp-accounts (`mvp_accounts`) is installed, those two pages stand down and that package's own pages answer at the same URL names. The Account Center is a mounted app (FS-014): on its pages the sidebar draws `AccountCenterMenu` under a "Back to *site name*" link.
 
 ## User stories
 
@@ -63,11 +63,11 @@ Before any account-management app is installed, the developer signs in and out t
 
 **Acceptance scenarios**
 
-1. **Given** `LOGIN_URL = "account_login"` and no allauth, **When** an anonymous visitor opens a guarded page, **Then** they reach `/account/login/`, and after signing in they return to the page named by `next`.
+1. **Given** `LOGIN_URL = "account_login"` and no django-mvp-accounts, **When** an anonymous visitor opens a guarded page, **Then** they reach `/account/login/`, and after signing in they return to the page named by `next`.
 2. **Given** a sign-in with no `next` and `LOGIN_REDIRECT_URL` left at Django's default, **When** it succeeds, **Then** the person lands on the Account Center. **Given** a project that set `LOGIN_REDIRECT_URL`, **Then** they land there.
 3. **Given** a signed-in person, **When** they use the user menu's sign-out row, **Then** it posts to `account_logout` and renders the signed-out page rather than redirecting, unless the project set `LOGOUT_REDIRECT_URL`.
 4. **Given** either page, **When** it renders, **Then** it carries the development notice: local development only, no sign-up, password reset or multi-factor authentication, install django-accounts-center for production.
-5. **Given** `allauth.account` in `INSTALLED_APPS`, **When** `mvp.urls` is loaded, **Then** it registers neither `account_login` nor `account_logout`, so allauth's views answer those names whatever the include order.
+5. **Given** `mvp_accounts` (django-mvp-accounts) in `INSTALLED_APPS`, **When** `mvp.urls` is loaded, **Then** it registers neither `account_login` nor `account_logout`, so that package's pages answer those names whatever the include order.
 6. **Given** `DEBUG = False`, **When** the pages are requested, **Then** they still work: they are not gated on `DEBUG`.
 
 ### US-6 — A developer puts an entry in a section of the Account Center menu
@@ -93,8 +93,8 @@ An installed app's developer names the section an entry belongs in when adding i
 | `account/` | `account-center` | `AccountCenterView` | always (mounted as `AccountCenterApp`) |
 | `account/preferences/` | `account-preferences` | `AccountPreferencesView` | always |
 | `account/preferences/language/` | `mvp-set-language` | `mvp.views.preferences.set_language` (POST only) | always |
-| `account/login/` | `account_login` | `mvp.views.account.SignInView` | only when `allauth.account` is not installed |
-| `account/logout/` | `account_logout` | `mvp.views.account.SignOutView` | only when `allauth.account` is not installed |
+| `account/login/` | `account_login` | `mvp.views.account.SignInView` | only when `mvp_accounts` is not installed |
+| `account/logout/` | `account_logout` | `mvp.views.account.SignOutView` | only when `mvp_accounts` is not installed |
 
 `mvp.urls` sets no `app_name`: `account-center` is un-namespaced. There is no `MVP_CONFIG` key that enables, disables or moves the area: including the URLconf is the only switch. Every reverse of these names in shipped markup is conditional, so a project that does not include it sees the links absent rather than an error.
 
@@ -171,7 +171,7 @@ A user model without exactly one `PreferencesField` raises `ImproperlyConfigured
 - **The landing name stays un-namespaced.** The shell's user menu and pages already written for the area reverse the bare `account-center`.
 - **The area gates its own pages and no others.** The landing and preferences pages require sign-in. A contributed page is not in the area's request path, so the area could not keep a guarantee it gave for it (docs/adr/0020-an-area-gates-its-own-pages-and-no-others.md).
 - **The landing page lists cards, not menu entries.** The menu is already in the sidebar beside it. The Preferences card means the page is never empty.
-- **The sign-in pages stand down when allauth is installed** rather than being shadowed by include order. Django resolves the first matching pattern but reverses the last registration, so duplicate names would silently serve the wrong view (docs/adr/0024-a-stand-in-page-withdraws-when-the-real-app-arrives.md).
+- **The sign-in pages stand down when django-mvp-accounts is installed** rather than being shadowed by include order. Django resolves the first matching pattern but reverses the last registration, so duplicate names would silently serve the wrong view (docs/adr/0024-a-stand-in-page-withdraws-when-the-real-app-arrives.md).
 - **The sign-in pages are not gated on `DEBUG`.** A gate would make URL configuration differ between environments. The on-page notice is what stops them being relied on (docs/adr/0025-shipped-behaviour-is-not-gated-on-debug.md).
 - **Signing in lands on the Account Center by default**, because Django's default `/accounts/profile/` does not exist in most projects. A project's own `LOGIN_REDIRECT_URL` wins.
 - **Signing out renders a page**, so the development notice is shown on both pages. A project's `LOGOUT_REDIRECT_URL` still takes precedence, as in Django's own view.

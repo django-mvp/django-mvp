@@ -97,7 +97,7 @@ Four files are looked up through the static files finders, under `brand/pwa/`:
 - **The colour comes from configuration only.** The server never reads a theme's CSS, and a colour derived from the package's copy of a theme is wrong once a project recolours it. In the browser, the script follows the header's actual colour.
 - **The head is plain template code**, using `{% url ... as %}`, `{% firstof %}` and `{% static %}`, so a missing route leaves out a tag instead of taking every page down.
 - **The installable-app routes are part of `mvp.urls`**, which every project already includes. The worker sends `Service-Worker-Allowed`, so it controls the whole site from wherever it is served.
-- **The routes exist only while the feature is on**, the same way the sign-in pages exist only without allauth (FS-013).
+- **The routes exist only while the feature is on**, the same way the sign-in pages exist only without django-mvp-accounts (FS-013).
 - **The packaged worker has no `fetch` listener**, so every response comes from the network and nothing one visitor fetched is ever shown to another. Chromium's install criteria no longer require one.
 - **`resvg-py` is optional.** Only the image command needs it, so the package does not depend on it and the command names it when it is missing.
 
