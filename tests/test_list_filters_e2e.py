@@ -73,7 +73,14 @@ def products(db):
 
 
 class NoLayoutFilter(ProductFilter):
-    """The demo's filterset on a plain form, so the form lays nothing out."""
+    """The demo's filterset on a plain form, so the form lays nothing out.
+
+    Its "Featured only" is a plain ``BooleanFilter``, which ``toolbar_filters``
+    draws as a switch. The demo's own gives it a checkbox widget, which the
+    toolbar draws as any widget a developer chose.
+    """
+
+    is_featured = django_filters.BooleanFilter(label="Featured only")
 
     class Meta(ProductFilter.Meta):
         form = forms.Form
@@ -368,10 +375,10 @@ class TestFilterPanel:
         expect(page.locator("[inert]")).to_have_count(0)
 
 
-class SeveralValuesFilter(ProductFilter):
+class SeveralValuesFilter(NoLayoutFilter):
     """The demo's filterset with its category on the default multi-select widget."""
 
-    class Meta(ProductFilter.Meta):
+    class Meta(NoLayoutFilter.Meta):
         form = forms.Form
 
     category = django_filters.ModelMultipleChoiceFilter(
