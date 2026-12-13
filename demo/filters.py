@@ -8,10 +8,11 @@ import django_filters
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
+from mvp_forms.choices import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
-from mvp.filters import SearchFilter, SortFilter
+from mvp.filters import ToggleFilter, SearchFilter, SortFilter
 
 from .models import Category, Product
 
@@ -48,7 +49,7 @@ class ProductFilterForm(LaidOutFilterForm):
     def layout_items(self):
         """Return the toolbar's items, then the panel's."""
         return [
-            ToolbarInline("is_featured"),
+            ToolbarInline(Choice("is_featured", drawing="toggle")),
             ToolbarDropdown("status"),
             ToolbarDropdown("category"),
             "priority",
@@ -122,7 +123,7 @@ class ProductFilter(django_filters.FilterSet):
         label="Category",
         widget=TomSelectMultiple(counted=True, none_text="Category"),
     )
-    is_featured = django_filters.BooleanFilter(label="Featured only")
+    is_featured = ToggleFilter(label="Featured only")
     priority = django_filters.ChoiceFilter(
         choices=Product.PRIORITY_CHOICES,
         label="Priority",

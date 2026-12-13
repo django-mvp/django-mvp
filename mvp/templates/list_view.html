@@ -95,7 +95,7 @@
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
               {% if filter_row and toolbar_collapsible %}
                 <button type="button"
-                        class="btn max-sm:btn-square md:hidden"
+                        class="btn md:hidden{% if not toolbar_applied %} max-sm:btn-square{% endif %}"
                         data-mvp-filter-row-toggle
                         aria-controls="{{ list_region_id }}-filter-row"
                         aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
@@ -117,7 +117,7 @@
       {% block page.refinements %}
         {% if result_count or refinements %}
           {# The result count leads the row of applied filters, directly above the results it counts. #}
-          <div class="mvp-list-status flex flex-wrap items-center gap-x-4 gap-y-2 -mt-1">
+          <c-mvp.scroller gap="3" class="mvp-list-status -mt-1">
             {% block page.summary %}
               <c-mvp.page.list.summary :result_count="result_count"
                                        :refinements="refinements"
@@ -126,20 +126,20 @@
                                        only />
             {% endblock page.summary %}
             {% if sort_label %}
-              <p class="text-sm text-base-content/70">
+              <p class="text-sm text-base-content/70 whitespace-nowrap">
                 {% blocktrans with order=sort_label %}Sorted by {{ order }}{% endblocktrans %}
               </p>
             {% endif %}
             <c-mvp.page.list.refinements :refinements="refinements"
                                          :clear_refinements_url="clear_refinements_url"
-                                         class="w-auto flex-1"
+                                         class="w-auto flex-nowrap"
                                          hx-boost="true"
                                          hx-target="#{{ list_region_id }}"
                                          hx-select="#{{ list_region_id }}"
                                          hx-select-oob="#{{ filter_panel_id }}"
                                          hx-swap="outerHTML"
                                          only />
-          </div>
+          </c-mvp.scroller>
         {% endif %}
       {% endblock page.refinements %}
       {% block page.results %}
