@@ -105,3 +105,71 @@ class TestInlineFieldsApply:
 
         wait_for_query(page, {"status": ["draft"]})
         assert page.evaluate("window.mvpProbe === true")
+
+    def test_typing_in_the_inline_text_field_applies_on_enter(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, ARRANGED_PAGE)
+
+        field = page.locator(".mvp-toolbar-inline input[name=name]")
+        field.fill("lamp")
+        page.wait_for_timeout(300)
+        assert parse_qs(urlparse(page.url).query) == {}
+        field.press("Enter")
+
+        wait_for_query(page, {"name": ["lamp"]})
+
+    def test_a_dropdown_of_two_fields_applies_both_on_apply(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, ARRANGED_PAGE)
+        page.get_by_role("button", name="Rank").click()
+        panel = page.locator(".mvp-toolbar-dropdown-panel")
+        panel.locator("select[name=priority]").select_option(index=1)
+        panel.locator("select[name=is_available]").select_option("true")
+
+        panel.get_by_role("button", name="Apply").click()
+
+        priority = Product.PRIORITY_CHOICES[0][0]
+        wait_for_query(page, {"priority": [str(priority)], "is_available": ["true"]})
+        expect(page.locator(".toolbar-dropdown-chosen")).to_have_count(1)
+
+    def test_toolbar_and_panel_values_show_as_chips_and_one_can_go(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, f"{ARRANGED_PAGE}?status=draft&sku=ABC")
+        chips = page.locator(".mvp-list-refinements li")
+        expect(page.get_by_role("link", name="Remove Status: Draft")).to_have_count(1)
+        expect(page.get_by_role("link", name="Remove SKU: ABC")).to_have_count(1)
+
+        page.get_by_role("link", name="Remove Status: Draft").click()
+
+        wait_for_query(page, {"sku": ["ABC"]})
+        expect(page.get_by_role("link", name="Remove SKU: ABC")).to_have_count(1)
+        expect(chips.filter(has_text="Draft")).to_have_count(0)
+
+    def test_an_inline_value_not_yet_applied_travels_with_the_panels_apply(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, ARRANGED_PAGE)
+        page.locator(".mvp-toolbar-inline input[name=name]").fill("lamp")
+        page.locator("#filters input[name=sku]").fill("ABC")
+
+        page.locator("#filters button[type=submit]").click()
+
+        wait_for_query(page, {"name": ["lamp"], "sku": ["ABC"]})
+
+    def test_on_a_phone_the_panels_fields_are_in_the_drawer_and_the_rest_stay(
+        self, page, live_server, products
+    ):
+        open_page(page, live_server, ARRANGED_PAGE, PHONE)
+        page.locator("[data-mvp-filter-row-toggle]").click()
+
+        toolbar = page.locator(".mvp-list-toolbar")
+        expect(page.locator("#filters input[name=sku]")).to_have_count(1)
+        expect(page.locator("#filters select[name=status]")).to_have_count(0)
+        expect(
+            toolbar.locator(".mvp-toolbar-inline select[name=status]")
+        ).to_be_visible()
+        expect(toolbar.get_by_role("button", name="Rank")).to_be_visible()
+        expect(toolbar.locator("input[name=sku]")).to_have_count(0)
