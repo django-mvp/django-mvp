@@ -1,0 +1,87 @@
+/* The list page's toolbar (<c-mvp.page.list.toolbar bare>). On a phone the
+   search, the sort and the filter row's button share the first row and the
+   filter row takes the second, closed unless a filter in it is applied. From
+   48rem it is one row: the search at 20rem, the filter row in the room
+   between it and the sort. */
+
+@layer components {
+  .mvp-list-toolbar-bare {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.75rem;
+    width: 100%;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-search {
+    flex: 1 1 0;
+    min-width: 0;
+    order: 1;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-search > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-controls {
+    flex: none;
+    order: 2;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-row {
+    flex: 0 0 100%;
+    min-width: 0;
+    order: 3;
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.2s ease;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-row > * {
+    min-height: 0;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] {
+    grid-template-rows: 0fr;
+    margin-top: -0.75rem;
+  }
+
+  .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] > * {
+    visibility: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .mvp-list-toolbar-bare {
+      flex-wrap: nowrap;
+      column-gap: 0.75rem;
+    }
+
+    .mvp-list-toolbar-bare .mvp-list-toolbar-search {
+      flex: 0 0 20rem;
+    }
+
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row,
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] {
+      flex: 1 1 0;
+      order: 2;
+      grid-template-rows: 1fr;
+      margin-top: 0;
+    }
+
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row[data-collapsed] > * {
+      visibility: visible;
+    }
+
+    .mvp-list-toolbar-bare .mvp-list-toolbar-controls {
+      order: 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mvp-list-toolbar-bare .mvp-list-toolbar-row {
+      transition: none;
+    }
+  }
+}

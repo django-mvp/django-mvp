@@ -289,7 +289,7 @@ every scrollable region.
 | `c-mvp.page.toolbar` | `class` — page-level toolbar; renders nothing at all when given no children |
 | `c-mvp.page.list` | list-view wrapper used by `MVPListView` templates — see [below](#list-components-driven-by-view-context) |
 | `c-mvp.page.list.empty` | `icon`, `heading`, `message` — empty state |
-| `c-mvp.page.list.toolbar` | slots `search`, `summary` and the default slot for controls; `bare` draws the default slot as the row itself — the row above a list's results |
+| `c-mvp.page.list.toolbar` | slots `search`, `summary` and the default slot for controls; `bare` draws the default slot as the row itself, laid out by the toolbar's own stylesheet rules (search, filter row and controls; one row from 48rem) — the row above a list's results |
 | `c-mvp.page.list.filters.panel` | `fields`, `layout`, `form`, `clear_url`, `id` (`filters`), `region`; every other attribute goes to the `c-mvp.page.side` it draws — the filter panel holding the filterset fields it is given, with Apply and Clear in a foot at its bottom; draws nothing with no fields and no layout. A `layout` (with its `form`) is drawn in place of `fields`, arranged as the layout arranges it. See [The filter panel](views.md#the-filter-panel) |
 | `c-mvp.page.list.filters.field` | `field` — one filterset field in the toolbar, in its compact form, from a dict `get_toolbar_field()` returns; must sit inside the filter form. `size` sets the size of its buttons and inputs |
 | `c-mvp.page.list.summary` | `class` — the count of what the list holds |
