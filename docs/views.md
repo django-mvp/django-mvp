@@ -487,6 +487,10 @@ class ProductListView(MVPListView):
 When the filterset's form has a layout as well, the form's layout wins and
 `filter_layout` is not read.
 
+To change where a field goes in code, override `get_filter_layout(filterset)`, which
+returns the layout, or `get_filter_placement(filterset, layout)`, which returns a
+`FilterPlacement` of `toolbar_items`, `panel_layout`, `toolbar_names` and `panel_names`.
+
 Two more settings shape the toolbar's second row, the one holding the layout's items:
 
 | Attribute | What it does |
@@ -758,8 +762,13 @@ These context keys describe the state of the list:
 | `clear_refinements_url` | The current URL with the search and every filter removed, and the sort kept. Present only when `refinements` is not empty |
 | `sort_label` | The label of the chosen sort option, or `""`. Present only when the view has a filterset |
 | `filter`, `filterset` | The request's filterset, under both names. Present only when the view has one |
-| `toolbar_fields` | The fields `toolbar_filters` names, as `get_toolbar_field()` describes them, in that order and without the sort. Present only when the view has a filterset |
-| `toolbar_sort` | The sort, described the same way, when `toolbar_filters` names it; otherwise `None` |
+| `toolbar_items` | With a layout, its top-level `ToolbarInline` and `ToolbarDropdown` objects in order, with the search and the sort taken out. Draw each with `{% mvp_filter_layout %}`. Absent without a layout |
+| `panel_layout` | With a layout, the `Layout` the filter panel draws: everything the layout leaves to the panel, then every field it never names. `None` when the panel has no field, and without a layout |
+| `toolbar_search`, `toolbar_sort` | The search and the sort, as `get_toolbar_field()` describes them, or `None` |
+| `toolbar_fields` | Without a layout, the fields `toolbar_filters` names, as `get_toolbar_field()` describes them, in that order and without the sort. Empty with a layout. Present only when the view has a filterset |
+| `toolbar_applied` | How many of the toolbar's fields, the search aside, are applied filters |
+| `filter_row` | Whether the toolbar holds any item besides the search and the sort |
+| `toolbar_collapsible`, `toolbar_wrap` | The view's settings of the same names |
 | `panel_fields` | The bound fields of every other field of the filterset, for the filter panel. Each widget carries `form="filterForm"`, so the field joins the toolbar's form from outside it |
 | `panel_applied_count` | How many of the panel's fields are applied filters: the Filters button's badge. Present only when the view has a filterset |
 | `clear_panel_url` | The current URL without the panel's fields and the page number. The toolbar's fields and the sort are kept. Present only when a panel field is applied |

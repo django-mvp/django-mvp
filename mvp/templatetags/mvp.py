@@ -724,7 +724,9 @@ def mvp_filter_layout(context, layout, form):
     Example::
 
         {% load mvp %}
-        {% for item in toolbar_items %}{% mvp_filter_layout item filter.form %}{% endfor %}
+        {% for item in toolbar_items %}
+          {% mvp_filter_layout item filter.form %}
+        {% endfor %}
 
     Args:
         context: The template context, handed to every layout object.
