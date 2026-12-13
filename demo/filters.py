@@ -75,7 +75,7 @@ class InlineFilterForm(LaidOutFilterForm):
 
 
 class DropdownsFilterForm(LaidOutFilterForm):
-    """Enough dropdowns to make the toolbar scroll, with price and stock in the panel."""
+    """Enough dropdowns to make the toolbar scroll, price and stock in the panel."""
 
     def layout_items(self):
         """Return one dropdown for each of seven filters, then the panel's."""
