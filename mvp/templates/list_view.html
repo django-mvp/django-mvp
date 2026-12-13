@@ -120,7 +120,7 @@
       {% block page.refinements %}
         {% if result_count or refinements %}
           {# The result count leads the row of applied filters, directly above the results it counts. #}
-          <c-mvp.scroller gap="3" class="mvp-list-status -mt-1">
+          <div class="mvp-list-status flex items-center gap-3 -mt-1">
             {% block page.summary %}
               <c-mvp.page.list.summary :result_count="result_count"
                                        :refinements="refinements"
@@ -133,16 +133,20 @@
                 {% blocktrans with order=sort_label %}Sorted by {{ order }}{% endblocktrans %}
               </p>
             {% endif %}
-            <c-mvp.page.list.refinements :refinements="refinements"
-                                         :clear_refinements_url="clear_refinements_url"
-                                         class="w-auto flex-nowrap"
-                                         hx-boost="true"
-                                         hx-target="#{{ list_region_id }}"
-                                         hx-select="#{{ list_region_id }}"
-                                         hx-select-oob="#{{ filter_panel_id }}"
-                                         hx-swap="outerHTML"
-                                         only />
-          </c-mvp.scroller>
+            {# No chips: a filter shows it is set by the dot on its button. Clear all removes the search and every filter. #}
+            {% if refinements %}
+              <c-button size="sm"
+                        ghost
+                        text="{% trans "Clear all" %}"
+                        href="{{ clear_refinements_url }}"
+                        class="ms-auto"
+                        hx-boost="true"
+                        hx-target="#{{ list_region_id }}"
+                        hx-select="#{{ list_region_id }}"
+                        hx-select-oob="#{{ filter_panel_id }}"
+                        hx-swap="outerHTML" />
+            {% endif %}
+          </div>
         {% endif %}
       {% endblock page.refinements %}
       {% block page.results %}
