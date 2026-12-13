@@ -158,9 +158,7 @@ class TestSortFilter:
         tied = [ProductFactory(name="Same") for _ in range(5)]
         ProductFactory(name="After")
 
-        filterset = ProductSort(
-            {"o": "name_then_pk"}, queryset=Product.objects.all()
-        )
+        filterset = ProductSort({"o": "name_then_pk"}, queryset=Product.objects.all())
         paginator = Paginator(filterset.qs, 3)
         seen = [p.pk for n in paginator.page_range for p in paginator.page(n)]
 

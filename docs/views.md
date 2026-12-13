@@ -362,6 +362,38 @@ has: `?q=lamp&o=-created`.
 | `SearchFilter` | `fields`, the ORM paths to search; `max_words`, default `10`; `label`, default "Search" | Ignoring case, keeps a record in which some word of the term appears in some named field, once, however many fields or joined rows it matched. Only the first `max_words` words are searched: the query grows by one branch per word per field and the term arrives from the URL, so the limit keeps its size out of a visitor's hands. An empty term narrows nothing |
 | `SortFilter` | `options`, a list of `(key, label, columns)`; `label`, default "Sort" | Orders the list by the chosen option's `columns`, one expression or a sequence, the later ones deciding ties. Only the key ever appears in the address and the columns never come from it. The first choice is empty, labelled "Default order" (`empty_label`), and sends no sort |
 
+A `BooleanFilter` offers Yes, No and Any. A filter that only ever means "show me just
+these", such as "Featured only", is on or not applied, never "No". Give the
+`BooleanFilter` a `CheckboxInput` widget and a method that narrows only when it is ticked.
+An unticked checkbox sends nothing, so off leaves the filter out of the address and out of
+the applied filters. In the filter form's layout, django-mvp-forms' `Choice` with
+`drawing="toggle"` draws the checkbox as a switch:
+
+```python
+import django_filters
+from django import forms
+from mvp_forms.choices import Choice
+from mvp_forms.layout import ToolbarInline
+
+
+class ProductFilter(django_filters.FilterSet):
+    is_featured = django_filters.BooleanFilter(
+        label=_("Featured only"), widget=forms.CheckboxInput, method="filter_featured"
+    )
+    ...
+
+    def filter_featured(self, queryset, name, value):
+        return queryset.filter(is_featured=True) if value else queryset
+
+
+# In the filter form's layout:
+ToolbarInline(Choice("is_featured", drawing="toggle"))
+```
+
+Ticked, the switch sends `is_featured=on`. Named in `toolbar_filters` rather than placed by
+a layout, the filter is drawn by its `CheckboxInput`, as any filter given a widget of its
+own is.
+
 A single column is not a total order unless it is unique, and rows tying on it can move
 between pages, so end each option's columns with a unique one, usually `"pk"`.
 
@@ -388,8 +420,8 @@ A value the address carries that a filter cannot accept, such as a sort option t
 longer exists or a choice that was removed, is ignored for that filter alone. The other
 filters still apply and the list is never emptied because of it.
 
-The sort is never an applied filter: it is not counted, not drawn among the refinements,
-and neither clear action removes it. The page names the chosen sort beside the count
+The sort is never an applied filter: it is not counted, not among the refinements, and
+neither clear action removes it. The page names the chosen sort beside the count
 instead (`sort_label` in the context). The search is an applied filter like any other,
 labelled by its own label.
 
@@ -407,15 +439,16 @@ How each control applies:
 - A choice, the sort and a toggle drawn by `toolbar_filters` apply the moment they are
   picked.
 - The search applies on Enter or its Search button.
-- On a phone the filter button opens and closes the filter row, and shows how many of the
-  row's filters are applied. **More**, at the end of the row, opens the filter panel and
-  shows how many of the panel's filters are applied.
+- On a phone the filter button opens and closes the filter row. While any of the row's
+  filters is set it shows a dot on its corner, as a toolbar dropdown's button does, and a
+  screen reader hears that some are set. **More**, at the end of the row, opens the filter
+  panel and shows how many of the panel's filters are applied.
 - The filter panel's fields apply with its Apply button, which sends the toolbar's values
   with them. A toolbar change likewise sends what the panel's fields hold, applied or not.
 - The badge on More counts the panel's applied filters only. The panel's Clear
   link removes those and keeps the toolbar's filters, the search and the sort, wherever
-  the sort is drawn. The count row's "Clear all" removes the search and every filter and
-  keeps the sort.
+  the sort is drawn. The count row's "Clear all", shown whenever a search or a filter is
+  applied, removes the search and every filter and keeps the sort.
 
 Every change returns to the first page. The address carries only the fields that are
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
@@ -508,10 +541,11 @@ The toolbar is laid out in rows that depend on the screen:
   filter row is the second row, holding the layout's toolbar items and, last, **More**,
   which opens the filter panel (drawn only when the panel has fields). The row is closed
   until the filter button opens it, unless one of its filters is applied; the button
-  shows how many are, and the row's filters scroll sideways with no scroll bar. When the
+  shows a dot while one is, and the row's filters scroll sideways with no scroll bar. When the
   layout leaves nothing for the filter row, there is no row and the filter button opens
   the filter panel itself.
 - **From 48rem** the toolbar is one row: the search, the filter row, then the sort. The
+  search is 18rem wide and narrows to 12rem before the filter row has to scroll. The
   filter row is always shown and the filter button is hidden. Only the filter row
   scrolls; the search and the sort stay where they are.
 
@@ -578,8 +612,8 @@ Each kind of filter has a compact form in the toolbar:
 | Any filter given a widget other than its field's default | That widget, in the panel of a button the size of the row's others, with Clear and Apply; the button shows a dot while a value is set |
 
 Each control is named by its filter's label for a screen reader. None shows the value
-chosen in it, so the row keeps its width: a chosen value is shown on its chip below the
-toolbar, and the chosen sort beside the count.
+chosen in it, so the row keeps its width: a dropdown's button shows a dot while a value is
+set, and the chosen sort is named beside the count.
 
 A filter with a widget of your own, such as a Tom Select control, is drawn by that widget
 inside the panel of a toolbar dropdown from django-mvp-forms. The button is the size of the
@@ -727,9 +761,11 @@ From top to bottom, the list template draws:
    shows and hides the row; see [Choosing which filters go in the
    toolbar](#choosing-which-filters-go-in-the-toolbar). The filter panel itself is a
    [side panel](layout.md#side-panel) beside the results.
-3. **The count row.** A count of what the list holds, the chosen sort, then what is
-   narrowing the list: the search and each applied filter, each drawn as a control that
-   removes it. Two or more also get a single "Clear all".
+3. **The count row.** A count of what the list holds, the chosen sort, then "Clear all"
+   whenever a search or a filter is applied, which removes them all and keeps the sort.
+   The applied filters are not listed one by one: each shows a dot on its button. To
+   list them as chips that each remove one, see [Adding the chips
+   back](#adding-the-chips-back).
 4. **The results**, or the empty state.
 5. **The pager**, only when there is more than one page. A wide screen gets the range
    being shown and numbered pages. A phone gets Previous, "Page 2 of 6" and Next.
@@ -747,7 +783,7 @@ page, as in "Products (page 2 of 4)".
 
 ### Updating in place
 
-Applying a filter, removing a chip, Clear all, sorting and moving to another page all
+Applying a filter, Clear all, sorting and moving to another page all
 update the list without reloading the page. Each fetches the list with htmx and swaps one
 region, `#mvp-list`, which holds the toolbar, the count row, the results and the pager. The
 address bar follows each change, so the back button and a copied link work as they did. A
@@ -851,7 +887,7 @@ Every part of the list template is a block, so a project template that extends
 | `page.filters` | The filter form with the toolbar's fields, inside `page.toolbar` |
 | `page.controls` | The end of the toolbar row: sort, the Filters button, then `page.actions` |
 | `page.actions` | The view's `page_actions`, then the add button, inside `page.controls`. Write `{{ block.super }}` to keep both |
-| `page.refinements` | The count row: the count, the chosen sort and the applied search and filters |
+| `page.refinements` | The count row: the count, the chosen sort and Clear all |
 | `page.summary` | The count, inside `page.refinements` |
 | `page.results` | The grid of records |
 | `page.empty` | The empty state, inside the results |
@@ -894,8 +930,35 @@ The toolbar's controls are drawn at DaisyUI's default size. For a denser page, o
 ```
 
 On a phone the sort, Filters and add buttons are drawn as their icons alone, below `sm`,
-and the controls sit closer together. The Filters button keeps its count of applied
-filters. A screen reader still names each by its label.
+and the controls sit closer together. The filter button keeps its dot while a filter in
+its row is set, and the Filters button that opens the panel keeps its count. A screen
+reader still names each by its label.
+
+#### Adding the chips back
+
+The list page draws no chip for each applied filter. A project that wants them, each a
+button that removes one filter, adds `<c-mvp.page.list.refinements>` back in the
+`page.refinements` block. Pass it the swap attributes so removing a chip updates the list
+in place:
+
+```django
+{% extends "list_view.html" %}
+{% block page.refinements %}
+  {{ block.super }}
+  <c-mvp.page.list.refinements :refinements="refinements"
+                               :clear_refinements_url="clear_refinements_url"
+                               hx-boost="true"
+                               hx-target="#{{ list_region_id }}"
+                               hx-select="#{{ list_region_id }}"
+                               hx-select-oob="#{{ filter_panel_id }}"
+                               hx-swap="outerHTML"
+                               only />
+{% endblock page.refinements %}
+```
+
+`{{ block.super }}` keeps the count row, so the chips sit below it. The component draws
+its own "Clear all" once two or more are applied. Leave `hx-select-oob` out on a list
+with no filter panel.
 
 There are two empty states. A list with no records shows the heading and message below,
 with an "Add new" button that opens the inline create dialog when the page has one. A

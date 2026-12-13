@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The list page no longer draws a chip under the toolbar for each applied search and filter. The count row holds the count, the chosen sort and "Clear all", which is now shown whenever a search or a filter is applied rather than from two. `<c-mvp.page.list.refinements>` is still shipped: a project that wants the chips adds it in the `page.refinements` block, as "Adding the chips back" in the list page docs shows.
+- On a phone the filter button shows a dot on its corner while any filter in its row is set, as a toolbar dropdown's button does, in place of a count. A screen reader hears "Filters, some set".
+- From 48rem the toolbar's search is 18rem wide and narrows to 12rem before the filter row has to scroll.
+
 ## [v0.51.0] - 2026-12-13
 
 ### Added

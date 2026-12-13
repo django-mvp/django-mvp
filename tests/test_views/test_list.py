@@ -985,15 +985,15 @@ class TestListPageCountRow:
         summary = soup.find(class_="mvp-list-summary")
         return summary, summary.parent
 
-    def test_the_count_leads_the_row_of_refinements(self, rf, cat):
+    def test_the_count_leads_the_row_and_clear_all_follows_it(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, "?q=lamp&o=name_asc", toolbar_filters=["q"])
 
         summary, row = self._row(soup)
-        chips = soup.find(class_="mvp-list-refinements")
-        assert chips.parent is row
-        assert self._position(soup, summary) < self._position(soup, chips)
+        clear = soup.find("a", href="/products/?o=name_asc")
+        assert clear.parent is row
+        assert self._position(soup, summary) < self._position(soup, clear)
 
     def test_the_sort_in_use_is_named_after_the_count(self, rf, cat):
         _product(cat, "Lamp")
@@ -1035,44 +1035,63 @@ class TestListPageCountRow:
 
 
 class TestListPageRefinements:
-    def test_nothing_is_drawn_for_a_list_that_is_not_narrowed(self, rf, cat):
+    def row_links(self, soup):
+        return soup.find(class_="mvp-list-status").find_all("a")
+
+    def test_a_list_that_is_not_narrowed_offers_nothing_to_clear(self, rf, cat):
         _product(cat, "Lamp")
 
-        assert _list_page(rf).find(class_="mvp-list-refinements") is None
+        assert self.row_links(_list_page(rf, "?o=name_asc")) == []
 
-    def test_each_refinement_links_to_the_page_without_it(self, rf, cat):
+    def test_no_chip_is_drawn_for_an_applied_search_or_filter(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, "?q=lamp&name=Lamp&o=name_asc")
 
-        hrefs = {
-            link["href"]
-            for link in soup.find(class_="mvp-list-refinements").find_all("a")
-        }
-        assert "/products/?name=Lamp&o=name_asc" in hrefs
-        assert "/products/?q=lamp&o=name_asc" in hrefs
+        hrefs = {link["href"] for link in soup.find_all("a", href=True)}
+        assert soup.find(class_="mvp-list-refinements") is None
+        assert "/products/?name=Lamp&o=name_asc" not in hrefs
+        assert "/products/?q=lamp&o=name_asc" not in hrefs
+
+    def test_one_refinement_gets_a_link_that_clears_it(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _filtered_list_page(rf, "?q=lamp&o=name_asc")
+
+        assert [a["href"] for a in self.row_links(soup)] == ["/products/?o=name_asc"]
 
     def test_several_refinements_get_one_link_that_clears_them_all(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _filtered_list_page(rf, "?q=lamp&name=Lamp&o=name_asc")
 
-        refinements = soup.find(class_="mvp-list-refinements")
-        assert refinements.find("a", href="/products/?o=name_asc") is not None
+        assert [a["href"] for a in self.row_links(soup)] == ["/products/?o=name_asc"]
 
-    def test_a_single_refinement_gets_no_separate_clear_link(self, rf, cat):
-        _product(cat, "Lamp")
-
-        soup = _filtered_list_page(rf, "?q=lamp")
-
-        assert len(soup.find(class_="mvp-list-refinements").find_all("a")) == 1
-
-    def test_a_refinement_value_is_escaped(self, rf, cat):
+    def test_a_searched_value_never_becomes_markup(self, rf, cat):
         _product(cat, "Lamp")
 
         soup = _list_page(rf, "?q=%3Cscript%3Ealert(1)%3C/script%3E")
 
-        assert soup.find(class_="mvp-list-refinements").find("script") is None
+        assert not soup.find_all(
+            "script", string=lambda text: "alert(1)" in (text or "")
+        )
+
+    def test_a_project_can_add_the_chips_back_in_the_count_row(self, rf, cat):
+        _product(cat, "Lamp")
+
+        soup = _list_page(
+            rf,
+            "?q=lamp&name=Lamp&o=name_asc",
+            filterset_class=FilteredListPageFilter,
+            template_name="tests/list_view_with_chips.html",
+        )
+
+        chips = soup.find(class_="mvp-list-refinements")
+        hrefs = {link["href"] for link in chips.find_all("a")}
+        assert "/products/?name=Lamp&o=name_asc" in hrefs
+        assert "/products/?q=lamp&o=name_asc" in hrefs
+        assert _swaps_the_region_and_the_panel(chips)
+        assert soup.find(class_="mvp-list-summary") is not None
 
 
 class TestListPageEmptyState:
@@ -1268,14 +1287,14 @@ class TestListPageUpdatesInPlace:
 
         assert soup.find(id="mvp-list").find(id="override") is not None
 
-    def test_the_filter_form_chips_and_pager_swap_the_region(self, rf, cat):
+    def test_the_filter_form_clear_all_and_pager_swap_the_region(self, rf, cat):
         for number in range(3):
             _product(cat, f"Lamp {number}")
 
         soup = _list_page(rf, "?q=lamp", paginate_by=2)
 
         assert _swaps_the_region(soup.find("form", id="filterForm"))
-        assert _swaps_the_region(soup.find(class_="mvp-list-refinements"))
+        assert _swaps_the_region(soup.find(class_="mvp-list-status").find("a"))
         assert _swaps_the_region(soup.find(class_="mvp-list-footer"))
 
     def test_clear_all_in_the_empty_state_swaps_the_region(self, rf, cat):
@@ -1303,14 +1322,16 @@ def _swaps_the_region_and_the_panel(element):
 
 
 class TestListPageFilterPanel:
-    def test_the_filter_form_chips_and_pager_refresh_the_panel(self, rf, cat):
+    def test_the_filter_form_clear_all_and_pager_refresh_the_panel(self, rf, cat):
         for number in range(3):
             _product(cat, f"Lamp {number}")
 
         soup = _filtered_list_page(rf, "?q=lamp", paginate_by=2)
 
         assert _swaps_the_region_and_the_panel(soup.find("form", id="filterForm"))
-        assert _swaps_the_region_and_the_panel(soup.find(class_="mvp-list-refinements"))
+        assert _swaps_the_region_and_the_panel(
+            soup.find(class_="mvp-list-status").find("a")
+        )
         assert _swaps_the_region_and_the_panel(soup.find(class_="mvp-list-footer"))
 
     def test_clear_all_in_the_empty_state_refreshes_the_panel(self, rf, cat):
@@ -2768,19 +2789,40 @@ class TestListPageControls:
         assert controls.find(attrs={"name": "o"}) is not None
         assert button["aria-controls"] == "mvp-list-filter-row"
         assert button["aria-expanded"] == "false"
-        assert "md:hidden" in button["class"]
+        assert "md:hidden" in button.parent["class"]
         assert button.find(class_="sr-only").get_text(strip=True) == "Filters"
         assert button.find(class_="badge") is None
+        assert button.parent.find(class_="status") is None
 
-    def test_the_row_button_counts_what_is_applied_in_the_row(self, rf, cat):
+    def test_the_row_button_shows_a_dot_and_no_count_when_a_row_filter_is_set(
+        self, rf, cat
+    ):
         _product(cat, "Lamp")
+        unset = self.controls(self.draw(rf)).find(
+            "button", attrs={"data-mvp-filter-row-toggle": True}
+        )
 
         button = self.controls(self.draw(rf, "?status=draft&name=x")).find(
             "button", attrs={"data-mvp-filter-row-toggle": True}
         )
 
+        dot = button.parent.find(class_="status")
         assert button["aria-expanded"] == "true"
-        assert button.find(class_="badge").get_text(strip=True) == "1"
+        assert button.find(class_="badge") is None
+        assert "indicator-item" in dot["class"]
+        assert dot["aria-hidden"] == "true"
+        assert button.find(class_="sr-only").get_text(strip=True) != unset.find(
+            class_="sr-only"
+        ).get_text(strip=True)
+
+    def test_a_panel_filter_alone_puts_no_dot_on_the_row_button(self, rf, cat):
+        _product(cat, "Lamp")
+
+        button = self.controls(self.draw(rf, "?price_min=5")).find(
+            "button", attrs={"data-mvp-filter-row-toggle": True}
+        )
+
+        assert button.parent.find(class_="status") is None
 
     def test_no_row_button_when_the_row_does_not_collapse(self, rf, cat):
         _product(cat, "Lamp")
