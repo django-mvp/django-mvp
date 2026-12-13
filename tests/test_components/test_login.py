@@ -17,7 +17,8 @@ from django.views.generic import TemplateView
 
 
 def _signup_urls():
-    """A project with a sign-up page registered as ``account_signup``, the name django-mvp-accounts' sign-up page answers to."""
+    """A project with a sign-up page registered as ``account_signup``, the
+    name django-mvp-accounts' sign-up page answers to."""
     patterns = [
         path("", include("mvp.urls")),
         path(

@@ -1,4 +1,5 @@
-"""A sender that knows nothing of django-mvp, and sends mail the way an account package does.
+"""A sender that knows nothing of django-mvp, and sends mail the way an account
+package does.
 
 ``ConfirmationMailer.render_mail`` works the way such a package usually does:
 it renders ``<prefix>_subject.txt``, ``<prefix>_message.txt`` and ``<prefix>_message.html``
