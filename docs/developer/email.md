@@ -104,8 +104,7 @@ the account app that sends your project's sign-up confirmations.
 
 The logo and the site's name come from your site, and the styles are inlined while the template
 renders, so the package needs to do nothing more. When the package passes a `request` to its
-templates, links and the logo use that request's host. Otherwise they use the
-current `Site`.
+templates, links and the logo use that request's host. Otherwise they use the current `Site`.
 
 The demo's sample emails under `demo/templates/demo/email/` follow this naming, each with a
 `_subject.txt` and a `_message.html`.
@@ -252,9 +251,9 @@ An address that already names a host, such as `https://other.example/x`, is retu
 
 The site's address comes from one of two places:
 
-- **The request.** When the template context has a `request`, the address is that request's scheme and host. `HttpRequest.get_host()` checks the host against
-  `ALLOWED_HOSTS`, so the address is only as trustworthy as that setting. Keep `ALLOWED_HOSTS` to
-  your own hosts.
+- **The request.** When the template context has a `request`, the address is that request's
+  scheme and host. `HttpRequest.get_host()` checks the host against `ALLOWED_HOSTS`, so the address
+  is only as trustworthy as that setting. Keep `ALLOWED_HOSTS` to your own hosts.
 - **The current site.** With no request, the address is the domain of the `Site` that `SITE_ID`
   names, over `https`, or over `http` while `DEBUG` is on.
 
