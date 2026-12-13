@@ -166,19 +166,17 @@ class TestInlineFieldsApply:
         wait_for_query(page, {"priority": [str(priority)], "is_available": ["true"]})
         expect(page.locator(".toolbar-dropdown-chosen")).to_have_count(1)
 
-    def test_toolbar_and_panel_values_show_as_chips_and_one_can_go(
+    def test_clear_all_removes_toolbar_and_panel_values_and_no_chips_are_drawn(
         self, page, live_server, products
     ):
         open_page(page, live_server, f"{ARRANGED_PAGE}?status=draft&sku=ABC")
-        chips = page.locator(".mvp-list-refinements li")
-        expect(page.get_by_role("link", name="Remove Status: Draft")).to_have_count(1)
-        expect(page.get_by_role("link", name="Remove SKU: ABC")).to_have_count(1)
+        expect(page.locator(".mvp-list-refinements")).to_have_count(0)
 
-        page.get_by_role("link", name="Remove Status: Draft").click()
+        page.locator(".mvp-list-status a").click()
 
-        wait_for_query(page, {"sku": ["ABC"]})
-        expect(page.get_by_role("link", name="Remove SKU: ABC")).to_have_count(1)
-        expect(chips.filter(has_text="Draft")).to_have_count(0)
+        wait_for_query(page, {})
+        expect(page.locator("#filters input[name=sku]")).to_have_value("")
+        expect(page.locator(".mvp-list-status a")).to_have_count(0)
 
     def test_an_inline_value_not_yet_applied_travels_with_the_panels_apply(
         self, page, live_server, products
@@ -263,12 +261,21 @@ class TestToolbarOnAPhone:
         expect(row).to_be_hidden()
 
     @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
-    def test_the_badge_counts_the_filters_applied_in_the_row(
+    def test_the_button_shows_a_dot_while_a_filter_in_the_row_is_set(
         self, page, live_server, products, address, in_row, in_panel
     ):
         open_page(page, live_server, f"{address}?{in_row}&{in_panel}", PHONE)
 
-        expect(page.locator("[data-mvp-filter-row-toggle] .badge")).to_have_text("1")
+        expect(page.locator("[data-mvp-filter-row-toggle] ~ .status")).to_be_visible()
+        expect(page.locator("[data-mvp-filter-row-toggle] .badge")).to_have_count(0)
+
+    @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
+    def test_a_panel_filter_alone_puts_no_dot_on_the_button(
+        self, page, live_server, products, address, in_row, in_panel
+    ):
+        open_page(page, live_server, f"{address}?{in_panel}", PHONE)
+
+        expect(page.locator("[data-mvp-filter-row-toggle] ~ .status")).to_have_count(0)
 
     @pytest.mark.parametrize(("address", "in_row", "in_panel"), LAID_OUT_PAGES)
     def test_more_opens_the_panel_and_shows_how_many_it_has_applied(

@@ -40,7 +40,7 @@ class TestProductListView:
     def test_the_view_names_no_toolbar_filters(self):
         assert not getattr(ProductListView, "toolbar_filters", None)
 
-    def test_the_filter_row_holds_the_featured_select_status_category_and_more(
+    def test_the_filter_row_holds_the_featured_toggle_status_category_and_more(
         self, client
     ):
         _, soup = self.draw(client)
@@ -48,7 +48,8 @@ class TestProductListView:
         row = soup.find(id="mvp-list-filter-row")
         names = [el["name"] for el in row.find_all(attrs={"name": True})]
         assert list(dict.fromkeys(names))[:3] == ["is_featured", "status", "category"]
-        assert row.find("select", attrs={"name": "is_featured"}) is not None
+        assert row.find("input", attrs={"name": "is_featured", "type": "checkbox"})
+        assert row.find("select", attrs={"name": "is_featured"}) is None
         assert row.find("button", attrs={"aria-controls": "filters"}) is not None
 
     def test_the_panel_holds_the_rest(self, client):
@@ -63,3 +64,53 @@ class TestProductListView:
         with warnings.catch_warnings():
             warnings.simplefilter("error", MVPDeprecationWarning)
             self.draw(client)
+
+
+@pytest.mark.django_db
+class TestFeaturedOnly:
+    """The product list's "Featured only" switch is on, or not applied."""
+
+    def view(self, client, query=""):
+        ProductFactory(name="Lamp", status="published", is_featured=True)
+        ProductFactory(name="Desk", status="published", is_featured=False)
+        response = client.get(reverse("product-list") + query)
+        return response.context
+
+    def names(self, context):
+        return sorted(product.name for product in context["object_list"])
+
+    def test_on_keeps_only_the_featured_products(self, client):
+        context = self.view(client, "?is_featured=on")
+
+        assert self.names(context) == ["Lamp"]
+        assert [r["name"] for r in context["refinements"]] == ["is_featured"]
+
+    def test_off_narrows_nothing_and_is_not_applied(self, client):
+        context = self.view(client)
+
+        assert self.names(context) == ["Desk", "Lamp"]
+        assert context["refinements"] == []
+
+    def test_a_no_in_the_address_narrows_nothing(self, client):
+        context = self.view(client, "?is_featured=false")
+
+        assert self.names(context) == ["Desk", "Lamp"]
+
+    def test_a_no_in_the_address_is_not_applied(self, client):
+        context = self.view(client, "?is_featured=false")
+
+        assert context["refinements"] == []
+        assert "clear_refinements_url" not in context
+        assert context["toolbar_applied"] == 0
+
+    @pytest.mark.parametrize(
+        ("query", "ticked"), [("?is_featured=on", True), ("", False)]
+    )
+    def test_the_switch_is_drawn_ticked_only_while_on(self, client, query, ticked):
+        ProductFactory(status="published")
+        response = client.get(reverse("product-list") + query)
+        soup = BeautifulSoup(response.content, "html.parser")
+
+        switch = soup.select_one("#mvp-list-filter-row input[name=is_featured]")
+        assert "toggle" in switch["class"]
+        assert switch.has_attr("checked") is ticked

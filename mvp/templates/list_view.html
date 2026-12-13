@@ -94,15 +94,18 @@
             {% block page.controls %}
               {% if toolbar_sort %}<c-mvp.page.list.filters.field :field="toolbar_sort" />{% endif %}
               {% if filter_row and toolbar_collapsible %}
-                <button type="button"
-                        class="btn max-sm:btn-square md:hidden"
-                        data-mvp-filter-row-toggle
-                        aria-controls="{{ list_region_id }}-filter-row"
-                        aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
-                  <c-icon name="filter" aria-hidden="true" />
-                  <span class="sr-only">{% trans "Filters" %}</span>
-                  {% if toolbar_applied %}<span class="badge badge-secondary badge-sm">{{ toolbar_applied }}</span>{% endif %}
-                </button>
+                {# A dot on the corner while a filter in the row is set, as on a toolbar dropdown's button. #}
+                <div class="indicator shrink-0 md:hidden">
+                  <button type="button"
+                          class="btn max-sm:btn-square"
+                          data-mvp-filter-row-toggle
+                          aria-controls="{{ list_region_id }}-filter-row"
+                          aria-expanded="{% if toolbar_applied %}true{% else %}false{% endif %}">
+                    <c-icon name="filter" aria-hidden="true" />
+                    <span class="sr-only">{% trans "Filters" %}{% if toolbar_applied %}, {% trans "some set" %}{% endif %}</span>
+                  </button>
+                  {% if toolbar_applied %}<span class="indicator-item indicator-top indicator-end status status-primary" aria-hidden="true"></span>{% endif %}
+                </div>
               {% elif not filter_row and panel_fields %}
                 <c-mvp.page.side.toggle compact
                                         :for="filter_panel_id"
@@ -117,7 +120,7 @@
       {% block page.refinements %}
         {% if result_count or refinements %}
           {# The result count leads the row of applied filters, directly above the results it counts. #}
-          <div class="mvp-list-status flex flex-wrap items-center gap-x-4 gap-y-2 -mt-1">
+          <div class="mvp-list-status flex items-center gap-3 -mt-1">
             {% block page.summary %}
               <c-mvp.page.list.summary :result_count="result_count"
                                        :refinements="refinements"
@@ -126,19 +129,23 @@
                                        only />
             {% endblock page.summary %}
             {% if sort_label %}
-              <p class="text-sm text-base-content/70">
+              <p class="text-sm text-base-content/70 whitespace-nowrap">
                 {% blocktrans with order=sort_label %}Sorted by {{ order }}{% endblocktrans %}
               </p>
             {% endif %}
-            <c-mvp.page.list.refinements :refinements="refinements"
-                                         :clear_refinements_url="clear_refinements_url"
-                                         class="w-auto flex-1"
-                                         hx-boost="true"
-                                         hx-target="#{{ list_region_id }}"
-                                         hx-select="#{{ list_region_id }}"
-                                         hx-select-oob="#{{ filter_panel_id }}"
-                                         hx-swap="outerHTML"
-                                         only />
+            {# No chips: a filter shows it is set by the dot on its button. Clear all removes the search and every filter. #}
+            {% if refinements %}
+              <c-button size="sm"
+                        ghost
+                        text="{% trans "Clear all" %}"
+                        href="{{ clear_refinements_url }}"
+                        class="ms-auto"
+                        hx-boost="true"
+                        hx-target="#{{ list_region_id }}"
+                        hx-select="#{{ list_region_id }}"
+                        hx-select-oob="#{{ filter_panel_id }}"
+                        hx-swap="outerHTML" />
+            {% endif %}
           </div>
         {% endif %}
       {% endblock page.refinements %}

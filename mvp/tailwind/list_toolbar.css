@@ -59,7 +59,8 @@
     }
 
     .mvp-list-toolbar-bare .mvp-list-toolbar-search {
-      flex: 0 0 20rem;
+      flex: 0 1 18rem;
+      min-width: 12rem;
     }
 
     .mvp-list-toolbar-bare .mvp-list-toolbar-row,
@@ -84,4 +85,8 @@
       transition: none;
     }
   }
+
+  /* The count and the sort order each stay on one line. */
+  .mvp-list-status > p:first-child,
+  .mvp-list-status .mvp-list-summary { white-space: nowrap; }
 }

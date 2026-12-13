@@ -1,0 +1,16 @@
+{% extends "list_view.html" %}
+{% comment %}
+  A project that adds the removable chips back under the count row, as
+  docs/views.md shows.
+{% endcomment %}
+{% block page.refinements %}
+  {{ block.super }}
+  <c-mvp.page.list.refinements :refinements="refinements"
+                               :clear_refinements_url="clear_refinements_url"
+                               hx-boost="true"
+                               hx-target="#{{ list_region_id }}"
+                               hx-select="#{{ list_region_id }}"
+                               hx-select-oob="#{{ filter_panel_id }}"
+                               hx-swap="outerHTML"
+                               only />
+{% endblock page.refinements %}

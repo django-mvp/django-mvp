@@ -86,7 +86,7 @@ class TestListToolbarStylesheet:
             ".mvp-list-toolbar-bare.mvp-list-toolbar-row[data-collapsed]{",
             "grid-template-rows:0fr",
             "@media(min-width:48rem){.mvp-list-toolbar-bare",
-            "flex:0020rem",
+            "flex:018rem;min-width:12rem",
             "@media(prefers-reduced-motion:reduce)",
         ]
         missing = [rule for rule in expected if rule not in stylesheet]

@@ -522,7 +522,9 @@ class FilterContextMixin:
         """Return whether a ``False`` came from a "No" the request chose.
 
         A checkbox cleans to ``False`` when it is absent, so only a
-        ``BooleanFilter`` whose parameter is in the request counts.
+        ``BooleanFilter`` whose parameter is in the request counts. A filter
+        drawn as a checkbox has no "No" to choose: unticked is not applied,
+        whatever its parameter says.
 
         Args:
             filterset: The django-filter ``FilterSet`` from the context.
@@ -532,6 +534,8 @@ class FilterContextMixin:
             ``True`` for a ``BooleanFilter`` the request carries a value for.
         """
         if not isinstance(filterset.filters.get(name), BooleanFilter):
+            return False
+        if isinstance(filterset.form.fields[name].widget, forms.CheckboxInput):
             return False
         data = filterset.data or {}
         return any(param in data for param in self.get_filter_params(filterset, name))

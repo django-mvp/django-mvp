@@ -42,23 +42,23 @@ The developer gives the filterset's form a crispy helper whose layout wraps some
 
 ### User Story 2 - A visitor filters a list from a toolbar arranged by a layout (Priority: P1)
 
-The visitor uses the toolbar and the panel the developer arranged. An inline field updates the list as soon as its value changes; a text field updates it on Enter. A toolbar dropdown works as django-mvp-forms describes it: Apply, Clear, and a changed value applied when its panel closes. Every applied value shows as a chip under the toolbar, Clear all removes them, and the panel's Apply sends the toolbar's values with its own, as today.
+The visitor uses the toolbar and the panel the developer arranged. An inline field updates the list as soon as its value changes; a text field updates it on Enter. A toolbar dropdown works as django-mvp-forms describes it: Apply, Clear, and a changed value applied when its panel closes. A dropdown's button and the filter button show a dot while a value they hold is set, Clear all removes every applied value, and the panel's Apply sends the toolbar's values with its own, as today.
 
 **Why this priority**: A layout that doesn't filter the list delivers nothing to the people using the site.
 
-**Independent Test**: On a list page arranged by a layout with one inline toggle, one inline choice, one dropdown and one panel field, change each in a browser and check the list, the address and the chips after each change.
+**Independent Test**: On a list page arranged by a layout with one inline toggle, one inline choice, one dropdown and one panel field, change each in a browser and check the list, the address and the set dots after each change.
 
 **Acceptance Scenarios**:
 
 1. **Given** an inline toggle, select or checkbox, **When** the visitor changes it, **Then** the list updates without the page reloading and the address carries the new value.
 2. **Given** an inline text field, **When** the visitor types and presses Enter, **Then** the list updates with the value.
 3. **Given** a toolbar dropdown holding two fields, **When** the visitor sets both and presses Apply, **Then** the list is filtered by both and the button shows that a value is set.
-4. **Given** values applied from the toolbar and from the panel, **When** the page is drawn, **Then** each shows as a removable chip, and removing one keeps the others.
+4. **Given** values applied from the toolbar and from the panel, **When** the visitor presses Clear all, **Then** both are removed and the sort is kept. No chip is drawn for either.
 5. **Given** a value set inline and a value set in the panel but not yet applied, **When** the visitor presses the panel's Apply, **Then** both are applied.
 6. **Given** a phone-width screen, **When** the visitor opens the filters, **Then** the panel's fields are in the filter dialog and the toolbar's inline fields and dropdown buttons stay in the toolbar.
 7. **Given** a toolbar field whose value fails validation, **When** the page is drawn, **Then** the field shows its error where it sits, inline or on its dropdown button.
 8. **Given** a phone-width screen and a list with a search, a sort, toolbar filters and panel filters, **When** the page is drawn, **Then** the search, the sort and the filter button share the first row, and the toolbar filters sit on a second row, closed unless one of them is applied.
-9. **Given** that second row closed, **When** the visitor presses the filter button, **Then** the row opens, and pressing it again closes it. The button says whether the row is open and how many of its filters are applied.
+9. **Given** that second row closed, **When** the visitor presses the filter button, **Then** the row opens, and pressing it again closes it. The button says whether the row is open, and shows a dot on its corner, with "some set" for a screen reader, while any of its filters is applied.
 10. **Given** more toolbar filters than fit, **When** the visitor swipes or scrolls the filter row sideways, **Then** it moves on its own with no visible scroll bar, the end with more to show fades, and the search and the sort stay where they are.
 11. **Given** a list with panel filters, **When** the visitor reaches the end of the filter row and presses More, **Then** the filter panel opens. More shows how many panel filters are applied.
 12. **Given** a list whose filters all go in the panel, **When** the page is drawn, **Then** there is no filter row, and the filter button opens the filter panel directly.
@@ -105,13 +105,13 @@ The developer wraps any items, such as buttons, chips or links, in `<c-mvp.scrol
 - **FR-007**: A view with no layout MUST draw its toolbar and panel as it does without this feature. (US-1)
 - **FR-008**: `toolbar_filters` MUST give a deprecation warning when it is non-empty: that it is ignored, when the filter form has a layout, or that it is deprecated in favour of the layout objects, when it has none. (US-1)
 - **FR-009**: An inline toolbar field MUST apply when its value changes, and an inline text field when Enter is pressed in it, updating the list region without a full page load. (US-2)
-- **FR-010**: Toolbar values set through a layout MUST appear as refinement chips, be removed by Clear all, and be sent with the panel's Apply, as toolbar values are today. (US-2)
+- **FR-010**: Toolbar values set through a layout MUST be among the refinements, be removed by Clear all, and be sent with the panel's Apply, as toolbar values are today. (US-2)
 - **FR-011**: A toolbar field that fails validation MUST show its error where it is drawn. (US-2)
 - **FR-012**: The documentation of list pages MUST describe arranging the toolbar and the panel with a layout as the way to choose what goes where, and `toolbar_filters` as deprecated. (US-1)
 - **FR-013**: The demo's product list MUST arrange its toolbar with a layout. (US-1)
 - **FR-014**: On a phone the toolbar's first row MUST hold the search, the sort and the filter button, and the toolbar filters MUST sit on a second row in a `<c-mvp.scroller>`. From 48rem the search, the filter row and the sort MUST share one row, and only the filter row scrolls. (US-2)
 - **FR-015**: When the panel has fields, the filter row's last item MUST be a More button that opens the filter panel and shows the count of applied panel filters. When every filter is in the panel there MUST be no filter row, and the filter button opens the panel. (US-2)
-- **FR-016**: `toolbar_collapsible`, true by default, MUST make the filter button show and hide the filter row on a phone, the row closed unless one of its filters is applied, with the button reporting whether it is open and how many of its filters are applied. False, the row is always shown and the filter button is not drawn unless every filter is in the panel. (US-1, US-2)
+- **FR-016**: `toolbar_collapsible`, true by default, MUST make the filter button show and hide the filter row on a phone, the row closed unless one of its filters is applied, with the button reporting whether it is open and, by a dot, whether any of its filters is applied. False, the row is always shown and the filter button is not drawn unless every filter is in the panel. (US-1, US-2)
 - **FR-017**: `toolbar_wrap`, false by default, MUST draw the toolbar filters in a row that wraps instead of a `<c-mvp.scroller>`. (US-1)
 - **FR-018**: `<c-mvp.scroller>` MUST keep its items on one line, scroll sideways with no visible scroll bar, and fade each end with more to show by at most 1.25rem in step with the scroll, without cutting off the menus and panels of what it holds. (US-3)
 - **FR-019**: The component reference MUST document `<c-mvp.scroller>`, and the list page docs MUST describe the toolbar's rows, More, `toolbar_collapsible` and `toolbar_wrap`. (US-1, US-3)
