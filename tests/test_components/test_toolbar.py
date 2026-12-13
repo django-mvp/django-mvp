@@ -43,7 +43,8 @@ class TestListToolbarBare:
         self, cotton_render_string_soup
     ):
         soup = cotton_render_string_soup(
-            "<c-mvp.page.list.toolbar :result_count='3' bare>x</c-mvp.page.list.toolbar>"
+            "<c-mvp.page.list.toolbar :result_count='3' bare>"
+            "x</c-mvp.page.list.toolbar>"
         )
 
         classes = soup.select_one(".mvp-list-toolbar")["class"]
@@ -62,7 +63,8 @@ class TestListToolbarBare:
 
     def test_bare_writes_no_inline_style(self, cotton_render_string_soup):
         soup = cotton_render_string_soup(
-            "<c-mvp.page.list.toolbar :result_count='3' bare>x</c-mvp.page.list.toolbar>"
+            "<c-mvp.page.list.toolbar :result_count='3' bare>"
+            "x</c-mvp.page.list.toolbar>"
         )
 
         assert soup.find("style") is None
