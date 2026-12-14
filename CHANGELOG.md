@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.52.0] - 2026-12-14
+
 ### Changed
 
 - daisy-cotton 0.4 and django-easy-icons 0.7 are allowed.
