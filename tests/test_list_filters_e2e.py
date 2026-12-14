@@ -695,3 +695,110 @@ class TestTheFiltersButtonOnAPhone:
         expect(dot).to_be_visible()
         expect(button.locator(".badge")).to_have_count(0)
         expect(button).not_to_have_accessible_name("Filters")
+
+
+PHONE = {"width": 390, "height": 844}
+
+
+@pytest.fixture
+def many_products(db):
+    # Enough results that the page is several screens tall at either width.
+    return ProductFactory.create_batch(
+        40, status="published", is_featured=False, price="5.00"
+    )
+
+
+def in_view(page, selector):
+    """Whether the element's box sits below the shell's header and above the fold."""
+    return page.evaluate(
+        """(selector) => {
+            const el = document.querySelector(selector);
+            const header = document.querySelector('.mvp-header');
+            const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+            const box = el.getBoundingClientRect();
+            return box.top >= top - 1 && box.bottom <= window.innerHeight + 1;
+        }""",
+        selector,
+    )
+
+
+def open_the_filter_row(page):
+    """Open the toolbar's filter row where a phone keeps it closed; whether it was."""
+    toggle = page.locator("[data-mvp-filter-row-toggle]")
+    if not toggle.is_visible():
+        return False
+    toggle.click()
+    return True
+
+
+def settle_on(page, expected):
+    _wait_for_query(page, expected)
+    wait_until_still(page)
+    frames(page, 2)
+
+
+class TestTheListStaysInViewAfterAChange:
+    """After a filter changes, the toolbar and the count are in view."""
+
+    @pytest.mark.parametrize("size", [PHONE, DESKTOP], ids=["phone", "desktop"])
+    def test_a_toolbar_pick_from_the_top(self, page, live_server, many_products, size):
+        page.set_viewport_size(size)
+        page.goto(f"{live_server.url}{LIST_PAGE}")
+        wait_for_alpine(page)
+
+        open_the_filter_row(page)
+        page.locator("#filterForm input[name=is_featured]").click()
+        settle_on(page, {"is_featured": ["on"]})
+
+        assert page.evaluate("window.scrollY") == 0
+        assert in_view(page, ".mvp-list-toolbar")
+
+    @pytest.mark.parametrize("size", [PHONE, DESKTOP], ids=["phone", "desktop"])
+    def test_clear_all_from_the_top(self, page, live_server, many_products, size):
+        page.set_viewport_size(size)
+        page.goto(f"{live_server.url}{LIST_PAGE}?price_min=1&is_featured=false")
+        wait_for_alpine(page)
+
+        clear_all = page.locator(".mvp-list-status a", has_text="Clear all")
+        cleared = parse_qs(urlparse(clear_all.get_attribute("href")).query)
+        clear_all.click()
+        settle_on(page, cleared)
+
+        assert page.evaluate("window.scrollY") == 0
+        assert in_view(page, ".mvp-list-toolbar")
+        assert in_view(page, ".mvp-list-status")
+
+    @pytest.mark.parametrize("size", [PHONE, DESKTOP], ids=["phone", "desktop"])
+    def test_applying_the_panel_from_far_down_the_list(
+        self, page, live_server, many_products, size
+    ):
+        page.set_viewport_size(size)
+        page.goto(f"{live_server.url}{LIST_PAGE}")
+        wait_for_alpine(page)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        frames(page, 2)
+        if open_the_filter_row(page):
+            page.locator("#mvp-list-filter-row button[aria-controls=filters]").click()
+            expect(page.locator("#filters-panel")).to_be_visible()
+
+        page.locator("#filters input[name=price_min]").fill("1")
+        _apply(page)
+        settle_on(page, {"price_min": ["1"]})
+
+        assert in_view(page, ".mvp-list-toolbar")
+        assert in_view(page, ".mvp-list-status")
+
+    @pytest.mark.parametrize("size", [PHONE, DESKTOP], ids=["phone", "desktop"])
+    def test_the_next_page_from_the_foot_of_the_list(
+        self, page, live_server, many_products, size
+    ):
+        page.set_viewport_size(size)
+        page.goto(f"{live_server.url}{LIST_PAGE}")
+        wait_for_alpine(page)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        frames(page, 2)
+
+        page.locator(".mvp-list-footer a[href*='page=2']:visible").first.click()
+        settle_on(page, {"page": ["2"]})
+
+        assert in_view(page, ".mvp-list-toolbar")

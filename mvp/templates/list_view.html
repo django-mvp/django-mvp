@@ -45,8 +45,9 @@
 {% block page.content %}
   {# Blocks: page.toolbar (page.filters, page.controls), page.refinements (page.summary), #}
   {# page.results (page.empty), page.pagination. #}
-  {# Each control carries its own swap, not this region; the panel is refreshed out of band (docs/adr/0034-what-sits-beside-the-list-region-is-refreshed-out-of-band.md). #}
-  <div id="{{ list_region_id }}" class="contents">
+  {# Each control carries its own target, not this region; the panel is refreshed out of band (docs/adr/0034-what-sits-beside-the-list-region-is-refreshed-out-of-band.md). #}
+  {# The swap is said once, here, and every control inside inherits it. show:none because the region is display: contents and has no box to scroll to; list_view.js brings the toolbar back under the header instead. #}
+  <div id="{{ list_region_id }}" class="contents" data-mvp-list-region hx-swap="outerHTML show:none">
     <div class="flex flex-col gap-4 mt-3">
       {% block page.toolbar %}
         {# The form is display: contents. The panel button and Add sit outside it, so Add's create #}
@@ -63,8 +64,7 @@
                     hx-boost="true"
                     hx-target="#{{ list_region_id }}"
                     hx-select="#{{ list_region_id }}"
-                    hx-select-oob="#{{ filter_panel_id }}"
-                    hx-swap="outerHTML">
+                    hx-select-oob="#{{ filter_panel_id }}">
                 {# Enter in a text field submits only through a submit button, and some forms have none. #}
                 <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
                 {% if toolbar_search %}
@@ -143,8 +143,7 @@
                         hx-boost="true"
                         hx-target="#{{ list_region_id }}"
                         hx-select="#{{ list_region_id }}"
-                        hx-select-oob="#{{ filter_panel_id }}"
-                        hx-swap="outerHTML" />
+                        hx-select-oob="#{{ filter_panel_id }}" />
             {% endif %}
           </div>
         {% endif %}
@@ -182,8 +181,7 @@
                                 hx-boost="true"
                                 hx-target="#{{ list_region_id }}"
                                 hx-select="#{{ list_region_id }}"
-                                hx-select-oob="#{{ filter_panel_id }}"
-                                hx-swap="outerHTML" />
+                                hx-select-oob="#{{ filter_panel_id }}" />
       {% endif %}
     {% endblock page.pagination %}
   </div>
