@@ -228,7 +228,7 @@ User Story 5, priority P3).
 **Why:** G7 asks that customisation never dead-ends. Without it, a project that wants a layout the
 package does not ship is back to overriding the whole `page.title` block on every template. It
 costs little once the shipped layouts receive their arguments as one group, which FR-003 requires
-anyway. It is the lowest-priority story, so it can be cut at the specification gate without
+anyway. It is the lowest-priority story, so it can be cut when the specification is approved without
 touching the others.
 
 **ADR:** docs/adr/0037-page-title-layouts-are-named-cotton-components.md
