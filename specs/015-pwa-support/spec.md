@@ -94,6 +94,8 @@ Four files are looked up through the static files finders, under `brand/pwa/`:
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **The colour comes from configuration only.** The server never reads a theme's CSS, and a colour derived from the package's copy of a theme is wrong once a project recolours it. In the browser, the script follows the header's actual colour.
 - **The head is plain template code**, using `{% url ... as %}`, `{% firstof %}` and `{% static %}`, so a missing route leaves out a tag instead of taking every page down.
 - **The installable-app routes are part of `mvp.urls`**, which every project already includes. The worker sends `Service-Worker-Allowed`, so it controls the whole site from wherever it is served.

@@ -213,6 +213,8 @@ against an installed theme file). The package adds optional properties a theme m
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - DaisyUI 5 on Tailwind v4 replaced AdminLTE and Bootstrap because it is actively maintained,
   brings dozens of themes as plain CSS custom properties, and needs no SCSS pipeline; its
   component catalogue maps onto the package's Cotton components.

@@ -92,6 +92,8 @@ The script ships in the package's bundled script (`assets/js/reorder.js`). Nothi
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **An order goes to one of three places**: nowhere, the form, or an address. These cover a page that reads the rows itself, a list among other fields, and a list stored on every move.
 - **The package saves an order to a position field**, through `save_order`, with the queryset as the access rule. It refuses the whole order rather than saving the valid part, so a stale page cannot scramble the list.
 - **The developer chooses, per list, between always reorderable and a reorder mode.** A list in a form or a dialog is reorderable whenever it is shown. A list read most of the time can offer a mode started and ended from controls the developer places, as phone apps do for an edit mode.

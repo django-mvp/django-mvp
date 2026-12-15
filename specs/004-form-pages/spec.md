@@ -186,6 +186,53 @@ every set with `all_valid`, then saves the parent (or touches it) and every set 
 - The add/remove behaviour is two Alpine components, `mvpFormset` and `mvpFormsetRow`, built
   from `assets/js/formset.js` into the bundle. A page reached by a boosted link has them too.
 
+### The parent, its rows, and their bookkeeping
+
+- The **parent record** is the one object the page is about, edited through one `ModelForm` as
+  on a single-form page and given by the view's `model`. On a create page it does not exist until
+  the submission is saved.
+- A **related row** is one record that belongs to the parent through a foreign key, given by the
+  declaration's `model`. Rows are created, edited and removed on the parent's page and persist
+  only when that page is submitted. `inlineformset_factory` finds the foreign key from the two
+  models; where the related model has more than one relation to the parent, `fk_name` names it.
+- A **row set** is those rows together with the bookkeeping that lets the submission be read
+  back: a `BaseInlineFormSet`, reaching the template in the list `inlines`.
+
+Every bookkeeping field is Django's; the page keeps them consistent:
+
+| Field | Role on the page |
+|---|---|
+| `<prefix>-TOTAL_FORMS` | How many rows the submission carries. Raised by one when a row is added, never lowered |
+| `<prefix>-INITIAL_FORMS` | How many rows already existed. The page never changes it |
+| `<prefix>-MIN_NUM_FORMS` / `-MAX_NUM_FORMS` | The configured bounds. The server enforces both; the add control compares the rows not marked for removal with `max_num` |
+| `<prefix>-<n>-id` | The primary key of a saved row, as a hidden field, so a submitted row is matched to its record |
+| `<prefix>-<n>-DELETE` | Whether the row is removed. A hidden input driven by the row's state, never a checkbox |
+| `__prefix__` | The index placeholder in the empty form, replaced with the new row's index when a row is added |
+
+What a row is on submission:
+
+| Row | `id` | `DELETE` | On submission |
+|---|---|---|---|
+| Saved, unchanged | yes | unset | Left alone |
+| Saved, edited | yes | unset | Updated |
+| Saved, removed on the page | yes | set | Deleted |
+| Added on the page and filled in | no | unset | Created |
+| Added on the page, then removed | no | set | Nothing; Django's `save_new_objects` skips it |
+| Blank extra row, untouched | no | unset | Nothing; its form has not changed |
+
+Where each check lives and where its message is shown:
+
+- An invalid field: in the row's form, shown beside the field inside the row.
+- A row that is inconsistent in itself: the row form's `clean()`, shown inside the row above its
+  fields.
+- Rows that conflict with each other: the formset's `clean()`, shown above the set.
+- Too few or too many rows: Django, through `validate_min` and `validate_max`, shown above the set.
+- A missing or tampered management form: Django makes the set invalid, so nothing is saved.
+- The parent and every set are valid together or nothing is saved (the view).
+
+A row marked for removal is not validated (Django skips it in `is_valid()`), so removing an
+invalid row is a way to fix the page.
+
 ### htmx (`mvp.views.htmx`)
 
 `HtmxMixin`: `htmx_trigger` (`None`, a name, or `{name: params}`), `htmx_trigger_after`
@@ -200,6 +247,8 @@ drained, so none appear as a stale toast on the next full page; feedback goes th
 `body` portal.
 
 ## Decisions
+
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 - Forms are drawn by django-crispy-forms with django-mvp-forms' template pack, a runtime dependency
   with no per-view renderer setting (docs/adr/0029-forms-are-drawn-by-django-mvp-forms.md,
@@ -217,6 +266,9 @@ drained, so none appear as a stale toast on the next full page; feedback goes th
 - A rows-only page touches the parent's `auto_now` fields with `update_fields` instead of saving it,
   so a concurrent change to another column is not overwritten
   (docs/adr/0009-a-rows-only-page-touches-the-parent-rather-than-saving-it.md).
+- Removing a row, saved or not, sets the same `DELETE` flag and leaves Django to decide what it
+  means: an unsaved row is never created and a saved one is deleted, so the page has no separate
+  path for the two.
 - Rendering a formset is generic; which view configured it does not matter
   (docs/adr/0002-formset-rendering-is-generic-the-configured-view-is-not.md,
   docs/adr/0003-the-packaged-component-owns-formset-structure.md).
