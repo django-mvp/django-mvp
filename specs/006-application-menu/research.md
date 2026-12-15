@@ -15,6 +15,11 @@ Adopted, with a change to the prototype. The prototype kept `mvp-sidebar--icons`
 can restore a label it hides. The menu marks a label with `mvpl-rail-hide` only where it is not
 inside a collapsible group, and django-mvp's own label rules go (FS-001 decision 19).
 
+## The menu's touch targets
+
+From the answer to planning note 12, "The drawer's width": `--mvp-sidebar-text`
+and `--mvp-sidebar-target` are still read by the menu's 44px touch targets and stay.
+
 ## What already exists
 
 The order searched for each new piece: django-mvp itself, django-mvp-layout, flex_menu,

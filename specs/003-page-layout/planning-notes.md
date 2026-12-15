@@ -21,8 +21,8 @@ templates. It applies to the package from here on, not to this feature alone.
 
 ### The prototype
 
-The approved prototype is the starting point. Sam approved its look over four
-rounds; [`sketch.md`](https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/042-page-side-panel/sketch.md) lists what it settled and what it faked.
+The prototype on branch `sketch/page-side` is the starting point. Sam approved its look over four
+rounds; `sketch.md` lists what it settled and what it faked.
 
 ### The drawer inside the panel
 

@@ -190,7 +190,7 @@ The project naming convention uses `MVP*` prefix for all view classes. `MVPTempl
 ## A side panel beside a page's content
 
 Read against `origin/main` at `17788c4` (2026-10-21), after the shell's drawer selectors were scoped
-to the shell's own drawer (#567), and against the approved prototype.
+to the shell's own drawer (#567), and against the approved prototype on `sketch/page-side`.
 
 ### Planning notes, answered
 

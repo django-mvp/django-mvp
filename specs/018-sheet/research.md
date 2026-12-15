@@ -5,7 +5,7 @@ Built from:
 - https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/047-sheet/research.md
 
 What the specification rests on: how the platforms' own sheets behave, and the assumptions about
-this repository checked before the specification gate. The rest of the research (how the sheet is
+this repository checked before the specification was approved. The rest of the research (how the sheet is
 built) belongs to planning and answers the notes in `planning-notes.md`.
 
 ## How the platforms' sheets behave

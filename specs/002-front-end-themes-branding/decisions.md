@@ -138,7 +138,7 @@ thing a feature notices and nobody owns.
 - **The icon stylesheet.** It is unrelated to theming. A project chooses where it comes from through
   `MVP_CONFIG["icon_stylesheet"]`, recorded in `docs/adr/0038-the-package-ships-no-icon-set.md`.
 
-## D8 — Three remedies from the design-review gate (2026-08-13)
+## D8 — Three remedies from the design review (2026-08-13)
 
 The design review returned `request_changes` with three medium findings, all verified against
 the repository before being accepted as work.
@@ -205,7 +205,7 @@ visibility of the worker while it ran, which costs observability rather than cor
 
 ## D11 — FR-001 needed a check that survives CI (2026-08-13)
 
-Found in an independent verification of US1 after it was built, not during the build or at any gate.
+Found in an independent verification of US1 after it was built, not during the build or at any review.
 
 T001's completeness case discovers theme names from `node_modules/daisyui/theme/*.css`. The design
 review had already caught that this would report green on an empty glob, and the remedy was to skip

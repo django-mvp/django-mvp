@@ -317,3 +317,6 @@ as it was written.
   `search_fields` and django-filter's `FilterView` rather than composing with it, and
   django-filter is a required dependency (`pyproject.toml`,
   `docs/adr/0033-django-filter-is-a-runtime-dependency.md`). The filterset research explains why.
+- **Search context values (research, `014-list-search-ordering` §4).** `is_searchable` and
+  `search_query` are no longer put in the context: nothing under `mvp/` sets or reads them. The
+  search box is a field of the list's filterset, so its value is read from the bound filter form.

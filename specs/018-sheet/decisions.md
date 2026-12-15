@@ -191,7 +191,7 @@ engine has.
 The design review found that `c-mvp.modal` sends its `class` to the box, so a sheet wrapped in it
 cannot give the dialog `sm:modal-middle`. FR-002 and its assumption now say what D12 already did:
 the sheet is drawn on daisyUI's modal box inside daisy-cotton's `c-modal`. Behaviour is unchanged.
-The maintainer approving the specification was told.
+Whoever was approving the specification was told.
 
 **ADR:** none — local to this feature, nothing downstream inherits it.
 

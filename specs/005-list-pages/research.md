@@ -5,7 +5,7 @@ Built from:
 - https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/015-mvp-list-view/research.md
 - https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/021-list-inline-create/research.md
 - https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/041-list-filters-from-a-filterset/research.md
-- https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/014-list-search-ordering/research.md (sections 1, 3 and 7 only: the sort's three-part options, the django-filter integration and django-filter as an optional dependency, which the filterset research below replaces)
+- https://github.com/django-mvp/django-mvp/blob/c425a0e420c7f890fca28c920318c10eba1e830a/specs/014-list-search-ordering/research.md (sections 1, 3, 4 and 7 only: the sort's three-part options, the django-filter integration, the search context values and django-filter as an optional dependency, which the filterset research below replaces)
 
 ## MVPListView — Item Templates and Composed List Page
 
@@ -245,6 +245,21 @@ SearchMixin.get_queryset()
 `FilterView.get_queryset()` reads `self.filterset` and returns the filtered queryset. The search and ordering mixins operate on that result via `super().get_queryset()`. No mixin resets or replaces the filtered queryset.
 
 **The convention must be documented** in class docstrings and the quickstart as a required pattern. Reversing the order (`class MyView(FilterView, SearchOrderMixin)`) silently bypasses search and ordering.
+
+---
+
+### 4. `is_searchable` / `search_query` Context Sentinels (FR-003 / FR-004)
+
+**Decision**: Always inject `is_searchable` and `search_query` regardless of whether `search_fields` is configured.
+
+**Implementation**: The existing `SearchMixin.get_context_data()` already does this unconditionally:
+
+```python
+context["search_query"] = self.request.GET.get("q", "")
+context["is_searchable"] = bool(self.search_fields)
+```
+
+No code change is needed for this requirement; only the docstring needs updating to document this guarantee.
 
 ---
 
