@@ -27,6 +27,14 @@
  * click — on a phone the button marked [data-mvp-filter-row-toggle] opens and
  *   closes the filter row its aria-controls names: the row's data-collapsed
  *   is flipped and the button's aria-expanded follows it.
+ *
+ * htmx:afterSettle — after the list region is swapped, the top of the list
+ *   (the toolbar and the count) is brought back just under the header if the
+ *   visitor had scrolled past it, and the page is left alone otherwise. The
+ *   region says hx-swap="outerHTML show:none" and its controls inherit it,
+ *   because the region is display: contents and htmx has no box to scroll to.
+ *   The document's scroll-padding-top is the header's height, so scrolling
+ *   the first child to its start clears a pinned header.
  */
 (() => {
   const FORM_ID = "filterForm";
@@ -105,5 +113,14 @@
       started.delete(wrapper);
       if (changed) wrapper.closest("form").requestSubmit();
     });
+  });
+
+  document.addEventListener("htmx:afterSettle", (event) => {
+    const region = document.querySelector("[data-mvp-list-region]");
+    if (!region || event.detail.target?.id !== region.id) return;
+    const top = [...region.children].find((el) => el.getClientRects().length);
+    if (!top) return;
+    const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (top.getBoundingClientRect().top < clear - 1) top.scrollIntoView({ block: "start" });
   });
 })();

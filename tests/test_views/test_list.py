@@ -1216,8 +1216,8 @@ SWAP = {
     "hx-boost": "true",
     "hx-target": "#mvp-list",
     "hx-select": "#mvp-list",
-    "hx-swap": "outerHTML",
 }
+REGION_SWAP = "outerHTML show:none"
 
 
 def _list_page_for_htmx(rf, query="", headers=REGION_REQUEST, **attrs):
@@ -1239,8 +1239,23 @@ def _list_page_for_htmx(rf, query="", headers=REGION_REQUEST, **attrs):
     return _beautiful_soup()(response.content.decode(), "html.parser")
 
 
+def inherited_swap(element):
+    """The hx-swap htmx uses for element: its own, or the nearest ancestor's."""
+    return next(
+        (
+            tag["hx-swap"]
+            for tag in [element, *element.find_parents()]
+            if tag.get("hx-swap")
+        ),
+        None,
+    )
+
+
 def _swaps_the_region(element):
-    return all(element.get(name) == value for name, value in SWAP.items())
+    return (
+        all(element.get(name) == value for name, value in SWAP.items())
+        and inherited_swap(element) == REGION_SWAP
+    )
 
 
 class TestListPageUpdatesInPlace:
@@ -1305,6 +1320,16 @@ class TestListPageUpdatesInPlace:
         clear = soup.find(class_="mvp-list-empty").find("a", href="/products/")
         assert _swaps_the_region(clear.parent)
 
+    def test_the_region_says_the_swap_once_for_every_control(self, rf, cat):
+        for number in range(3):
+            _product(cat, f"Lamp {number}")
+
+        soup = _list_page(rf, "?q=lamp", paginate_by=2)
+
+        region = soup.find(id="mvp-list")
+        assert region["hx-swap"] == REGION_SWAP
+        assert region.find_all(attrs={"hx-swap": True}) == []
+
     def test_a_result_inherits_no_swap(self, rf, cat):
         _product(cat, "Lamp")
 
@@ -1318,7 +1343,10 @@ PANEL_SWAP = {**SWAP, "hx-select-oob": "#filters"}
 
 
 def _swaps_the_region_and_the_panel(element):
-    return all(element.get(name) == value for name, value in PANEL_SWAP.items())
+    return (
+        all(element.get(name) == value for name, value in PANEL_SWAP.items())
+        and inherited_swap(element) == REGION_SWAP
+    )
 
 
 class TestListPageFilterPanel:

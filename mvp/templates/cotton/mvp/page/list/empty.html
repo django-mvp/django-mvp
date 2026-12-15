@@ -40,7 +40,7 @@
     {# The search is a filter like any other, so one message serves both. #}
     <p class="text-base-content/70 max-w-prose">{% trans "Try other words or fewer filters." %}</p>
     <div class="mt-4"
-         {% if region %}hx-boost="true" hx-target="#{{ region }}" hx-select="#{{ region }}"{% if panel %} hx-select-oob="#{{ panel }}"{% endif %} hx-swap="outerHTML"{% endif %}>
+         {% if region %}hx-boost="true" hx-target="#{{ region }}" hx-select="#{{ region }}"{% if panel %} hx-select-oob="#{{ panel }}"{% endif %}{% endif %}>
       <c-button icon="x" href="{{ clear_refinements_url }}" text="{% trans "Clear all" %}" only />
     </div>
   {% else %}

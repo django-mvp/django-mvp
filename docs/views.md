@@ -800,17 +800,25 @@ the two apart. django-htmx and its middleware are not needed for any of this.
 | `partial_base_template` | What `page_view.html` extends in place of `base.html` for the region alone. Default: `"mvp/partial.html"`, which draws the title and the `content` block |
 | `is_region_request()` | Whether this request asked for the region alone |
 
-The swap sits on each control rather than on the region, so htmx you add to a result card
-or a table cell keeps its own target. A form or link of your own, drawn in an overridden
-block, swaps the region when it carries the same four attributes:
+The target sits on each control rather than on the region, so htmx you add to a result card
+or a table cell keeps its own target. The swap is said once, on the region, as
+`hx-swap="outerHTML show:none"`, and every control inside it inherits it. A form or link of your
+own, drawn in an overridden block, swaps the region when it carries the same three attributes:
 
 ```html
 <a href="?status=draft"
    hx-boost="true"
    hx-target="#{{ list_region_id }}"
-   hx-select="#{{ list_region_id }}"
-   hx-swap="outerHTML">Drafts</a>
+   hx-select="#{{ list_region_id }}">Drafts</a>
 ```
+
+htmx you add inside the region inherits that swap too. Give it an `hx-swap` of its own when it
+swaps something else, such as `hx-swap="innerHTML"` for a fragment loaded into a result card.
+
+The swap says `show:none` because the region is `display: contents` and has no box, so htmx's own
+scroll for a boosted swap lands somewhere unrelated to the list. Instead, after the swap the page
+scrolls the top of the list (the toolbar and the count) back to just under the header, and only
+if the visitor had scrolled past it. A page that already shows it doesn't move.
 
 ### What the view tells the template
 
@@ -951,7 +959,6 @@ in place:
                                hx-target="#{{ list_region_id }}"
                                hx-select="#{{ list_region_id }}"
                                hx-select-oob="#{{ filter_panel_id }}"
-                               hx-swap="outerHTML"
                                only />
 {% endblock page.refinements %}
 ```

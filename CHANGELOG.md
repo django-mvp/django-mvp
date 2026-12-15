@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A filter change on a list page no longer scrolls the page away from the list. A toolbar pick, Apply or Clear in the filter panel, Clear all or changing page keeps the toolbar and the result count in view, bringing them back under the header if the visitor had scrolled past them. The list region now says `hx-swap="outerHTML show:none"` once and every control inside it inherits it, so a control of your own in an overridden block no longer needs an `hx-swap` to swap the region. htmx of your own inside the region that swaps something else, with no `hx-swap` of its own, now inherits `outerHTML show:none` too; give it its own `hx-swap`.
+
 ## [v0.52.0] - 2026-12-14
 
 ### Changed
