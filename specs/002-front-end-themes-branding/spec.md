@@ -15,7 +15,9 @@ AppConfig. A user of the site switches theme and keeps their choice.
 
 ## User stories
 
-### US-1 — A developer uses the packaged front end, and builds their own stylesheet when they need to
+### US-1 — A developer uses the packaged front end, and builds their own stylesheet when they need to — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer installs the package and uses its components and templates with no build tooling.
 When they write utility classes the prebuilt stylesheet does not carry, or install a package built
@@ -40,7 +42,9 @@ on django-mvp that the prebuilt stylesheet does not cover, they build their own 
    path starting with `/` is linked as written, any other value as a static file, and `None`
    links nothing.
 
-### US-2 — A developer chooses and writes the site's themes
+### US-2 — A developer chooses and writes the site's themes — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer names the theme applied by default, its dark partner and, optionally, the list of
 themes the switcher offers. Any prebuilt DaisyUI theme works by name. Their own theme is a CSS
@@ -64,7 +68,9 @@ block scoped to `[data-theme="<name>"]` in a file they load.
 7. **Given** a theme that sets properties on `.mvp-header` or `.mvp-sidebar`, **When**
    a page is drawn in that theme, **Then** those regions take them.
 
-### US-3 — A developer puts the project's brand on the site
+### US-3 — A developer puts the project's brand on the site — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer places their logo and icon in static files, or points the brand resolvers at
 functions of their own, for example one that returns a tenant's logo from the request.
@@ -86,7 +92,9 @@ functions of their own, for example one that returns a tenant's logo from the re
 5. **Given** `brand.avatar_resolver` naming a function, **When** an avatar is drawn, **Then** the
    function is called with `(user, size)`; `None` draws the fallback.
 
-### US-4 — A user switches the site's theme
+### US-4 — A user switches the site's theme — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 A visitor changes the theme with the control in the header and finds their choice kept on every
 page and every later visit, with no flash of another theme.
@@ -103,7 +111,9 @@ page and every later visit, with no flash of another theme.
 4. **Given** a project with only one reachable theme, **When** the page is drawn, **Then** the
    theme controller draws nothing.
 
-### US-5 — A package author brings the package's classes into every project that installs it
+### US-5 — A package author brings the package's classes into every project that installs it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The author of a package built on django-mvp writes classes that no scan of the installed package
 can see, such as a class joined together from an attribute. They name a Tailwind stylesheet on the

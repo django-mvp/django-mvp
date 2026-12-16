@@ -8,7 +8,9 @@ A project gets it by including the package's URLconf, `mvp.urls`, at the site ro
 
 ## User stories
 
-### US-1 — A developer gives their project the Account Center
+### US-1 — A developer gives their project the Account Center — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer includes `mvp.urls` at the site root, sets `LOGIN_URL = "account_login"`, adds `object_preferences` to `INSTALLED_APPS`, gives the user model `mvp.models.PreferencesMixin` (or a `PreferencesField` under another name) and lists `mvp.middleware.PreferencesMiddleware` below `AuthenticationMiddleware`. The shell's user menu then links to the Account Center, and a page guarded by `LoginRequiredMixin` sends an anonymous visitor to a sign-in page that exists.
 
@@ -21,7 +23,9 @@ The developer includes `mvp.urls` at the site root, sets `LOGIN_URL = "account_l
 5. **Given** `object_preferences` missing from `INSTALLED_APPS`, **When** the system checks run, **Then** `mvp.E004` is reported. **Given** `PreferencesMiddleware` missing or listed above `AuthenticationMiddleware`, **Then** `mvp.W006` is reported.
 6. **Given** a project that subclasses `AccountCenterView` and routes it at `account/` under the name `account-center` ahead of the include, **When** a person opens `/account/`, **Then** the subclass answers and every link to the Account Center still resolves.
 
-### US-2 — A developer adds their app's pages to the Account Center
+### US-2 — A developer adds their app's pages to the Account Center — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 An installed app's developer appends a `MenuItem` to `AccountCenterMenu` from the app's `menus.py`, writes a page that extends `mvp/account/base.html`, and can put a card on the landing page by shipping its own `mvp/account/overview.html` that extends the same name and adds to the `account.cards` block.
 
@@ -34,7 +38,9 @@ An installed app's developer appends a `MenuItem` to `AccountCenterMenu` from th
 5. **Given** a contributed page with no access mixin, **When** an anonymous visitor opens it, **Then** the area does not refuse them: a contributed page decides its own access.
 6. **Given** a contributed page with no `AccountCenterMenu` entry, **When** it renders, **Then** it keeps the host's sidebar.
 
-### US-3 — A developer adds a group of preferences for each person
+### US-3 — A developer adds a group of preferences for each person — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 An installed app's developer writes a Django form in the app's `preferences.py` and registers it for the user model with `object_preferences.registry.register`. The group appears as its own fieldset on the preferences page, and the app reads a person's values with `registry.get_preferences(person)[group][field]`.
 
@@ -44,7 +50,9 @@ An installed app's developer writes a Django form in the app's `preferences.py` 
 2. **Given** a person who has never saved the group, **When** code reads their values through the registry, **Then** each field reads as its form field's `initial`.
 3. **Given** a submission where one group's value is invalid, **When** it is saved, **Then** nothing in any group is saved and the field is marked in its own fieldset.
 
-### US-4 — A user chooses their timezone and language
+### US-4 — A user chooses their timezone and language — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A signed-in person opens the Account Center from the user menu, opens Preferences, and chooses their timezone and language. From the next page on, times are shown in their timezone and pages in their language. Choosing a language from the shell's language switcher saves the same preference.
 
@@ -57,7 +65,9 @@ A signed-in person opens the Account Center from the user menu, opens Preference
 5. **Given** an address with an `i18n_patterns` language prefix, **When** a person with a stored language opens it, **Then** the prefix's language is used.
 6. **Given** any request to the preferences page, **When** it is submitted, **Then** it can only show or change the signed-in person's own preferences.
 
-### US-5 — A developer signs in to a project still under development
+### US-5 — A developer signs in to a project still under development — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 Before any account-management app is installed, the developer signs in and out through the packaged pages at `/account/login/` and `/account/logout/`. Both pages say that they are for local development only and name django-accounts-center as the app to install for production.
 
@@ -70,7 +80,9 @@ Before any account-management app is installed, the developer signs in and out t
 5. **Given** `mvp_accounts` (django-mvp-accounts) in `INSTALLED_APPS`, **When** `mvp.urls` is loaded, **Then** it registers neither `account_login` nor `account_logout`, so that package's pages answer those names whatever the include order.
 6. **Given** `DEBUG = False`, **When** the pages are requested, **Then** they still work: they are not gated on `DEBUG`.
 
-### US-6 — A developer puts an entry in a section of the Account Center menu
+### US-6 — A developer puts an entry in a section of the Account Center menu — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 An installed app's developer names the section an entry belongs in when adding it, such as `AccountCenterMenu.append(entry, section="access")`. The entry appears under that section's heading, in the same place whatever else the project has installed and whatever order the apps are listed in, without knowing the name of any other app's entry. A project adds sections of its own.
 

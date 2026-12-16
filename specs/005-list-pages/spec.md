@@ -12,7 +12,9 @@ pages through the records and adds one without leaving the list.
 
 ## User stories
 
-### US-1 — A developer builds a list page for a model
+### US-1 — A developer builds a list page for a model — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer subclasses `MVPListView`, sets `model`, writes an item template, and optionally sets
 the grid, page size, empty state, a create form for a dialog, and overrides template blocks.
@@ -44,7 +46,9 @@ the grid, page size, empty state, a create form for a dialog, and overrides temp
    `get_search_fields` or `get_order_by_choices`, or composes django-filter's `FilterView`, **When**
    its module is imported, **Then** `ImproperlyConfigured` names the view and what replaces it.
 
-### US-2 — A developer offers search, sort and filters from a filterset
+### US-2 — A developer offers search, sort and filters from a filterset — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer writes a django-filter `FilterSet` with `SearchFilter` and `SortFilter` from
 `mvp.filters` beside ordinary filters, sets it as `filterset_class` (or lists
@@ -75,7 +79,9 @@ The developer writes a django-filter `FilterSet` with `SearchFilter` and `SortFi
    `<c-mvp.page.list.refinements>` back in `page.refinements` draws it as a removable chip with the
    others.
 
-### US-3 — A user finds records in a list and adds one
+### US-3 — A user finds records in a list and adds one — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 A visitor searches, filters, sorts and pages through the records without the page reloading, sees
 that the list is narrowed and clears it, and adds a record from the list.

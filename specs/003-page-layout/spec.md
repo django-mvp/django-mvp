@@ -12,7 +12,9 @@ explanation, and reaches its side panel on any screen.
 
 ## User stories
 
-### US-1 — A developer configures a page from its view
+### US-1 — A developer configures a page from its view — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer sets class attributes, or overrides the matching `get_*()` method, to give the page
 its title, eyebrow, lead, actions, explanation, breadcrumb trail, title layout and width. For a page
@@ -53,7 +55,9 @@ that is only a template, they subclass `MVPTemplateView`.
    **Then** a placeholder page saying the page has no template yet is drawn, not an error. Under
    `DEBUG` it also names the view class and the path.
 
-### US-2 — A developer lays out one page in a template
+### US-2 — A developer lays out one page in a template — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer extends a page template and fills a `page.*` block to replace one region or one
 part of the title, adds a side panel, writes a title layout of their own, or makes the page fill
@@ -83,7 +87,9 @@ the shell's height.
    `<c-mvp.page.layout>`, `<c-mvp.page.title>` or `<c-mvp.container width="…">`, **Then** it draws
    what a page view draws for the same arguments.
 
-### US-3 — A user reads a page and reaches its side panel on any screen
+### US-3 — A user reads a page and reaches its side panel on any screen — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 A visitor finds the title, the page's actions and its content in the same places on every page,
 reads the page's explanation, and opens the side panel on a narrow screen.
@@ -104,7 +110,9 @@ reads the page's explanation, and opens the side panel on a narrow screen.
 5. **Given** a narrow screen and `collapse="stack"`, **When** the page is drawn, **Then** the panel
    is a full-width block before or after the content, with no button.
 
-### US-4 — A developer makes a page fill the screen
+### US-4 — A developer makes a page fill the screen — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer sets `page_width = PageWidth.FILL` on a view, for a page given over to one widget
 such as a map, a chart or an editor, without writing a template that marks the page by hand.

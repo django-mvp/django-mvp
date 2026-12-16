@@ -14,7 +14,9 @@ other pages, and how the update page's Delete button reaches this page, are FS-0
 
 ## User stories
 
-### US-1 — A developer gives a model a delete page
+### US-1 — A developer gives a model a delete page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer subclasses `MVPDeleteView` with `model`, registers it under the model's delete URL
 name, and chooses how much the page asks of the user: nothing beyond a confirming click, a summary
@@ -38,7 +40,9 @@ of the cascade, or the record's name typed in.
 6. **Given** no `next`, no `success_url` and no list link shown, **When** a deletion succeeds,
    **Then** `ImproperlyConfigured` says to set `success_url` or show the list action.
 
-### US-2 — A user deletes a record
+### US-2 — A user deletes a record — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user reaches the page from a record's Delete button, reads what the deletion will do, and
 confirms it or goes back.

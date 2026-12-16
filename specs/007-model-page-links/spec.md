@@ -14,7 +14,9 @@ FS-009, update FS-010, delete FS-011.
 
 ## User stories
 
-### US-1 — A developer chooses which links a model page offers
+### US-1 — A developer chooses which links a model page offers — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer sets `model` (or `queryset`, or a `ModelForm` `form_class`) on a view and, for each
 sibling page the page should link to, a `show_<action>_action` flag, either a boolean or a
@@ -48,7 +50,9 @@ says otherwise, and nested URL patterns are handled by overriding `get_url_kwarg
 10. **Given** `list_view_title = "All orders"` on an object page, **When** it renders, **Then**
     the first breadcrumb reads "All orders" instead of the model's title-cased plural name.
 
-### US-2 — A user moves between a record's pages
+### US-2 — A user moves between a record's pages — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user reaches a record's edit and delete pages from buttons on its detail page and returns to
 the list through the breadcrumb trail. Links the page does not offer them are not drawn.

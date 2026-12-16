@@ -8,7 +8,9 @@ A package can also be the whole site: mounted with `main=True`, its menu becomes
 
 ## User stories
 
-### US-1 — A developer packages an app so other projects can mount it
+### US-1 — A developer packages an app so other projects can mount it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The package's developer subclasses `MountedApp` in a module of its own, usually `mounted.py`. They set `name`, `icon`, `menu`, `urls` and `landing`, and optionally `description` and `check`. The app's URL module sets `app_name`, and its menu is an ordinary flex-menus `Menu`. The package never writes into `AppMenu` or any other menu of the host.
 
@@ -20,7 +22,9 @@ The package's developer subclasses `MountedApp` in a module of its own, usually 
 4. **Given** `check` set to a plain function on the class, **When** the app is asked whether a request may see it, **Then** the function is called with the request alone. **Given** `check = False`, **Then** no one may see it.
 5. **Given** a subclass that sets `description`, or a host that passes `description=` to the instance, **When** the instance is created, **Then** it carries that description. **Given** neither, **Then** `description` is empty and the app's menu entry is the same as one with a description.
 
-### US-2 — A developer mounts an app in their project
+### US-2 — A developer mounts an app in their project — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The host's developer creates an instance, mounts it with `mount(route, app)` where they would otherwise write `path(route, include(...))`, and adds `app.menu_item()` to their own menus. They can restrict the app to some people through its `check`.
 
@@ -33,7 +37,9 @@ The host's developer creates an instance, mounts it with `mount(route, app)` whe
 5. **Given** an app mounted inside another mounted app's URLs, **When** the system checks run, **Then** `mvp.E001` names both apps. With checks off, `ImproperlyConfigured` is raised with the same message the first time the set of mounts is read.
 6. **Given** a host template that reads `{{ mounted_app.name }}`, **When** it renders on one of the app's pages, **Then** it gets the app's name. Outside an app, `mounted_app` is false.
 
-### US-3 — A developer runs a package as a site of its own
+### US-3 — A developer runs a package as a site of its own — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A project mounts one app at the root with `main=True`. That app's menu becomes the sidebar wherever no other mounted app claims the page, and the project adds its own entries to that menu instead of to `AppMenu`.
 
@@ -44,7 +50,9 @@ A project mounts one app at the root with `main=True`. That app's menu becomes t
 3. **Given** two apps mounted with `main=True`, **When** the system checks run, **Then** `mvp.E001` names both.
 4. **Given** a main app whose check refuses the request, **When** a page renders, **Then** `AppMenu` is drawn in its place.
 
-### US-4 — A user moves around inside a mounted app
+### US-4 — A user moves around inside a mounted app — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A person who opens a page of a mounted app sees the app's own menu in the sidebar, a link back to the site above it, and the app's name in the browser tab. Leaving through the back link returns them to the host's home page and its sidebar.
 

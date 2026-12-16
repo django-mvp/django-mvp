@@ -2,7 +2,6 @@
 
 **Feature Branch**: `023-page-playgrounds`
 **Created**: 2026-12-10
-**Status**: Draft
 **Input**: https://github.com/django-mvp/django-mvp/issues/847
 
 **Serves**: G9 (Documentation and a demo application that show every component in use), G12 (A hosted demo where the components can be browsed and copied without installing anything), G3 (A short path from a Django model to a working set of pages, configured declaratively rather than written by hand)
@@ -15,7 +14,11 @@ The look of the panel and the button is the one agreed on the `prototype-demo-co
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A developer gives a view a Configure panel (Priority: P1)
+### User Story 1 - A developer gives a view a Configure panel (Priority: P1) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/853 (v0.49.0)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/854
 
 The developer writes a settings form, a subclass of `PageSettings` or of `PlaygroundForm`, and adds `PlaygroundMixin` to an existing django-mvp view with `playground_form_class` naming that form. Each field is a `Choice`, `Toggle`, `Text` or `Number`. By default a field changes the view attribute of its own name. It can instead change another attribute (`attribute=`), one key of a dict attribute (`key=`, with `drops=` for keys it replaces), several attributes at once from a preset (`attributes=True`), a template context variable (`context=`), or nothing on the view, keeping the value for the view to read itself (`attribute=False`). `values=` maps what the form sends to the Python value the view gets. The form's `sections` group the fields under headings. The developer can put a badge beside some choices, such as a record count, by overriding `get_playground_badges()`. The page gains a Configure button and panel with no template of the developer's own.
 
@@ -42,7 +45,11 @@ The developer writes a settings form, a subclass of `PageSettings` or of `Playgr
 
 ---
 
-### User Story 2 - A reader configures the page and watches it redraw (Priority: P2)
+### User Story 2 - A reader configures the page and watches it redraw (Priority: P2) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/853 (v0.49.0)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/855
 
 A person reading the docs or demo opens Configure, changes a setting, and sees the page redraw under the open panel with nothing else moving. They type a title, switch the title off, pick another layout or size, or set how many rows a list shows, and each change shows at once. They close the panel by its close button, by Escape or by clicking outside it, and Reset returns the page to the view's own settings.
 
@@ -67,7 +74,11 @@ A person reading the docs or demo opens Configure, changes a setting, and sees t
 
 ---
 
-### User Story 3 - A reader takes a configuration away (Priority: P3)
+### User Story 3 - A reader takes a configuration away (Priority: P3) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/853 (v0.49.0)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/856
 
 Having configured a page, the reader copies a link that opens the page exactly as configured, to share it or put it in their own docs. Or they copy the Python of the view as configured, from "In your view", and paste it into their own project.
 

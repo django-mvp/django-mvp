@@ -13,7 +13,9 @@ panels are FS-003.
 
 ## User stories
 
-### US-1 — A developer gives a model a detail page
+### US-1 — A developer gives a model a detail page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer subclasses `MVPDetailView`, sets `model`, turns on the links the page should offer,
 and writes `<app_label>/<model_name>_detail.html` extending `detail_view.html` with the record's
@@ -36,7 +38,9 @@ fields in `{% block page.content %}`.
 6. **Given** `get_page_title()` overridden, **When** the page renders, **Then** the heading and
    the last breadcrumb both show the returned value.
 
-### US-2 — A user reads a record and acts on it
+### US-2 — A user reads a record and acts on it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user opens a record and sees its name as the heading, where it sits in the site in the
 breadcrumb trail, and the actions the page offers them.
