@@ -167,6 +167,8 @@ A user model without exactly one `PreferencesField` raises `ImproperlyConfigured
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **Including a URLconf is the only switch.** A setting to enable or relocate the area would have to be consulted by every reverse in shipped markup, and a missing URL name is already handled where the links are drawn (docs/adr/0019-a-packaged-area-is-reached-by-including-a-urlconf.md).
 - **The landing name stays un-namespaced.** The shell's user menu and pages already written for the area reverse the bare `account-center`.
 - **The area gates its own pages and no others.** The landing and preferences pages require sign-in. A contributed page is not in the area's request path, so the area could not keep a guarantee it gave for it (docs/adr/0020-an-area-gates-its-own-pages-and-no-others.md).
