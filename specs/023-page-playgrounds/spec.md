@@ -14,7 +14,9 @@ The look of the panel and the button is the one agreed on the `prototype-demo-co
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A developer gives a view a Configure panel (Priority: P1)
+### User Story 1 - A developer gives a view a Configure panel (Priority: P1) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/853 (v0.49.0)
 
 Issue: https://github.com/django-mvp/django-mvp/issues/854
 

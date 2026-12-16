@@ -16,7 +16,9 @@ The toolbar itself is laid out anew, as agreed on the `prototype-toolbar-row` br
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A developer arranges the toolbar and the filter panel in the filter form's layout (Priority: P1)
+### User Story 1 - A developer arranges the toolbar and the filter panel in the filter form's layout (Priority: P1) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/879 (v0.51.0)
 
 Issue: https://github.com/django-mvp/django-mvp/issues/880
 
