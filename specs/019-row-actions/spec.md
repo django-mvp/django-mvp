@@ -8,7 +8,9 @@ The rows pause their swiping while a list built with `c-mvp.reorder` (FS-020) is
 
 ## User stories
 
-### US-1 — A developer gives a list row its actions
+### US-1 — A developer gives a list row its actions — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer writes a `c-mvp.list.row` with an `id` and a `label`, and lists its actions in the `actions` slot. Each action is a link with an `href` or a button carrying `hx-*` or `form` attributes. They can mark one action `main`, mark destructive ones `danger`, and mark an action that removes the row `leaves`. Script code can switch swiping off for one list.
 
@@ -22,7 +24,9 @@ The developer writes a `c-mvp.list.row` with an `id` and a `label`, and lists it
 6. **Given** a row added to the page by an htmx swap, **When** it enters the page, **Then** it swipes and opens its menu with no further work.
 7. **Given** a list that dispatches `mvp:reorder-start` on an element holding rows, **When** it does, **Then** an open row in it shuts, a swipe under way is let go, and its rows stop swiping until `mvp:reorder-end`.
 
-### US-2 — A user acts on a list row by swiping it or from its menu
+### US-2 — A user acts on a list row by swiping it or from its menu — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 On a touch screen the person swipes a row towards the start of the line to reveal its action buttons, presses one, or swipes far to run the main action. With a mouse or the keyboard, they open the row's "more" menu and choose an action.
 

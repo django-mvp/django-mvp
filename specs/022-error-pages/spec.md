@@ -6,7 +6,9 @@ django-mvp ships styled pages for the four errors Django lets a project handle: 
 
 ## User stories
 
-### US-1 — A developer gives their project styled error pages
+### US-1 — A developer gives their project styled error pages — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer sets `handler400`, `handler403`, `handler404` and `handler500` in the module named by `ROOT_URLCONF`, pointing at `mvp.views.bad_request`, `permission_denied`, `not_found` and `server_error`. To change a page, they put a template of the same name in an app listed above `mvp`, extend `mvp/error_base.html` and fill its blocks.
 
@@ -19,7 +21,9 @@ The developer sets `handler400`, `handler403`, `handler404` and `handler500` in 
 5. **Given** `DEFAULT_FROM_EMAIL` set to an address, **When** the 500 page renders, **Then** it shows a "Contact support" button linking to `mailto:` that address. **Given** `DEFAULT_FROM_EMAIL = ""`, **Then** no `mailto:` link appears. Django's own default, `webmaster@localhost`, is truthy and shows the button.
 6. **Given** `DEBUG = True`, **When** a 404 or 500 occurs, **Then** Django's own debug pages are served. A `PermissionDenied` still renders the styled 403.
 
-### US-2 — A user who meets an error finds their way back
+### US-2 — A user who meets an error finds their way back — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A visitor who follows a broken link, is refused, sends a bad request, or hits a server failure sees a calm page in the site's look. It names the error in plain words and offers a button back to the site.
 

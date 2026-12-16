@@ -8,7 +8,9 @@ The server answers JSON in the shape Django REST framework gives a paginated lis
 
 ## User stories
 
-### US-1 — A developer puts a nav picker on a page
+### US-1 — A developer puts a nav picker on a page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer writes a view that answers `url?q=words` with JSON, places `c-nav-picker` with its `url`, and arranges the parts inside it. They can rename the query parameter and the answer's keys, list the links under headings with `group`, and draw each row themselves with an Alpine template inside `c-nav-picker.menu`.
 
@@ -21,7 +23,9 @@ The developer writes a view that answers `url?q=words` with JSON, places `c-nav-
 5. **Given** an Alpine template inside `c-nav-picker.menu`, **When** the picker lists links, **Then** the template is drawn once for each result, with `item` set to that result, in place of the default row, under headings when grouped and for links Show more adds.
 6. **Given** two pickers on one page, **When** a person uses either, **Then** each asks its own address and keeps its own list.
 
-### US-2 — A user finds a link by typing
+### US-2 — A user finds a link by typing — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The person types into the picker's search box. After a short pause the list shows the links that match. They follow one with Tab and Enter, or with a click, and press Show more to load more links.
 

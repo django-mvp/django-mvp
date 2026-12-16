@@ -14,7 +14,9 @@ page layout are as described in FS-003.
 
 ## User stories
 
-### US-1 — A developer gives the site a home page
+### US-1 — A developer gives the site a home page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer maps the root URL to `MVPHomeView`, or a subclass naming their own landing and
 dashboard templates, and fills each page's context through its own hook.
@@ -36,7 +38,9 @@ dashboard templates, and fills each page's context through its own hook.
 5. **Given** `landing_template_name = None`, **When** anyone requests the page, **Then**
    `ImproperlyConfigured` asks for `landing_template_name`.
 
-### US-2 — A user opens the site's home page
+### US-2 — A user opens the site's home page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user opens the site's address. Before signing in they see what the site is; once signed in,
 the same address shows their dashboard.

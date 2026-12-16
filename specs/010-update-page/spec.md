@@ -15,7 +15,9 @@ other pages are FS-007; the delete page itself is FS-011.
 
 ## User stories
 
-### US-1 — A developer gives a model an update page
+### US-1 — A developer gives a model an update page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer subclasses `MVPUpdateView` with `model` and either `fields` or a `form_class`,
 registers it under the model's update URL name, and turns on the links it should offer: the list
@@ -39,7 +41,9 @@ and the record in the breadcrumb trail, and the Delete button.
 6. **Given** `page_title` or `success_message` set on the view, **When** the page renders or a
    save succeeds, **Then** the view's own text is used, with `%(verbose_name)s` filled in.
 
-### US-2 — A user edits a record
+### US-2 — A user edits a record — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user opens a record's update page, sees where they are in the trail, changes the fields and
 saves. They can leave for the delete page from the same form.

@@ -8,7 +8,9 @@ The packaged worker does not make the site work offline. It has no `fetch` liste
 
 ## User stories
 
-### US-1 — A developer makes their site installable
+### US-1 — A developer makes their site installable — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer sets `MVP_CONFIG["pwa"]` to a dict with a `theme_color`, includes `mvp.urls` at the site root (most projects already do, for the Account Center), runs `python manage.py mvp_pwa_icons` to render the app images from `brand/icon.svg`, and links to the install page wherever suits the project. `MVP_CONFIG["site_name"]` and `MVP_CONFIG["short_name"]` set the installed app's name and the label under its icon.
 
@@ -22,7 +24,9 @@ The developer sets `MVP_CONFIG["pwa"]` to a dict with a `theme_color`, includes 
 6. **Given** `resvg-py` is not installed, or `MVP_CONFIG["pwa"]` is not set, or no unprefixed `STATICFILES_DIRS` entry exists and `--output-dir` is not given, **When** the command runs, **Then** it stops with an error naming the problem.
 7. **Given** a project served under a script prefix such as `/app/`, **When** the manifest and worker are served, **Then** `start_url`, `scope` and the worker's `Service-Worker-Allowed` header are `/app/`.
 
-### US-2 — A user installs the site as an app
+### US-2 — A user installs the site as an app — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A visitor opens the install page at `/install/`. It shows the steps for the device and browser they are on, and in Chrome and Edge an Install button that opens the browser's own install dialog. Once the site is installed, it opens in its own window, and the toolbar's colour follows the theme they are using.
 

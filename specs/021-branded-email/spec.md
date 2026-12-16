@@ -8,7 +8,9 @@ django-mvp never sends email. Whatever sends a project's email keeps its own sub
 
 ## User stories
 
-### US-1 — A developer writes an email in the site's look
+### US-1 — A developer writes an email in the site's look — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer makes an email template extend `mvp/email/base.html` and writes the message in its `body` block with plain `h1`, `h2`, `p`, `ul`, `li` and `a`, or the email components. They give links absolute addresses with `{% email_url %}`. To restyle a third-party package's email, they put a template at the package's `<prefix>_message.html` path in their own `DIRS` and extend the same base. They can replace the base template or any component by writing a template at the same path.
 
@@ -23,7 +25,9 @@ The developer makes an email template extend `mvp/email/base.html` and writes th
 7. **Given** `{% email_inline %}` around markup and a `<style>` block, **When** it renders, **Then** each rule is written into the `style` attribute of the elements it matches and removed from the block. Rules that cannot be inlined, such as `@media`, stay. Linked stylesheets are never fetched.
 8. **Given** `<c-mvp.email.text mb="lg" size="sm" align="center">`, **When** it renders, **Then** the paragraph carries those settings as inline styles. A value not on the list uses the default.
 
-### US-2 — A developer's email takes on the project's theme and logo
+### US-2 — A developer's email takes on the project's theme and logo — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer changes nothing for email. The email reads its colours from the themes `MVP_CONFIG["theme"]` names and its logo from `brand/email/logo.png`. To draw their own logo, they run `python manage.py mvp_email_logos`. The project's system checks warn about any colour or logo the email cannot use.
 
@@ -37,7 +41,9 @@ The developer changes nothing for email. The email reads its colours from the th
 6. **Given** `resvg-py` installed, **When** the developer runs `mvp_email_logos`, **Then** it writes `brand/email/logo.png`, and `logo_dark.png` when `brand/logo_dark.svg` exists, each 64 px high, to the first unprefixed `STATICFILES_DIRS` entry or `--output-dir`. Without `resvg-py` it stops and names the package.
 7. **Given** a brand that cannot be read at all, as when a static file manifest has not been built, **When** the checks run, **Then** `mvp.W005` is reported.
 
-### US-3 — A user reads a site's email in their mail client
+### US-3 — A user reads a site's email in their mail client — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 A person receives an email from a site built on django-mvp and reads it in Gmail, Outlook, Apple Mail or a phone's mail app. It looks like the site, follows their dark scheme where the client supports it, and reads correctly with images blocked.
 

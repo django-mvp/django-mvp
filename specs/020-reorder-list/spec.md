@@ -8,7 +8,9 @@ A row set built with Django's `can_order` (FS-004) uses the same controls, and t
 
 ## User stories
 
-### US-1 — A developer makes a list reorderable
+### US-1 — A developer makes a list reorderable — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer draws the list with `<c-mvp.reorder>` and one `<c-mvp.reorder.row value=... label=...>` per item. They choose where the order goes: nowhere, the surrounding form (`form`), or an address (`url`). In the view that receives it, they call `save_order(queryset, ids)` with the queryset of records the current user may reorder. They can leave out the up and down buttons, make reordering available only on request, and listen for the list's start and end events.
 
@@ -24,7 +26,9 @@ The developer draws the list with `<c-mvp.reorder>` and one `<c-mvp.reorder.row 
 8. **Given** a listener for `mvp:reorder-start` and `mvp:reorder-end`, **When** a drag, a button move or an on-demand mode starts and ends, **Then** both events bubble from the list's root with `detail.source` set to `drag`, `button` or `mode`. The start arrives before the rows change and the end after.
 9. **Given** two lists on one page, or rows added by a script or an htmx swap, **When** they are used, **Then** each list works independently and the new rows can be moved.
 
-### US-2 — A user reorders a list
+### US-2 — A user reorders a list — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The person drags a row by its handle, presses its up or down button, or focuses its handle and uses the arrow keys, Home and End. The other rows make room, and each move is announced. If a posted order is refused, the list goes back and says the change was not saved.
 

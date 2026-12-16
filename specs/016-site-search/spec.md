@@ -8,7 +8,9 @@ A reader opens the search from the navbar's field or button, or with Ctrl K (⌘
 
 ## User stories
 
-### US-1 — A developer makes their site searchable
+### US-1 — A developer makes their site searchable — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer registers kinds from `AppConfig.ready()` with `mvp.search.register`: a function of the query and the request, a `Kind` subclass, or a `ModelKind` over a model indexed with modelsearch. They include `mvp.search.urls`, put `mvp.actions.search` in `MVP_CONFIG["layout"]["navbar"]["end"]`, and optionally set `MVP_CONFIG["search"]["kinds"]` to choose which kinds are used and in what order. A package can register its own kind, and a project that limits the kinds decides whether to use it.
 
@@ -25,7 +27,9 @@ The developer registers kinds from `AppConfig.ready()` with `mvp.search.register
 9. **Given** a misconfiguration (an unknown name in `search.kinds`, no active kind while the pages are mounted, an unindexed model, no primary-key `FilterField`, `modelsearch` not installed, or the widget placed without the pages mounted), **When** the system checks run, **Then** the matching error in the table below is reported, naming the kind or name at fault.
 10. **Given** a project on SQLite or on PostgreSQL, **When** it searches the same records, **Then** both find them with no search server.
 
-### US-2 — A user searches the whole site from any page
+### US-2 — A user searches the whole site from any page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The reader opens the search from the navbar, or with Ctrl K, ⌘ K or `/`. Before typing, they see what kinds of thing it finds. As they type, results arrive grouped by kind. They move through the results with the arrow keys and open one with Enter. With nothing highlighted, Enter opens the results page, which can be narrowed to one kind.
 

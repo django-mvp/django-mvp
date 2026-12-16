@@ -15,7 +15,9 @@ FS-005.
 
 ## User stories
 
-### US-1 — A developer gives a model a create page
+### US-1 — A developer gives a model a create page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer subclasses `MVPCreateView` with `model` and either `fields` or a `form_class`, and
 registers it under the model's create URL name. Title, success message, width and template can
@@ -40,7 +42,9 @@ each be changed by an attribute or the matching `get_*()` method.
    renders, **Then** that template is used, and its `before_form`, `formset`, `actions` and
    `after_form` blocks can be overridden.
 
-### US-2 — A user creates a record
+### US-2 — A user creates a record — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user opens the create page, fills in the form and saves. They land on the next page with a
 message confirming what was created, or stay on the form with the errors shown.

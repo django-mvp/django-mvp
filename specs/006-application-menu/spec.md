@@ -17,7 +17,9 @@ pages; how an app is mounted is FS-014, and this spec covers only the menu side 
 
 ## User stories
 
-### US-1 — A developer builds the sidebar menu for their project
+### US-1 — A developer builds the sidebar menu for their project — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The developer appends `MenuItem`, `MenuGroup` and `MenuCollapse` objects to `AppMenu` in a
 `menus.py` module of one of their apps. Each item names its destination by URL name or URL,
@@ -70,7 +72,9 @@ declare, anywhere else with `{% render_menu %}`, and point the sidebar at a diff
 15. **Given** a `MenuCollapse` without a link, **When** a page is drawn, **Then** it is drawn and
     behaves exactly as in scenario 5, whatever linked sections sit beside it.
 
-### US-2 — A user moves around the site with the sidebar menu
+### US-2 — A user moves around the site with the sidebar menu — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/837
 
 The user sees the pages they are allowed to reach, grouped as the developer arranged them. The
 entry for the page they are on is marked as current, and any section that contains it is open.

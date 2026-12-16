@@ -8,7 +8,9 @@ Row actions (FS-019) use a sheet to offer a list row's menu on a touch screen.
 
 ## User stories
 
-### US-1 — A developer puts actions, a form or steps in a sheet
+### US-1 — A developer puts actions, a form or steps in a sheet — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The developer draws a `c-bottom-sheet` with an `id` and a `title`, and fills its body with a `c-menu`, a short form or several `c-bottom-sheet.view` steps. They open it from a `c-bottom-sheet.trigger` whose `for` names the sheet, or by dispatching `mvp-sheet-open` from any element. They can open it at full height, fix it at its resting height, or make the centred dialog wide.
 
@@ -24,7 +26,9 @@ The developer draws a `c-bottom-sheet` with an `id` and a `title`, and fills its
 8. **Given** an htmx answer that swaps `#{id}-title` and `#{id}-lead` out of band, **When** it arrives, **Then** the head shows the new title and line. The line is hidden while it is empty.
 9. **Given** a sheet inside a form, **When** it is closed by any means, **Then** the form is not submitted.
 
-### US-2 — A user opens a sheet and works in it, on any screen
+### US-2 — A user opens a sheet and works in it, on any screen — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 The person opens a sheet from a trigger. On a phone it rises from the foot of the screen, and on a wider screen it is centred. They choose an action, fill a field or step through views, and close it by Escape, by tapping outside it, or on a wide screen with the close button in its head.
 
@@ -39,7 +43,9 @@ The person opens a sheet from a trigger. On a phone it rises from the foot of th
 7. **Given** a person who prefers reduced motion, **When** a sheet opens, closes or settles, **Then** it does so without sliding.
 8. **Given** a sheet, **When** assistive technology reads it, **Then** it is a dialog named by its title and described by its `description` slot when given.
 
-### US-3 — A user on a phone drags a sheet taller, or down to close it
+### US-3 — A user on a phone drags a sheet taller, or down to close it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
 On a phone the person drags the grab bar or the head up to make the sheet taller, or down to make it shorter and then close it. A flick moves it one step in the flick's direction. Tapping the grab bar switches between the two heights.
 

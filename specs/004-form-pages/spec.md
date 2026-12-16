@@ -14,7 +14,9 @@ partial or a client redirect.
 
 ## User stories
 
-### US-1 — A developer builds a form page
+### US-1 — A developer builds a form page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer subclasses `MVPFormView` with a `form_class` and a `success_url`, or uses a model
 form view, and gets the form drawn in the page layout with save buttons, a success message and a
@@ -46,7 +48,9 @@ safe redirect. They change the form's look with a crispy-forms helper or the tem
 9. **Given** a template extending `form_view.html` that fills `before_form`, `formset`, `actions` or
    `after_form`, **When** it is drawn, **Then** that region is replaced and the rest is unchanged.
 
-### US-2 — A developer puts sets of related rows on a form page
+### US-2 — A developer puts sets of related rows on a form page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer declares each related model as an `InlineFormSet` and lists it on `inlines` of a
 create or update view, or adds a formset of their own to any form view's context. The page renders,
@@ -75,7 +79,9 @@ validates and saves every set with the parent.
 9. **Given** `<c-mvp.form.formset layout="tabular">`, **When** drawn from `sm` up, **Then** labels
    become column headings and each row lays its fields on those columns; below `sm` it is stacked.
 
-### US-3 — A developer makes a form answer htmx submissions
+### US-3 — A developer makes a form answer htmx submissions — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer adds `HtmxFormMixin` in front of a form view so a form posted by htmx gets back the
 form with its errors, a success component, or a client-side redirect, and can fire client events.
@@ -99,7 +105,9 @@ form with its errors, a success component, or a client-side redirect, and can fi
 7. **Given** a request not made by htmx, **When** the form is posted, **Then** the view behaves as
    it would without the mixin.
 
-### US-4 — A user fills in and submits a form
+### US-4 — A user fills in and submits a form — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 A visitor fills in a form, corrects any errors, adds or removes related rows, saves, and lands
 where they meant to go with a message saying it worked.

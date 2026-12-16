@@ -13,7 +13,9 @@ What the left sidebar's menu holds is the application menu, described in FS-006.
 
 ## User stories
 
-### US-1 — A developer arranges and configures the shell for the whole project
+### US-1 — A developer arranges and configures the shell for the whole project — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer writes one layout code to decide where each region runs and which regions stay in
 place while the page scrolls, and sets both sidebars' behaviour, breakpoint, collapse mode and
@@ -53,7 +55,9 @@ value is reported by Django's system checks before any page is served.
 10. **Given** `layout.sidebar.boost: True`, **When** the sidebar is drawn, **Then** it carries
     `hx-boost="true"` and its links navigate with htmx.
 
-### US-2 — A developer changes the shell around one page
+### US-2 — A developer changes the shell around one page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer building one page fills a block of `mvp/base.html` to replace one region, gives the
 page a right sidebar, a breadcrumb trail from a template, local navigation under the header, a
@@ -84,7 +88,9 @@ strip under the navbar, or another layout code.
 7. **Given** `<c-mvp.page fill>` on a page, **When** it is drawn, **Then** the page fills the room
    the layout leaves it and the window itself does not scroll.
 
-### US-3 — A user moves around the site in the shell
+### US-3 — A user moves around the site in the shell — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 A visitor opens and closes the sidebars, on a phone and on a wide screen, and finds them in the
 state they left them on the next page.

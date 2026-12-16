@@ -2,7 +2,6 @@
 
 **Feature Branch**: `024-toolbar-from-filter-layout`
 **Created**: 2026-12-12
-**Status**: Draft
 **Input**: https://github.com/django-mvp/django-mvp/issues/869
 
 **Serves**: G7 (Customization that never dead-ends, from view configuration through component override to a project's own CSS), G10 (A consistent UI around the third-party packages projects already rely on, without extending or replacing them), G3 (A short path from a Django model to a working set of pages, configured declaratively rather than written by hand)
@@ -18,6 +17,8 @@ The toolbar itself is laid out anew, as agreed on the `prototype-toolbar-row` br
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A developer arranges the toolbar and the filter panel in the filter form's layout (Priority: P1)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/880
 
 The developer gives the filterset's form a crispy helper whose layout wraps some fields in `ToolbarInline` and some in `ToolbarDropdown`, in the order they want them in the toolbar. One `ToolbarDropdown` may hold several fields behind one button. Sizes and drawings are stated with django-mvp-forms' `Choice`, as anywhere else in a layout. Fields the layout leaves outside both objects, bare or inside other layout objects such as a `Fieldset`, go to the filter panel and are drawn there as the layout arranges them. A filterset with no form of its own, such as one generated from `filterset_fields`, takes the same layout from the view's `filter_layout` attribute.
 
@@ -40,7 +41,11 @@ The developer gives the filterset's form a crispy helper whose layout wraps some
 
 ---
 
-### User Story 2 - A visitor filters a list from a toolbar arranged by a layout (Priority: P1)
+### User Story 2 - A visitor filters a list from a toolbar arranged by a layout (Priority: P1) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/879 (v0.51.0)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/881
 
 The visitor uses the toolbar and the panel the developer arranged. An inline field updates the list as soon as its value changes; a text field updates it on Enter. A toolbar dropdown works as django-mvp-forms describes it: Apply, Clear, and a changed value applied when its panel closes. A dropdown's button and the filter button show a dot while a value they hold is set, Clear all removes every applied value, and the panel's Apply sends the toolbar's values with its own, as today.
 
@@ -66,7 +71,11 @@ The visitor uses the toolbar and the panel the developer arranged. An inline fie
 
 ---
 
-### User Story 3 - A developer puts a row that scrolls sideways anywhere (Priority: P2)
+### User Story 3 - A developer puts a row that scrolls sideways anywhere (Priority: P2) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/879 (v0.51.0)
+
+Issue: https://github.com/django-mvp/django-mvp/issues/886
 
 The developer wraps any items, such as buttons, chips or links, in `<c-mvp.scroller>`. They stay on one line, the row scrolls sideways with no scroll bar, and the end with more to show fades, so the row reads as scrollable without one.
 
