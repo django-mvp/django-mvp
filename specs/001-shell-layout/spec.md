@@ -229,6 +229,8 @@ every block, so overriding one keeps them.
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - The shell is one django-mvp-layout layout, which owns stacking, sliding, state and its cookie;
   django-mvp keeps the menu, the rail's tooltips, the header height, the responsive classes, the
   brand mark and the toolbar lists. See docs/adr/0048-the-shell-is-a-layout-arranged-by-a-layout-code.md.

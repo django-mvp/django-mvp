@@ -119,6 +119,8 @@ Extends `form_view.html`.
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **A blocked deletion is a page, not an error.** Protection is found before the user commits,
   and a forced POST gets the same explanation back rather than reaching `ProtectedError`.
 - **Type-to-confirm is checked on the server.** The script only decides when the button is

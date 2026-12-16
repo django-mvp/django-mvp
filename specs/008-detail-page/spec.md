@@ -93,6 +93,8 @@ its context (FS-001).
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **The detail view takes no field list.** A detail page is layout, and layout is where an
   application's design lives, so the project writes its body. A field list would be public API
   with a long queue of follow-on options behind it (see `docs/adr/0001-detail-views-do-not-take-a-field-list.md`).

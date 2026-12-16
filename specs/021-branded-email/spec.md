@@ -127,6 +127,8 @@ The package has no preview page. Developers send email to a mail catcher such as
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **django-mvp does not send email.** It styles templates, so it works under whatever sends a project's email, including a third-party package's own sender (docs/adr/0040-email-is-styled-through-templates-never-sent.md).
 - **The email's colours are read from the theme stylesheets**, so a project's own theme, and a recoloured shipped theme, reach email with no setting of its own (docs/adr/0041-email-colours-are-read-from-the-theme-stylesheets.md).
 - **A colour or logo the email cannot use does not stop email.** It falls back to the package's and is reported as a warning at startup.

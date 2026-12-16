@@ -106,6 +106,8 @@ It is built on `c-menu.item`. Every other attribute, and `:attrs`, reaches the l
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **A finger and a trackpad swipe, a mouse does not.** A mouse reaches the actions from the dropdown, and a mouse drag on a row would fight text selection and link dragging.
 - **One direction, towards the start of the line**, as in mail and music apps on both phone platforms. A second direction would need a second set of actions per row. The direction mirrors on a right-to-left page.
 - **Keyboard users reach actions through the menu.** The swipe is a touch shortcut, not a second place to find actions.

@@ -112,6 +112,8 @@ The keyboard and fetch behaviour is `assets/js/search.js`, shipped in the bundle
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **modelsearch is the supported search package.** It searches SQLite and PostgreSQL with their own full-text search, needs no search server, and moves to Elasticsearch or OpenSearch by setting alone (docs/adr/0042-modelsearch-is-the-supported-search-package.md).
 - **A kind is anything that answers a query for a request.** A source modelsearch cannot index, such as a documentation index or a model the project cannot change, is a function kind, not a second-class one.
 - **Each kind decides what a request may see**, and nothing is filtered afterwards. A record a reader may not open is never listed, counted or linked, which filtering a page of results could not promise. That is why `get_queryset` has no default.

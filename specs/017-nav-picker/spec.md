@@ -66,6 +66,8 @@ The script ships in the package's bundled script (`assets/js/nav_picker.js`). No
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **The server is asked once on load and after each pause in typing**, so the list is never empty before the person types and the server is not asked on every keystroke.
 - **The answer is the DRF paginated shape**, with renamable keys, so an existing DRF list endpoint works unchanged and others adapt with three attributes.
 - **Late answers are dropped**, so the list always matches the words in the box.

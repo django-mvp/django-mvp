@@ -224,6 +224,8 @@ swap that replaces an open panel releases `inert` without moving focus; one pane
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - Page configuration lives on the view as an attribute with a `get_*()` hook, gathered under one
   `page` context key, so a subclass changes one value in one line and templates see where each
   value came from.

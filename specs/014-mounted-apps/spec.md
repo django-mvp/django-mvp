@@ -122,6 +122,8 @@ Cotton runs the processor again for each component, so the values reach the side
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **The host mounts an app in its own `urls.py`, not through a setting.** A setting would put the mount path in two places and move the prefix, pattern order and namespace out of the URLconf, where a Django developer looks for them.
 - **A page belongs to an app because of the patterns that served it.** A prefix comparison breaks on language prefixes and sub-path deployments, and cannot tell nested prefixes apart (docs/adr/0028-a-mounted-app-is-known-by-the-view-its-mount-resolved.md).
 - **The back link and the title use the site name** that the page title already ends with, so the link never reads "Back to" with nothing after it.

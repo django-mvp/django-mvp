@@ -124,6 +124,8 @@ Drags start only on `[data-mvp-sheet-grab]` and `[data-mvp-sheet-head]`. The scr
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **One width for every sheet**: it changes form at daisyUI's `sm` breakpoint, so every sheet on a page changes at the same width.
 - **Two heights, resting and full**, after the iOS medium and large detents and Material's half-expanded state. Every sheet that is not `fixed` can reach full height, whether or not its content already fits.
 - **Drags start on the grab bar and the head only**, so a drag in the body scrolls it.

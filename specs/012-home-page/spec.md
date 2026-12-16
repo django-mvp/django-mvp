@@ -85,6 +85,8 @@ A project's own templates usually extend these, or `page_view.html` directly.
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **One URL, chosen per request, never a redirect.** The address a user bookmarks or shares is the
   same before and after signing in.
 - **Both templates are required.** Setting either to `None` raises instead of silently showing

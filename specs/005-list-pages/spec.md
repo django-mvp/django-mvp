@@ -207,6 +207,8 @@ Table views, templates and settings are django-mvp-tables'.
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - Search, sort and filters come from one django-filter filterset rather than view attributes, so a
   list has one source for every way it narrows and orders
   (docs/adr/0033-django-filter-is-a-runtime-dependency.md).

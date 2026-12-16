@@ -128,6 +128,8 @@ The same flags drive form redirects: a `success_url` or submit button naming an 
 
 ## Decisions
 
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
 - **Links are display flags, not access control.** `show_<action>_action` is read on the page
   that draws the link, never on the page it points at. Restricting the target is that view's own
   job, through `LoginRequiredMixin`, `PermissionRequiredMixin`, `UserPassesTestMixin` or an
