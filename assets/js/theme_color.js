@@ -39,17 +39,20 @@ function colourUnderTheToolbar() {
 }
 
 export function startThemeColor() {
-  const tag = document.querySelector(TAG_SELECTOR);
-  if (!tag) {
+  if (!document.querySelector(TAG_SELECTOR)) {
     return;
   }
+  // Looked up on every sync: merging a boosted page's head replaces the
+  // rewritten tag with the server's copy, which needs colouring in turn.
   const sync = () => {
-    const colour = colourUnderTheToolbar();
+    const tag = document.querySelector(TAG_SELECTOR);
+    const colour = tag && colourUnderTheToolbar();
     if (colour) {
       tag.setAttribute("content", colour);
     }
   };
   sync();
+  document.addEventListener("htmx:afterHeadMerge", sync);
   // The attribute, not the theme controls: a theme applied by a project's
   // own script recolours the header just the same.
   new MutationObserver(sync).observe(document.documentElement, {
