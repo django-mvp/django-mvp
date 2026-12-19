@@ -312,7 +312,8 @@ class TestBoostedSidebarMergesTheHead:
         page.locator("#to-theme").click()
         page.wait_for_url(f"{live_server.url}/theme/")
         page.wait_for_function(
-            "() => document.querySelector(\"aside.mvp-sidebar a[href='/theme/']\") !== null"
+            "() => document.querySelector("
+            "\"aside.mvp-sidebar a[href='/theme/']\") !== null"
         )
         assert _document_survived(page), "precondition: the click was boosted"
 
