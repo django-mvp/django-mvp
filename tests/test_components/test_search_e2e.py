@@ -95,8 +95,26 @@ def focused(page):
 
 
 def search_for(page, text):
+    """Type ``text`` into the search and wait for its own results to be drawn.
+
+    Under load the field's delay can run out between two keystrokes, so the
+    results for a prefix are drawn first and the full query's replace them
+    later. Waiting for any result would let a test act on the prefix's
+    results and then have them swapped out from under it.
+    """
+    page.evaluate(
+        """() => {
+            window.__searchDrawn = null;
+            document.addEventListener("htmx:afterSettle", (event) => {
+                if (event.detail.target?.id !== "mvp-search-results") return;
+                const url = new URL(event.detail.xhr.responseURL);
+                window.__searchDrawn = url.searchParams.get("q");
+            });
+        }"""
+    )
     page.keyboard.press("Control+k")
     page.keyboard.type(text)
+    page.wait_for_function("text => window.__searchDrawn === text", arg=text)
     page.wait_for_selector("#mvp-search-results [role=option]")
 
 

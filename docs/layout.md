@@ -283,11 +283,15 @@ It is off by default, because a swapped page is not quite a loaded one:
 - Scripts in `{% block extra_js %}` do not re-run, and anything that binds listeners
   once at startup finds its elements gone. The controls django-mvp ships deal with this
   themselves. Your own, and any third-party widget, may not.
-- `<head>` is not swapped, so a stylesheet or meta tag a page adds in `{% block head %}`
-  never arrives when that page is reached by a boosted link.
+- `<head>` is merged rather than swapped. The sidebar enables htmx's head-support
+  extension, so a stylesheet, script or meta tag a page adds in `{% block head %}`
+  arrives when that page is reached by a boosted link, and one the new page lacks is
+  removed, as a full load would. A script added this way runs when it arrives.
 - Only sidebar links are boosted. Links elsewhere on the page, and form submissions,
   navigate normally. To boost the rest of the app, put `hx-boost` on your own `<body>`
-  in your base template.
+  in your base template, with `hx-ext="head-support"` beside it to merge each page's
+  head the same way. The extension ships in the package's script, so there is nothing
+  else to load. Without it, only the new page's `<title>` is carried across.
 
 Below the sidebar breakpoint, a boosted link closes the mobile drawer on its way out,
 so the sidebar never sits over the page it just opened. At desktop widths the sidebar

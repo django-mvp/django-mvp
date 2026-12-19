@@ -35,10 +35,11 @@ class MyDemoView(DemoTemplateView):
 
 ```python
 # views.py
-theme_customization_demo = DemoTemplateView.as_view(
-    template_name="theme_customization.html",
-    page_title="Theme Customization",
-    extra_context={"themes": DEMO_THEMES},
+theme_demo = DemoTemplateView.as_view(
+    template_name="theme.html",
+    page_title="Theme",
+    breadcrumbs=[{"text": "Look & Feel"}, {"text": "Theme"}],
+    extra_context={"surfaces": ["base-100", "base-200", "base-300"]},
 )
 ```
 

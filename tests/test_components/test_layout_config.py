@@ -402,6 +402,7 @@ class TestSidebarHtmxBoost:
         aside = _sidebar_aside_tag(client.get("/").content.decode())
         assert aside is not None, "the app sidebar must render"
         assert 'hx-boost="true"' not in aside
+        assert "head-support" not in aside
 
     @pytest.mark.django_db
     def test_config_enables_the_boost_attribute(self, client, monkeypatch):
@@ -409,6 +410,7 @@ class TestSidebarHtmxBoost:
         aside = _sidebar_aside_tag(client.get("/").content.decode())
         assert aside is not None
         assert 'hx-boost="true"' in aside
+        assert 'hx-ext="head-support"' in aside
 
     @pytest.mark.django_db
     def test_boost_component_override(self):

@@ -105,7 +105,11 @@ class ThemedPage:
 
     def __init__(self, page, url, declarations):
         self.page = page
-        page.goto(url + PAGE)
+        # The assertions read computed styles, not images or fonts, so the
+        # wait is for DOMContentLoaded rather than load. The page's stylesheets
+        # have applied by then: the deferred bundle that follows them in
+        # <head> cannot run, and the event cannot fire, until they have loaded.
+        page.goto(url + PAGE, wait_until="domcontentloaded")
         page.add_style_tag(content=f'[data-theme="probe"] {{{declarations}}}')
         page.evaluate(
             "document.documentElement.setAttribute('data-theme', 'probe')",

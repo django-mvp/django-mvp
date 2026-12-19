@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A page reached from a boosted sidebar (`MVP_CONFIG["layout"]["sidebar"]["boost"]`) now gets the stylesheets, scripts and meta tags in its own `<head>`. htmx's head-support extension is bundled in `django-mvp.js`, and the sidebar enables it whenever it is boosted, so the new page's head is merged into the current one rather than dropped. A site that boosts other links can enable it with `hx-ext="head-support"` beside its own `hx-boost` without shipping a copy. A boosted or htmx request from anywhere that does not enable it leaves the head alone, as before.
+- The default 404 page now reads "The page you were looking for isn't here." in place of a sentence that sent every visitor to a dashboard and a search the site may not have.
 - A filter change on a list page no longer scrolls the page away from the list. A toolbar pick, Apply or Clear in the filter panel, Clear all or changing page keeps the toolbar and the result count in view, bringing them back under the header if the visitor had scrolled past them. The list region now says `hx-swap="outerHTML show:none"` once and every control inside it inherits it, so a control of your own in an overridden block no longer needs an `hx-swap` to swap the region. htmx of your own inside the region that swaps something else, with no `hx-swap` of its own, now inherits `outerHTML show:none` too; give it its own `hx-swap`.
 
 ## [v0.52.0] - 2026-12-14

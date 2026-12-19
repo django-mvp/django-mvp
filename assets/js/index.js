@@ -10,6 +10,8 @@
  * written against, so a project cannot swap or drop one without breaking the
  * markup the package ships. A project adding its own Alpine plugins or htmx
  * extensions does so from its own base template, in `{% block head %}`.
+ * htmx's head-support extension is bundled, so a project enables it with
+ * hx-ext="head-support" rather than shipping a copy.
  *
  * Build:  npm run build:js        (readable, for local work)
  *         npm run build:js:prod   (minified, what ships)
@@ -22,6 +24,7 @@ import { themeChange } from "theme-change";
 
 import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startDropdowns } from "./dropdown.js";
+import { startHeadSupport } from "./head_support.js";
 import { registerFormset } from "./formset.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
@@ -44,6 +47,10 @@ import { startThemeSwitch } from "./theme_switch.js";
 // htmx reads hx-* attributes off the DOM itself; the global is what its own
 // documentation, `hx-on:` handlers and browser-console debugging expect to find.
 window.htmx = htmx;
+
+// Merges a boosted page's <head> where hx-ext="head-support" asks for it,
+// and nowhere else. See assets/js/head_support.js.
+startHeadSupport();
 
 // Attaches on DOMContentLoaded, which still fires since the tag is deferred.
 // The inline script in base.html applies the stored theme before first
