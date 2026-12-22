@@ -53,7 +53,8 @@ value is reported by Django's system checks before any page is served.
    the site's icon. **Given** none, **Then** `MVP_CONFIG["site_name"]` is shown, else the current
    site's name.
 10. **Given** `layout.sidebar.boost: True`, **When** the sidebar is drawn, **Then** it carries
-    `hx-boost="true"` and its links navigate with htmx.
+    `hx-boost="true"` and `hx-ext="head-support"`, its links navigate with htmx, and the
+    `<head>` of the page a link reaches is merged into the current one.
 
 ### US-2 — A developer changes the shell around one page — **delivered**
 
@@ -125,7 +126,7 @@ state they left them on the next page.
 | `sidebar.width` | `"16.25rem"` | Open width, a CSS length |
 | `sidebar.resizable` | `False` | Drag handle while beside the page; the chosen width is kept in a cookie |
 | `sidebar.title` | `None` | Name beside the brand icon; falls back to `site_name`, then the current site's name |
-| `sidebar.boost` | `False` | Puts `hx-boost` on the sidebar |
+| `sidebar.boost` | `False` | Puts `hx-boost` and htmx's head-support extension on the sidebar |
 | `secondary_sidebar.*` | `breakpoint "xl"`, `behavior "auto"`, `collapse "offcanvas"`, `width "18rem"`, `resizable False`, `label _("Page details")` | The right sidebar; `label` names it and its header button |
 | `navbar.end` | `[]` | Cotton component names drawn at the header's end, at every width |
 | `navbar.actions` | `["mvp.actions.theme-cycle", "mvp.actions.language-switcher-modal"]` | Component names drawn as square buttons after `end`; moved under the sidebar's brand while the sidebar is a drawer |

@@ -5,7 +5,7 @@
 {# @prop menu:text | default:"" | description:"Menu name to render. Empty renders AppMenu (or the mounted app's menu) with no back link." #}
 {# @prop :collapse:text | description:"How the sidebar collapses: icons for an icon rail, none to keep it open at/above the breakpoint, otherwise the default drawer behaviour." #}
 {# @prop :title:text | description:"Title text shown in the sidebar header." #}
-{# @prop :boost:boolean | description:"Set hx-boost on the sidebar root so every link inside it — menu items, brand link, footer actions — navigates with htmx." #}
+{# @prop :boost:boolean | description:"Set hx-boost on the sidebar root so every link inside it — menu items, brand link, footer actions — navigates with htmx, and enable htmx's head-support extension so the new page's head is merged into the current one." #}
 {# @slot:header — Replaces the top strip: brand icon, title, collapse toggle. #}
 {# @slot:body — Replaces the scrolling middle: the back link for a mounted app, then the menu. #}
 {# @slot:footer — Replaces the fixed bottom strip: the account button, or log-in. #}
@@ -39,6 +39,7 @@
                   label="{% trans 'Main navigation' %}"
                   class="mvp-sidebar {% if collapse == 'icons' %}mvp-sidebar--icons{% endif %} {{ bg }} {{ class }}"
                   hx-boost="{{ boost|yesno:'true,false' }}"
+                  hx-ext="{{ boost|yesno:'head-support,' }}"
                   :attrs="attrs">
   {% if header.strip %}
     {{ header }}

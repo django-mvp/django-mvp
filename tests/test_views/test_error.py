@@ -80,6 +80,15 @@ class TestNotFoundHandler:
         assert response.status_code == 404
         assert b"404" in response.content
 
+    def test_404_description_assumes_no_dashboard_or_search(self, error_pages):
+        """The default wording fits any site, not only an app with a dashboard."""
+        text = " ".join(
+            BeautifulSoup(error_pages["404"].content, "html.parser").get_text().split()
+        )
+        assert "The page you were looking for isn't here." in text
+        assert "dashboard" not in text.lower()
+        assert "try searching" not in text.lower()
+
 
 class TestServerErrorHandler:
     @pytest.mark.django_db

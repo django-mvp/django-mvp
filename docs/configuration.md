@@ -335,7 +335,9 @@ Enabling it makes every link inside the sidebar — menu items, the brand link
 and the footer widgets — navigate by fetching the next page and swapping the
 document body, rather than doing a full page load. The mobile overlay closes
 on its own as a result, since the swapped-in markup carries its
-server-rendered closed state.
+server-rendered closed state. The sidebar also enables htmx's head-support
+extension, so the next page's `<head>` is merged into the current one and a
+stylesheet or script that page loads still arrives.
 
 It defaults off deliberately. Swapping the body in place suits an app shell,
 but it changes how your own scripts and any third-party widgets see the page:

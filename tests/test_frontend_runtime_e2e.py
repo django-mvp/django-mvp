@@ -247,6 +247,46 @@ class TestThemeColourFollowsTheTheme:
         )
         assert page.evaluate(THEME_COLOUR) == after
 
+    def test_the_colour_still_follows_the_theme_after_a_boosted_sidebar_link(
+        self, page, live_server, monkeypatch
+    ):
+        """A boosted sidebar merges the next page's head, which swaps the
+        rewritten tag for the server's copy. The colour has to follow both the
+        new page and a theme change made after it."""
+        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.goto(f"{live_server.url}/components/", wait_until="load")
+        page.evaluate("() => { window.__sameDocument = true }")
+
+        link = page.locator("aside.mvp-sidebar a[href='/theme/']").first
+        if not link.is_visible():
+            page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+        link.click()
+        page.wait_for_url(f"{live_server.url}/theme/")
+        assert page.evaluate("() => window.__sameDocument === true"), (
+            "precondition: the click was boosted"
+        )
+        page.wait_for_function(
+            f"header => ({THEME_COLOUR})() === header",
+            arg=page.evaluate(PAINTED_BACKGROUND, ".mvp-header"),
+        )
+
+        before = page.evaluate(PAINTED_BACKGROUND, ".mvp-header")
+        theme = page.evaluate(
+            "() => document.documentElement.getAttribute('data-theme')"
+        )
+        page.locator("[data-toggle-theme]").first.click()
+        page.wait_for_function(
+            "theme => document.documentElement.getAttribute('data-theme') !== theme",
+            arg=theme,
+        )
+        after = page.evaluate(PAINTED_BACKGROUND, ".mvp-header")
+        assert after != before, (
+            "precondition: the two themes colour the header differently"
+        )
+        page.wait_for_function(f"after => ({THEME_COLOUR})() === after", arg=after)
+        assert page.locator('meta[name="theme-color"]').count() == 1
+
     def test_a_header_with_no_colour_of_its_own_takes_the_one_behind_it(
         self, page, live_server, monkeypatch
     ):

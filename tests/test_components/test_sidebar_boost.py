@@ -243,3 +243,81 @@ class TestFormsetAfterABoostedNavigation:
         page.get_by_role("button", name="Add row").first.click()
 
         expect(rows).to_have_count(before + 1, timeout=3000)
+
+
+OWN_HEAD_STYLE = '<style id="page-own-head">:root { --page-own-head: 1; }</style>'
+
+
+def serve_theme_with_its_own_head(page, live_server):
+    """Serve /theme/ with a style of its own in <head>, as a page with form
+    media or its own script would."""
+
+    def handle(route):
+        response = route.fetch()
+        body = response.text().replace("</head>", f"{OWN_HEAD_STYLE}</head>", 1)
+        route.fulfill(response=response, body=body)
+
+    page.route(f"{live_server.url}/theme/", handle)
+
+
+def has_own_head_style(page):
+    return page.evaluate("() => document.head.querySelector('#page-own-head') !== null")
+
+
+@pytest.mark.django_db
+class TestBoostedSidebarMergesTheHead:
+    def test_a_sidebar_link_brings_the_new_pages_head_across(
+        self, page, live_server, boosted
+    ):
+        page.set_viewport_size(DESKTOP)
+        page.goto(f"{live_server.url}/")
+        serve_theme_with_its_own_head(page, live_server)
+        _mark_document(page)
+
+        _layout_link(page).click()
+        page.wait_for_url(f"{live_server.url}/theme/")
+        assert _document_survived(page), "precondition: the click was boosted"
+
+        page.wait_for_function(
+            "() => document.head.querySelector('#page-own-head') !== null",
+            timeout=3000,
+        )
+        assert (
+            page.evaluate(
+                "() => getComputedStyle(document.documentElement)"
+                ".getPropertyValue('--page-own-head').trim()"
+            )
+            == "1"
+        ), "the merged style is in <head> but does not apply"
+
+    def test_a_boosted_link_outside_the_sidebar_leaves_the_head_alone(
+        self, page, live_server, boosted
+    ):
+        page.set_viewport_size(DESKTOP)
+        page.goto(f"{live_server.url}/")
+        serve_theme_with_its_own_head(page, live_server)
+        _mark_document(page)
+        page.evaluate(
+            """() => {
+                const link = document.createElement("a");
+                link.id = "to-theme";
+                link.href = "/theme/";
+                link.textContent = "Theme";
+                link.setAttribute("hx-boost", "true");
+                document.body.appendChild(link);
+                window.htmx.process(link);
+            }"""
+        )
+
+        page.locator("#to-theme").click()
+        page.wait_for_url(f"{live_server.url}/theme/")
+        page.wait_for_function(
+            "() => document.querySelector("
+            "\"aside.mvp-sidebar a[href='/theme/']\") !== null"
+        )
+        assert _document_survived(page), "precondition: the click was boosted"
+
+        assert not has_own_head_style(page), (
+            "a boosted link that does not enable head-support merged the new "
+            "page's head"
+        )
