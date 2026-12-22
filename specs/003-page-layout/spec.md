@@ -5,7 +5,7 @@
 Inside the shell (FS-001), every page drawn by a django-mvp view has the same structure: a
 container of the page's width, a title area, an optional side panel, the content and a footer
 toolbar. A developer configures that page from the view class through `PageMixin` (title and its
-parts, title layout, width, breadcrumbs, an explanation of the page) and changes any region from a
+parts, width, breadcrumbs, an explanation of the page) and changes any region from a
 template through the `page.*` blocks of `page_view.html`. `MVPTemplateView` is the plain page view
 built on it. A user of the site meets the same arrangement on every page, opens the page's
 explanation, and reaches its side panel on any screen.
@@ -17,13 +17,13 @@ explanation, and reaches its side panel on any screen.
 Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer sets class attributes, or overrides the matching `get_*()` method, to give the page
-its title, eyebrow, lead, actions, explanation, breadcrumb trail, title layout and width. For a page
+its title, eyebrow, lead, actions, explanation, breadcrumb trail and width. For a page
 that is only a template, they subclass `MVPTemplateView`.
 
 **Acceptance scenarios**
 
 1. **Given** a view with `page_title`, `page_eyebrow`, `page_lead` and `page_actions`, **When** the
-   page is drawn, **Then** the title area draws each in the page's title layout, and draws nothing
+   page is drawn, **Then** the title area draws each, and draws nothing
    for an empty one.
 2. **Given** a view with `page_title = False`, or a `get_page_title()` that returns `None` or an
    empty string, **When** the page is drawn, **Then** there is no title area at all: no `<h1>`,
@@ -38,16 +38,14 @@ that is only a template, they subclass `MVPTemplateView`.
    **Given** every other key of the dictionary, **Then** it is passed on to the dialog, so a view
    can widen it with `size`. **Given** no `text`, **Then** no icon is drawn, whatever
    `page_info_actions` holds.
-4. **Given** a view that sets no `page_title_layout`, **When** the page is drawn, **Then** the title
-   uses `MVP_CONFIG["page_title"]["layout"]` for the view's `page_type`. **Given**
-   `page_title_layout`, **Then** that layout wins.
-5. **Given** a title layout name that is neither shipped nor a Cotton component of the project,
-   **When** the page is drawn, **Then** `ImproperlyConfigured` names the value and the view.
-   **Given** such a name in settings, **Then** system check `mvp.E003` reports it at startup.
+4. **Given** a page, form or delete view with the same title arguments, **When** each page is
+   drawn, **Then** each draws the same title markup, the actions at the end of the heading's row.
+5. **Given** a project whose settings still set `MVP_CONFIG["page_title"]["layout"]`, **When** the
+   settings are loaded, **Then** an `MVPDeprecationWarning` names the title template to override,
+   and the setting changes nothing.
 6. **Given** `page_width = PageWidth.MEDIUM`, **When** the page is drawn, **Then** the page sits in
    an 896px centred column. **Given** a value outside `PageWidth`, **Then** `ValueError` is raised.
-9. **Given** a page lead longer than one line, **When** it is drawn in the default, inline or
-   centred title layout, **Then** it wraps at 80 characters, the line length WCAG 2.2 success
+9. **Given** a page lead longer than one line, **When** it is drawn, **Then** it wraps at 80 characters, the line length WCAG 2.2 success
    criterion 1.4.8 allows.
 7. **Given** `breadcrumbs` or `get_breadcrumbs()`, **When** the page is drawn, **Then** the trail is
    drawn in the shell's header (FS-001).
@@ -60,7 +58,7 @@ that is only a template, they subclass `MVPTemplateView`.
 Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/840
 
 The developer extends a page template and fills a `page.*` block to replace one region or one
-part of the title, adds a side panel, writes a title layout of their own, or makes the page fill
+part of the title, adds a side panel, draws the title their own way, or makes the page fill
 the shell's height.
 
 **Acceptance scenarios**
@@ -69,7 +67,7 @@ the shell's height.
    `page.content`, **When** it is drawn, **Then** that content sits under the title in the page's
    container, and the shell, title and footer are unchanged.
 2. **Given** a template that fills `page.eyebrow`, `page.heading`, `page.lead` or `page.info`,
-   **When** it is drawn, **Then** that part alone is replaced, in whatever layout the page uses.
+   **When** it is drawn, **Then** that part alone is replaced.
    **Given** the block filled with nothing, **Then** that part is removed and no empty element is
    drawn.
 3. **Given** a template that fills `page.actions`, **When** it is drawn, **Then** it replaces every
@@ -78,9 +76,8 @@ the shell's height.
    page is drawn on a wide screen, **Then** the panel is a column beside the title and content,
    sticking under the header. **Given** `page.side` empty, **Then** the page is drawn with no
    extra wrapper.
-5. **Given** a Cotton component of the project's own named as a title layout, **When** a page is
-   drawn, **Then** it receives the `eyebrow`, `heading`, `lead`, `info` and `actions` slots and
-   every `page.*` title block reaches it.
+5. **Given** a project template at `cotton/mvp/page/title/index.html`, **When** a page is drawn,
+   **Then** it draws every page's title, and every `page.*` title block reaches it.
 6. **Given** `<c-mvp.page fill>`, **When** the page is drawn, **Then** it fills the height the
    shell gives it, and content with `h-full` can scroll inside it.
 7. **Given** a template that does not extend a page template, **When** it calls
@@ -139,14 +136,12 @@ such as a map, a chart or an editor, without writing a template that marks the p
 | `page_actions` | `get_page_actions()` | `[]` | Dicts spread onto daisy-cotton's `c-button` |
 | `page_info` | `get_page_info()` | `{}` | The info dialog: `text` is the explanation (a safe string is written as markup), `title` and `id` replace its heading and id, and every other key goes onto the dialog |
 | `page_info_actions` | `get_page_info_actions()` | `[]` | Buttons at the dialog's foot |
-| `page_title_layout` | `get_page_title_layout()` | `None` | Layout name; `None` reads the setting for `page_type` |
-| `page_type` | — | `"page"` | `page`, `form`, `detail`, `delete`, `list` or `table` |
 | `page_class` | `get_page_class()` | `""` | Appended to `mvp-page` |
 | `page_width` | `get_page_width()` | `PageWidth.WIDE` | `PageWidth` value |
 | `breadcrumbs` | `get_breadcrumbs()` | `[]` | Steps `{text, href?, icon?}`, drawn by the shell header |
 
 `get_page_title_args()` gathers eyebrow, title, lead, actions, info and info actions into one dict.
-`get_page_context()` puts `page` in the context with keys `title`, `title_args`, `title_layout`,
+`get_page_context()` puts `page` in the context with keys `title`, `title_args`,
 `class`, `breadcrumbs`, `info`, `info_actions`, `width` and `fill`. `page_actions` keys are written into
 the button's attributes, so they must never hold user data.
 
@@ -163,27 +158,17 @@ wins and the packaged template is the fallback.
 
 `MVPTemplateView(PageMixin, TemplateView)`: `template_name` defaults to
 `mvp/placeholder_view.html`; under `DEBUG` the context gets `placeholder_source` naming the view and
-path. `page_type` is `page`.
+path.
 
-### Title layouts
+### Page title
 
-`MVP_CONFIG["page_title"]["layout"]` is one name for every page or a dict by page type. Default:
-`page`, `form`, `detail`, `delete`: `default`; `list`: `inline`; `table`: `compact`. A page type not
-in the dict draws `default`.
-
-| Layout | Arrangement |
-|---|---|
-| `default` | Eyebrow, title and lead in one column; actions beside them from `md`, under them below |
-| `inline` | Actions at the end of the title's row at every width; lead below |
-| `centred` | Everything centred, actions under the lead |
-| `compact` | One row: eyebrow, title, info trigger; lead where there is room; actions at the end |
-
-`mvp.utils.title_layout_component(name)` (also a filter in `{% load mvp %}`) returns
-`mvp.page.title.<name>` for a shipped name, the name itself for an existing project component, and
-raises `ImproperlyConfigured` otherwise. `mvp.utils.TITLE_LAYOUTS` lists the shipped names. On list
-pages the Add button follows the view's actions at the end of the title's row (FS-005); on detail
-pages the view's actions come before Edit and Delete. The lead's width is capped at 80 characters
-in `default`, `inline` and `centred`.
+`<c-mvp.page.title>` draws every page's title in one arrangement: the eyebrow on top, the heading
+with the info trigger beside it and the actions at the end of its row at every width, and the
+lead across the full width below, its width capped at 80 characters. On list pages the Add
+button follows the view's actions (FS-005); on detail pages the view's actions come before Edit
+and Delete. A project draws it differently by overriding the `page.title` block or
+`cotton/mvp/page/title/index.html`. A project setting `MVP_CONFIG["page_title"]` gets an
+`MVPDeprecationWarning` and the key is dropped.
 
 ### `page_view.html` and its blocks
 
@@ -195,7 +180,7 @@ in `default`, `inline` and `centred`.
 | `page.header` | Above the title; empty |
 | `page.content-wrapper` | The content region, title included (`pt-4 md:pt-8`) |
 | `page.side` | The side panel; empty draws none |
-| `page.title` | The whole title area, drawn by `<c-mvp.page.title :layout="page.title_layout">` |
+| `page.title` | The whole title area, drawn by `<c-mvp.page.title>` |
 | `page.eyebrow`, `page.heading`, `page.lead`, `page.info`, `page.actions` | One part of the title each, filled from `page.title_args` |
 | `page.content` | The page body; the usual override |
 | `page.footer` | The bottom toolbar (`<c-mvp.toolbar bottom>`) |
@@ -213,7 +198,7 @@ build on `page_view.html`.
 | `<c-mvp.container>` | `width` (`narrow`/`medium`/`wide`/`full`/`fill`), `fill`, `class` | Same widths as `PageWidth`. A filling container is a flex column |
 | `<c-mvp.page.content>` | `gap` (4), `class` | `flex-1 min-h-0` body region; other attributes reach its root |
 | `<c-mvp.page.layout>` | `class`; slots `header`, `side`, default | Arranges title, content and panel; draws no wrapper without a panel. Reads the panel's side from `data-mvp-side-position` |
-| `<c-mvp.page.title>` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` | `inline_actions` with no `layout` draws `inline` |
+| `<c-mvp.page.title>` | `title`, `eyebrow`, `lead`, `info`, `info_actions`, `class`; slots `heading`, `info_trigger`, `actions` | Other attributes reach its root |
 | `<c-mvp.page.info>` | `info`, `title`, `actions` | Nothing drawn without `info.text` |
 | `<c-mvp.page.side>` | `label` (required), `id` (`page-side`), `width` (`sm` 14rem / `md` 16rem / `lg` 20rem), `breakpoint` (`lg`/`xl`/`2xl`, default `xl`; `False` never a column), `collapse` (`drawer`/`stack`), `align` (`title`/`content`), `position` (`end`/`start`), `sticky` (`True`), `class` | A named landmark; its `<aside>` is `{id}-panel`. While moving, the root carries `--mvp-page-side-top`. On a filled page it is full height, not sticky, and scrolls inside itself |
 | `<c-mvp.page.side.toggle>` | `for` (`page-side`), `text` (required), `icon`, `count`, `size`, `compact`, `class` | Reports `aria-expanded`; hidden from the panel's breakpoint up, when no drawer panel exists, and under `stack` |
@@ -230,8 +215,8 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
   `page` context key, so a subclass changes one value in one line and templates see where each
   value came from.
 - The width is always the view's choice, never inferred from the page's contents.
-- Title layouts are named Cotton components; a project's own is named the same way, and an unknown
-  name fails loudly rather than falling back (docs/adr/0037-page-title-layouts-are-named-cotton-components.md).
+- Every page title is drawn in one layout, and a project changes it by overriding a template
+  (docs/adr/0052-every-page-title-is-drawn-in-one-layout.md).
 - A page whose title is falsy draws no title area, because an empty `<h1>` is announced with no
   name and the eyebrow, lead, info trigger and actions mean nothing without it. A view that
   derives a title (a list, detail or form view) is hidden with `page_title = False`, because an
@@ -257,8 +242,8 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 ## Code
 
 - `mvp/views/base.py` (`PageMixin`, `PageWidth`, `BaseTemplateNameMixin`), `mvp/views/extra.py` (`MVPTemplateView`)
-- `mvp/utils.py` (`title_layout_component`, `TITLE_LAYOUTS`), `mvp/checks.py` (`page_title_layout_messages`)
+- `mvp/config.py` (the warning for the removed `page_title` setting)
 - `mvp/templates/page_view.html`, `mvp/templates/mvp/placeholder_view.html`
-- `mvp/templates/cotton/mvp/page/` (`index.html`, `content.html`, `layout.html`, `info.html`, `title/`, `side/`), `mvp/templates/cotton/mvp/container.html`
+- `mvp/templates/cotton/mvp/page/` (`index.html`, `content.html`, `layout.html`, `info.html`, `title/index.html`, `side/`), `mvp/templates/cotton/mvp/container.html`
 - `assets/js/page_side.js`, `assets/js/page_side_column.js`
 - Docs: `docs/views.md` (Page basics, Page width, Placeholder default), `docs/layout.md` (Side panel, Page title, Template blocks, Full-page content), `docs/components.md`

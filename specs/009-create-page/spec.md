@@ -71,7 +71,6 @@ Bases: `InlinesMixin`, `MVPModelFormBase`, `django.views.generic.CreateView`.
 | Attribute / method | Value | Notes |
 | --- | --- | --- |
 | `page_title` | `_("Create %(verbose_name)s")` | `get_page_title()` fills `%(verbose_name)s` with the title-cased `verbose_name`. A falsy `page_title` gives `""`. |
-| `page_type` | `"form"` | Title layout from `MVP_CONFIG["page_title"]["layout"]["form"]`. |
 | `page_class` | `"mvp-form-page mvp-create-page"` | Rendered with `mvp-page` first and `<model_name>-page` last. |
 | `page_width` | `PageWidth.NARROW` | Set on `MVPFormBase`. |
 | `success_message` | `_("%(verbose_name)s successfully created.")` | `get_success_message()` fills `%(verbose_name)s` with the title-cased `verbose_name` and every other placeholder from `cleaned_data`. |

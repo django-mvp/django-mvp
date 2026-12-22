@@ -666,9 +666,6 @@ def any_multipart(formsets):
     return any(formset.is_multipart() for formset in formsets or [])
 
 
-register.filter(utils.title_layout_component)
-
-
 @register.simple_tag(takes_context=True)
 def page_querystring(context: template.Context, page, param: str = "page") -> str:
     """Return the current query string with the page number set in ``param``.

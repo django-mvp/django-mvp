@@ -76,7 +76,7 @@ MVP_CONFIG = {
     "view_names": {"list": "{model_name}_list"},
     "layout": {
         "sidebar": {
-            "breakpoint": "lg",       # sm | md | lg | xl | 2xl — when the sidebar becomes persistent
+            "breakpoint": "lg",  # sm | md | lg | xl | 2xl — when the sidebar becomes persistent
             "collapse": "offcanvas",  # "offcanvas" (slides away) | "icons" (icon rail)
         },
         "navbar": {
@@ -218,7 +218,7 @@ page, and the page layout arranges what is inside one page.
 ### Page title
 
 The title area at the top of a page: an **eyebrow**, the **title**, a **lead**, an info trigger
-and the **page actions**, drawn by `<c-mvp.page.title>` in a **title layout**. A view sets the
+and the **page actions**, drawn by `<c-mvp.page.title>` in one arrangement on every page. A view sets the
 arguments, the page templates read them from `page.title_args`, and a template block replaces
 one of them. It is not the browser tab's title, and it is not the **Title** alone. See
 [Page title](docs/layout.md#page-title).
@@ -244,14 +244,6 @@ package called the subtitle.
 The buttons a page offers, a list of dicts spread onto `c-button`: `page_actions` on a view, or the
 `page.actions` block. The title draws them, except on list pages, which draw them in the
 toolbar before the add button.
-
-### Title layout
-
-How the page title arranges its parts: `default`, `inline`, `centred` or `compact`, or a Cotton
-component of the project's own that receives the same five slots. The setting
-`MVP_CONFIG["page_title"]["layout"]` chooses one for each page type, and a view's
-`page_title_layout` chooses its own. See
-[A layout of your own](docs/layout.md#a-layout-of-your-own).
 
 ### Related row
 
@@ -312,7 +304,7 @@ Page components define the structure and content areas within a layout.
 ```
 c-mvp.page
   c-mvp.page.content        — page body content
-  c-mvp.page.title          — the page title: eyebrow, title, lead, info trigger and actions, in a title layout
+  c-mvp.page.title          — the page title: eyebrow, title, lead, info trigger and actions
   c-mvp.page.info           — info icon beside the title, opening a dialog about the page
   c-mvp.page.toolbar        — page-level toolbar
   c-mvp.page.list           — list view wrapper

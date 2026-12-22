@@ -207,15 +207,6 @@ class TestStartingValues:
 
         assert items(context)["page_title"]["value"] == "Products"
 
-    def test_an_unset_title_layout_starts_at_the_one_the_config_gives(
-        self, client, product
-    ):
-        view, context = get(client, "basic", product)
-
-        assert items(context)["page_title_layout"]["value"] == (
-            view.get_page_title_layout()
-        )
-
     def test_an_empty_info_text_is_an_off_switch(self, client, product):
         context = get(client, "basic", product)[1]
 

@@ -10,7 +10,7 @@
 {% block page.title %}
   {# Opened in the installed app, the alert below is the whole page, so the title and its lead step aside. #}
   {# The script tests the same media query (assets/js/install.js). #}
-  <c-mvp.page.title :layout="page.title_layout" :title="page.title_args.title" :lead="page.title_args.lead" class="[@media(display-mode:standalone)]:hidden" only />
+  <c-mvp.page.title :title="page.title_args.title" :lead="page.title_args.lead" class="[@media(display-mode:standalone)]:hidden" only />
 {% endblock page.title %}
 {% block page.content %}
   <div data-mvp-install x-data="mvpInstall" class="space-y-8">

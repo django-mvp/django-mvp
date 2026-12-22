@@ -22,7 +22,6 @@ from demo.forms import LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
 from mvp.playground import (
-    TITLE_LAYOUTS,
     Choice,
     Number,
     PageSettings,
@@ -111,12 +110,6 @@ class BasicPlayground(PlaygroundMixin, MVPTemplateView):
 
 class ListSettings(PageSettings):
     """What the list playground can change."""
-
-    # A list page draws the inline layout, so the default layout isn't offered.
-    page_title_layout = Choice(
-        label="Title layout",
-        choices=[choice for choice in TITLE_LAYOUTS if choice[0] != "default"],
-    )
 
     filters = Choice(
         label="Filters",

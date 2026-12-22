@@ -16,7 +16,6 @@ from django.core.paginator import Paginator
 from django.forms import modelformset_factory
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views import View
 from markdown_it import MarkdownIt
@@ -33,7 +32,6 @@ from demo.models import (
 )
 from demo.nav_picker import nav_picker_context
 from mvp.ordering import InvalidOrder, save_order
-from mvp.utils import TITLE_LAYOUTS
 from mvp.views import (
     InlineFormSet,
     MVPCreateView,
@@ -766,9 +764,8 @@ class CategoryDeleteWithRelatedWarningView(CategoryDeleteWithRelatedView):
 class PageLayoutDemoView(DemoTemplateView):
     """The page title and the side panel, each switched from the form at the top.
 
-    The title's layout comes from ``?set-page_title_layout=``, the name a
-    playground uses for it; its arguments and every option of <c-mvp.page.side>
-    from the other query parameters.
+    The title's arguments and every option of <c-mvp.page.side> come from the
+    query string.
     """
 
     template_name = "layout/page.html"
@@ -788,7 +785,7 @@ class PageLayoutDemoView(DemoTemplateView):
         "title": "Page layout",
         "lead": (
             "The block at the top of every page: an eyebrow, the title, a lead and the "
-            "page's actions, in the layout you choose. Beside it, a side panel."
+            "page's actions. Beside it, a side panel."
         ),
     }
     LONG = {
@@ -802,11 +799,6 @@ class PageLayoutDemoView(DemoTemplateView):
             "the layout has to hold up either way."
         ),
     }
-
-    def get_page_title_layout(self):
-        """Return the layout named in the query string, or the page's own."""
-        chosen = self.request.GET.get("set-page_title_layout")
-        return chosen if chosen in TITLE_LAYOUTS else super().get_page_title_layout()
 
     def options(self):
         """Read the switches from the query string; every argument is on by default."""
@@ -867,8 +859,8 @@ class PageLayoutDemoView(DemoTemplateView):
             return {}
         return {
             "text": (
-                "The info icon opens this dialog in every layout, always beside the "
-                "heading and never inside it."
+                "The info icon opens this dialog. It sits beside the heading, never "
+                "inside it."
             )
         }
 
@@ -885,7 +877,7 @@ class PageLayoutDemoView(DemoTemplateView):
         return side
 
     def get_context_data(self, **kwargs):
-        """Add the switches, the layouts, the pages to try and the side panel."""
+        """Add the switches and the side panel."""
         context = super().get_context_data(**kwargs)
         side = self.side_options()
         context["side_options"] = [
@@ -897,18 +889,6 @@ class PageLayoutDemoView(DemoTemplateView):
         context["side"] = side
         context["steps"] = range(1, 31)
         context["options"] = self.options()
-        context["layouts"] = TITLE_LAYOUTS
-        context["current_layout"] = self.get_page_title_layout()
-        # Each playground opens at this layout, the rest of its settings its own.
-        context["pages"] = [
-            (label, reverse(f"playground-{kind}"))
-            for kind, label in [
-                ("list", "List page"),
-                ("form", "Form page"),
-                ("detail", "Detail page"),
-                ("delete", "Delete page"),
-            ]
-        ]
         return context
 
 

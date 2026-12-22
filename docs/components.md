@@ -280,7 +280,7 @@ every scrollable region.
 | Component | Attributes / notes |
 | --- | --- |
 | `c-mvp.page` | `fill`, `gap` (`6`), `class` — page wrapper. Its width comes from the `c-mvp.container` inside it |
-| `c-mvp.page.title` | `layout`, `title`, `eyebrow`, `lead`, `info`, `info_actions`, `inline_actions`, `class`; slots `heading`, `info_trigger`, `actions` — a page's title area, drawn in one of the title layouts; any other attribute lands on the layout's root element. See [The page title](#the-page-title) |
+| `c-mvp.page.title` | `title`, `eyebrow`, `lead`, `info`, `info_actions`, `class`; slots `heading`, `info_trigger`, `actions` — a page's title area; any other attribute lands on its root element. See [The page title](#the-page-title) |
 | `c-mvp.page.info` | `info`, `title`, `actions` — info icon beside the title, opening a dialog that explains the page; drawn by `c-mvp.page.title` from `page_info`, and nothing renders without `info.text`. `info` is the view's `page_info` dictionary: `text` is the explanation (a plain string is escaped; a safe string is written out as markup), `title` replaces the heading, `id` the dialog's id, and every other key goes onto the dialog's `c-modal`, such as `size` for its width |
 | `c-mvp.page.content` | `gap` (`4`), `class` — flexible body region that absorbs leftover height |
 | `c-mvp.page.layout` | `class`; slots `header`, `side` and the default slot — lays a page's title, content and side panel out together. With an empty `side` slot it draws the header and content and nothing else. `page_view.html` calls it; call it yourself from a template that does not extend the page template. See [Side panel](layout.md#side-panel) |
@@ -312,19 +312,16 @@ The page templates draw their title with `<c-mvp.page.title>`, and a template th
 extend them can call it itself:
 
 ```html
-<c-mvp.page.title layout="centred"
-                  eyebrow="Reports"
+<c-mvp.page.title eyebrow="Reports"
                   title="Quarterly sales"
                   lead="Every region, every product line."
                   info="How the figures are counted." />
 ```
 
-`title`, `eyebrow` and `lead` are plain text. `layout` names the arrangement: `default`,
-`inline`, `centred` or `compact`, or a Cotton component of your own. Left empty it draws
-`default`, or `inline` when `inline_actions` is set. An argument left out draws nothing, not
+`title`, `eyebrow` and `lead` are plain text. The actions sit at the end of the heading's row
+at every width, and the lead runs the full width below. An argument left out draws nothing, not
 an empty element, and a bare call never reads a `title` or `lead` from the page around it.
-The lead wraps at 80 characters in every layout, the line length WCAG 2.2 success criterion
-1.4.8 allows.
+The lead wraps at 80 characters, the line length WCAG 2.2 success criterion 1.4.8 allows.
 
 Three slots hold what a plain attribute cannot. `heading` replaces `title` when it has
 content, and `actions` holds the page's buttons. The `info` attribute is the dialog's text,

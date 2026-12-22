@@ -16,7 +16,7 @@
     {% block page.title %}
 {# No title at all when the page has none: page_title = False, or an empty title. #}
 {% if page.title %}
-      <c-mvp.page.title :layout="page.title_layout" only>
+      <c-mvp.page.title only>
         <c-slot name="eyebrow">{% block page.eyebrow %}{{ page.title_args.eyebrow }}{% endblock page.eyebrow %}</c-slot>
         <c-slot name="heading">{% block page.heading %}{{ page.title_args.title }}{% endblock page.heading %}</c-slot>
         <c-slot name="lead">{% block page.lead %}{{ page.title_args.lead }}{% endblock page.lead %}</c-slot>

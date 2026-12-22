@@ -69,7 +69,6 @@ Bases: `InlinesMixin`, `MVPModelFormBase`, `django.views.generic.UpdateView`.
 | Attribute / method | Value | Notes |
 | --- | --- | --- |
 | `page_title` | `_("Update %(verbose_name)s")` | Filled with the title-cased `verbose_name`. A falsy `page_title` gives `""`. |
-| `page_type` | `"form"` | |
 | `page_class` | `"mvp-form-page mvp-update-page"` | Rendered with `mvp-page` first and `<model_name>-page` last. |
 | `page_width` | `PageWidth.NARROW` | Set on `MVPFormBase`. |
 | `success_message` | `_("%(verbose_name)s successfully updated.")` | `MVPModelFormBase.get_success_message()` fills `%(verbose_name)s` with `verbose_name` as the model declares it (not title-cased) and other placeholders from `cleaned_data`. |

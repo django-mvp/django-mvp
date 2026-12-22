@@ -31,9 +31,8 @@ class ProductListSettings(PageSettings):
 ```
 
 `PageSettings` offers hide the title (`hide_title`), `page_eyebrow`, `page_title`, `page_lead`,
-`page_title_layout`, `page_info` and `page_width`, in a "Page title" section and a "Page"
-section. `PAGE_WIDTHS` lists every size `PageWidth` has and `TITLE_LAYOUTS` every title layout
-the package ships, so a new size or layout appears in the form without an edit.
+`page_info` and `page_width`, in a "Page title" section and a "Page" section. `PAGE_WIDTHS`
+lists every size `PageWidth` has, so a new size appears in the form without an edit.
 
 `page_info` is a `Toggle` that declares the dictionary the info button shows when the view has
 none of its own. Replace the field in a subclass to change the text:

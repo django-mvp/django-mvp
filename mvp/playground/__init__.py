@@ -27,7 +27,6 @@ Example::
 from mvp.playground.fields import Choice, Number, Text, Toggle
 from mvp.playground.forms import (
     PAGE_WIDTHS,
-    TITLE_LAYOUTS,
     PageSettings,
     PlaygroundForm,
 )
@@ -35,7 +34,6 @@ from mvp.playground.mixin import PlaygroundMixin
 
 __all__ = [
     "PAGE_WIDTHS",
-    "TITLE_LAYOUTS",
     "Choice",
     "Number",
     "PageSettings",

@@ -83,6 +83,33 @@ class TestRemovedNavbarWidthLists:
             _warn_on_removed_navbar_lists(config)
 
 
+class TestRemovedPageTitleLayoutSetting:
+    @staticmethod
+    def load(settings, project_config):
+        """Load ``mvp.config`` afresh over a project's ``MVP_CONFIG``."""
+        settings.MVP_CONFIG = project_config
+        return runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
+
+    @pytest.mark.parametrize("layout", ["centred", {"list": "compact"}])
+    def test_warns_naming_the_template_to_override(self, settings, layout):
+        with pytest.warns(
+            MVPDeprecationWarning,
+            match=r"page_title.*cotton/mvp/page/title/index\.html",
+        ):
+            self.load(settings, {"page_title": {"layout": layout}})
+
+    def test_drops_the_setting_so_no_template_can_read_it(self, settings):
+        with pytest.warns(MVPDeprecationWarning):
+            config = self.load(settings, {"page_title": {"layout": "centred"}})
+        assert "page_title" not in config
+
+    def test_does_not_warn_when_the_setting_is_absent(self, settings):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", MVPDeprecationWarning)
+            config = self.load(settings, {})
+        assert "page_title" not in config
+
+
 class TestLayoutDefaults:
     def test_the_layout_code_defaults_to_a_fixed_header_and_left_sidebar(self):
         assert MVP_CONFIG["layout"]["view"] == "lHh LpR lff"

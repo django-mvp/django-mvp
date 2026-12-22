@@ -8,7 +8,7 @@ place. The page body, the record's fields laid out as the project wants, is writ
 in its own template. A user of the site opens a record, reads it, and goes on to edit or delete it
 or back to the list.
 
-Links to the record's other pages come from FS-007. Page regions, title layouts, width and side
+Links to the record's other pages come from FS-007. Page regions, the title, width and side
 panels are FS-003.
 
 ## User stories
@@ -65,7 +65,6 @@ Bases: `BaseTemplateNameMixin`, `PageObjectMixin`, `django.views.generic.DetailV
 | Attribute / method | Value | Notes |
 | --- | --- | --- |
 | `base_template_name` | `"detail_view.html"` | Fallback after Django's `<app_label>/<model_name>_detail.html`. |
-| `page_type` | `"detail"` | Picks the title layout from `MVP_CONFIG["page_title"]["layout"]["detail"]` (default `"default"`). |
 | `page_class` | `"mvp-detail-page"` | Rendered as `mvp-page mvp-detail-page <model_name>-page`. |
 | `page_width` | `PageWidth.WIDE` (inherited) | |
 | `directory` | `["update", "delete"]` | The list link is left out because the breadcrumb already carries it. |

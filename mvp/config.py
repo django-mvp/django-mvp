@@ -130,19 +130,6 @@ MVP_CONFIG = {
             "class": "mvp-header-bg",
         },
     },
-    "page_title": {
-        # One title layout for every page, or one per page type (page, form, detail,
-        # delete, list, table): a shipped layout or a project's Cotton component.
-        # See docs/configuration.md.
-        "layout": {
-            "page": "default",
-            "form": "default",
-            "detail": "default",
-            "delete": "default",
-            "list": "inline",
-            "table": "compact",
-        },
-    },
     "search": {
         # Names of the registered search kinds to search, in the order their
         # groups are shown. Empty (the default) searches every registered kind,
@@ -233,3 +220,18 @@ def _warn_on_removed_navbar_lists(config):
 
 
 _warn_on_removed_navbar_lists(MVP_CONFIG)
+
+
+# Every page title is drawn in one layout now
+# (docs/adr/0052-every-page-title-is-drawn-in-one-layout.md). Drop a project's
+# page_title setting so no template reads it, and warn so the project learns
+# why its titles look different.
+if MVP_CONFIG.pop("page_title", None) is not None:
+    warnings.warn(
+        "MVP_CONFIG['page_title']['layout'] no longer has any effect: "
+        "every page title is drawn in one layout. Override "
+        "templates/cotton/mvp/page/title/index.html in your project, or "
+        "the page.title block of a page template, to draw it differently.",
+        MVPDeprecationWarning,
+        stacklevel=2,
+    )

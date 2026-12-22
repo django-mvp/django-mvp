@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block account.content %}
   <c-mvp.page only>
-    <c-mvp.page.title :layout="page.title_layout" only>
+    <c-mvp.page.title only>
       <c-slot name="eyebrow">{{ page.title_args.eyebrow }}</c-slot>
       <c-slot name="heading">{{ page.title_args.title }}</c-slot>
       <c-slot name="lead">{{ page.title_args.lead }}</c-slot>

@@ -19,7 +19,6 @@ class MvpConfig(AppConfig):
             check_email_brand,
             check_layout,
             check_object_preferences_app,
-            check_page_title_layout,
             check_preferences_middleware,
             check_theme_choices,
         )
@@ -28,7 +27,6 @@ class MvpConfig(AppConfig):
 
         checks.register(check_mounted_apps, checks.Tags.urls)
         checks.register(check_daisy_cotton_app)
-        checks.register(check_page_title_layout)
         checks.register(check_layout)
         checks.register(check_theme_choices)
         checks.register(check_email_brand)

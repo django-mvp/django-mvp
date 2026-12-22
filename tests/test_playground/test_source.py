@@ -313,16 +313,10 @@ def url_of(name, product):
 def every_field(client, name, product, hidden):
     """Return values that change every ``PageSettings`` field of a test view."""
     own = items(client.get(url_of(name, product)).context)
-    other_layout = next(
-        choice["value"]
-        for choice in own["page_title_layout"]["choices"]
-        if not choice["checked"]
-    )
     sent = {
         "page_eyebrow": "An eyebrow",
         "page_title": TITLE,
         "page_lead": LEAD,
-        "page_title_layout": other_layout,
         "page_width": "narrow",
         "page_info": "on" if own["page_info"]["value"] != "on" else "",
         "density": "loose",

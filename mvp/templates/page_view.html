@@ -30,7 +30,7 @@
 {% if page.title %}
                 {# Each argument has its own block, filled by default from the view's value. A block a #}
                 {# template fills replaces that argument alone, including with nothing. #}
-                <c-mvp.page.title :layout="page.title_layout" only>
+                <c-mvp.page.title only>
                   <c-slot name="eyebrow">{% block page.eyebrow %}{{ page.title_args.eyebrow }}{% endblock page.eyebrow %}</c-slot>
                   <c-slot name="heading">{% block page.heading %}{{ page.title_args.title }}{% endblock page.heading %}</c-slot>
                   <c-slot name="lead">{% block page.lead %}{{ page.title_args.lead }}{% endblock page.lead %}</c-slot>

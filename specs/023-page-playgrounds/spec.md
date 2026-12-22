@@ -6,7 +6,7 @@
 
 **Serves**: G9 (Documentation and a demo application that show every component in use), G12 (A hosted demo where the components can be browsed and copied without installing anything), G3 (A short path from a Django model to a working set of pages, configured declaratively rather than written by hand)
 
-A playground is a django-mvp view with a **Configure** button. The button opens a panel listing the view's settings: its title, eyebrow, lead, title layout, info button and size, and whatever settings of its own the developer adds, such as rows per page or which filters it shows. Each change redraws the page under the open panel. The panel shows the Python for the view as configured, and a link that reproduces the configuration.
+A playground is a django-mvp view with a **Configure** button. The button opens a panel listing the view's settings: its title, eyebrow, lead, info button and size, and whatever settings of its own the developer adds, such as rows per page or which filters it shows. Each change redraws the page under the open panel. The panel shows the Python for the view as configured, and a link that reproduces the configuration.
 
 A developer makes a page a playground by adding `PlaygroundMixin` and a settings form. The settings are Django form fields of four kinds (`Choice`, `Toggle`, `Text` and `Number`), each aimed at the setting it changes. `PageSettings` is a ready-made form with the settings every page has. Playgrounds are meant for documentation: a package's demo site or a project's pattern library. The documentation warns against them on a production site.
 
@@ -30,8 +30,8 @@ The developer writes a settings form, a subclass of `PageSettings` or of `Playgr
 
 1. **Given** a view with `PlaygroundMixin` and `playground_form_class` set, **When** its page is requested, **Then** the page carries a Configure button and a closed panel holding the form's fields, grouped by its `sections`, with any field in no section in a last group of its own.
 2. **Given** a view with `PlaygroundMixin` and no `playground_form_class`, or a view without the mixin, **When** its page is requested, **Then** it draws no Configure button and no panel, and the page is drawn exactly as without the mixin.
-3. **Given** a settings form that subclasses `PageSettings`, **When** the page is requested, **Then** the panel offers the page title settings (hide the title, eyebrow, title, lead, title layout, info button) and the page size, and the size field offers every size `PageWidth` has.
-4. **Given** a field named after a view attribute, **When** the page is requested without any value sent, **Then** the field is filled with what the page draws, worked out by the view's getter where it has one (`get_page_title()`, `get_page_title_layout()` and the like), so a list's title falls back to its model's plural name and a title layout comes from `MVP_CONFIG` exactly as on the page.
+3. **Given** a settings form that subclasses `PageSettings`, **When** the page is requested, **Then** the panel offers the page title settings (hide the title, eyebrow, title, lead, info button) and the page size, and the size field offers every size `PageWidth` has.
+4. **Given** a field named after a view attribute, **When** the page is requested without any value sent, **Then** the field is filled with what the page draws, worked out by the view's getter where it has one (`get_page_title()` and the like), so a list's title falls back to its model's plural name exactly as on the page.
 5. **Given** a field whose name is not an attribute of the view and which names no other target, **When** a value is sent, **Then** the view is left unchanged and the value is available to the view's own code in `self.playground`. The same holds for `attribute=False`.
 6. **Given** two fields aimed at different keys of one dict attribute (`key=`), **When** values are sent for both, **Then** the view's dict holds both, keys named in `drops=` are taken out, and the dict's other keys are kept.
 7. **Given** a `Choice` with `attributes=True` whose values are presets of several attributes, **When** a preset is chosen, **Then** every attribute in it is set on the view.
@@ -104,7 +104,6 @@ Having configured a page, the reader copies a link that opens the page exactly a
 Checked against `main` on 2026-12-10, where they describe what the existing code does.
 
 - A list view's `get_page_title()` returns the model's plural name when `page_title` is empty (`mvp/views/list.py`), and an edit page's `get_page_title()` returns an empty string when `page_title` is empty and otherwise applies `%` formatting with the model's `verbose_name` (`mvp/views/edit.py`). The title field starts at that derived title, and an emptied field still gives no title text (US-2, scenario 2). On `main` an empty title still draws the title component with no text (`mvp/templates/page_view.html`, `cotton/mvp/page/title/index.html`).
-- A title layout left unset comes from `MVP_CONFIG["page_title"]["layout"]`, one name or one per `page_type` (`mvp/views/base.py`, `get_page_title_layout()`). The layout field starts at that name.
 - A `page_info` with no `text` means no info button is drawn (`mvp/views/base.py`, `get_page_info()`). The info switch starts off.
 - A view whose getter needs something the view has not set up yet when the own value is read: the field starts at its first option or empty rather than failing the page.
 - A getter overridden by the developer to work out a value from the request or the object: the field starts at what that getter returns, and a value the reader sends still wins.
@@ -119,13 +118,13 @@ Checked against `main` on 2026-12-10, where they describe what the existing code
 
 **For the developer (US-1)**
 
-- **FR-001**: `mvp.playground` MUST export `PlaygroundMixin`, `PlaygroundForm`, `PageSettings`, `Choice`, `Toggle`, `Text`, `Number`, `TITLE_LAYOUTS` and `PAGE_WIDTHS` as public names.
+- **FR-001**: `mvp.playground` MUST export `PlaygroundMixin`, `PlaygroundForm`, `PageSettings`, `Choice`, `Toggle`, `Text`, `Number` and `PAGE_WIDTHS` as public names.
 - **FR-002**: `PlaygroundMixin` MUST work with every django-mvp view (`MVPTemplateView`, `MVPListView`, `MVPCreateView`, `MVPUpdateView`, `MVPDetailView`, `MVPDeleteView`) when placed before the view among its bases, and MUST change nothing about a view whose `playground_form_class` is unset.
 - **FR-003**: Each field MUST aim at exactly one target: the attribute of its own name when the view has one (the default), another attribute (`attribute=`), one key of a dict attribute (`key=`, `drops=`), several attributes from a preset (`attributes=True`), a context variable (`context=`), or the view's own code through `self.playground` (`attribute=False`, or a name the view lacks).
 - **FR-004**: Values sent MUST be validated by their field and applied to the view before the view reads its settings. A value the field refuses MUST be ignored.
 - **FR-005**: Each field's starting value MUST be what the page draws without the panel, read from the view's getter where one exists and from the attribute otherwise, without the reader's values in effect.
 - **FR-006**: A `Text` value the reader sends, empty included, MUST be what the page draws, overriding the getter's own fallback. `page_title = False` from "hide the title" MUST likewise win over the getter and over the title field.
-- **FR-007**: `PageSettings` MUST offer hide the title, eyebrow, title, lead, title layout (every shipped layout, `TITLE_LAYOUTS`), info button and page size (every size `PageWidth` has, `PAGE_WIDTHS`), in a page title section and a page section.
+- **FR-007**: `PageSettings` MUST offer hide the title, eyebrow, title, lead, info button and page size (every size `PageWidth` has, `PAGE_WIDTHS`), in a page title section and a page section.
 - **FR-008**: The info switch MUST start on when the view has its own info text and show that text when on. When the view has none, switching it on MUST show the text the settings form declares, which a subclass can replace.
 - **FR-009**: `PlaygroundForm.sections` MUST group fields under headings, in order, with unplaced fields in a final group.
 - **FR-010**: `get_playground_badges()` MUST let a view attach a badge to any choice of any field.
@@ -195,7 +194,6 @@ Every criterion is measured on views this feature carries in its own test suite 
 - What a falsy title draws, and a hidden title's breadcrumb (https://github.com/django-mvp/django-mvp/issues/850).
 - The lead's line length (https://github.com/django-mvp/django-mvp/issues/851).
 - The demo's playgrounds, its sidebar, and the demo pages they replace (https://github.com/django-mvp/django-mvp/issues/852). This feature adds no demo page.
-- Dropping the title layouts (https://github.com/django-mvp/django-mvp/issues/846). If it lands, the title layout setting leaves `PageSettings`.
 - The Page layout demo page's own form, and django-mvp-tables' Configure dialog.
 - A shell layout setting: it configures the whole app, not the page.
 

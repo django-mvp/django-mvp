@@ -1,8 +1,8 @@
 {% extends "page_view.html" %}
 {% comment %}
-  The page title in every layout and the side panel beside it. The form at the
-  top picks the title's layout, switches each of its arguments on or off and
-  sets the side panel's options, all through the query string.
+  The page title and the side panel beside it. The form at the top switches
+  each of the title's arguments on or off and sets the side panel's options,
+  all through the query string.
 {% endcomment %}
 {% block page.lead %}
   {% if options.lead_block %}
@@ -30,8 +30,7 @@
         <a href="#page-title">The page title</a>
         <ul>
           <li><a href="#title-arguments">The arguments</a></li>
-          <li><a href="#title-layouts">The layouts</a></li>
-          <li><a href="#title-choosing">Choosing one</a></li>
+          <li><a href="#title-own">Drawing it differently</a></li>
         </ul>
       </li>
       <li>
@@ -70,14 +69,6 @@
     <div class="card-body gap-3 p-4">
       <h2 class="text-sm font-semibold text-base-content/80">Try the page title</h2>
       <div class="flex flex-wrap items-end gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          <span>Layout</span>
-          <select name="set-page_title_layout" class="select select-sm" style="width: 9rem">
-            {% for layout in layouts %}
-              <option value="{{ layout }}" {% if layout == current_layout %}selected{% endif %}>{{ layout }}</option>
-            {% endfor %}
-          </select>
-        </label>
         <label class="label text-sm"><input type="checkbox" name="eyebrow" value="on" class="checkbox checkbox-sm" {% if options.eyebrow %}checked{% endif %} /> Eyebrow</label>
         <label class="label text-sm"><input type="checkbox" name="lead" value="on" class="checkbox checkbox-sm" {% if options.lead %}checked{% endif %} /> Lead</label>
         <label class="label text-sm"><input type="checkbox" name="actions" value="on" class="checkbox checkbox-sm" {% if options.actions %}checked{% endif %} /> Actions</label>
@@ -86,12 +77,6 @@
         <label class="label text-sm"><input type="checkbox" name="no_title" value="on" class="checkbox checkbox-sm" {% if options.no_title %}checked{% endif %} /> Empty title</label>
         <label class="label text-sm"><input type="checkbox" name="lead_block" value="on" class="checkbox checkbox-sm" {% if options.lead_block %}checked{% endif %} /> Lead from a block</label>
       </div>
-      <p class="text-sm text-base-content/80">
-        The same layout on the other page types:
-        {% for label, url in pages %}
-          <a class="link" href="{{ url }}?set-page_title_layout={{ current_layout }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}
-        {% endfor %}
-      </p>
       <h2 class="text-sm font-semibold text-base-content/80">Try the side panel</h2>
       <div class="flex flex-wrap items-end gap-3">
         {% for name, choices, current in side_options %}
@@ -143,35 +128,13 @@
         <tr><td>Info</td><td><code>page_info</code>, <code>page_info_actions</code></td><td><code>get_page_info()</code></td><td><code>page.info</code></td></tr>
       </tbody>
     </table>
-    <h3 id="title-layouts">The layouts</h3>
-    <dl>
-      <dt><code>default</code></dt>
-      <dd>Eyebrow, heading and lead in one column, with the actions beside them on a wide screen and under them on a narrow one. Page, form, detail and delete pages draw it unless told otherwise.</dd>
-      <dt><code>inline</code></dt>
-      <dd>The actions stay on the heading's own row at every width, and the lead runs the full width below. List pages draw it.</dd>
-      <dt><code>centred</code></dt>
-      <dd>Everything centred in one column, the actions under the lead. For overview pages and pages that open a section.</dd>
-      <dt><code>compact</code></dt>
-      <dd>One row: eyebrow, heading, info and, where there is room, the lead, with the actions at its end. Table pages draw it inside their toolbar.</dd>
-    </dl>
-    <h3 id="title-choosing">Choosing one</h3>
-    <p>For the whole site, or for each page type, in the settings:</p>
-    <pre><code>MVP_CONFIG = {
-    "page_title": {"layout": "centred"},
-}
-
-MVP_CONFIG = {
-    "page_title": {"layout": {"page": "centred", "list": "inline"}},
-}</code></pre>
-    <p>For one view, on the view:</p>
-    <pre><code>class OverviewView(MVPTemplateView):
-    page_title_layout = "centred"</code></pre>
+    <h3 id="title-own">Drawing it differently</h3>
     <p>
-      A layout of the project's own is a Cotton component, named the same way:
-      <code>"page_title": {"layout": "myapp.page_title"}</code> draws
-      <code>templates/cotton/myapp/page_title.html</code>, which receives the
-      <code>eyebrow</code>, <code>heading</code>, <code>lead</code>, <code>info</code> and
-      <code>actions</code> slots.
+      The heading's row holds the heading, the info icon beside it and the page's actions at its
+      end, and the lead runs the full width below. Every page draws its title this way. To draw a
+      page's title differently, override its <code>page.title</code> block. To change it on every
+      page, copy <code>templates/cotton/mvp/page/title/index.html</code> into the project's
+      templates and edit it there.
     </p>
 
     <h2 id="side-panel">The side panel</h2>

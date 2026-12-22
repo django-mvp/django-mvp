@@ -11,10 +11,7 @@ django-mvp and gives a table the same page as a list: the toolbar, the filters, 
 pagination and the empty state. Its README covers installing it and everything a table
 page can do.
 
-django-mvp keeps the `"table"` page type those pages declare, so
-`MVP_CONFIG["page_title"]["layout"]["table"]` still picks their title layout
-([configuration](configuration.md)). A project's `MVP_CONFIG["table"]` setting reaches
-django-mvp-tables unchanged.
+A project's `MVP_CONFIG["table"]` setting reaches django-mvp-tables unchanged.
 
 ### Migrating a table page from django-mvp
 
