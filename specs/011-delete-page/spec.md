@@ -75,7 +75,6 @@ Bases: `MVPModelFormBase`, `django.views.generic.DeleteView`.
 | Attribute / method | Default | Notes |
 | --- | --- | --- |
 | `base_template_name` | `"delete_view.html"` | Fallback after `<app_label>/<model_name>_confirm_delete.html`. |
-| `page_type` | `"delete"` | Title layout from `MVP_CONFIG["page_title"]["layout"]["delete"]`. |
 | `page_class` | `"mvp-delete-page"` | Rendered as `mvp-page mvp-delete-page <model_name>-page`. |
 | `page_width` | `PageWidth.NARROW` | |
 | `page_title` | `_("Delete %(verbose_name)s")` | Filled with the title-cased `verbose_name`. |

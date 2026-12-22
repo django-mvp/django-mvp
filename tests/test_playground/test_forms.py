@@ -7,11 +7,9 @@ import importlib
 
 import pytest
 
-from mvp import utils
 from mvp.playground.fields import Choice, Text, Toggle
 from mvp.playground.forms import (
     PAGE_WIDTHS,
-    TITLE_LAYOUTS,
     PageSettings,
     PlaygroundForm,
 )
@@ -74,11 +72,6 @@ class TestPlaygroundFormGrouping:
         assert form.grouped()[0][1][0].field is form.fields["second"]
 
 
-class TestTitleLayouts:
-    def test_every_shipped_layout_is_offered(self):
-        assert {code for code, label in TITLE_LAYOUTS} == set(utils.TITLE_LAYOUTS)
-
-
 class TestPageWidths:
     def test_every_size_page_width_has_is_offered(self):
         assert [code for code, label in PAGE_WIDTHS] == [w.value for w in PageWidth]
@@ -104,7 +97,6 @@ class TestPageSettings:
             "page_eyebrow",
             "page_title",
             "page_lead",
-            "page_title_layout",
             "page_info",
             "page_width",
         }
@@ -117,11 +109,6 @@ class TestPageSettings:
 
         assert "page_title" in title_names
         assert page_names == ["page_width"]
-
-    def test_the_title_layout_choices_are_the_shipped_layouts(self):
-        field = PageSettings.base_fields["page_title_layout"]
-
-        assert {code for code, label in field.choices} == set(utils.TITLE_LAYOUTS)
 
     def test_hide_title_sets_page_title_to_false_and_off_to_none(self):
         field = PageSettings.base_fields["hide_title"]
@@ -166,9 +153,7 @@ class TestPageSettings:
 class TestExports:
     """The names ``mvp.playground`` exports, each importable from the package."""
 
-    @pytest.mark.parametrize(
-        "name", ["PlaygroundForm", "PageSettings", "TITLE_LAYOUTS", "PAGE_WIDTHS"]
-    )
+    @pytest.mark.parametrize("name", ["PlaygroundForm", "PageSettings", "PAGE_WIDTHS"])
     def test_the_name_imports_from_the_package(self, name):
         package = importlib.import_module("mvp.playground")
 

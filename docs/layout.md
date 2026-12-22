@@ -985,7 +985,7 @@ a bare region inside the shell. Override a `page.*` block instead.
 | `page.header` | `page_view.html` | Above the title. Empty by default — the breadcrumb trail moved to the app header |
 | `page.content-wrapper` | `page_view.html` | The content region, title bar included |
 | `page.side` | `page_view.html` | A [side panel](#side-panel) beside the title and content. Empty by default; left empty, the page is drawn as it always was |
-| `page.title` | `page_view.html` | The title area: eyebrow, heading, lead, info trigger and actions, drawn in the page's [title layout](#page-title) |
+| `page.title` | `page_view.html` | The title area: eyebrow, heading, lead, info trigger and actions, drawn as [Page title](#page-title) describes |
 | `page.eyebrow`, `page.heading`, `page.lead`, `page.info` | `page_view.html` | One argument of the title each, inside `page.title`. See [Replacing one part of a page's title](#replacing-one-part-of-a-pages-title) |
 | `page.actions` | `page_view.html` | The view's action buttons, in the title area. On list pages the add button follows them |
 | `page.content` | `page_view.html` | **The page body. This is the usual override.** |
@@ -1019,42 +1019,14 @@ What the shipped views already put in these:
 
 Every page draws its title area with `<c-mvp.page.title>` from six arguments: an eyebrow, the
 title, a lead, actions, and the info dialog and info actions. A view sets them (see
-[Page basics](views.md#page-basics)), and the title arranges them in one of four layouts:
+[Page basics](views.md#page-basics)), and every page arranges them the same way: the eyebrow on
+top, then the heading with the info trigger beside it and the actions at the end of its row at
+every width, and the lead across the full width below.
 
-| Layout | Arrangement |
-| --- | --- |
-| `default` | The eyebrow, title and lead in one column, with the actions beside them from `md` up and under them below it |
-| `inline` | The actions at the end of the title's own row at every width, the lead across the full width below |
-| `centred` | Every argument centred in one column, the actions under the lead |
-| `compact` | One row holding the eyebrow, the title and the info trigger, with the lead shown only where there is room and the actions at the end |
-
-Every layout draws each argument it is given and nothing for one it is not. The title is the
+The title draws each argument it is given and nothing for one it is not. The title is the
 page's one `<h1>`, and the info trigger sits beside it, never inside it. A page with an empty
 heading draws no `<h1>` and still draws the info trigger when there is info text. A page whose
 `page_title` is `False` draws no title area at all, so no info trigger either.
-
-A page draws the layout [`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
-gives its page type: `default` on page, form, detail and delete pages, `inline` on list pages
-and `compact` on the table pages of
-[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). One setting changes the title of every
-page in a project, and a
-view chooses its own with [`page_title_layout`](views.md#page-basics), which wins over the
-setting. A name that is not a shipped layout or [a Cotton component of your own](#a-layout-of-your-own) raises
-`ImproperlyConfigured`: when the page renders, for a view's name, and at startup, for the
-setting.
-
-A template that picks a layout by name resolves it with `title_layout_component`, which is
-a function in `mvp.utils` and a filter in the `mvp` template library. A shipped name returns
-its component, `mvp.page.title.centred` for `centred`. Any other name must be a Cotton
-component of your own, and it is returned unchanged when it exists. A name that is neither
-raises `ImproperlyConfigured`. `mvp.utils.TITLE_LAYOUTS` lists the four shipped names.
-
-```django
-{% load mvp %}
-<c-component is="{{ 'centred'|title_layout_component }}" only>
-  <c-slot name="heading">Welcome</c-slot>
-</c-component>
-```
 
 ### Replacing one part of a page's title
 
@@ -1068,7 +1040,7 @@ extends one can replace that argument alone and leave the rest to the view:
 | `page.lead` | The lead | The view's `page_lead` |
 | `page.info` | The whole info trigger | The trigger drawn from `page_info` and `page_info_actions` |
 | `page.actions` | The page's actions | The view's `page_actions`, drawn as buttons. A detail page adds Edit and Delete after them. A list page adds the add button after them |
-| `page.title` | The whole title area | All of the above, in the page's layout |
+| `page.title` | The whole title area | All of the above |
 
 ```django
 {% extends "detail_view.html" %}
@@ -1077,7 +1049,7 @@ extends one can replace that argument alone and leave the rest to the view:
 {% endblock page.lead %}
 ```
 
-A block holds markup, so a lead can carry a link. Every layout draws what a block gives it.
+A block holds markup, so a lead can carry a link, and the title draws what a block gives it.
 
 - A block filled with nothing removes that argument, though the view sets it, and the title
   draws no empty element in its place.
@@ -1093,61 +1065,22 @@ A block holds markup, so a lead can carry a link. Every layout draws what a bloc
 
 A template that is not one of the page templates calls `<c-mvp.page.title>` itself, with the
 arguments as attributes and the actions in its `actions` slot. It draws what a page view draws
-for the same arguments, in the layout it names, and in `inline` when it sets `inline_actions`
-and names none. See [The page title](components.md#the-page-title).
+for the same arguments. See [The page title](components.md#the-page-title).
 
-### A layout of your own
+### Drawing the title differently
 
-When none of the four layouts is the arrangement you want, write one as a Cotton component
-of your own and name it where you would name a shipped layout. It draws the same arguments, so
-every page type and every block works with it unchanged.
+The title has one arrangement, and a project changes it the way it changes any other part of a
+page, by overriding a template:
 
-1. Write the component in your project's `cotton/` directory, as `<name>.html` or
-   `<name>/index.html`. It declares the five slots it receives, and draws each only when it
-   has content:
+- **One page**: fill its `page.title` block and draw the title there, with plain markup or with
+  `<c-mvp.page.title>` and a `class` of your own.
+- **Every page**: copy `mvp/templates/cotton/mvp/page/title/index.html` to
+  `templates/cotton/mvp/page/title/index.html` in your project and edit it there. Keep its
+  `<c-vars>` line, so every argument and block still reaches it, and draw `{{ attrs }}` on the
+  root element so an attribute a caller adds, such as an `id`, lands there.
 
-   | Slot | Holds |
-   | --- | --- |
-   | `eyebrow` | The eyebrow's text |
-   | `heading` | The heading's text. The layout draws the `<h1>` |
-   | `lead` | The lead's text |
-   | `info` | The info trigger and its dialog, ready to draw |
-   | `actions` | The page's buttons, and on a list page the add button after them |
-
-   ```django
-   {# templates/cotton/myapp/banner_title.html #}
-   {% load mvp %}
-   <c-vars eyebrow heading lead info actions class />
-   <header class="border-b border-line pb-4 {{ class }}" {{ attrs }}>
-     {% if eyebrow|slot_is_empty is False %}<p class="text-sm uppercase">{{ eyebrow }}</p>{% endif %}
-     <div class="flex items-center gap-2">
-       {% if heading|slot_is_empty is False %}<h1 class="text-2xl font-bold">{{ heading }}</h1>{% endif %}
-       {{ info }}
-     </div>
-     {% if lead|slot_is_empty is False %}<p>{{ lead }}</p>{% endif %}
-     {% if actions|slot_is_empty is False %}<div class="flex gap-2">{{ actions }}</div>{% endif %}
-   </header>
-   ```
-
-2. Name it in the settings, for every page or for one page type, or on a view:
-
-   ```python
-   MVP_CONFIG = {
-       "page_title": {"layout": "myapp.banner_title"},
-   }
-
-   class OverviewView(MVPTemplateView):
-       page_title_layout = "myapp.banner_title"
-   ```
-
-   The name is the one you would write after `c-`: `myapp.banner_title` is
-   `templates/cotton/myapp/banner_title.html`.
-
-Your layout receives what a shipped one receives. A template block you fill reaches it in
-place of the view's value, and a block filled with nothing arrives as an empty slot. Draw
-`{{ attrs }}` on the root element so an attribute a caller adds, such as an `id`, lands there.
-Keep the info trigger beside the `<h1>` and not inside it, as the shipped layouts do: a control
-inside a heading becomes part of the heading's announced text.
+Keep the info trigger beside the `<h1>` and not inside it: a control inside a heading becomes
+part of the heading's announced text.
 
 ### Form pages sit in a narrower column
 

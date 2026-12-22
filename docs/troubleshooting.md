@@ -60,12 +60,6 @@ the first copy of a template name it finds, and both packages ship components su
 `button` and `menu`. With `daisy_cotton` first, its versions replace the ones django-mvp
 ships and pages change. Move `"daisy_cotton"` to directly below `"mvp"`.
 
-**`mvp.E003`: the page title layout is neither a shipped layout nor a Cotton component of the
-project's own.** `MVP_CONFIG["page_title"]["layout"]` names a layout that cannot be found, as
-the whole setting or as one value of its dict. Use `default`, `inline`, `centred` or `compact`,
-or the name of a component at `cotton/<name>.html` or `cotton/<name>/index.html`. See
-[`page_title.layout`](configuration.md#page_titlelayout).
-
 **`mvp.E012`: a theme choice is neither a theme name nor a (name, label) pair.**
 `MVP_CONFIG["theme"]["choices"]` holds an entry that is not a string and not two items,
 such as `("dracula",)` or `7`. Write it as `"dracula"` or `("dracula", "Dracula")`. See

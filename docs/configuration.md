@@ -65,7 +65,6 @@ site overrides the project setting for that one tag only.
 | `layout.navbar.mobile.sidebar_toggle` | bool | `True` | Whether the header draws its own sidebar toggle below the sidebar breakpoint; turn it off when a dock of your own carries one |
 | `layout.navbar.class` | CSS classes | `"mvp-header-bg"` | The header's background, at every width; see [Header background](layout.md#header-background) |
 | `search.kinds` | list of kind names | `[]` | The registered search kinds to search, in the order their groups are shown. Empty searches every registered kind, in registration order; see [Search](developer/search.md#choose-which-kinds-are-searched) |
-| `page_title.layout` | layout name, or a dict of layout names by page type | `{"page": "default", "form": "default", "detail": "default", "delete": "default", "list": "inline", "table": "compact"}` | The layout every page's title is drawn in; see [`page_title.layout`](#page_titlelayout) |
 | `icon_stylesheet` | URL, static file path or `None` | Bootstrap Icons 1.13.1 on jsDelivr | The stylesheet that draws the icon set; see [Where the icons come from](icons.md#where-the-icons-come-from) |
 | `site_name` | string or `None` | `None` | The application's name, used for the page title suffix and the installed app's name; `None` takes the current site's name (the request host without the sites framework) |
 | `short_name` | string or `None` | `None` | The installed app's label under its icon; `None` takes the application's name |
@@ -77,6 +76,13 @@ composition rather than a configured widget list — see
 [Sidebar footer](layout.md#sidebar-footer) and
 [ADR 0023](adr/0023-the-sidebar-footer-is-a-fixed-composition.md). A project
 that still sets it gets an `MVPDeprecationWarning` and the key is popped.
+
+There is no `page_title` key. Every page draws its title in one layout, and a
+project that wants it drawn differently overrides the title's template: see
+[Page title](layout.md#page-title) and
+[ADR 0052](adr/0052-every-page-title-is-drawn-in-one-layout.md). A project that
+still sets `page_title.layout` gets an `MVPDeprecationWarning` naming that
+template, and the key is popped.
 
 A worked override, changing four things and inheriting the rest:
 
@@ -345,35 +351,3 @@ they are not re-run on navigation the way a full load would re-run them. Opt
 in once your pages tolerate being swapped rather than reloaded. See
 [Boosted sidebar navigation](layout.md#boosted-sidebar-navigation) for the
 full list of what a boosted swap does and does not carry across.
-
-## `page_title.layout`
-
-The arrangement a page's title is drawn in. It takes a layout's name, which applies to every
-page, or a dict that names one for each page type:
-
-```python
-# settings.py
-MVP_CONFIG = {
-    # Every page draws its title centred:
-    "page_title": {"layout": "centred"},
-}
-
-MVP_CONFIG = {
-    # Only list pages change; every other page type keeps its layout:
-    "page_title": {"layout": {"list": "centred"}},
-}
-```
-
-A view has a `page_type`, and the setting is read for it. The page types are `page` (every
-view that is none of the others), `form` (create, update and plain form views), `detail`,
-`delete`, `list` and `table`, the last for the table pages of
-[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). A dict names only the types it changes, because it is
-deep-merged over the default: pages draw `default`, list pages `inline` and table pages
-`compact` until you say otherwise, which is what each drew before the layout was a choice.
-
-A name is one of the four layouts the package ships, `default`, `inline`, `centred` and
-`compact`, or a Cotton component of your own, found under `cotton/` as `<name>.html` or
-`<name>/index.html`. A name that is neither stops the server at start-up with `mvp.E003`, which
-names the value, whether it is the string or one value of the dict. A view can choose a layout
-of its own with `page_title_layout`, which wins over this setting; see
-[Page basics](views.md#page-basics).

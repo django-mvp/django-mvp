@@ -978,7 +978,6 @@ TITLE_BASES = {
     "delete": "delete_view.html",
     "list": "list_view.html",
 }
-TITLE_LAYOUT_NAMES = ["default", "inline", "centred", "compact"]
 TITLE_WRAPPER = "main .page-title"
 OWN_TRIGGER = '<button id="own-trigger" type="button"></button>'
 OWN_ACTION = '<a id="own-action" href="/own-action/">Own action</a>'
@@ -1039,10 +1038,6 @@ def toolbar_actions(kind):
 @pytest.mark.django_db
 class TestPageTitleBlocks:
     @staticmethod
-    def attrs(layout):
-        return {"page_title_layout": layout} if layout else {}
-
-    @staticmethod
     def assert_block_replaces_its_argument(soup, kind, block, replacement, selector):
         page = soup.select_one("main")
         title = title_area(soup)
@@ -1056,15 +1051,11 @@ class TestPageTitleBlocks:
         else:
             assert VIEW_VALUES[block] not in drawn_in.get_text()
 
-    @pytest.mark.parametrize(
-        ("kind", "layout"),
-        [(kind, None) for kind in TITLE_PAGE_KINDS]
-        + [("page", name) for name in TITLE_LAYOUT_NAMES if name != "default"],
-    )
-    def test_every_block_replaces_its_argument(self, render_filled_page, kind, layout):
+    @pytest.mark.parametrize("kind", TITLE_PAGE_KINDS)
+    def test_every_block_replaces_its_argument(self, render_filled_page, kind):
         fills = {block: markup for block, (markup, _) in BLOCK_FILLS.items()}
 
-        soup = render_filled_page(kind, fills, **self.attrs(layout))
+        soup = render_filled_page(kind, fills)
 
         for block, (replacement, selector) in BLOCK_FILLS.items():
             self.assert_block_replaces_its_argument(
@@ -1169,17 +1160,15 @@ DIRECT_ACTION = (
 
 @pytest.mark.django_db
 class TestPageTitleCalledDirectly:
-    @pytest.mark.parametrize("layout", ["default", "compact"])
-    def test_a_call_with_attributes_and_a_layout_draws_what_a_page_view_draws(
-        self, render_title_page, layout
+    # A detail page adds its own edit and delete actions, so it is left out.
+    @pytest.mark.parametrize("kind", ["page", "form", "delete"])
+    def test_every_page_type_draws_what_a_direct_call_draws(
+        self, render_title_page, kind
     ):
-        page = render_title_page(
-            "page", **UNIQUE_TITLE_ARGUMENTS, page_title_layout=layout
-        )
+        page = render_title_page(kind, **UNIQUE_TITLE_ARGUMENTS)
 
         direct = render_component(
-            f'<c-mvp.page.title layout="{layout}" {DIRECT_ARGUMENTS}>'
-            f"{DIRECT_ACTION}</c-mvp.page.title>",
+            f"<c-mvp.page.title {DIRECT_ARGUMENTS}>{DIRECT_ACTION}</c-mvp.page.title>",
             info=DIRECT_INFO,
         )
 
@@ -1190,14 +1179,10 @@ class TestPageTitleCalledDirectly:
     def test_actions_given_as_a_list_of_dicts_draw_what_a_page_view_draws(
         self, render_title_page
     ):
-        layout = "default"
-        page = render_title_page(
-            "page", **UNIQUE_TITLE_ARGUMENTS, page_title_layout=layout
-        )
+        page = render_title_page("page", **UNIQUE_TITLE_ARGUMENTS)
 
         direct = render_component(
-            f'<c-mvp.page.title layout="{layout}" {DIRECT_ARGUMENTS} '
-            ':actions="actions" />',
+            f'<c-mvp.page.title {DIRECT_ARGUMENTS} :actions="actions" />',
             actions=UNIQUE_TITLE_ARGUMENTS["page_actions"],
             info=DIRECT_INFO,
         )
@@ -1205,107 +1190,6 @@ class TestPageTitleCalledDirectly:
         assert normalised(direct.select_one(".page-title")) == normalised(
             title_area(page)
         )
-
-    def test_a_call_with_inline_actions_and_no_layout_draws_the_inline_layout(self):
-        inline_actions = render_component(
-            f"<c-mvp.page.title inline_actions {DIRECT_ARGUMENTS}>"
-            f"{DIRECT_ACTION}</c-mvp.page.title>",
-            info=DIRECT_INFO,
-        )
-        named = render_component(
-            f'<c-mvp.page.title layout="inline" {DIRECT_ARGUMENTS}>'
-            f"{DIRECT_ACTION}</c-mvp.page.title>",
-            info=DIRECT_INFO,
-        )
-        default = render_component(
-            f"<c-mvp.page.title {DIRECT_ARGUMENTS}>{DIRECT_ACTION}</c-mvp.page.title>",
-            info=DIRECT_INFO,
-        )
-
-        assert normalised(inline_actions) == normalised(named)
-        assert normalised(inline_actions) != normalised(default)
-
-
-OWN_LAYOUT = "fixture_title_layout"
-OWN_LAYOUT_SLOTS = ["eyebrow", "heading", "lead", "info", "actions"]
-
-
-def own_layout_slot(soup, slot):
-    """The element a project's title layout draws one slot in."""
-    return soup.select_one(f'main [data-own-layout] [data-slot="{slot}"]')
-
-
-@pytest.mark.django_db
-@pytest.mark.usefixtures("project_components")
-class TestProjectTitleLayout:
-    @pytest.mark.parametrize("kind", TITLE_PAGE_KINDS)
-    def test_the_setting_draws_every_pages_title_with_the_project_layout(
-        self, render_title_page, monkeypatch, kind
-    ):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["page_title"], "layout", OWN_LAYOUT)
-
-        soup = render_title_page(kind, **UNIQUE_TITLE_ARGUMENTS)
-
-        assert len(soup.select("main [data-own-layout]")) == 1
-        assert soup.select("main h1") == []
-        assert own_layout_slot(soup, "eyebrow").get_text(strip=True) == (
-            "Unique eyebrow"
-        )
-        assert own_layout_slot(soup, "heading").get_text(strip=True) == "Unique title"
-        assert own_layout_slot(soup, "lead").get_text(strip=True) == "Unique lead"
-        assert "Unique info" in own_layout_slot(soup, "info").find("dialog").get_text()
-
-    @pytest.mark.parametrize("kind", ["page", "form", "detail"])
-    def test_the_project_layout_receives_the_pages_actions(
-        self, render_title_page, kind
-    ):
-        soup = render_title_page(
-            kind, **UNIQUE_TITLE_ARGUMENTS, page_title_layout=OWN_LAYOUT
-        )
-
-        links = own_layout_slot(soup, "actions").select('a[href="/unique-action/"]')
-        assert len(links) == 1
-
-    def test_a_view_naming_the_layout_draws_its_own_title_with_it_and_no_other(
-        self, render_title_page
-    ):
-        named = render_title_page(
-            "page", **UNIQUE_TITLE_ARGUMENTS, page_title_layout=OWN_LAYOUT
-        )
-        unnamed = render_title_page("page", **UNIQUE_TITLE_ARGUMENTS)
-
-        assert len(named.select("main [data-own-layout]")) == 1
-        assert unnamed.select("main [data-own-layout]") == []
-        assert unnamed.select_one("main h1").get_text(strip=True) == "Unique title"
-
-    @pytest.mark.parametrize("block", BLOCK_FILLS)
-    def test_a_filled_block_reaches_the_project_layout_in_place_of_the_view_value(
-        self, render_filled_page, block
-    ):
-        replacement, selector = BLOCK_FILLS[block]
-
-        soup = render_filled_page(
-            "page", {block: replacement}, page_title_layout=OWN_LAYOUT
-        )
-
-        slot = own_layout_slot(soup, block)
-        if block in ("info", "actions"):
-            assert len(slot.select(selector)) == 1
-        else:
-            assert slot.get_text(strip=True) == replacement
-        assert VIEW_VALUES[block] not in slot.get_text()
-        for other in set(OWN_LAYOUT_SLOTS) - {block}:
-            assert VIEW_VALUES[other] in own_layout_slot(soup, other).get_text(), other
-
-    @pytest.mark.parametrize("block", ["eyebrow", "heading", "lead", "info", "actions"])
-    def test_a_block_filled_with_nothing_leaves_the_project_layouts_slot_empty(
-        self, render_filled_page, block
-    ):
-        soup = render_filled_page("page", {block: ""}, page_title_layout=OWN_LAYOUT)
-
-        assert own_layout_slot(soup, block).get_text(strip=True) == ""
 
 
 @pytest.mark.django_db

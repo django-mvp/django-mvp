@@ -1,8 +1,7 @@
 """The settings forms of a playground.
 
 ``PlaygroundForm`` groups a view's settings under headings. ``PageSettings`` is
-the form of the settings every django-mvp page has: its title, its layout and
-its size.
+the form of the settings every django-mvp page has: its title and its size.
 """
 
 from __future__ import annotations
@@ -11,15 +10,8 @@ from django import forms
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
-from mvp import utils
 from mvp.playground.fields import Choice, Text, Toggle
 from mvp.views.base import PageWidth
-
-#: The title layouts the package ships, as the choices of a form field.
-TITLE_LAYOUTS = [
-    (name, _(name.capitalize()))
-    for name in ("inline", *(n for n in utils.TITLE_LAYOUTS if n != "inline"))
-]
 
 #: Every size ``PageWidth`` has, as the choices of a form field. A member added to
 #: ``PageWidth`` appears here with no edit.
@@ -59,7 +51,6 @@ class PageSettings(PlaygroundForm):
     page_title = Text(label=_("Title"))
     page_eyebrow = Text(label=_("Eyebrow"))
     page_lead = Text(label=_("Lead"), widget=forms.Textarea(attrs={"rows": 2}))
-    page_title_layout = Choice(label=_("Title layout"), choices=TITLE_LAYOUTS)
     page_width = Choice(
         label=_("Size"),
         help_text=_("Fill takes the whole screen, its height too."),
@@ -86,7 +77,6 @@ class PageSettings(PlaygroundForm):
                 "page_eyebrow",
                 "page_title",
                 "page_lead",
-                "page_title_layout",
                 "page_info",
             ],
         ),

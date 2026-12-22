@@ -22,7 +22,7 @@ from mvp.views import (
 ## Page basics
 
 Every MVP view includes `PageMixin`, which injects a `page` context dict
-(`title`, `title_args`, `title_layout`, `class`, `width`, `breadcrumbs`, `info`, `info_actions`) consumed by
+(`title`, `title_args`, `class`, `width`, `breadcrumbs`, `info`, `info_actions`) consumed by
 the page templates. `breadcrumbs` is drawn by the app header rather than the page
 body — see [Breadcrumbs](layout.md#breadcrumbs), which also covers giving a page its
 trail from a template — and the rest by the page itself:
@@ -102,30 +102,11 @@ class OrderDetailView(MVPDetailView):
         return args
 ```
 
-Each view type has a `page_type`: `page` on `MVPTemplateView` and any view that is none of
-the others, `form` on the create, update and form views, `detail`, `delete`, `list` and
-`table`, the last for the table pages of
-[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables). It is how
-[`MVP_CONFIG["page_title"]["layout"]`](configuration.md#page_titlelayout)
-picks the layout a view's title is drawn in, so a project can give list pages one layout and
-every other page another. A view of your own that matches none of them sets `page_type` to
-the one it is closest to, or to a name it adds to that setting. A page type the setting does
-not name draws `default`.
-
-To choose the layout for one view, set `page_title_layout`. It wins over the setting:
-
-```python
-class WelcomeView(MVPTemplateView):
-    page_title = "Welcome"
-    page_title_layout = "centred"
-```
-
-A layout that depends on the request or the object comes from `get_page_title_layout()`, which
-returns the attribute when it is set and the setting otherwise. A name is one of the shipped
-layouts, `default`, `inline`, `centred` and `compact`, or a Cotton component of your own,
-found under `cotton/` as `<name>.html` or `<name>/index.html`. A name that is neither raises
-`ImproperlyConfigured` when the page is rendered, and the message names the value and the view
-class.
+Every page draws its title the same way: the heading, with the info icon beside it and the
+page's actions at the end of its row, and the lead running the full width below. To draw one
+view's title differently, override the `page.title` block in its template. To change it on
+every page, override `templates/cotton/mvp/page/title/index.html`
+([Page title](layout.md#page-title)).
 
 The subtitle is now the lead: `page_lead` and `get_page_lead()` replace the old attribute and
 its method. The old name is gone, not deprecated, so a view that still sets it draws no lead.

@@ -1,6 +1,7 @@
 # ADR 0037 — Page title layouts are named Cotton components
 
-**Status:** accepted
+**Status:** superseded by
+[0052 — Every page title is drawn in one layout](0052-every-page-title-is-drawn-in-one-layout.md)
 
 ## Decision
 

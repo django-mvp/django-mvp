@@ -121,7 +121,6 @@ base to compose with another view class; `MVPListView(MVPListViewMixin, ListView
 | Attribute | Default | Meaning |
 |---|---|---|
 | `base_template_name` | `"list_view.html"` | Fallback template |
-| `page_type` | `"list"` | Title layout `inline` by default (FS-003) |
 | `directory` | `["create"]` | Only `create_url` is resolved, gated by `show_create_action` |
 | `list_item_template` | `None` | Else `<app_label>/<model_name>_list_item.html` |
 | `grid` | `{}` | Breakpoint columns, passed to the list as `grid_config` |
@@ -197,10 +196,9 @@ shell, through the same template, so overridden blocks are drawn. Every response
 `Vary: HX-Target`. django-htmx and its middleware are not needed. An open panel drawer comes back
 closed after a swap.
 
-### The table page type
+### Table pages
 
-django-mvp provides only what table pages built by django-mvp-tables rely on: the `"table"`
-`page_type` and its entry in `MVP_CONFIG["page_title"]["layout"]` (default `compact`),
+django-mvp provides only what table pages built by django-mvp-tables rely on:
 `MVPListViewMixin` to compose a table view from, the filled-page layout that bounds a long table to
 the shell, and the `print:hidden` class kept in the stylesheet for leaving a column off a printout.
 Table views, templates and settings are django-mvp-tables'.

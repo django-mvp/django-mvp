@@ -25,9 +25,6 @@ from functools import cached_property
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.functional import Promise
 
-from ..config import MVP_CONFIG
-from ..utils import title_layout_component
-
 
 class BaseTemplateNameMixin:
     """Mixin that extends Django's template resolution to support a mandatory fallback base template.
@@ -186,13 +183,6 @@ class PageMixin:
             ``""``.
         page_actions (list): The page's own buttons. Each dict is passed straight to
             daisy-cotton's ``c-button``, like ``page_info_actions``. Defaults to ``[]``.
-        page_title_layout (str | None): The title layout this page draws, one of the shipped
-            layouts or a Cotton component of the project's own. ``None`` takes
-            ``MVP_CONFIG["page_title"]["layout"]`` for the view's ``page_type``. Defaults to
-            ``None``.
-        page_type (str): The kind of page this view draws, which picks its title layout from
-            ``MVP_CONFIG["page_title"]["layout"]``: ``"page"``, ``"form"``, ``"detail"``,
-            ``"delete"``, ``"list"`` or ``"table"``. Defaults to ``"page"``.
         page_class (str): Extra CSS class(es) appended to the page container after the
             mandatory ``"mvp-page"`` prefix. Defaults to ``""``.
         page_width (PageWidth): How wide the page's content is. ``PageWidth.FILL`` also
@@ -235,8 +225,6 @@ class PageMixin:
     page_eyebrow: str | Promise = ""
     page_lead: str | Promise = ""
     page_actions: list = []
-    page_title_layout: str | None = None
-    page_type: str = "page"
     page_class = ""
     page_width: PageWidth = PageWidth.WIDE
     breadcrumbs: list = []
@@ -260,7 +248,6 @@ class PageMixin:
 
                 - ``"title"`` — from ``get_page_title()``
                 - ``"title_args"`` — from ``get_page_title_args()``
-                - ``"title_layout"`` — from ``get_page_title_layout()``
                 - ``"class"`` — from ``get_page_class()`` (always starts with ``"mvp-page"``)
                 - ``"breadcrumbs"`` — from ``get_breadcrumbs()``
                 - ``"info"`` — from ``get_page_info()``
@@ -270,7 +257,6 @@ class PageMixin:
         return {
             "title": self.get_page_title(),
             "title_args": self.get_page_title_args(),
-            "title_layout": self._checked_page_title_layout(),
             "class": self.get_page_class(),
             "breadcrumbs": self.get_breadcrumbs(),
             "info": self.get_page_info(),
@@ -385,48 +371,6 @@ class PageMixin:
             "info": self.get_page_info(),
             "info_actions": self.get_page_info_actions(),
         }
-
-    def get_page_title_layout(self):
-        """Return the name of the title layout this page draws.
-
-        The view's ``page_title_layout`` wins. Otherwise the layout comes from
-        ``MVP_CONFIG["page_title"]["layout"]``: one name for every page, or a dict naming
-        one for each ``page_type``. Override this method when the layout depends on the
-        request or the object.
-
-        Returns:
-            The layout's name, such as ``"compact"``, or the name of a Cotton component of
-            the project's own.
-
-        Example::
-
-            class ReportView(PageMixin, TemplateView):
-                def get_page_title_layout(self):
-                    return "centred" if not self.get_page_actions() else "default"
-        """
-        if self.page_title_layout:
-            return self.page_title_layout
-        layout = MVP_CONFIG["page_title"]["layout"]
-        if isinstance(layout, dict):
-            return layout.get(self.page_type, "default")
-        return layout
-
-    def _checked_page_title_layout(self):
-        """Return the title layout's name, or raise naming it and this view.
-
-        Returns:
-            str: The name from :meth:`get_page_title_layout`, once it is known to resolve.
-
-        Raises:
-            ImproperlyConfigured: The layout is neither a shipped one nor a project
-                component that can be found.
-        """
-        layout = self.get_page_title_layout()
-        try:
-            title_layout_component(layout)
-        except ImproperlyConfigured as error:
-            raise ImproperlyConfigured(f"{type(self).__name__}: {error}") from error
-        return layout
 
     def get_breadcrumbs(self):
         """Return the list of breadcrumb items for the page.
