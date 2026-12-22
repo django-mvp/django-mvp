@@ -113,6 +113,26 @@ state they left them on the next page.
 6. **Given** a browser that runs no script, **When** a page is drawn, **Then** the page and its
    links work, each sidebar is drawn as the server resolved it, and every breadcrumb step shows.
 
+### US-4 — A developer puts a control under the site's name in the sidebar
+
+Issue: https://github.com/django-mvp/django-mvp/issues/915
+
+The developer names a Cotton component in `MVP_CONFIG["layout"]["sidebar"]["subtitle"]`, or fills
+the sidebar header's `subtitle` slot, and a control such as a menu button naming the current
+workspace is drawn under the site's name, without copying the header template.
+
+**Acceptance scenarios**
+
+1. **Given** the `subtitle` slot filled, **When** the sidebar is drawn, **Then** its content sits
+   under the brand row, outside the link home, and the brand icon and the site's name stay inside
+   that one link.
+2. **Given** `layout.sidebar.subtitle` naming a component and the slot empty, **When** the sidebar
+   is drawn, **Then** that component is drawn in the same place. **Given** both, **Then** the slot
+   wins.
+3. **Given** neither, **When** the sidebar is drawn, **Then** nothing extra is rendered.
+4. **Given** `collapse: "icons"`, **When** the sidebar is a rail, **Then** the subtitle is hidden
+   with the rail's other labels.
+
 ## Behaviour
 
 ### Settings (`MVP_CONFIG["layout"]`)
@@ -126,6 +146,7 @@ state they left them on the next page.
 | `sidebar.width` | `"16.25rem"` | Open width, a CSS length |
 | `sidebar.resizable` | `False` | Drag handle while beside the page; the chosen width is kept in a cookie |
 | `sidebar.title` | `None` | Name beside the brand icon; falls back to `site_name`, then the current site's name |
+| `sidebar.subtitle` | `None` | Cotton component name drawn under the site's name, outside the link home. The sidebar header's `subtitle` slot is drawn instead when filled |
 | `sidebar.boost` | `False` | Puts `hx-boost` and htmx's head-support extension on the sidebar |
 | `secondary_sidebar.*` | `breakpoint "xl"`, `behavior "auto"`, `collapse "offcanvas"`, `width "18rem"`, `resizable False`, `label _("Page details")` | The right sidebar; `label` names it and its header button |
 | `navbar.end` | `[]` | Cotton component names drawn at the header's end, at every width |

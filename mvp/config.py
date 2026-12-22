@@ -83,6 +83,12 @@ MVP_CONFIG = {
             # (the default) falls back to the project's site_name, then the
             # current site's name. Hidden while collapsed to an icon rail.
             "title": None,
+            # Name of a Cotton component drawn under the site's name in the
+            # sidebar header, outside the link home, for a control such as a
+            # menu button. Unset (the default) draws nothing. A page that fills
+            # the header's "subtitle" slot draws that instead. Hidden while
+            # collapsed to an icon rail.
+            "subtitle": None,
             # Whether sidebar links navigate with htmx instead of a full page
             # load (hx-boost). Off by default: boosting swaps the body in
             # place, which suits an app shell but changes how a project's own
