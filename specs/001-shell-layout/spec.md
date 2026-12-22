@@ -113,7 +113,9 @@ state they left them on the next page.
 6. **Given** a browser that runs no script, **When** a page is drawn, **Then** the page and its
    links work, each sidebar is drawn as the server resolved it, and every breadcrumb step shows.
 
-### US-4 — A developer puts a control under the site's name in the sidebar
+### US-4 — A developer puts a control under the site's name in the sidebar — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp/pull/916
 
 Issue: https://github.com/django-mvp/django-mvp/issues/915
 
