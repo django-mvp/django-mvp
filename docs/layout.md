@@ -234,6 +234,38 @@ Per-page override:
 {% endblock %}
 ```
 
+## Sidebar subtitle
+
+An interactive control, such as a menu button naming the current workspace, cannot sit inside the
+link home: HTML does not allow interactive content inside an `<a>`. The sidebar header draws one
+under the site's name, outside that link, from `layout.sidebar.subtitle`, the name of a Cotton
+component:
+
+```python
+MVP_CONFIG = {
+    "layout": {
+        "sidebar": {
+            "subtitle": "workspace-switcher",
+        },
+    },
+}
+```
+
+For one page, or to pass the header its own content, fill the header's `subtitle` slot. The slot
+wins over the setting:
+
+```html
+{% block app.sidebar.header %}
+  <c-app.sidebar.header>
+    <c-slot name="subtitle"><c-workspace-switcher /></c-slot>
+  </c-app.sidebar.header>
+{% endblock %}
+```
+
+The brand icon and the site's name stay together inside the one link home, which is named
+"Home" for assistive technology. With neither the slot nor the setting, nothing is drawn under
+the name. In the `"icons"` collapse mode the subtitle hides with the rail's other labels.
+
 ## Sidebar footer
 
 The sidebar footer is a fixed composition, not a configured widget list: it holds
