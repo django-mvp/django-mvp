@@ -1,10 +1,9 @@
-{# @description The sidebar's top strip: the site's mark and the collapse toggle, then a control under the site's name, then the header's actions while the sidebar is a drawer. #}
+{# @description The sidebar's top strip: the site's mark and the collapse toggle, then the header's actions while the sidebar is a drawer. #}
 {# @prop link:text | default:"/" | description:"URL the brand mark links to." #}
 {# @prop bg:text | default:"mvp-sidebar-bg" | description:"Background class." #}
-{# @slot:subtitle — A control drawn under the site's name, outside the link home. Empty draws the component named by layout.sidebar.subtitle, if any. #}
 {# @prop :title:text | description:"Name shown beside the brand icon. Defaults to layout.sidebar.title, then the application's name." #}
 {% load i18n %}
-<c-vars subtitle="" link="/" bg="mvp-sidebar-bg" :title="mvp_config.layout.sidebar.title" />
+<c-vars link="/" bg="mvp-sidebar-bg" :title="mvp_config.layout.sidebar.title" />
 <div class="{{ bg }} mvpl-header mvp-sidebar-header w-full px-3 py-2">
   <div class="mvp-sidebar-brand-row flex items-center justify-between gap-2">
     <a href="{{ link }}"
@@ -18,14 +17,6 @@
       <c-icon name="sidebar-left" />
     </c-layout.toggle>
   </div>
-  {# Under the name, outside the home link: the subtitle slot, else the component named by layout.sidebar.subtitle. #}
-  {% if subtitle.strip %}
-    <div class="mvp-sidebar-subtitle mvpl-rail-hide mt-1">{{ subtitle }}</div>
-  {% elif mvp_config.layout.sidebar.subtitle %}
-    <div class="mvp-sidebar-subtitle mvpl-rail-hide mt-1">
-      <c-component :is="mvp_config.layout.sidebar.subtitle" />
-    </div>
-  {% endif %}
   {# The header's actions, here only while the sidebar is a drawer (base.css). #}
   {% if mvp_config.layout.navbar.actions %}
     <div class="mvp-actions mvp-sidebar-actions mt-1 flex items-center gap-1">
