@@ -14,6 +14,37 @@ together with the two standards it makes binding:
 - [Django standards](docs/contributing/standards/django.md): where code lives, and when a new
   abstraction is worth adding.
 
+## What we accept
+
+**Welcome straight away:**
+
+- A fix for a bug, where the package doesn't do what its documentation or a specification says. Include a test that fails without the fix.
+- A correction to the documentation.
+- A fix to a clear UI bug, such as an overflow, a clipped or hidden element or broken alignment.
+
+**Needs an approved issue first.** A new or changed setting, view attribute, component attribute, slot, template block or registration option, or any change to how something is meant to behave. Open an issue, then wait for a maintainer to add the `ready` label before you write code. Most requests like this are declined, to keep the package small.
+
+django-mvp configures the brand and theme, navigation and menus, the layout regions (sidebar, navbar and secondary sidebar), search, and the base view classes with their declarative per-page attributes (title, eyebrow, lead, actions, width, breadcrumbs, info, and the list toolbar and filters). Anything finer belongs to your project: override the Cotton component in your project's `templates/` and keep its attributes, subclass the view, or bring your own CSS. This is the "Configuration before customization" principle in the [README](README.md#scope--philosophy). [Layout](docs/layout.md), [Views](docs/views.md) and [Components](docs/components.md) show how to override each.
+
+**Improvements.** A change that leaves the public surface and the output identical, and passes the existing tests unedited, is welcome as part of a fix. On its own it needs an issue first. If a project using the package would notice the change, it counts as a behaviour change.
+
+**Not accepted:**
+
+- Refactors with no linked issue.
+- Options that serve a single project.
+
+**Why an issue or pull request may be closed:**
+
+- It is already fixed on `main`.
+- It duplicates another.
+- It can't be reproduced on `main`.
+- The project can handle it by overriding or subclassing.
+- A question went unanswered for 30 days.
+
+### Scope decisions
+
+Cases a maintainer has ruled on. Each one refines the boundary above.
+
 ## Development Setup
 
 1. Clone the repository
