@@ -58,7 +58,6 @@ site overrides the project setting for that one tag only.
 | `layout.sidebar.width` | CSS length | `"16.25rem"` | The width of the open left sidebar |
 | `layout.sidebar.resizable` | bool | `False` | Let a visitor drag the left sidebar wider or narrower while it sits beside the page; see [The sidebars' settings](layout.md#the-sidebars-settings) |
 | `layout.sidebar.title` | string or falsey | `None` | Text beside the brand mark in the sidebar header |
-| `layout.sidebar.subtitle` | Cotton component name or falsey | `None` | Component drawn under the site's name in the sidebar header, outside the link home; see [Sidebar subtitle](layout.md#sidebar-subtitle) |
 | `layout.sidebar.boost` | bool | `False` | Navigate sidebar links without a full page load |
 | `layout.secondary_sidebar` | dict | `{"breakpoint": "xl", "behavior": "auto", "collapse": "offcanvas", "width": "18rem", "resizable": False, "label": "Page details"}` | The right sidebar's options, with the same choices as the left's; `label` names it for assistive technology |
 | `layout.navbar.end` | list of component names | `[]` | Widgets at the trailing edge of the header, at every width |
