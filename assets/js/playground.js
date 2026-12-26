@@ -214,9 +214,14 @@ function keepFocus() {
 
 function onSettle(event) {
   const target = event.detail?.target;
-  if (target === document.body) setOpen(remembered(), false);
-  else sync();
+  if (target !== document.body) sync();
   if (target?.id === "mvp-playground-stage") announce();
+}
+
+// The panel's stored state is applied to the page's own markup, on load and after a
+// boosted navigation. Registered by index.js with onPage.
+export function restorePlayground() {
+  setOpen(remembered(), false);
 }
 
 export function startPlayground() {
@@ -235,5 +240,4 @@ export function startPlayground() {
   document.addEventListener("htmx:afterSettle", onSettle);
   startDrag();
   keepFocus();
-  setOpen(remembered(), false);
 }

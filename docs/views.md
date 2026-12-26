@@ -450,7 +450,7 @@ How each control applies:
 Every change returns to the first page. The address carries only the fields that are
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
 `NullBooleanSelect` sends `unknown`). A search for the word "unknown" is kept. The page's
-`js/list_view.js` static file does this, and finds the form by its id, `filterForm`. It
+bundled script (`django-mvp.js`) does this, and finds the form by its id, `filterForm`. It
 also submits the form when an inline field changes (see above), and applies a toolbar list of several values when focus leaves it with a different value
 than it found, so a list that opens applies once, on closing, and not at all when nothing
 changed. A widget of your own sits in a toolbar dropdown, which applies when its panel

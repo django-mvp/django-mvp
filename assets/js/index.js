@@ -23,21 +23,24 @@ import htmx from "htmx.org";
 import { themeChange } from "theme-change";
 
 import { registerBreadcrumbs } from "./breadcrumbs.js";
-import { startDropdowns } from "./dropdown.js";
+import { startCsrf } from "./csrf.js";
+import { upgradeDropdowns } from "./dropdown.js";
 import { startHeadSupport } from "./head_support.js";
 import { registerFormset } from "./formset.js";
 import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
+import { startListView } from "./list_view.js";
 import { startNavBranches } from "./nav_branch.js";
 import { registerNavPicker } from "./nav_picker.js";
+import { onContent, onPage, startPage } from "./page.js";
 import { registerPageSide } from "./page_side.js";
 import { registerPageSideColumn } from "./page_side_column.js";
-import { startPlayground } from "./playground.js";
+import { restorePlayground, startPlayground } from "./playground.js";
 import { startRail } from "./rail.js";
 import { registerReorder } from "./reorder.js";
 import { registerRowActions } from "./row_actions.js";
-import { startScrollers } from "./scroller.js";
-import { startSearch } from "./search.js";
+import { markScrollers, startScrollers } from "./scroller.js";
+import { showModifier, startSearch } from "./search.js";
 import { registerSheet } from "./sheet.js";
 import { registerShare } from "./share.js";
 import { startThemeColor } from "./theme_color.js";
@@ -48,14 +51,27 @@ import { startThemeSwitch } from "./theme_switch.js";
 // documentation, `hx-on:` handlers and browser-console debugging expect to find.
 window.htmx = htmx;
 
+// A boosted navigation swaps the body for new markup. What binds to the page's own
+// elements starts through onPage (on load and after every body swap), and what
+// upgrades elements in place through onContent (for every piece of new content, a
+// list's toolbar after a filter included). A listener on the document binds once,
+// below, and looks its element up when the event fires. See assets/js/page.js and
+// docs/adr/0035.
+
+// Sends the CSRF token with every htmx request that changes something. See
+// assets/js/csrf.js.
+startCsrf();
+
 // Merges a boosted page's <head> where hx-ext="head-support" asks for it,
 // and nowhere else. See assets/js/head_support.js.
 startHeadSupport();
 
-// Attaches on DOMContentLoaded, which still fires since the tag is deferred.
-// The inline script in base.html applies the stored theme before first
-// paint; this call only wires the [data-*-theme] controls.
-themeChange();
+// Wires the [data-*-theme] controls. The inline script in base.html applies the
+// stored theme before first paint. theme-change can't notice controls added after
+// it runs, and rebinding is safe only when every bound control went with the swap:
+// a surviving one would get a second listener, and two clicks per click un-toggles
+// the theme. That is exactly what a body swap is.
+onPage(() => themeChange(false));
 
 // Keeps a theme swap from animating, so the page changes at once. See
 // assets/js/theme_switch.js.
@@ -67,16 +83,17 @@ startThemeCycle();
 // Moves each dropdown panel into the top layer so it opens where there is
 // room for it. See assets/js/dropdown.js for why this runs here rather
 // than being written into the template.
-startDropdowns();
+onContent(upgradeDropdowns);
 
 // Sets the fades of a sideways-scrolling row where CSS cannot. See assets/js/scroller.js.
 startScrollers();
+onContent(markScrollers);
 
 // Keeps the browser toolbar the colour of the header in the applied theme.
 startThemeColor();
 
-// Deferred, so the header is already parsed. See header_height.js.
-startHeaderHeight();
+// Publishes the header's height. See header_height.js.
+onPage(startHeaderHeight);
 
 // Keeps the icon rail's tooltips and fly-outs beside their item. See rail.js.
 startRail();
@@ -87,28 +104,18 @@ startNavBranches();
 // The Configure panel of a playground view: open and close, copy, and the full load
 // when a setting needs a script the page lacks. See assets/js/playground.js.
 startPlayground();
+onPage(restorePlayground);
 
 // Opens the site search from the keyboard and moves through its results. See
 // assets/js/search.js.
 startSearch();
+onPage(showModifier);
 
-// theme-change can't notice controls added after it runs, and a boosted
-// navigation swaps the body for identical markup with no listeners: the
-// toggle renders but stops responding.
-//
-// Rebinding is safe only when *every* bound control went with the swap —
-// a surviving one would get a second listener, and two clicks per click
-// un-toggles the theme. A body-targeted swap is exactly that case.
-//
-// Dropdowns are rebound on the same terms: a narrower swap would leave
-// already-upgraded panels for a second listener set to attach to.
-document.addEventListener("htmx:afterSettle", (event) => {
-  if (event.detail?.target === document.body) {
-    themeChange(false);
-    startDropdowns();
-    startHeaderHeight();
-  }
-});
+// The list page's filter form: the address it builds and when it submits. See
+// assets/js/list_view.js.
+startListView();
+
+startPage();
 
 // Plugins must register before start(). Only persist is bundled — the CDN
 // tags this replaces also loaded @alpinejs/sort, unused in the package and

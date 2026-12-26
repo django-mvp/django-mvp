@@ -231,7 +231,10 @@ adds the kind's own address beside it.
 
 The widget is the bundled navbar action `mvp.actions.search`: a search field on
 a wide screen, a button on a narrow one, and the dialog both open. Ctrl K (⌘ K
-on a Mac) opens the dialog from anywhere.
+on a Mac) opens the dialog from anywhere, and is the only keyboard shortcut the search
+claims. A bare `/` does nothing: a one-character shortcut that cannot be turned off
+would open the dialog by accident for people who dictate and for browsers' quick find
+(WCAG 2.2 success criterion 2.1.4).
 
 1. Mount the search's pages, as described above. The widget fetches its results
    from them.

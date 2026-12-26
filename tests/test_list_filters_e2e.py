@@ -123,6 +123,23 @@ class TestToolbarApplies:
 
         _wait_for_query(page, {"o": ["-price"]})
 
+    def test_the_dropdowns_are_upgraded_again_after_a_change(
+        self, page, live_server, products
+    ):
+        _open(page, live_server, NO_LAYOUT_PAGE)
+        sort = page.locator(
+            "[data-mvp-dropdown]", has=page.locator("input[type=hidden][name=o]")
+        )
+        expect(sort.locator(".dropdown-content")).to_have_attribute("popover", "auto")
+
+        _pick(page, "o", SORT_LABELS["-price"])
+        _wait_for_query(page, {"o": ["-price"]})
+
+        expect(sort.locator(".dropdown-content")).to_have_attribute("popover", "auto")
+        expect(sort.locator("[role=button]").first).to_have_attribute(
+            "aria-expanded", "false"
+        )
+
     def test_enter_in_the_search_submits_it(self, page, live_server, products):
         _open(page, live_server, NO_LAYOUT_PAGE)
 
@@ -638,6 +655,42 @@ class TestTheListUpdatesInPlace:
 
         _wait_for_query(page, {})
         expect(page.locator(".mvp-list-status a")).to_have_count(0)
+
+
+def boosted_visit(page, href):
+    """Follow a boosted link to ``href``, as the sidebar's links do, with no page load."""
+    page.evaluate(
+        """(href) => {
+            const box = document.createElement('div');
+            box.setAttribute('hx-boost', 'true');
+            box.innerHTML = `<a id="boosted-go" href="${href}">go</a>`;
+            document.body.append(box);
+            htmx.process(box);
+        }""",
+        href,
+    )
+    page.locator("#boosted-go").click()
+    page.wait_for_url(f"**{href}")
+    wait_until_still(page)
+
+
+class TestTheFilterRowToggleAfterABoostedRoundTrip:
+    def test_it_still_opens_the_row_after_going_away_and_back(
+        self, page, live_server, products
+    ):
+        page.set_viewport_size({"width": 375, "height": 800})
+        page.goto(f"{live_server.url}{LIST_PAGE}")
+        wait_for_alpine(page)
+        page.evaluate("() => { window.neverReloaded = true; }")
+
+        boosted_visit(page, "/theme/")
+        boosted_visit(page, LIST_PAGE)
+
+        assert page.evaluate("() => window.neverReloaded")
+        toggle = page.locator("[data-mvp-filter-row-toggle]")
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-expanded", "true")
 
 
 class PhoneToolbarFilter(django_filters.FilterSet):

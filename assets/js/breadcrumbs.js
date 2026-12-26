@@ -19,8 +19,6 @@
 // keep the parent as the one step up on a phone (NN/g, GOV.UK), and measure the
 // container rather than the viewport (Fluent UI, Primer), because the same
 // trail sits in a full-width header, a sidebar or a card.
-import { upgradeDropdown } from "./dropdown.js";
-
 const CURRENT_REM = 16; // what the current page keeps before ancestors fold away
 const TIGHT_REM = 7; // the parent's width once it is cut short
 const LAST_REM = 8; // what the current page keeps before the parent folds too
@@ -75,7 +73,6 @@ export function registerBreadcrumbs(Alpine) {
 
       this.$el.classList.add("is-enhanced");
       const dropdown = this.fold.querySelector("[data-mvp-dropdown]");
-      upgradeDropdown(dropdown);
       const panel = dropdown.querySelector(".dropdown-content");
       panel.addEventListener("toggle", (event) => {
         if (event.newState === "open") {

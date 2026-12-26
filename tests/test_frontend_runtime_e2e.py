@@ -305,3 +305,58 @@ class TestThemeColourFollowsTheTheme:
         page_colour = page.evaluate(PAINTED_BACKGROUND, "body")
         assert page_colour != "#123456"
         assert page.evaluate(THEME_COLOUR) == page_colour
+
+
+class TestHtmxRequestsCarryTheCsrfToken:
+    """A POST from a button outside a form is accepted by Django's CSRF check.
+
+    The live server enforces CSRF as a real site does, unlike the test client.
+    """
+
+    URL = "/components/list-row/answer/"
+
+    @pytest.fixture
+    def opened(self, page, live_server):
+        page.goto(f"{live_server.url}/components/list-row/")
+        wait_for_alpine(page)
+        return page
+
+    def test_an_htmx_post_is_not_refused_as_a_cross_site_request(self, opened):
+        with opened.expect_response(f"**{self.URL}") as answer:
+            opened.evaluate(f"() => htmx.ajax('POST', '{self.URL}', {{swap: 'none'}})")
+
+        assert answer.value.status == 200
+
+    def test_the_token_is_sent_in_the_header_and_only_on_a_change(self, opened):
+        with opened.expect_request(f"**{self.URL}") as posted:
+            opened.evaluate(f"() => htmx.ajax('POST', '{self.URL}', {{swap: 'none'}})")
+        with opened.expect_request("**/components/list-row/") as fetched:
+            opened.evaluate(
+                "() => htmx.ajax('GET', '/components/list-row/', {swap: 'none'})"
+            )
+
+        assert posted.value.headers.get("x-csrftoken")
+        assert "x-csrftoken" not in fetched.value.headers
+
+    def test_the_token_never_goes_to_another_origin(self, opened):
+        seen = []
+
+        def answer(route):
+            seen.append(route.request.headers)
+            route.fulfill(
+                status=200,
+                headers={
+                    "access-control-allow-origin": "*",
+                    "access-control-allow-headers": "*",
+                },
+                body="",
+            )
+
+        opened.route("http://other.invalid/**", answer)
+        opened.evaluate(
+            "() => htmx.ajax('POST', 'http://other.invalid/x', {swap: 'none'})"
+        )
+        opened.wait_for_timeout(300)
+
+        assert seen
+        assert all("x-csrftoken" not in headers for headers in seen)

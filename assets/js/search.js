@@ -1,11 +1,16 @@
 /*
- * The site search's keyboard: Ctrl K (or ⌘ K on a Mac) and "/" open the
+ * The site search's keyboard: Ctrl K (or ⌘ K on a Mac) opens the
  * dialog, the arrow keys move a highlight through the results while focus
  * stays in the field, Enter opens the highlighted result, and one Escape
  * closes.
  *
  * Every listener sits on the document and looks up #mvp-search when its event
- * fires, so the body a boosted navigation swaps in needs nothing rebound.
+ * fires, so the body a boosted navigation swaps in needs nothing rebound. The one
+ * thing the markup carries, the ⌘ label, is set again through onPage.
+ *
+ * A bare "/" is not a shortcut: a single character key that cannot be turned off
+ * opens the dialog by accident for speech input and for quick find (WCAG 2.2
+ * success criterion 2.1.4). Ctrl and ⌘ K carry a modifier, which the criterion allows.
  */
 
 const DIALOG = "mvp-search";
@@ -18,7 +23,7 @@ const dialog = () => document.getElementById(DIALOG);
 const field = (d) => d.querySelector("input[name=q]");
 const hits = (d) => [...d.querySelectorAll(HIT)];
 
-function showModifier() {
+export function showModifier() {
   if (!isMac()) return;
   for (const key of document.querySelectorAll("[data-mvp-search-modifier]")) {
     key.textContent = "⌘";
@@ -56,12 +61,6 @@ function setCurrent(d, index) {
 function onOpenKey(event) {
   const modifier = isMac() ? event.metaKey : event.ctrlKey;
   if (modifier && event.key.toLowerCase() === "k") {
-    event.preventDefault();
-    openSearch();
-    return;
-  }
-  const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
-  if (event.key === "/" && !typing && !modifier && !event.altKey) {
     event.preventDefault();
     openSearch();
   }
@@ -103,13 +102,10 @@ function onClick(event) {
   if (event.target.closest(`#${DIALOG} ${HIT}`)) dialog().close();
 }
 
-/** Starts the search's keyboard. Call it once, when the page loads. */
+/** Starts the search's keyboard. Call it once, when the script loads. */
 export function startSearch() {
   document.addEventListener("keydown", onOpenKey);
   document.addEventListener("keydown", onDialogKey);
   document.addEventListener("htmx:afterSwap", onSwap);
   document.addEventListener("click", onClick);
-  // The ⌘ label is in markup a boosted navigation swaps in again.
-  document.addEventListener("htmx:afterSettle", showModifier);
-  showModifier();
 }
