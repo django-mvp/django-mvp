@@ -169,14 +169,14 @@ class TestThirdPartySender:
         assert logo["alt"] == "Acme Mail"
         assert soup.find("h1").get("style")
 
-    def test_the_overridden_html_follows_the_request_when_the_sender_passes_one(
+    def test_the_overridden_html_ignores_the_requests_host_when_the_site_has_a_domain(
         self, site, project_overrides, rf
     ):
         request = rf.get("/", HTTP_HOST="request.example.org")
 
         logo = self.html_of(self.send(request)).find("img")
 
-        assert logo["src"].startswith("http://request.example.org/")
+        assert logo["src"].startswith("http://mail.example.com/")
 
     def test_without_the_override_the_apps_html_carries_no_brand(self, site):
         soup = self.html_of(self.send())

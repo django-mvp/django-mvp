@@ -35,6 +35,9 @@ LOGO_DARK = "brand/email/logo_dark.png"
 #: The project's logo the email PNGs are drawn from, relative to a static directory.
 LOGO_SOURCE = "brand/logo.svg"
 
+#: The project's dark logo the dark email PNG is drawn from, in static files.
+LOGO_DARK_SOURCE = "brand/logo_dark.svg"
+
 #: The package's own static directory.
 PACKAGE_STATIC = Path(__file__).resolve().parents[1] / "static"
 
@@ -430,7 +433,7 @@ class EmailBrand:
             light=Palette.from_theme({**themes["light"], **themes[light_name]}),
             dark=Palette.from_theme({**themes["dark"], **themes[dark_name]}),
             logo=static(LOGO),
-            logo_dark=static(LOGO_DARK) if finders.find(LOGO_DARK) else None,
+            logo_dark=static(LOGO_DARK) if cls.has_dark_logo() else None,
             found_problems=tuple(problems),
         )
 
@@ -462,24 +465,53 @@ class EmailBrand:
         )
 
     @staticmethod
-    def stale_logo_problems() -> list[BrandProblem]:
+    def is_packaged(name: str) -> bool:
+        """Say whether the static files give the package's own copy of a file.
+
+        Args:
+            name: The file's path in static files.
+
+        Returns:
+            ``True`` when the file is found and is the package's, ``False`` when
+            the project supplies it or it is not found.
+        """
+        found = finders.find(name)
+        return bool(found) and Path(str(found)).resolve().is_relative_to(PACKAGE_STATIC)
+
+    @classmethod
+    def has_dark_logo(cls) -> bool:
+        """Say whether the email has a dark logo to show.
+
+        Returns:
+            ``True`` when a dark PNG is found and the project supplied it, or the
+            light logo is the package's too. The package's dark logo beside the
+            project's light one would show django-mvp in a dark mail client.
+        """
+        if not finders.find(LOGO_DARK):
+            return False
+        return not cls.is_packaged(LOGO_DARK) or cls.is_packaged(LOGO)
+
+    @classmethod
+    def stale_logo_problems(cls) -> list[BrandProblem]:
         """Find a project logo whose email PNG still comes from the package.
 
         Returns:
-            One problem when ``brand/logo.svg`` is found outside the package and
-            ``brand/email/logo.png`` only inside it, and none otherwise.
+            One problem for the light logo and one for the dark logo, each when the
+            project has its own SVG source and the email PNG drawn from it is
+            missing or only the package's.
         """
-        source, png = finders.find(LOGO_SOURCE), finders.find(LOGO)
-        if not source or Path(source).resolve().is_relative_to(PACKAGE_STATIC):
-            return []
-        if png and not Path(png).resolve().is_relative_to(PACKAGE_STATIC):
-            return []
+        pairs = ((LOGO_SOURCE, LOGO), (LOGO_DARK_SOURCE, LOGO_DARK))
         return [
             BrandProblem(
                 "mvp.W004",
-                f"The project has its own {LOGO_SOURCE}, but the email still shows the package's {LOGO}.",
+                f"The project has its own {source}, "
+                f"but the email still shows the package's {png}.",
                 "Run: python manage.py mvp_email_logos",
             )
+            for source, png in pairs
+            if finders.find(source)
+            and not cls.is_packaged(source)
+            and (not finders.find(png) or cls.is_packaged(png))
         ]
 
     @classmethod

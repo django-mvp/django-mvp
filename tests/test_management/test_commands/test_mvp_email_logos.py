@@ -132,6 +132,23 @@ class TestMvpEmailLogos:
         assert (tmp_path / "brand" / "email" / "logo.png").exists()
         assert not (tmp_path / "brand" / "email" / "logo_dark.png").exists()
 
+    def test_the_packages_dark_logo_is_not_drawn_beside_the_projects_light_one(
+        self, static_dir
+    ):
+        (static_dir / "brand" / "logo.svg").write_text(WIDE_LOGO)
+
+        output = run()
+
+        assert (static_dir / "brand" / "email" / "logo.png").exists()
+        assert not (static_dir / "brand" / "email" / "logo_dark.png").exists()
+        assert "logo_dark.svg" in output
+        assert "package's own" in output
+
+    def test_the_packages_dark_logo_is_drawn_beside_its_own_light_one(self, static_dir):
+        run()
+
+        assert (static_dir / "brand" / "email" / "logo_dark.png").exists()
+
     def test_a_logo_that_is_not_svg_is_reported(self, logos):
         (logos / "logo.svg").write_text("not svg")
 

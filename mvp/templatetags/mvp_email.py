@@ -64,33 +64,60 @@ class EmailSite:
         """
         return context.get("request") or getattr(context, "request", None)
 
+    @staticmethod
+    def configured():
+        """Find the ``Site`` the project has named as its own.
+
+        Returns:
+            The ``Site`` that ``SITE_ID`` names, or ``None`` when
+            ``django.contrib.sites`` is not installed, ``SITE_ID`` is not set or no
+            ``Site`` matches it.
+        """
+        if not app_is_installed("django.contrib.sites") or not getattr(
+            settings, "SITE_ID", None
+        ):
+            return None
+        from django.contrib.sites.models import Site
+
+        try:
+            return Site.objects.get_current()
+        except Site.DoesNotExist:
+            return None
+
     @classmethod
     def address(cls, request) -> str:
         """Find the site's address.
+
+        A request's host is whatever the client sent, so it is used only when the
+        project has no ``Site`` to name its address.
 
         Args:
             request: The request being answered, or ``None`` when the email is
                 rendered outside one.
 
         Returns:
-            The address with a trailing slash. From a request it is the request's
-            own scheme and host. Otherwise it is the current ``Site`` over ``https``,
-            or ``http`` while ``DEBUG`` is on.
+            The address with a trailing slash: the domain of the ``Site`` that
+            ``SITE_ID`` names, over ``https`` or, while ``DEBUG`` is on, ``http``.
+            With a request the scheme is the request's. When there is no ``Site``
+            with a domain, a request's own scheme and host.
 
         Raises:
             ImproperlyConfigured: If there is no request and the ``Site`` can't be
                 found or has no domain.
         """
+        site = cls.configured()
+        if site is None and request is None:
+            site = cls.current()
+        if site is not None and site.domain:
+            secure = request.is_secure() if request is not None else not settings.DEBUG
+            return f"{'https' if secure else 'http'}://{site.domain}/"
         if request is not None:
             return request.build_absolute_uri("/")
-        site = cls.current()
-        if not site.domain:
-            raise ImproperlyConfigured(
-                f"The Site that SITE_ID names (id {site.pk}) has an empty domain, "
-                "so an email rendered without a request can't tell where the site is. "
-                "Give that Site its domain in django.contrib.sites."
-            )
-        return f"{'http' if settings.DEBUG else 'https'}://{site.domain}/"
+        raise ImproperlyConfigured(
+            f"The Site that SITE_ID names (id {site.pk}) has an empty domain, "
+            "so an email rendered without a request can't tell where the site is. "
+            "Give that Site its domain in django.contrib.sites."
+        )
 
     @classmethod
     def name(cls, request) -> str:

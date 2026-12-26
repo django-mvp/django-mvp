@@ -104,7 +104,8 @@ the account app that sends your project's sign-up confirmations.
 
 The logo and the site's name come from your site, and the styles are inlined while the template
 renders, so the package needs to do nothing more. When the package passes a `request` to its
-templates, links and the logo use that request's host. Otherwise they use the current `Site`.
+templates, links and the logo still use the domain of the current `Site`. The request's host is
+used only when the project has no `Site` to name (see [Give a link an absolute address](#give-a-link-an-absolute-address)).
 
 The demo's sample emails under `demo/templates/demo/email/` follow this naming, each with a
 `_subject.txt` and a `_message.html`.
@@ -205,9 +206,10 @@ checks say so when it starts, as warnings that never stop anything:
 - `mvp.W003` names a theme and a property whose value isn't a colour, or whose `var()` refers to
   a property the theme gives no value and has no fallback. In that case it names the property
   the `var()` refers to as well. The email takes that colour from the package.
-- `mvp.W004` says your project has its own `brand/logo.svg`, but the email's PNG logo is still the
-  package's. Run `python manage.py mvp_email_logos` (see below) to draw yours. It goes away once
-  your static files hold a `brand/email/logo.png` of their own.
+- `mvp.W004` says your project has its own `brand/logo.svg` or `brand/logo_dark.svg`, but the
+  email's PNG logo for it is still the package's, or missing. Run
+  `python manage.py mvp_email_logos` (see below) to draw yours. It goes away once your static
+  files hold a `brand/email/logo.png`, or `brand/email/logo_dark.png`, of their own.
 - `mvp.W005` says the brand couldn't be read at all, as when a static file manifest hasn't been
   built yet.
 
@@ -218,7 +220,8 @@ running process, call `EmailBrand.current.cache_clear()`. A new process reads th
 
 Mail clients don't draw SVG, so the email shows PNG files: `brand/email/logo.png` and, for the
 dark scheme, `brand/email/logo_dark.png`. The package ships both, rendered from its own logo at 64
-pixels high. The dark logo is used only when the file is found.
+pixels high. The dark logo is used only when the file is found, and only when it is yours or the
+light logo is the package's too. The package's dark logo is never shown beside your light one.
 
 To show your own logo instead, render your SVG logo to those two files:
 
@@ -226,14 +229,16 @@ To show your own logo instead, render your SVG logo to those two files:
    scheme, `brand/logo_dark.svg`.
 2. Install the renderer with `pip install resvg-py`. django-mvp doesn't depend on it, so the
    command stops and names the package when it is missing.
-3. Run `python manage.py mvp_email_logos`. It writes `brand/email/logo.png` and, when a dark
-   logo is found, `brand/email/logo_dark.png`, each 64 pixels high, into the first
+3. Run `python manage.py mvp_email_logos`. It writes `brand/email/logo.png` and, when you have a
+   dark logo, `brand/email/logo_dark.png`, each 64 pixels high, into the first
    `STATICFILES_DIRS` entry that has no prefix. Pass `--output-dir` to write into another static
    directory.
 4. Run it again whenever the logo changes, and before `collectstatic`.
 
 Your PNG files come before the package's in the static file finders, so the email shows yours. The
-command says so when a logo it drew from is the package's own.
+command says so when a logo it drew from is the package's own. It draws no dark logo from the
+package's `brand/logo_dark.svg` when your light logo is your own, and says it skipped it: add your
+own `brand/logo_dark.svg` to get a dark logo.
 
 ## Give a link an absolute address
 
@@ -249,15 +254,19 @@ Load the tags and use `{% email_url %}`:
 
 An address that already names a host, such as `https://other.example/x`, is returned unchanged.
 
-The site's address comes from one of two places:
+The site's address comes from one of two places, tried in this order:
 
-- **The request.** When the template context has a `request`, the address is that request's
-  scheme and host. `HttpRequest.get_host()` checks the host against `ALLOWED_HOSTS`, so the address
-  is only as trustworthy as that setting. Keep `ALLOWED_HOSTS` to your own hosts.
-- **The current site.** With no request, the address is the domain of the `Site` that `SITE_ID`
-  names, over `https`, or over `http` while `DEBUG` is on.
+1. **The current site.** When `django.contrib.sites` is installed, `SITE_ID` is set and that
+   `Site` has a domain, the address is that domain. The scheme is the request's, when there is one
+   (`https` when `request.is_secure()`), and otherwise `https`, or `http` while `DEBUG` is on. A
+   request to another host changes nothing, so an email sent while answering a forged `Host`
+   header still links to your site.
+2. **The request.** When there is no such `Site` and the template context has a `request`, the
+   address is that request's scheme and host. `HttpRequest.get_host()` checks the host against
+   `ALLOWED_HOSTS`, so the address is only as trustworthy as that setting. Keep `ALLOWED_HOSTS` to
+   your own hosts, and give the project a `Site`.
 
-Without a request, rendering fails with `ImproperlyConfigured`, naming `django.contrib.sites` and
+Without a request and without a usable `Site`, rendering fails with `ImproperlyConfigured`, naming `django.contrib.sites` and
 `SITE_ID`, when `django.contrib.sites` is not installed, when no `Site` matches `SITE_ID`, and
 when that `Site`'s domain is empty. The fix is to install the app, set `SITE_ID` and give the
 `Site` its domain, or to render the email with a request.
@@ -274,7 +283,7 @@ cannot find it.
 `{% email_brand as brand %}` puts the brand in the context: `brand.light` and `brand.dark`, each
 with `page`, `surface`, `border`, `text`, `muted`, `primary` and `primary_content`, and
 `brand.logo` and `brand.logo_dark` as absolute addresses. `brand.logo_dark` is `None` when no dark
-logo file is found.
+logo file is found, or when the only one is the package's and the light logo is yours.
 
 ## Read the brand from Python
 
@@ -317,6 +326,10 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "localhost"
 EMAIL_PORT = 1025
 ```
+
+Links in the email use the `Site`'s domain, so while you develop set it to the address you run
+the project on, such as `localhost:8000`, in the admin or a shell, or the links point at
+`example.com`.
 
 Then trigger the email the way a person would, for example by asking for a password reset, and open
 `http://localhost:8025`. Because Mailpit receives what was actually sent, it shows a third-party
