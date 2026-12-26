@@ -454,15 +454,17 @@ class RelatedRecords:
         )
 
     def __len__(self) -> int:
+        """Return how many records there are."""
         return self.total
 
     def __iter__(self):
+        """Iterate over every record, loading them all."""
         return chain.from_iterable(self.sources)
 
     def __getitem__(self, key: slice) -> list:
         """Return the records a slice picks, fetching no more than that."""
         stop = key.stop
-        rows = []
+        rows: list = []
         for source in self.sources:
             if stop is not None and len(rows) >= stop:
                 break
@@ -627,7 +629,8 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
             ``True`` when the person has the model's ``view`` permission.
         """
         codename = get_permission_codename("view", model._meta)
-        return self.request.user.has_perm(f"{model._meta.app_label}.{codename}")
+        permission = f"{model._meta.app_label}.{codename}"
+        return self.request.user.has_perm(permission)  # type: ignore[union-attr]
 
     def filter_related_objects(self, model, instances) -> list:
         """Return the related records the page may name for ``model``.
@@ -762,7 +765,9 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         shown_protected = self.get_protected_display(protected)
         shown = set(shown_protected)
         hidden_protected = Counter(
-            type(obj)._meta.verbose_name_plural.title() for obj in protected if obj not in shown
+            type(obj)._meta.verbose_name_plural.title()
+            for obj in protected
+            if obj not in shown
         )
 
         context["is_protected"] = bool(protected)

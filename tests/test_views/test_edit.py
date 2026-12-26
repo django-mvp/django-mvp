@@ -1395,7 +1395,7 @@ class TestMVPDeleteViewLoadsOnlyWhatItShows:
 
         context = delete_context(ProjectDeleteSummary, project, superuser)
 
-        ((label, shown, overflow),) = context["related_objects"]
+        ((_, shown, overflow),) = context["related_objects"]
         assert (len(shown), overflow) == (2, 3)
         assert len(instances_built) == 2
 
@@ -1411,7 +1411,8 @@ class TestMVPDeleteViewLoadsOnlyWhatItShows:
 
         monkeypatch.setattr(Collector, "collect", counting)
 
-        response = client.post(reverse("product-delete-related", kwargs={"pk": product.pk}))
+        url = reverse("product-delete-related", kwargs={"pk": product.pk})
+        response = client.post(url)
 
         assert response.status_code == 200
         assert len(collected) == 1
@@ -1488,7 +1489,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
 
     def test_a_view_can_choose_which_protecting_records_it_names(self, make_user):
         product = ProductFactory()
-        first, second = (OrderLineFactory(product=product) for _ in range(2))
+        first, _ = OrderLineFactory.create_batch(2, product=product)
 
         class FirstOnly(MVPDeleteView):
             model = Product

@@ -1140,7 +1140,8 @@ class TaskDeleteView(MVPDeleteView):
 - `get_protected_display(objs)` returns the records blocking the delete that the person may be
   shown. The others are counted per model.
 
-The page reads the cascade once per request. Without `show_related_objects` it loads none of the
+The page reads the cascade once per request. Each model's records reach the summary as a
+`RelatedRecords`: `len()` counts them without loading any, and slicing loads only the rows asked for. Without `show_related_objects` it loads none of the
 records a delete would remove; with it, it counts each group and loads only the rows it lists.
 Deleting the record still runs Django's own collection once more.
 
