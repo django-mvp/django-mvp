@@ -58,19 +58,28 @@
           {% endcomment %}
           <div class="mt-8 flex flex-col md:flex-row md:items-center gap-2">
             {% block actions %}
-              <c-button text="{% trans "Save & continue" %}"
-                        type="submit"
-                        name="default_next"
-                        value="list"
-                        variant="primary" only>
-                <c-icon name="arrow-right" />
-              </c-button>
-              <c-button text="{% trans "Save & continue editing" %}"
-                        type="submit"
-                        name="default_next"
-                        value="update"
-                        variant="primary"
-                        outline only />
+              {% if offer_save_destinations %}
+                <c-button text="{% trans "Save & continue" %}"
+                          type="submit"
+                          name="default_next"
+                          value="list"
+                          variant="primary" only>
+                  <c-icon name="arrow-right" />
+                </c-button>
+                <c-button text="{% trans "Save & continue editing" %}"
+                          type="submit"
+                          name="default_next"
+                          value="update"
+                          variant="primary"
+                          outline only />
+              {% else %}
+                {% comment %}A form with no model has no list or edit page to go to.{% endcomment %}
+                <c-button text="{% trans "Save & continue" %}"
+                          type="submit"
+                          variant="primary" only>
+                  <c-icon name="arrow-right" />
+                </c-button>
+              {% endif %}
               {% if delete_url %}
                 {# Pushed to the far end from md up, away from the save buttons. #}
                 <div class="flex flex-col md:flex-row md:grow md:justify-end">

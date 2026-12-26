@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 from django import forms as django_forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.db import connection
@@ -26,7 +27,7 @@ from django.db.models.deletion import Collector
 from django.db.models.signals import post_init
 from django.test import RequestFactory, override_settings
 from django.test.utils import CaptureQueriesContext
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from playwright.sync_api import expect
@@ -40,6 +41,7 @@ from demo.models import (
     ProjectNote,
     ProjectTask,
 )
+from mvp.config import MVP_CONFIG
 from mvp.forms import DeleteConfirmForm
 from mvp.views.base import PageWidth
 from mvp.views.edit import (
@@ -334,6 +336,126 @@ class TestUS3ShorthandSuccessUrl:
         view.args = []
         url = view.get_success_url()
         assert url == "/done/"
+
+
+def make_default_flag_view(view_class, data=None, **attrs):
+    """Return a view of ``view_class`` on Product with every ``show_*_action`` left off."""
+    request = RequestFactory().post("/", data=data or {})
+    request.user = User()
+    attrs = {"model": Product, "template_name": "form_view.html", **attrs}
+    view = type("StubDefaultFlagView", (view_class,), attrs)()
+    view.request = request
+    view.kwargs = {}
+    view.args = []
+    view.object = None
+    return view
+
+
+MISSING_LIST_VIEW_NAMES = {**MVP_CONFIG["view_names"], "list": "missing-{model_name}-list"}
+
+
+@pytest.mark.django_db
+class TestSaveDestinationsIgnoreDisplayFlags:
+    """Where a save or delete goes never depends on which links the page draws."""
+
+    @pytest.mark.parametrize("view_class", [MVPCreateView, MVPUpdateView])
+    def test_success_url_shorthand_is_reversed_with_default_flags(
+        self, view_class, product
+    ):
+        view = make_default_flag_view(view_class, success_url="list")
+        view.object = product
+
+        assert view.get_success_url() == reverse("product-list")
+
+    def test_detail_shorthand_is_reversed_for_the_saved_record(self, product):
+        view = make_default_flag_view(MVPUpdateView, success_url="detail")
+        view.object = product
+        view.kwargs = {"pk": product.pk}
+
+        assert view.get_success_url() == reverse(
+            "product-detail", kwargs={"pk": product.pk}
+        )
+
+    def test_a_path_is_filled_in_from_the_records_fields(self, product):
+        view = make_default_flag_view(MVPUpdateView, success_url="/products/{id}/x/")
+        view.object = product
+
+        assert view.get_success_url() == f"/products/{product.pk}/x/"
+
+    def test_an_unregistered_shorthand_names_the_url_to_register(self, product):
+        view = make_default_flag_view(
+            MVPUpdateView, success_url="list", crud_views=MISSING_LIST_VIEW_NAMES
+        )
+        view.object = product
+
+        with pytest.raises(NoReverseMatch, match="missing-product-list"):
+            view.get_success_url()
+
+    def test_a_bare_word_that_is_no_shorthand_is_a_configuration_error(self, product):
+        view = make_default_flag_view(MVPUpdateView, success_url="somewhere")
+        view.object = product
+
+        with pytest.raises(ImproperlyConfigured, match="somewhere"):
+            view.get_success_url()
+
+    @pytest.mark.parametrize(
+        ("button", "expected"),
+        [("list", "product-list"), ("update", "product-update")],
+    )
+    def test_a_save_button_goes_where_it_says_with_default_flags(
+        self, button, expected, product
+    ):
+        view = make_default_flag_view(MVPUpdateView, data={"default_next": button})
+        view.object = product
+        view.kwargs = {"pk": product.pk}
+        kwargs = {} if button == "list" else {"pk": product.pk}
+
+        assert view.get_success_url() == reverse(expected, kwargs=kwargs)
+
+    def test_a_button_whose_url_is_not_registered_falls_back_to_the_record(
+        self, product
+    ):
+        view = make_default_flag_view(
+            MVPUpdateView,
+            data={"default_next": "list"},
+            crud_views=MISSING_LIST_VIEW_NAMES,
+        )
+        view.object = product
+
+        assert view.get_success_url() == product.get_absolute_url()
+
+    def test_delete_goes_to_the_list_with_default_flags(self, product):
+        view = make_default_flag_view(MVPDeleteView)
+        view.object = product
+
+        assert view.get_success_url() == reverse("product-list")
+
+    def test_delete_fills_a_path_in_from_the_record_before_it_is_gone(self, product):
+        view = make_default_flag_view(MVPDeleteView, success_url="/after/{id}/")
+        view.object = product
+
+        assert view.get_success_url() == f"/after/{product.pk}/"
+
+    def test_delete_without_a_list_url_says_what_to_set_or_register(self, product):
+        view = make_default_flag_view(MVPDeleteView, crud_views=MISSING_LIST_VIEW_NAMES)
+        view.object = product
+
+        with pytest.raises(NoReverseMatch, match="success_url") as excinfo:
+            view.get_success_url()
+        assert "missing-product-list" in str(excinfo.value)
+        assert "StubDefaultFlagView" in str(excinfo.value)
+
+    def test_a_form_without_a_model_offers_one_save_button(self):
+        view = make_default_flag_view(
+            MVPFormView, success_url="/done/", model=None, form_class=ContactForm
+        )
+
+        assert view.get_context_data()["offer_save_destinations"] is False
+
+    def test_a_form_for_a_model_offers_both_save_destinations(self):
+        view = make_default_flag_view(MVPCreateView, fields=["name"])
+
+        assert view.get_context_data()["offer_save_destinations"] is True
 
 
 class TestUS3ShorthandContext:

@@ -3,7 +3,7 @@
 from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
@@ -149,7 +149,7 @@ class CRUDDirectoryMixin(ModelInfoMixin):
         return bool(flag(self.request.user)) if callable(flag) else bool(flag)  # type: ignore[attr-defined]
 
     def resolve_crud_url(self, action: str) -> str | None:
-        """Resolve the URL for a single CRUD action.
+        """Resolve the URL of a link to a single CRUD action.
 
         A shown action whose route does not exist raises ``NoReverseMatch`` rather
         than dropping the link, so the misconfiguration surfaces. Suppress an action
@@ -162,16 +162,38 @@ class CRUDDirectoryMixin(ModelInfoMixin):
             The reversed URL, or ``None`` when ``get_url_kwargs`` returns ``None``
             or ``show_action`` returns ``False``.
         """
+        if self.get_url_kwargs(action) is None or not self.show_action(action):
+            return None
+        return self.reverse_crud_url(action)
+
+    def reverse_crud_url(self, action: str) -> str | None:
+        """Reverse the URL of a CRUD action, whether or not its link is shown.
+
+        Redirects use this: where a save or a delete sends the visitor never
+        depends on which links the page draws.
+
+        Args:
+            action: The CRUD action to reverse, e.g. ``"list"``.
+
+        Returns:
+            The reversed URL, or ``None`` when ``get_url_kwargs`` returns ``None``.
+
+        Raises:
+            NoReverseMatch: No URL is registered under the action's name. The
+                message names it.
+        """
         url_kwargs = self.get_url_kwargs(action)
         if url_kwargs is None:
             return None
 
-        if not self.show_action(action):
-            return None
-
         url_name = self._get_view_name(action)
-
-        return reverse(url_name, kwargs=url_kwargs)
+        try:
+            return reverse(url_name, kwargs=url_kwargs)
+        except NoReverseMatch as exc:
+            raise NoReverseMatch(
+                f"{type(self).__name__} needs a URL named '{url_name}' for its "
+                f"'{action}' action. Register one."
+            ) from exc
 
     def get_directory(self) -> dict[str, str]:
         """Return a dict mapping ``{action}_url`` keys to resolved URLs.

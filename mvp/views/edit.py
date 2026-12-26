@@ -116,28 +116,36 @@ class MVPFormBase(
     def get_next_url(self):
         """Extend NextURLMixin by resolving CRUD shorthands into real URLs.
 
-        If the candidate is a recognised CRUD shorthand it is resolved via
-        ``resolve_crud_url()`` and the resulting URL is returned directly,
-        bypassing the open-redirect validation (the resolved URL is always
-        same-origin).  When resolution fails (e.g. no pk is available yet on
-        a create view) ``None`` is returned.
+        If the candidate is a recognised CRUD shorthand it is reversed via
+        ``reverse_crud_url()``, whatever the ``show_*_action`` flags say, and the
+        resulting URL is returned directly, bypassing the open-redirect validation
+        (the resolved URL is always same-origin).  When resolution fails (no such
+        URL, no model, or no pk available yet on a create view) ``None`` is
+        returned, because the candidate came from the request, not from the
+        developer.
 
         Returns:
             The resolved or validated URL, or ``None`` when there is none.
         """
         candidate = self.get_next_candidate()
-        if candidate and hasattr(self, "crud_views") and candidate in self.crud_views:
+        if candidate and candidate in self.crud_views:
             try:
-                url = self.resolve_crud_url(candidate)
-            except Exception:
-                return None  # No model configured on this view — fall through silently.
-            if url is None and settings.DEBUG:
-                logger.warning(
+                url = self.reverse_crud_url(candidate)
+            except (NoReverseMatch, ImproperlyConfigured):
+                url = None  # No such URL, or no model on this view.
+            if url is None:
+                logger.debug(
                     "next shorthand %r could not be resolved; falling back to default destination.",
                     candidate,
                 )
             return url
         return super().get_next_url()
+
+    def get_context_data(self, **kwargs):
+        """Say whether the page can offer the list and edit save destinations."""
+        context = super().get_context_data(**kwargs)
+        context["offer_save_destinations"] = self.get_model_class_or_none() is not None
+        return context
 
     def get_success_url(self):
         """Prefer a validated ``next`` URL or CRUD shorthand over ``success_url``.
@@ -217,6 +225,54 @@ class MVPModelFormBase(MVPFormBase):
             return {self.pk_url_kwarg: obj.pk}  # type: ignore[attr-defined]
         return None
 
+    def resolve_success_url(self, raw: str) -> str:
+        """Turn a ``success_url`` into the address to redirect to.
+
+        A string containing ``/`` is a path, filled in from the record's fields as
+        Django's own ``success_url`` is (``"/products/{id}/"``). Any other string
+        must be a CRUD shorthand (``"list"``, ``"detail"`` …), reversed from its
+        registered URL name whatever the ``show_*_action`` flags say.
+
+        Args:
+            raw: The view's ``success_url``.
+
+        Returns:
+            The URL to redirect to.
+
+        Raises:
+            NoReverseMatch: A shorthand names a URL that is not registered.
+            ImproperlyConfigured: ``raw`` is neither a path nor a shorthand, or
+                the shorthand needs a record the view does not have.
+        """
+        if "/" in raw:
+            obj = getattr(self, "object", None)
+            return raw.format(**obj.__dict__) if obj is not None else raw
+        if raw not in self.crud_views:
+            raise ImproperlyConfigured(
+                f"'{type(self).__name__}.success_url' is {raw!r}, which is neither "
+                f"a path (it has no '/') nor one of {', '.join(self.crud_views)}."
+            )
+        url = self.reverse_redirect_url(raw)
+        if url is None:
+            raise ImproperlyConfigured(
+                f"'{type(self).__name__}.success_url' is {raw!r}, which needs a "
+                f"record the view does not have here. Set a path instead."
+            )
+        return url
+
+    def reverse_redirect_url(self, action: str) -> str | None:
+        """Reverse ``action``'s URL for a redirect, naming what to set when it is missing.
+
+        Raises:
+            NoReverseMatch: No URL is registered under the action's name.
+        """
+        try:
+            return self.reverse_crud_url(action)
+        except NoReverseMatch as exc:
+            raise NoReverseMatch(
+                f"{exc} Or set 'success_url' on {type(self).__name__} to a path."
+            ) from exc
+
     def get_success_url(self):
         """Fall back from ``next`` and ``success_url`` to ``get_absolute_url()``.
 
@@ -224,22 +280,16 @@ class MVPModelFormBase(MVPFormBase):
             The URL to redirect to.
 
         Raises:
+            NoReverseMatch: ``success_url`` is a shorthand whose URL is not
+                registered.
             ImproperlyConfigured: If no ``next`` URL, ``success_url`` or
                 ``get_absolute_url()`` is available.
         """
         if next_url := self.get_next_url():
             return next_url
 
-        raw = getattr(self, "success_url", None)
-        if raw:
-            try:
-                resolved = self.resolve_crud_url(str(raw))
-            except Exception:
-                # Not a resolvable CRUD shorthand, so it is used as a literal path.
-                resolved = None
-            if resolved:
-                return resolved
-            return str(raw)
+        if raw := getattr(self, "success_url", None):
+            return self.resolve_success_url(str(raw))
 
         obj = getattr(self, "object", None)
         if obj is not None and callable(getattr(obj, "get_absolute_url", None)):
@@ -412,7 +462,8 @@ class MVPUpdateView(InlinesMixin, MVPModelFormBase, generic.UpdateView):
 
         Routes through ``resolve_crud_url("delete")`` so that
         ``show_delete_action`` gates the URL. Appends
-        ``?back=<update url>&next=<list url>`` so the delete view redirects to the list after successful deletion.
+        ``?back=<update url>&next=<list url>`` so the delete view redirects to the list after successful deletion;
+        the list address is there whether or not the list link is shown.
 
         Returns:
             URL for the delete view link, or empty string when suppressed.
@@ -428,7 +479,10 @@ class MVPUpdateView(InlinesMixin, MVPModelFormBase, generic.UpdateView):
             )
         except NoReverseMatch:
             back_url = ""
-        next_url = self.resolve_crud_url("list")
+        try:
+            next_url = self.reverse_crud_url("list") or ""
+        except NoReverseMatch:
+            next_url = ""
         params = urlencode({"back": back_url, "next": next_url})
         return f"{url}?{params}"
 
@@ -723,37 +777,29 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         return ""
 
     def get_success_url(self):
-        """Fall back from ``next`` and ``success_url`` to the list URL.
+        """Fall back from ``next`` and ``success_url`` to the registered list URL.
 
         Returns:
             The URL to redirect to.
 
         Raises:
-            ImproperlyConfigured: If no ``next`` URL, ``success_url`` or list URL
-                is available.
+            NoReverseMatch: No ``success_url`` is set and no URL is registered
+                under the list action's name. The message names it.
+            ImproperlyConfigured: The list URL needs kwargs this view cannot supply.
         """
         if next_url := self.get_next_url():
             return next_url
 
-        raw = getattr(self, "success_url", None)
-        if raw:
-            try:
-                resolved = self.resolve_crud_url(str(raw))
-            except Exception:
-                # Not a resolvable CRUD shorthand, so it is used as a literal path.
-                resolved = None
-            if resolved:
-                return resolved
-            return str(raw)
+        if raw := getattr(self, "success_url", None):
+            return self.resolve_success_url(str(raw))
 
         # Not object.get_absolute_url(): the object no longer exists after deletion.
-        url = self.resolve_crud_url("list")
-        if url:
+        if url := self.reverse_redirect_url("list"):
             return url
 
         raise ImproperlyConfigured(
-            f"'{self.__class__.__name__}' could not determine a redirect URL. "
-            f"Set 'success_url' (e.g. 'list'), or register a list view with show_list_action=True."
+            f"'{type(self).__name__}' could not determine a redirect URL. "
+            f"Set 'success_url' (e.g. 'list')."
         )
 
     def get_context_data(self, **kwargs):

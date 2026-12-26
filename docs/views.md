@@ -991,12 +991,16 @@ class ProductUpdateView(MVPUpdateView):
   `helper` is rendered through it; otherwise the default crispy rendering applies.
   There is no per-view renderer setting.
 - **Success URL chain** — a validated `?next=` (open-redirect safe, via `NextURLMixin`)
-  wins first. Failing that, `success_url` is tried as a CRUD shorthand (`"list"`,
-  `"detail"`, ...) through the same resolver that builds the action links, gated by the
-  same `show_<action>_action` flags; when it isn't a recognised shorthand, or the flag is
-  off, the raw value is used verbatim as a URL path instead. Failing that,
-  `self.object.get_absolute_url()` is used if the model defines it. With nothing left to
-  try, the view raises `ImproperlyConfigured`.
+  wins first. Failing that, `success_url` is used: a string containing `/` is a path, filled
+  in from the record's fields as Django's own `success_url` is (`"/products/{id}/"`); any
+  other string must be a CRUD shorthand (`"list"`, `"detail"`, ...), reversed from the URL
+  name in `MVP_CONFIG["view_names"]`. The `show_<action>_action` flags decide only whether
+  a link is drawn, never where a save goes, so a shorthand works with every flag off. A
+  shorthand whose URL is not registered raises `NoReverseMatch` naming the URL to register.
+  Failing that, `self.object.get_absolute_url()` is used if the model defines it. With
+  nothing left to try, the view raises `ImproperlyConfigured`. The "Save & continue" and
+  "Save & continue editing" buttons send the visitor to the list and to the edit page by the
+  same rule; one whose URL is not registered falls through to the rest of the chain.
 - Model form views derive page titles and success messages from the model's
   `verbose_name`.
 
@@ -1081,8 +1085,11 @@ A blocked delete re-renders the same page with a 200 rather than redirecting or 
 the POST that triggered it never reaches Django's own `ProtectedError` or `RestrictedError`.
 
 A successful delete's redirect chain differs from the other form views' at its last step:
-without an explicit `success_url`, it lands on the registered list URL rather than
+without an explicit `success_url`, it lands on the registered list URL (named in
+`MVP_CONFIG["view_names"]`, whether or not `show_list_action` is set) rather than
 `get_absolute_url()` — there's no object left to link a detail page to once it's deleted.
+When no list URL is registered, the POST raises `NoReverseMatch` naming the URL to register
+or the `success_url` to set.
 
 ### Related-objects summary
 

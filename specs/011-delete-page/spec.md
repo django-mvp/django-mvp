@@ -37,8 +37,9 @@ of the cascade, or the record's name typed in.
    to type and a confirmation field, and the Delete button is disabled until the field matches.
 5. **Given** `get_confirmation_value()` returning `self.object.sku` and `confirmation_label` set,
    **When** the page renders, **Then** the user is asked for the SKU under that label.
-6. **Given** no `next`, no `success_url` and no list link shown, **When** a deletion succeeds,
-   **Then** `ImproperlyConfigured` says to set `success_url` or show the list action.
+6. **Given** no `next`, no `success_url` and no URL registered under the list action's name,
+   **When** a deletion succeeds, **Then** `NoReverseMatch` names the URL to register and says to
+   set `success_url` instead.
 
 ### US-2 — A user deletes a record — **delivered**
 
@@ -49,7 +50,7 @@ confirms it or goes back.
 
 **Acceptance scenarios**
 
-1. **Given** a record that nothing protects, on a view that shows the list action, **When** the
+1. **Given** a record that nothing protects, on a view with a registered list URL, **When** the
    user confirms, **Then** the record (and
    anything it cascades to) is deleted, and they land on the list page with the message
    "product successfully deleted.".
@@ -95,7 +96,7 @@ Bases: `MVPModelFormBase`, `django.views.generic.DeleteView`.
 | `get_confirmation_value()` | `str(self.object)` | The text the user must type. |
 | `get_breadcrumbs()` | `[list, str(object), page title]` | Each `href` from `resolve_crud_url()`; plain text when not shown. |
 | `get_back_url()` | | A `?back=` URL that passes `url_has_allowed_host_and_scheme` for this host; else the list URL; else `object.get_absolute_url()` (`""` if it raises `NoReverseMatch`); else `""`, and no Back button. |
-| `get_success_url()` | | Validated `next` or action shorthand; else `success_url` (tried as an action shorthand, else used as a path); else the list URL; else `ImproperlyConfigured`. Never `get_absolute_url()`: the record is gone. |
+| `get_success_url()` | | Validated `next` or action shorthand; else `success_url` (a path when it contains `/`, filled in from the record before it goes; otherwise an action shorthand reversed whatever the `show_*_action` flags say); else the registered list URL, else `NoReverseMatch` naming it. Never `get_absolute_url()`: the record is gone. |
 | `form_valid()` | | Works out the success URL, deletes the object, adds the success message with `messages.success`, redirects. |
 | `post()` | | Re-checks protection first; a protected record re-renders the page without validating the form. |
 

@@ -32,9 +32,12 @@ safe redirect. They change the form's look with a crispy-forms helper or the tem
 3. **Given** a `next` that is another origin, protocol-relative, a `javascript:` URL, a bare word,
    or `http://` on an HTTPS request, **When** the form is submitted, **Then** it is ignored and the
    next step of the chain is used. Under `DEBUG` a warning is logged.
-4. **Given** no `next`, **When** a model form view is saved, **Then** `success_url` is tried as a
-   CRUD shorthand (`"list"`, `"detail"`, `"update"` …), else used as a path, else the object's
-   `get_absolute_url()`. **Given** none of these, **Then** `ImproperlyConfigured` is raised.
+4. **Given** no `next`, **When** a model form view is saved, **Then** `success_url` is reversed
+   from the registered URL name when it is a CRUD shorthand (`"list"`, `"detail"`, `"update"` …),
+   whatever `show_*_action` says, or used as a path (filled in from the record's fields, as
+   Django does) when it contains `/`, else the object's `get_absolute_url()`. **Given** a
+   shorthand whose URL is not registered, **Then** `NoReverseMatch` names the URL to register.
+   **Given** none of these, **Then** `ImproperlyConfigured` is raised.
 5. **Given** `next=detail` on a create page, **When** the new record is saved, **Then** the redirect
    uses the new record's primary key.
 6. **Given** `success_message` with `%(field)s` placeholders, **When** the form is saved, **Then**
@@ -135,7 +138,7 @@ where they meant to go with a message saying it worked.
 |---|---|---|
 | `NextURLMixin` (`mvp.views.edit`) | — | `get_next_candidate()`: on POST `next`, else `default_next`; on GET `next`. `get_next_url()` accepts only a value starting with `/` or containing `://` that passes `url_has_allowed_host_and_scheme` against the request host (`require_https` on a secure request); else `None`. Puts `next_url` in the context |
 | `MVPFormBase` | `SuccessMessageMixin`, `BaseTemplateNameMixin`, `NextURLMixin`, `PageObjectMixin` | `base_template_name = "form_view.html"`, `page_class = "mvp-form-page"`, `page_width = PageWidth.NARROW`. `get_next_url()` resolves a CRUD shorthand from `crud_views` (`MVP_CONFIG["view_names"]`) before validating a URL. `get_success_url()`: `next`, then `success_url`, else `ImproperlyConfigured` |
-| `MVPModelFormBase` | `MVPFormBase` | `get_page_title()` interpolates `%(verbose_name)s` (title-cased); `get_success_message()` adds `verbose_name`; `get_success_url()`: `next`, `success_url` as shorthand then path, `object.get_absolute_url()`, else `ImproperlyConfigured`. After a create, shorthand URL kwargs use the new object's pk |
+| `MVPModelFormBase` | `MVPFormBase` | `get_page_title()` interpolates `%(verbose_name)s` (title-cased); `get_success_message()` adds `verbose_name`; `get_success_url()`: `next`, `success_url` (a path when it contains `/`, otherwise a shorthand reversed whatever the `show_*_action` flags say), `object.get_absolute_url()`, else `ImproperlyConfigured`. After a create, shorthand URL kwargs use the new object's pk |
 | `MVPFormView` | `MVPFormBase`, `FormView` | No model needed. `success_url` used as a path, never a shorthand. Title from the class name when `page_title` is empty. `success_message` interpolated from `cleaned_data` only; empty gives no message |
 
 The `next` hidden field, the `default_next` button values and a shorthand all go through the same
