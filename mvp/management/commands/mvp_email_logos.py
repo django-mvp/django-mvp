@@ -55,8 +55,10 @@ class Command(BaseCommand):
         light = self.find_source(LOGO_SOURCE)
         sources = [(light, LOGO)]
         dark = self.find_source(LOGO_DARK_SOURCE, required=False)
-        if dark and dark.is_relative_to(PACKAGE_STATIC) and not light.is_relative_to(
-            PACKAGE_STATIC
+        if (
+            dark
+            and dark.is_relative_to(PACKAGE_STATIC)
+            and not light.is_relative_to(PACKAGE_STATIC)
         ):
             self.stdout.write(
                 f"Skipping {LOGO_DARK}: {LOGO_DARK_SOURCE} is the package's own, "

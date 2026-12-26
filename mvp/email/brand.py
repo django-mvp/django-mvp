@@ -476,7 +476,7 @@ class EmailBrand:
             the project supplies it or it is not found.
         """
         found = finders.find(name)
-        return bool(found) and Path(found).resolve().is_relative_to(PACKAGE_STATIC)
+        return bool(found) and Path(str(found)).resolve().is_relative_to(PACKAGE_STATIC)
 
     @classmethod
     def has_dark_logo(cls) -> bool:
