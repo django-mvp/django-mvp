@@ -149,6 +149,27 @@ open is neither listed nor counted.
 
 4. Register an instance from `AppConfig.ready`, as for a function kind.
 
+A model kind matches the query against every field the model indexes with a
+`SearchField`, for every request. Set `search_fields` on the kind to a list of
+those field names to match fewer. The default, `None`, matches them all.
+
+Every listed field is matched, whether or not the result shows it. A visitor who
+may see a record's title can learn what a field they are never shown contains by
+searching for a guess and watching whether the record appears or is counted. So a
+field a kind's audience must not probe has to be left out of that kind's
+`search_fields`, such as internal notes or an email address. A model that a back
+office searches in full and visitors search by title takes two kinds:
+
+```python
+class PublicNoteKind(NoteKind):
+    search_fields = ["title"]
+```
+
+The queryset `get_queryset(request)` returns must be of the kind's `model`, or of
+a proxy of it. Any other model raises `ImproperlyConfigured` the first time the
+kind searches: its primary keys say nothing about which of the model's records the
+request may see.
+
 A model kind searches whole words first. When that finds nothing and the model
 has an `AutocompleteField`, it searches again by completion, so `hea` finds
 "Heat flow". Double quotes are removed from the query before it is searched.

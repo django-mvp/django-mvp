@@ -13,7 +13,7 @@ from django.test.utils import CaptureQueriesContext
 
 from mvp.search.model_kind import ModelKind
 from tests.factories import NoteFactory
-from tests.testapp_search.models import Note
+from tests.testapp_search.models import Note, PlainNote, ProxyNote
 
 
 class NoteKind(ModelKind):
@@ -57,6 +57,57 @@ class TestModelKindVisibility:
 
         with pytest.raises(ImproperlyConfigured, match="Unscoped"):
             Unscoped().group("heat", request_, 10)
+
+
+@pytest.mark.django_db
+class TestModelKindVisibilityQueryset:
+    def test_a_queryset_of_another_model_raises_naming_both(self, request_):
+        PlainNote.objects.create(pk=1, title="Open")
+        NoteFactory(pk=1, title="Heat flow", public=False)
+
+        class Mistaken(NoteKind):
+            def get_queryset(self, request):
+                return PlainNote.objects.all()
+
+        with pytest.raises(ImproperlyConfigured, match=r"Mistaken.*PlainNote"):
+            Mistaken().group("heat", request_, 10)
+
+    def test_a_queryset_of_a_proxy_of_the_model_is_accepted(self, request_):
+        NoteFactory(title="Heat flow")
+
+        class ViaProxy(NoteKind):
+            def get_queryset(self, request):
+                return ProxyNote.objects.filter(public=True)
+
+        assert ViaProxy().group("heat", request_, 10).total == 1
+
+
+@pytest.mark.django_db
+class TestModelKindSearchFields:
+    def test_a_field_the_kind_leaves_out_is_not_matched(self, request_):
+        NoteFactory(title="Field notes", body="Contains zirconium")
+
+        class TitleOnly(NoteKind):
+            search_fields = ["title"]
+
+        assert TitleOnly().group("zirconium", request_, 10).total == 0
+        assert NoteKind().group("zirconium", request_, 10).total == 1
+
+    def test_a_field_the_kind_keeps_is_still_matched(self, request_):
+        NoteFactory(title="Field notes", body="Contains zirconium")
+
+        class TitleOnly(NoteKind):
+            search_fields = ["title"]
+
+        assert TitleOnly().group("field", request_, 10).total == 1
+
+    def test_completion_searches_only_the_fields_the_kind_names(self, request_):
+        NoteFactory(title="Zirconium notes", body="Seen")
+
+        class BodyOnly(NoteKind):
+            search_fields = ["body"]
+
+        assert BodyOnly().group("zirc", request_, 10).total == 0
 
 
 @pytest.mark.django_db

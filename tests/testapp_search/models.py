@@ -1,4 +1,4 @@
-"""Models the search tests index: one a request may filter, one never indexed."""
+"""Models the search tests index: one a request may filter, a proxy of it, one never indexed."""
 
 from django.db import models
 from modelsearch import index
@@ -23,6 +23,13 @@ class Note(index.Indexed, models.Model):
 
     def get_absolute_url(self):
         return f"/notes/{self.pk}/"
+
+
+class ProxyNote(Note):
+    """A proxy of the indexed record, to show a proxy is the same model."""
+
+    class Meta:
+        proxy = True
 
 
 class PlainNote(models.Model):
