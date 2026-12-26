@@ -499,7 +499,7 @@ def formset_row_label(form):
         return ""
     if instance.pk:
         return str(instance)
-    return _("New %(model)s") % {"model": instance._meta.verbose_name}
+    return _("New %(model)s") % {"model": utils.model_label(instance)}
 
 
 @register.filter
@@ -512,7 +512,7 @@ def formset_label(formset):
     model = getattr(formset, "model", None)
     if model is None:
         return ""
-    return model._meta.verbose_name_plural.title()
+    return utils.model_label(model, plural=True)
 
 
 @register.filter

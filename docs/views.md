@@ -306,10 +306,17 @@ class ProductListView(MVPListView):
     show_create_action = lambda self, user: user.is_staff
 ```
 
-That modal is headed "Add Product", built from the model's verbose name. Set
+That modal is headed "Add Product", built from the model's verbose name and translatable
+as `Add %(verbose_name)s`. Set
 `create_modal_title` on the view to write the heading yourself. The button that opens it
 keeps its own short label either way, so a crowded action row stays readable while the
 dialog still says what it creates.
+
+Every title, breadcrumb and heading that names a model takes the name from
+`mvp.utils.model_label(model, plural=False)`: the model's `verbose_name` (or
+`verbose_name_plural`) with its first letter capitalised and the rest left alone, so
+"order line" reads "Order line" and "iPhone case" is not mangled. Call it in your own titles
+and headings so a model reads the same way on every page.
 
 ### Searching, sorting and filtering with a filterset
 
@@ -1013,7 +1020,7 @@ class ProductUpdateView(MVPUpdateView):
   "Save & continue editing" buttons send the visitor to the list and to the edit page by the
   same rule; one whose URL is not registered falls through to the rest of the chain.
 - Model form views derive page titles and success messages from the model's
-  `verbose_name`.
+  `verbose_name`, with the first letter capitalised ("Create Order line").
 
 Three ways to change what a form looks like, cheapest first: give the form a crispy
 `helper` for layouts, rows and field ordering — set `helper.form_tag = False` since the
@@ -1223,7 +1230,7 @@ MVP_CONFIG = {
 `<model_name>-page` suffix alongside `mvp-page`. Its `directory` defaults to
 `["update", "delete"]` — list is deliberately absent, since the breadcrumb trail already
 links it. `list_view_title` overrides the label on that breadcrumb link; left unset, it
-falls back to `verbose_name_plural.title()`.
+falls back to the model's plural name, capitalised.
 
 Each action's URL kwargs come from `get_url_kwargs(action)`, which defaults to `{}` for
 `list` and `create` and `self.kwargs` for everything else. Override it for nested URL

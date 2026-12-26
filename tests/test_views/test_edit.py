@@ -1602,7 +1602,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
 
         assert response.context["is_protected"] is True
         assert response.context["protected_objects"] == []
-        assert response.context["protected_hidden"] == [("Order Lines", 1)]
+        assert response.context["protected_hidden"] == [("Order lines", 1)]
         assert str(line) not in response.content.decode()
 
     def test_protecting_records_are_named_with_view_permission(self, client, make_user):
@@ -1670,7 +1670,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         context = delete_context(FirstOnly, product, make_user("nobody"))
 
         assert context["protected_objects"] == [first]
-        assert context["protected_hidden"] == [("Order Lines", 1)]
+        assert context["protected_hidden"] == [("Order lines", 1)]
 
 
 @pytest.mark.django_db

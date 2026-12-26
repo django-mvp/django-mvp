@@ -10,6 +10,26 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpRequest
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
+from django.utils.text import capfirst
+
+
+def model_label(model: Any, plural: bool = False) -> str:
+    """Return the name a page uses for a model, with its first letter capitalised.
+
+    Every title, breadcrumb and heading that names a model takes it from here, so
+    the same model reads the same way everywhere. Interior capitals are kept
+    ("iPhone case" becomes "IPhone case", not "Iphone Case"), and the name stays
+    translatable because it starts from the model's own ``verbose_name``.
+
+    Args:
+        model: A model class or instance.
+        plural: Use ``verbose_name_plural`` rather than ``verbose_name``.
+
+    Returns:
+        The capitalised name as a string.
+    """
+    meta = model._meta
+    return str(capfirst(meta.verbose_name_plural if plural else meta.verbose_name))
 
 
 def avatar_url(user: Any, size: str) -> None:

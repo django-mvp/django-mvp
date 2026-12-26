@@ -23,6 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
 from ..forms import DeleteConfirmForm
+from ..utils import model_label
 from .base import BaseTemplateNameMixin, PageWidth
 from .detail import PageObjectMixin
 from .inline import InlinesMixin
@@ -187,7 +188,7 @@ class MVPModelFormBase(MVPFormBase):
         """
         if not self.page_title:
             return ""
-        return self.page_title % {"verbose_name": self.model_meta.verbose_name.title()}
+        return self.page_title % {"verbose_name": model_label(self.get_model_class())}
 
     def get_success_message(self, cleaned_data: dict[str, Any]):
         """Return the interpolated success message for this form submission.
@@ -375,9 +376,9 @@ class MVPCreateView(InlinesMixin, MVPModelFormBase, generic.CreateView):
     success_message = _("%(verbose_name)s successfully created.")
 
     def get_success_message(self, cleaned_data):
-        """Title-case ``verbose_name`` so the message opens with a capital letter."""
+        """Capitalise ``verbose_name`` so the message opens with a capital letter."""
         data = defaultdict(str, cleaned_data)
-        data["verbose_name"] = self.model_meta.verbose_name.title()
+        data["verbose_name"] = model_label(self.get_model_class())
         return self.success_message % data
 
 
@@ -810,9 +811,7 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         shown_protected = self.get_protected_display(protected)
         shown = set(shown_protected)
         hidden_protected = Counter(
-            type(obj)._meta.verbose_name_plural.title()
-            for obj in protected
-            if obj not in shown
+            model_label(type(obj), plural=True) for obj in protected if obj not in shown
         )
 
         context["is_protected"] = bool(protected)
@@ -838,7 +837,7 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
                 if not len(records):
                     continue
                 listed = self.filter_related_objects(model, records[:cap])
-                label = model._meta.verbose_name_plural.title()
+                label = model_label(model, plural=True)
                 if listed:
                     context["related_objects"].append(
                         (label, listed, max(0, len(records) - len(listed)))

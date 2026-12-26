@@ -278,10 +278,10 @@ class TestGetTitle:
         cls = type("TaskInline", (InlineFormSet,), {"model": ProjectTask, **attrs})
         return cls(parent_model=Project, request=None, instance=None, view=None)
 
-    def test_defaults_to_verbose_name_plural(self):
+    def test_defaults_to_the_models_plural_name_as_every_page_writes_it(self):
         declaration = self._declaration()
 
-        assert declaration.get_title() == ProjectTask._meta.verbose_name_plural
+        assert declaration.get_title() == "Project tasks"
 
     def test_explicit_title_overrides_the_default(self):
         declaration = self._declaration(title="Custom heading")
@@ -337,7 +337,7 @@ class TestInlineUpdatePageRendering:
         _, response = _dispatch(view_cls, method="GET", view_kwargs={"pk": project.pk})
 
         assert len(response.context_data["inlines"]) == 1
-        assert response.context_data["inlines"][0].title == "project tasks"
+        assert response.context_data["inlines"][0].title == "Project tasks"
 
 
 class _WidgetWithMedia(forms.TextInput):
@@ -641,8 +641,8 @@ class TestTwoInlineSetsRenderInOrder:
 
         inlines = response.context_data["inlines"]
         assert len(inlines) == 2
-        assert inlines[0].title == "project tasks"
-        assert inlines[1].title == "project notes"
+        assert inlines[0].title == "Project tasks"
+        assert inlines[1].title == "Project notes"
 
 
 @pytest.mark.django_db

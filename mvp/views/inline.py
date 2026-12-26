@@ -29,6 +29,8 @@ from django.forms import inlineformset_factory
 from django.forms.formsets import all_valid
 from django.http import HttpResponseRedirect
 
+from ..utils import model_label
+
 
 class InlineFormSet:
     """Declares one set of related rows and how its formset is built and displayed.
@@ -78,7 +80,7 @@ class InlineFormSet:
 
     title = None
     """Heading above the set. Defaults to the related model's
-    ``verbose_name_plural`` — the heading django.contrib.admin would give."""
+    ``verbose_name_plural``, capitalised as every other page names a model."""
 
     description = None
     """Help text under the heading. No default; omitted when unset."""
@@ -165,7 +167,7 @@ class InlineFormSet:
         """Return the heading for the set, defaulting to ``verbose_name_plural``."""
         if self.title:
             return self.title
-        return self.model._meta.verbose_name_plural
+        return model_label(self.model, plural=True)
 
     def get_description(self):
         """Return the help text under the heading, or ``None`` for none."""

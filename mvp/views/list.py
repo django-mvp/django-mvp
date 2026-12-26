@@ -28,6 +28,7 @@ from django_filters.views import FilterMixin
 from mvp_forms.layout import ToolbarItem
 
 from ..filters import SearchFilter, SortFilter
+from ..utils import model_label
 from ..warnings import MVPDeprecationWarning
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
@@ -694,7 +695,7 @@ class MVPListViewMixin(
             message exists to point at the create button. Set to ``None`` to suppress the
             paragraph for everyone. Default: translated library string.
         page_title (str | Promise): Overrides the model-derived page title. When falsy, the
-            title falls back to ``model._meta.verbose_name_plural.title()``.
+            title falls back to the model's plural name from ``model_label``.
         filterset_class (type[FilterSet] | None): The filterset every search, sort and filter
             comes from. Declare the search with ``mvp.filters.SearchFilter`` and the sort with
             ``mvp.filters.SortFilter``. Default: ``None``.
@@ -735,7 +736,7 @@ class MVPListViewMixin(
         get_empty_state_heading(): Return the empty-state heading string (or ``None``).
         get_empty_state_message(): Return the empty-state message string (or ``None``).
         get_grid_config(): Return the grid breakpoint dict passed to context.
-        get_page_title(): Return the page title; falls back to verbose_name_plural.title().
+        get_page_title(): Return the page title; falls back to the model's plural name.
         get_breadcrumbs(): Return the breadcrumb list. Default is empty: a list is
             usually at the top of the site's navigation.
         get_filterset_class(): Return the filterset class, declared or generated.
@@ -913,9 +914,9 @@ class MVPListViewMixin(
 
         if self.show_action("create") and self.create_form_class:
             context["create_form"] = self.get_create_form()
-            title = (
-                self.create_modal_title or f"Add {self.model_meta.verbose_name.title()}"
-            )
+            title = self.create_modal_title or _("Add %(verbose_name)s") % {
+                "verbose_name": model_label(self.get_model_class())
+            }
             context["create_modal_title"] = title
 
         context["list_region_id"] = self.list_region_id
@@ -1115,7 +1116,7 @@ class MVPListViewMixin(
             return False
         if self.page_title:
             return self.page_title
-        return self.model_meta.verbose_name_plural.title()
+        return model_label(self.get_model_class(), plural=True)
 
 
 class MVPListView(MVPListViewMixin, ListView):

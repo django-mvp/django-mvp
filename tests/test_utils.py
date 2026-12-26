@@ -33,6 +33,7 @@ existed in any Bootstrap Icons release).
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from django.conf import settings
@@ -41,11 +42,13 @@ from django.contrib.messages.storage.base import Message
 from django.contrib.sites.models import Site
 from django.test import override_settings
 
+from demo.models import OrderLine
 from mvp.utils import (
     BS5_ICONS,
     action_tags,
     app_is_installed,
     message_action,
+    model_label,
     reverse_or_none,
     site_name,
 )
@@ -175,6 +178,20 @@ def _site_cache_restored():
 @pytest.fixture
 def request_(rf):
     return rf.get("/", HTTP_HOST="shop.example.org")
+
+
+class TestModelLabel:
+    @pytest.mark.parametrize("model", [OrderLine, OrderLine()])
+    def test_a_model_or_an_instance_gives_the_same_name(self, model):
+        assert model_label(model) == "Order line"
+
+    def test_plural_uses_the_plural_name(self):
+        assert model_label(OrderLine, plural=True) == "Order lines"
+
+    def test_only_the_first_letter_is_changed(self):
+        meta = SimpleNamespace(verbose_name="iPhone case", verbose_name_plural="")
+
+        assert model_label(SimpleNamespace(_meta=meta)) == "IPhone case"
 
 
 @pytest.mark.django_db

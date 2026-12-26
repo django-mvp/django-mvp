@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
 from ..config import MVP_CONFIG
+from ..utils import model_label
 from .base import BaseTemplateNameMixin, ModelInfoMixin, PageMixin
 
 _UNSET = object()
@@ -237,10 +238,10 @@ class PageObjectMixin(CRUDDirectoryMixin, PageMixin):
         """Return the title to use for the list view link in the form header.
 
         Returns:
-            ``list_view_title`` when set, else the model's title-cased plural
-            verbose name.
+            ``list_view_title`` when set, else the model's plural name from
+            ``model_label``.
         """
-        return self.list_view_title or self.model_meta.verbose_name_plural.title()
+        return self.list_view_title or model_label(self.get_model_class(), plural=True)
 
     def get_breadcrumbs(self):
         """Return the list of breadcrumb items for the form view.
