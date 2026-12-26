@@ -46,6 +46,7 @@ from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from django.contrib.auth.views import redirect_to_login
+from django.core import checks
 from django.core.checks import CheckMessage, Error
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -331,7 +332,8 @@ class MountedApp:
     def claiming_menu(cls, request: HttpRequest) -> MountedApp | None:
         """Return the first mounted app whose menu marks ``request`` current.
 
-        A main app, or one that refuses the request, never claims it.
+        A main app, one that refuses the request and one with no menu never
+        claim it.
 
         Args:
             request: The request being served.
@@ -344,7 +346,7 @@ class MountedApp:
                 # The main app's menu draws on every unclaimed page already;
                 # letting it claim them would give those pages a back link.
                 continue
-            if not mount_.app.has_permission(request):
+            if mount_.app.menu is None or not mount_.app.has_permission(request):
                 continue
             if mount_.app.menu.process(request).selected:
                 return mount_.app
@@ -554,10 +556,11 @@ def check_mounted_apps(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         **kwargs: Anything else Django passes a check. Unused.
 
     Returns:
-        An error when one app is mounted inside another or two are main.
+        An error when one app is mounted inside another or two are main, and a
+        warning for each plain ``include()`` of a mounted app's URL module.
     """
     try:
-        MountedApp.mounts()
+        mounts = MountedApp.mounts()
     except ImproperlyConfigured as error:
         return [
             Error(
@@ -569,4 +572,58 @@ def check_mounted_apps(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
                 id="mvp.E001",
             )
         ]
-    return []
+    return unguarded_includes(get_resolver(), mounts)
+
+
+def unguarded_includes(
+    resolver: URLResolver, mounts: list[MountedAppResolver]
+) -> list[CheckMessage]:
+    """Warn of each plain include of a URL module that a mount also serves.
+
+    An app's ``check`` runs only for requests that come in through its mount, so
+    the same module included the ordinary way serves its pages to anyone.
+
+    Args:
+        resolver: The resolver whose patterns are walked.
+        mounts: The mounts found in the same URLconf.
+
+    Returns:
+        One warning for each plain resolver pointing at a mounted URL module.
+    """
+    warnings: list[CheckMessage] = []
+    for pattern in resolver.url_patterns:
+        if not isinstance(pattern, URLResolver):
+            continue
+        if not isinstance(pattern, MountedAppResolver):
+            for mount_ in mounts:
+                if pattern.urlconf_name is mount_.urlconf_name:
+                    warnings.append(unguarded_include_warning(pattern, mount_))
+                    break
+        warnings.extend(unguarded_includes(pattern, mounts))
+    return warnings
+
+
+def unguarded_include_warning(
+    plain: URLResolver, mount_: MountedAppResolver
+) -> CheckMessage:
+    """Describe a plain include that skips the app's check.
+
+    Args:
+        plain: The resolver included the ordinary way.
+        mount_: The mount of the same URL module.
+
+    Returns:
+        The warning, naming the app, the module and both routes.
+    """
+    module = getattr(mount_.urlconf_name, "__name__", None) or "its URL patterns"
+    return checks.Warning(
+        f'The URLs of the app "{mount_.app.name}" ({module}) are mounted at '
+        f'"{mount_.pattern}" and also included at "{plain.pattern}". '
+        "The app's check runs only for the mounted route, so the pages under "
+        "the second route are served to anyone.",
+        hint=(
+            "Remove the plain include, or protect those pages yourself. "
+            "The mount is the only route the app's check guards."
+        ),
+        id="mvp.W007",
+    )

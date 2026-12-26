@@ -35,6 +35,7 @@ The host's developer creates an instance, mounts it with `mount(route, app)` whe
 3. **Given** an app whose check refuses a request, **When** an anonymous visitor opens one of its pages, **Then** they are redirected to `LOGIN_URL` with `next` set. **When** a signed-in person the check excludes opens it, **Then** the response is a 403 rendered by the project's `403.html`. It is never a 404.
 4. **Given** an app whose check refuses a request, **When** any menu holding its `menu_item()` renders for that request, **Then** the entry is absent.
 5. **Given** an app mounted inside another mounted app's URLs, **When** the system checks run, **Then** `mvp.E001` names both apps. With checks off, `ImproperlyConfigured` is raised with the same message the first time the set of mounts is read.
+6. **Given** an app's URL module that is also included the ordinary way elsewhere in the URLconf, **When** the system checks run, **Then** `mvp.W007` warns once for each such include, naming the app, the module and both routes.
 6. **Given** a host template that reads `{{ mounted_app.name }}`, **When** it renders on one of the app's pages, **Then** it gets the app's name. Outside an app, `mounted_app` is false.
 
 ### US-3 — A developer runs a package as a site of its own — **delivered**
@@ -74,7 +75,7 @@ A person who opens a page of a mounted app sees the app's own menu in the sideba
 | `name` | — | What people call the app. Shown in the page title and on the host's menu entry. A lazy translation. |
 | `icon` | — | Icon name for the host's menu entry. |
 | `description` | `""` | One short sentence saying what the app is for, for anything that lists or describes mounted apps. A lazy translation. Nothing in the package shows it. |
-| `menu` | — | The app's flex-menus `Menu`, drawn in the sidebar on its pages. |
+| `menu` | `None` | The app's flex-menus `Menu`, drawn in the sidebar on its pages. An app with no menu claims no pages and its own pages draw `AppMenu`. |
 | `urls` | — | A dotted module path or a list of patterns: exactly what `include()` takes. |
 | `landing` | — | URL name of the app's first page. The host's entry points here. |
 | `check` | `True` | `True`, `False`, or a callable taking the request. |
@@ -117,6 +118,7 @@ Cotton runs the processor again for each component, so the values reach the side
 | An app mounted inside another mounted app's URLs | `mvp.E001` (checks), or `ImproperlyConfigured` |
 | Two apps mounted with `main=True` | `mvp.E001`, or `ImproperlyConfigured` |
 | One app mounted twice | Unsupported, not detected. Which mount a page belongs to is undefined. |
+| An app's URL module also included the ordinary way, with `include()` | `mvp.W007` (checks), a warning for each such include. The app's check guards only the mounted route. |
 
 `main` is an argument of `mount()` only, so an app the project has not mounted cannot be its main app.
 

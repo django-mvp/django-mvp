@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
+from django.core import checks
 from django.core.checks import Error, Tags
 from django.core.checks.registry import registry
 from django.core.exceptions import ImproperlyConfigured
@@ -107,6 +108,11 @@ class TestPageBelongingToNoApp:
         response = client.get("/mounted/")
 
         assert normalised_title(response) == "| example.com"
+
+
+def for_path_app(response):
+    """The mounted app a response's request was served through."""
+    return MountedApp.for_request(response.wsgi_request)
 
 
 def for_path(client, path):
@@ -496,6 +502,114 @@ class TestMountedRegistry:
     def test_check_is_registered_for_the_urls_tag(self):
         assert check_mounted_apps in registry.registered_checks
         assert Tags.urls in check_mounted_apps.tags
+
+
+@pytest.mark.django_db
+class TestMountedModuleIncludedElsewhere:
+    """A check guards the mounted route only, so a second route is warned about."""
+
+    def test_the_same_module_included_plainly_is_one_warning(self):
+        app = testapp_mounted_staff
+        urlconf = urlconf_of(
+            mount("mounted/", app),
+            path("again/", include("tests.testapp_mounted.urls")),
+        )
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            messages = check_mounted_apps(None)
+
+        assert [message.id for message in messages] == ["mvp.W007"]
+        assert isinstance(messages[0], checks.Warning)
+        assert "again/" in messages[0].msg
+        assert "tests.testapp_mounted.urls" in messages[0].msg
+
+    def test_a_plain_include_inside_another_include_is_found(self):
+        urlconf = urlconf_of(
+            mount("mounted/", testapp_mounted_staff),
+            path(
+                "outer/",
+                include([path("again/", include("tests.testapp_mounted.urls"))]),
+            ),
+        )
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            messages = check_mounted_apps(None)
+
+        assert [message.id for message in messages] == ["mvp.W007"]
+
+    def test_each_extra_include_is_its_own_warning(self):
+        urlconf = urlconf_of(
+            mount("mounted/", testapp_mounted_staff),
+            path("a/", include("tests.testapp_mounted.urls")),
+            path("b/", include("tests.testapp_mounted.urls")),
+        )
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            messages = check_mounted_apps(None)
+
+        assert [message.id for message in messages] == ["mvp.W007", "mvp.W007"]
+
+    def test_a_module_that_is_only_mounted_passes(self):
+        urlconf = urlconf_of(mount("mounted/", testapp_mounted_staff))
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            assert check_mounted_apps(None) == []
+
+    def test_a_module_that_is_only_included_passes(self):
+        with override_settings(ROOT_URLCONF=PLAIN_URLCONF):
+            assert check_mounted_apps(None) == []
+
+    def test_a_different_module_included_plainly_passes(self):
+        urlconf = urlconf_of(
+            mount("mounted/", testapp_mounted_staff),
+            path("other/", include("mvp.search.urls")),
+        )
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            assert check_mounted_apps(None) == []
+
+    def test_a_list_of_patterns_shared_by_identity_is_found(self):
+        patterns = [path("", ok_view, name="index")]
+        app = named_app("Shared")
+        app.urls = patterns
+        urlconf = urlconf_of(mount("m/", app), path("again/", include(patterns)))
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            messages = check_mounted_apps(None)
+
+        assert [message.id for message in messages] == ["mvp.W007"]
+
+    def test_the_second_route_really_skips_the_check(self, client):
+        urlconf = urlconf_of(
+            *demo_patterns,
+            mount("mounted/", testapp_mounted_staff),
+            path("again/", include("tests.testapp_mounted.urls")),
+        )
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            mounted = client.get("/mounted/")
+            again = client.get("/again/")
+
+        assert mounted.status_code == 302
+        assert again.status_code == 200
+
+
+@pytest.mark.django_db
+class TestMountedAppWithoutAMenu:
+    def test_a_page_no_mount_serves_still_renders(self, client):
+        app = MountedApp(
+            name="Hooks",
+            icon="box",
+            urls=[path("", ok_view, name="index")],
+            landing="index",
+        )
+        urlconf = urlconf_of(*demo_patterns, mount("nm/", app))
+
+        with override_settings(ROOT_URLCONF=urlconf):
+            response = client.get("/layout/")
+
+        assert response.status_code == 200
+        assert for_path_app(response) is None
 
 
 @pytest.mark.django_db

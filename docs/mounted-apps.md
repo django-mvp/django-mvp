@@ -40,7 +40,7 @@ The package declares the class and nothing else. The host creates the instance i
 | `name` | What people call the app. Shown in the page title and on the host's menu entry. Use a lazy translation. |
 | `icon` | An [icon name](icons.md) for the host's menu entry. |
 | `description` | Optional. One short sentence saying what the app is for, for anything that lists or describes mounted apps. Use a lazy translation. Empty by default, and django-mvp itself does not show it anywhere. |
-| `menu` | The app's own [flex-menus](navigation.md) `Menu`. It is drawn in the sidebar on the app's pages. |
+| `menu` | The app's own [flex-menus](navigation.md) `Menu`. It is drawn in the sidebar on the app's pages. Leave it out for an app with no sidebar of its own, such as one mounted only for its check and title: its pages then draw the application menu. |
 | `urls` | The app's URLs: a dotted module path or a list of patterns, exactly what `include()` takes. |
 | `landing` | The URL name of the app's first page. The host's menu entry points here. |
 | `check` | Who may see the app: `True` (everyone, the default), `False`, or a function of the request. See [Limiting who can reach an app](#limiting-who-can-reach-an-app). |
@@ -277,6 +277,23 @@ reads must already be loaded. Deciding between the sign-in redirect and the 403 
 menu claims (see above) is claimed only for people the check admits, and the check does not
 guard it: only pages served through the mount are refused, so a page the app's menu claims from
 other URLs must protect itself. The Account Center has no check.
+
+### The check guards the mounted route only
+
+The check runs only for requests that reach a page through `mount()`. If the same URL module is
+also included the ordinary way, every page under that second prefix is served with no check:
+
+```python
+urlpatterns = [
+    mount("library/", library),
+    path("again/", include("library.urls")),  # served to anyone
+]
+```
+
+`manage.py check`, `runserver` and `migrate` report each such include as warning `mvp.W007`,
+naming the app, the module and both routes. Remove the plain include, or protect those pages
+yourself. The warning looks for the same URL module or the same list of patterns, so a copy of
+the patterns written out a second time is not found.
 
 ## What is refused
 
