@@ -991,7 +991,9 @@ class ProductUpdateView(MVPUpdateView):
   `helper` is rendered through it; otherwise the default crispy rendering applies.
   There is no per-view renderer setting.
 - **Success URL chain** — a validated `?next=` (open-redirect safe, via `NextURLMixin`)
-  wins first. Failing that, `success_url` is used: a string containing `/` is a path, filled
+  wins first. `?next=` here and `?back=` on the delete page pass the same check: a path
+  on this site is accepted, and a bare word or another host is refused. To allow another
+  host, set Django's `success_url_allowed_hosts` on the view. Failing that, `success_url` is used: a string containing `/` is a path, filled
   in from the record's fields as Django's own `success_url` is (`"/products/{id}/"`); any
   other string must be a CRUD shorthand (`"list"`, `"detail"`, ...), reversed from the URL
   name in `MVP_CONFIG["view_names"]`. The `show_<action>_action` flags decide only whether

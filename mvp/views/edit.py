@@ -7,9 +7,9 @@ from itertools import chain
 from typing import Any
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_permission_codename
+from django.contrib.auth.views import RedirectURLMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models import QuerySet
@@ -30,8 +30,42 @@ from .inline import InlinesMixin
 logger = logging.getLogger(__name__)
 
 
-class NextURLMixin:
-    """Mixin to determine the next URL to redirect to after form submission."""
+class NextURLMixin(RedirectURLMixin):
+    """Mixin to determine the next URL to redirect to after form submission.
+
+    Every return address a page accepts, ``next`` here and ``back`` on the delete
+    page, passes ``get_return_url()``. Django's ``success_url_allowed_hosts`` lets
+    a project allow a second host.
+    """
+
+    def get_return_url(self, candidate):
+        """Return ``candidate`` when it is safe to send the visitor to, else ``None``.
+
+        A path on this site, or an address on a host the view allows, passes. A bare
+        word (``"list"``), another host and an unsafe scheme do not. Each refusal is
+        logged at debug level.
+
+        Args:
+            candidate: A return address taken from the request, or ``None``.
+
+        Returns:
+            ``candidate`` when safe, otherwise ``None``.
+        """
+        if not candidate:
+            return None
+        if (
+            candidate.startswith("/") or "://" in candidate
+        ) and url_has_allowed_host_and_scheme(
+            url=candidate,
+            allowed_hosts=self.get_success_url_allowed_hosts(),
+            require_https=self.request.is_secure(),
+        ):
+            return candidate
+        logger.debug(
+            "return address %r rejected (unsafe or cross-origin); falling back to default destination.",
+            candidate,
+        )
+        return None
 
     def get_next_candidate(self):
         """Return the raw next URL candidate from the request, without validation.
@@ -60,42 +94,12 @@ class NextURLMixin:
         query string. The candidate URL is validated against the current host
         via ``url_has_allowed_host_and_scheme`` to prevent open redirects.
 
-        Validation rules:
-
-        - Bare words (e.g. ``"list"``) that don't start with ``"/"`` or
-          contain ``"://"`` are rejected (open-redirect protection).
-        - Cross-origin or unsafe-scheme URLs are rejected.
-        - When ``settings.DEBUG`` is ``True``, a ``logger.warning`` is emitted
-          for every rejected candidate to aid development.
+        Validation is ``get_return_url()``'s: bare words and other hosts are refused.
 
         Returns:
             Validated URL path, or ``None`` if absent or unsafe.
         """
-        candidate = self.get_next_candidate()
-
-        # Require the candidate to look like a URL (starts with "/" or contains "://")
-        # to prevent bare words from being treated as valid relative paths.
-        if candidate and not (candidate.startswith("/") or "://" in candidate):
-            if settings.DEBUG:
-                logger.warning(
-                    "next parameter %r rejected (unsafe or cross-origin); falling back to default destination.",
-                    candidate,
-                )
-            return None
-
-        if candidate and url_has_allowed_host_and_scheme(
-            url=candidate,
-            allowed_hosts={self.request.get_host()},
-            require_https=self.request.is_secure(),
-        ):
-            return candidate
-
-        if candidate and settings.DEBUG:
-            logger.warning(
-                "next parameter %r rejected (unsafe or cross-origin); falling back to default destination.",
-                candidate,
-            )
-        return None
+        return self.get_return_url(self.get_next_candidate())
 
     def get_context_data(self, **kwargs):
         """Add the validated ``next`` URL to the context as ``next_url``."""
@@ -740,8 +744,8 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
     def get_back_url(self) -> str:
         """Return the URL for the Go Back button.
 
-        Reads ``?back`` from the GET query string, validates it against the
-        current host, and falls back to the list URL. When the page's action
+        Reads ``?back`` from the GET query string, validates it with
+        ``get_return_url()``, and falls back to the list URL. When the page's action
         directory carries no list entry, falls back further to the object's
         own ``get_absolute_url()`` — the record still exists at the moment a
         deletion confirmation page is drawn, so there is always a sensible
@@ -751,13 +755,8 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         Returns:
             Validated back URL, list URL, the object's absolute URL, or ``""``.
         """
-        candidate = self.request.GET.get("back")
-        if candidate and url_has_allowed_host_and_scheme(
-            url=candidate,
-            allowed_hosts={self.request.get_host()},
-            require_https=self.request.is_secure(),
-        ):
-            return candidate
+        if back := self.get_return_url(self.request.GET.get("back")):
+            return back
 
         list_url = self.resolve_crud_url("list")
         if list_url:

@@ -19,9 +19,9 @@ from bs4 import BeautifulSoup
 from django import forms as django_forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.core.exceptions import ImproperlyConfigured
 from django.db import connection
 from django.db.models.deletion import Collector
 from django.db.models.signals import post_init
@@ -351,7 +351,10 @@ def make_default_flag_view(view_class, data=None, **attrs):
     return view
 
 
-MISSING_LIST_VIEW_NAMES = {**MVP_CONFIG["view_names"], "list": "missing-{model_name}-list"}
+MISSING_LIST_VIEW_NAMES = {
+    **MVP_CONFIG["view_names"],
+    "list": "missing-{model_name}-list",
+}
 
 
 @pytest.mark.django_db
@@ -456,6 +459,54 @@ class TestSaveDestinationsIgnoreDisplayFlags:
         view = make_default_flag_view(MVPCreateView, fields=["name"])
 
         assert view.get_context_data()["offer_save_destinations"] is True
+
+
+def return_address(parameter, candidate, **attrs):
+    """Return where ``?next=`` or ``?back=`` would send the visitor, as the view reads it."""
+    if parameter == "next":
+        view = make_next_url_view(params={"next": candidate}, extra_attrs=attrs)
+        return view.get_next_url()
+    view_cls = type("StubDeleteView", (MVPDeleteView,), {"model": Product, **attrs})
+    view = view_cls()
+    view.request = RequestFactory().get("/", {"back": candidate})
+    view.object = None
+    return view.get_back_url()
+
+
+class TestReturnAddress:
+    """``next`` and ``back`` are checked by the one rule."""
+
+    @pytest.mark.parametrize("parameter", ["next", "back"])
+    def test_a_path_on_this_site_is_accepted(self, parameter):
+        assert return_address(parameter, "/products/?page=2") == "/products/?page=2"
+
+    @pytest.mark.parametrize("parameter", ["next", "back"])
+    @pytest.mark.parametrize(
+        "candidate",
+        ["list", "https://evil.example/", "//evil.example/", "javascript:x"],
+    )
+    def test_a_bare_word_or_another_site_is_refused(self, parameter, candidate):
+        assert not return_address(parameter, candidate)
+
+    @pytest.mark.parametrize("parameter", ["next", "back"])
+    def test_a_host_the_view_allows_is_accepted(self, parameter):
+        address = "https://docs.example.org/back/"
+
+        result = return_address(
+            parameter, address, success_url_allowed_hosts={"docs.example.org"}
+        )
+
+        assert result == address
+
+    @pytest.mark.parametrize("parameter", ["next", "back"])
+    @override_settings(DEBUG=False)
+    def test_a_refusal_is_logged_at_debug_level_whatever_debug_says(
+        self, parameter, caplog
+    ):
+        with caplog.at_level(logging.DEBUG, logger=EDIT_VIEW_LOGGER):
+            return_address(parameter, "https://evil.example/")
+
+        assert [r.levelno for r in caplog.records] == [logging.DEBUG]
 
 
 class TestUS3ShorthandContext:
@@ -1508,9 +1559,7 @@ class TestMVPDeleteViewLoadsOnlyWhatItShows:
 
         assert instances_built == []
 
-    def test_the_summary_loads_only_the_rows_it_lists(
-        self, superuser, instances_built
-    ):
+    def test_the_summary_loads_only_the_rows_it_lists(self, superuser, instances_built):
         project = ProjectFactory()
         ProjectTaskFactory.create_batch(5, project=project)
         instances_built.clear()
@@ -1556,9 +1605,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         assert response.context["protected_hidden"] == [("Order Lines", 1)]
         assert str(line) not in response.content.decode()
 
-    def test_protecting_records_are_named_with_view_permission(
-        self, client, make_user
-    ):
+    def test_protecting_records_are_named_with_view_permission(self, client, make_user):
         product = ProductFactory()
         line = OrderLineFactory(product=product)
         user = make_user("viewer")
