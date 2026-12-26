@@ -106,14 +106,19 @@ class TestBrandImageFollowsTheScheme:
 class TestTheVisibleImageHasAName:
     """The hidden image leaves the accessibility tree, so its name can't help."""
 
-    def test_the_sidebar_icon(self, page, live_server):
+    def test_the_sidebar_link_is_named_by_the_site_name_beside_its_icon(
+        self, page, live_server
+    ):
         open_home(page, live_server, "dracula")
 
-        images = page.locator(".mvp-sidebar-brand").get_by_role("img")
+        link = page.locator("a.mvp-sidebar-brand")
+        icon = link.locator("img:visible")
 
-        expect(images).to_have_count(1)
-        expect(images).to_have_attribute("src", re.compile(re.escape(DARK_IMAGE)))
-        expect(images).to_have_accessible_name(re.compile(r"\S"))
+        expect(icon).to_have_attribute("src", re.compile(re.escape(DARK_IMAGE)))
+        expect(icon).to_have_attribute("alt", "")
+        expect(link).to_have_accessible_name(
+            link.locator(".mvp-brand-name").inner_text()
+        )
 
     def test_the_error_page_logo(self, page, live_server):
         page.add_init_script("localStorage.setItem('theme', 'dark')")
