@@ -35,7 +35,7 @@ LOGO_DARK = "brand/email/logo_dark.png"
 #: The project's logo the email PNGs are drawn from, relative to a static directory.
 LOGO_SOURCE = "brand/logo.svg"
 
-#: The project's dark logo the dark email PNG is drawn from, relative to a static directory.
+#: The project's dark logo the dark email PNG is drawn from, in static files.
 LOGO_DARK_SOURCE = "brand/logo_dark.svg"
 
 #: The package's own static directory.
@@ -504,7 +504,8 @@ class EmailBrand:
         return [
             BrandProblem(
                 "mvp.W004",
-                f"The project has its own {source}, but the email still shows the package's {png}.",
+                f"The project has its own {source}, "
+                f"but the email still shows the package's {png}.",
                 "Run: python manage.py mvp_email_logos",
             )
             for source, png in pairs

@@ -326,7 +326,9 @@ class TestEmailBrandLogos:
 
         assert EmailBrand.current().logo_dark == "/static/brand/email/logo_dark.png"
 
-    def test_a_project_dark_logo_is_given_beside_the_packages_light_logo(self, project_static):
+    def test_a_project_dark_logo_is_given_beside_the_packages_light_one(
+        self, project_static
+    ):
         (project_static / "logo_dark.png").write_bytes(b"")
 
         assert EmailBrand.current().logo_dark == "/static/brand/email/logo_dark.png"

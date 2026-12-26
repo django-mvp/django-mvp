@@ -92,7 +92,9 @@ def stylesheet_server():
 
 
 class TestEmailUrl:
-    def test_a_path_is_absolute_on_the_sites_domain_when_a_request_names_another_host(self, site, request_on_mail_host):
+    def test_a_path_is_absolute_on_the_sites_domain_when_a_request_names_another_host(
+        self, site, request_on_mail_host
+    ):
         assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://example.com/a/"
 
     def test_a_path_is_absolute_on_the_current_site_over_https_without_a_request(self, site):
@@ -112,17 +114,23 @@ class TestEmailUrl:
         assert output == "http://example.com/items/3/"
 
     @pytest.mark.urls(ITEMS)
-    def test_a_url_name_with_arguments_reverses_like_the_url_tag(self, site, request_on_mail_host):
+    def test_a_url_name_with_arguments_reverses_like_the_url_tag(
+        self, site, request_on_mail_host
+    ):
         output = render("{% email_url 'item' 7 %}|{% email_url 'item' pk=7 %}|{% url 'item' 7 %}", request_on_mail_host)
 
         assert output == "http://example.com/items/7/|http://example.com/items/7/|/items/7/"
 
     @pytest.mark.urls(ITEMS)
-    def test_a_url_name_that_does_not_reverse_raises_like_the_url_tag(self, site, request_on_mail_host):
+    def test_a_url_name_that_does_not_reverse_raises_like_the_url_tag(
+        self, site, request_on_mail_host
+    ):
         with pytest.raises(NoReverseMatch):
             render("{% email_url 'no-such-name' %}", request_on_mail_host)
 
-    def test_an_address_on_another_site_is_returned_unchanged(self, site, request_on_mail_host):
+    def test_an_address_on_another_site_is_returned_unchanged(
+        self, site, request_on_mail_host
+    ):
         output = render("{% email_url 'https://other.example/x?y=1' %}", request_on_mail_host)
 
         assert output == "https://other.example/x?y=1"
@@ -135,7 +143,9 @@ class TestEmailUrl:
 
         assert output == "http://example.com/a/"
 
-    def test_a_request_to_another_host_is_ignored_while_the_site_has_a_domain(self, site, request_on_mail_host):
+    def test_a_request_to_another_host_is_ignored_while_the_site_has_a_domain(
+        self, site, request_on_mail_host
+    ):
         set_site(site, domain="www.example.com")
 
         output = render("{% email_url '/a/' %}", request_on_mail_host)
@@ -147,22 +157,30 @@ class TestEmailUrl:
 
         assert render("{% email_url '/a/' %}", request) == "https://example.com/a/"
 
-    def test_the_scheme_comes_from_debug_when_a_site_is_used_without_a_request(self, site, settings):
+    def test_the_scheme_comes_from_debug_when_a_site_is_used_without_a_request(
+        self, site, settings
+    ):
         settings.DEBUG = True
 
         assert render("{% email_url '/a/' %}").startswith("http://")
 
-    def test_a_request_is_used_when_no_site_matches_site_id(self, site, settings, request_on_mail_host):
+    def test_a_request_is_used_when_no_site_matches_site_id(
+        self, site, settings, request_on_mail_host
+    ):
         settings.SITE_ID = site.pk + 1000
 
         assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
 
-    def test_a_request_is_used_when_the_site_has_no_domain(self, site, request_on_mail_host):
+    def test_a_request_is_used_when_the_site_has_no_domain(
+        self, site, request_on_mail_host
+    ):
         set_site(site, domain="")
 
         assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
 
-    def test_a_request_is_used_when_site_id_is_not_set(self, site, settings, request_on_mail_host):
+    def test_a_request_is_used_when_site_id_is_not_set(
+        self, site, settings, request_on_mail_host
+    ):
         del settings.SITE_ID
 
         assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
@@ -193,7 +211,9 @@ class TestSiteAddressFailures:
 
         self.assert_names_the_sites_framework_and_site_id()
 
-    def test_a_request_stands_in_when_no_site_matches_site_id(self, db, request_on_mail_host, settings):
+    def test_a_request_stands_in_when_no_site_matches_site_id(
+        self, db, request_on_mail_host, settings
+    ):
         settings.SITE_ID = 99999
 
         assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
@@ -252,7 +272,9 @@ class TestEmailBrandTag:
 
         assert output == f"{brand.light.surface}|{brand.dark.surface}"
 
-    def test_the_logos_are_absolute_on_the_sites_domain(self, site, request_on_mail_host):
+    def test_the_logos_are_absolute_on_the_sites_domain(
+        self, site, request_on_mail_host
+    ):
         brand = EmailBrand.current()
 
         output = render("{% email_brand as brand %}{{ brand.logo }}|{{ brand.logo_dark }}", request_on_mail_host)
@@ -266,7 +288,9 @@ class TestEmailBrandTag:
 
         assert output == "https://cdn.example/static/brand/email/logo.png"
 
-    def test_no_dark_logo_stays_none(self, site, request_on_mail_host, tmp_path, settings, monkeypatch):
+    def test_no_dark_logo_stays_none(
+        self, site, request_on_mail_host, tmp_path, settings, monkeypatch
+    ):
         (tmp_path / "css").mkdir()
         (tmp_path / "css" / "project.css").write_text(
             "[data-theme=brandx]{--color-base-100:#111111;--color-base-200:#222222;--color-base-300:#333333;"

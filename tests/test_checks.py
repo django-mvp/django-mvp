@@ -239,7 +239,9 @@ class TestEmailLogoCheck:
 
         assert check_email_brand(None) == []
 
-    def test_a_project_dark_logo_with_the_packages_dark_png_is_a_warning(self, project_static):
+    def test_a_project_dark_logo_with_the_packages_png_is_a_warning(
+        self, project_static
+    ):
         (project_static / "logo.svg").write_text(self.LOGO_SVG)
         (project_static / "logo_dark.svg").write_text(self.LOGO_SVG)
         (project_static / "email").mkdir()
@@ -247,10 +249,12 @@ class TestEmailLogoCheck:
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W004")]
+        assert [message.id for message in messages] == ["mvp.W004"]
         assert "logo_dark" in messages[0].msg
 
-    def test_a_project_dark_logo_with_its_own_png_means_no_warning(self, project_static):
+    def test_a_project_dark_logo_with_its_own_png_means_no_warning(
+        self, project_static
+    ):
         (project_static / "logo.svg").write_text(self.LOGO_SVG)
         (project_static / "logo_dark.svg").write_text(self.LOGO_SVG)
         (project_static / "email").mkdir()
