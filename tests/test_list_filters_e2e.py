@@ -658,7 +658,7 @@ class TestTheListUpdatesInPlace:
 
 
 def boosted_visit(page, href):
-    """Follow a boosted link to ``href``, as the sidebar's links do, with no page load."""
+    """Follow a boosted link to ``href`` as the sidebar's links do, with no load."""
     page.evaluate(
         """(href) => {
             const box = document.createElement('div');

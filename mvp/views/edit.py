@@ -63,7 +63,8 @@ class NextURLMixin(RedirectURLMixin):
         ):
             return candidate
         logger.debug(
-            "return address %r rejected (unsafe or cross-origin); falling back to default destination.",
+            "return address %r rejected (unsafe or cross-origin); "
+            "falling back to default destination.",
             candidate,
         )
         return None
@@ -266,7 +267,13 @@ class MVPModelFormBase(MVPFormBase):
         return url
 
     def reverse_redirect_url(self, action: str) -> str | None:
-        """Reverse ``action``'s URL for a redirect, naming what to set when it is missing.
+        """Reverse ``action``'s URL for a redirect.
+
+        Args:
+            action: The CRUD action to reverse, e.g. ``"list"``.
+
+        Returns:
+            The URL, or ``None`` when ``get_url_kwargs`` returns ``None``.
 
         Raises:
             NoReverseMatch: No URL is registered under the action's name.
@@ -467,8 +474,9 @@ class MVPUpdateView(InlinesMixin, MVPModelFormBase, generic.UpdateView):
 
         Routes through ``resolve_crud_url("delete")`` so that
         ``show_delete_action`` gates the URL. Appends
-        ``?back=<update url>&next=<list url>`` so the delete view redirects to the list after successful deletion;
-        the list address is there whether or not the list link is shown.
+        ``?back=<update url>&next=<list url>`` so the delete view redirects to the
+        list after successful deletion; the list address is there whether or not
+        the list link is shown.
 
         Returns:
             URL for the delete view link, or empty string when suppressed.

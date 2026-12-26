@@ -339,7 +339,7 @@ class TestUS3ShorthandSuccessUrl:
 
 
 def make_default_flag_view(view_class, data=None, **attrs):
-    """Return a view of ``view_class`` on Product with every ``show_*_action`` left off."""
+    """Return a Product view of ``view_class`` with every ``show_*_action`` off."""
     request = RequestFactory().post("/", data=data or {})
     request.user = User()
     attrs = {"model": Product, "template_name": "form_view.html", **attrs}
@@ -462,7 +462,7 @@ class TestSaveDestinationsIgnoreDisplayFlags:
 
 
 def return_address(parameter, candidate, **attrs):
-    """Return where ``?next=`` or ``?back=`` would send the visitor, as the view reads it."""
+    """Return where ``?next=`` or ``?back=`` would send the visitor."""
     if parameter == "next":
         view = make_next_url_view(params={"next": candidate}, extra_attrs=attrs)
         return view.get_next_url()
