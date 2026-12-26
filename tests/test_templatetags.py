@@ -26,7 +26,12 @@ from django.views.generic import TemplateView
 from django_cotton.templatetags import Attrs
 from mvp_forms.layout import ToolbarDropdown
 
-from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px, without_attrs
+from mvp.templatetags.mvp import (
+    BREAKPOINT_WIDTHS,
+    breakpoint_px,
+    slot_has_focusable,
+    without_attrs,
+)
 from tests.conftest import urlconf_of
 
 
@@ -354,6 +359,35 @@ class TestRenderListItem:
 
         assert html.startswith(f"/products/|{user.username}|")
         assert "csrfmiddlewaretoken" in html
+
+
+class TestSlotHasFocusable:
+    @pytest.mark.parametrize(
+        "markup",
+        [
+            '<a href="/x">X</a>',
+            "<button>X</button>",
+            '<input type="search">',
+            "<select></select>",
+            '<span tabindex="0">X</span>',
+        ],
+    )
+    def test_an_element_the_keyboard_reaches_counts(self, markup):
+        assert slot_has_focusable(markup)
+
+    @pytest.mark.parametrize(
+        "markup",
+        [
+            "<span>X</span>",
+            "<a>X</a>",
+            "<button disabled>X</button>",
+            '<input type="hidden">',
+            '<span tabindex="-1">X</span>',
+            "",
+        ],
+    )
+    def test_an_element_it_does_not_reach_does_not(self, markup):
+        assert not slot_has_focusable(markup)
 
 
 class TestWithoutAttrs:

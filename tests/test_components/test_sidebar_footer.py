@@ -46,9 +46,10 @@ class TestSidebarFooterAuthenticated:
         user = make_user(username="alice", email="alice@example.com")
         soup = _soup(_render(user))
 
-        button = soup.select_one('[aria-label="Account menu"]')
+        button = soup.select_one('[role="button"].mvp-account-button')
 
         assert button is not None
+        assert "alice" in button["aria-label"]
         names = [span.get_text(strip=True) for span in button.select("span.truncate")]
         assert names == ["alice", "alice@example.com"]
         assert button.select_one("img, .avatar, [class*='avatar']") is not None

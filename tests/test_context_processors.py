@@ -4,7 +4,9 @@ Source: mvp/context_processors.py
 """
 
 import pytest
+from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
+from django.contrib.sites.models import Site
 from django.template import Context, Template
 from django.test import override_settings
 from django.urls import resolve
@@ -75,3 +77,53 @@ class TestMountedValues:
 
             assert not app
             assert menu == testapp_mounted.menu
+
+
+@pytest.mark.django_db
+class TestSiteName:
+    @pytest.fixture(autouse=True)
+    def no_configured_name(self, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG, "site_name", None)
+        Site.objects.clear_cache()
+
+    def test_the_configured_name_comes_first(self, rf, monkeypatch):
+        monkeypatch.setitem(MVP_CONFIG, "site_name", "Acme Portal")
+
+        assert str(mvp_config(rf.get("/"))["site_name"]) == "Acme Portal"
+
+    def test_without_one_it_is_the_current_sites_name(self, rf, settings):
+        Site.objects.filter(pk=settings.SITE_ID).update(name="Portal")
+
+        assert str(mvp_config(rf.get("/"))["site_name"]) == "Portal"
+
+    def test_with_no_matching_site_it_is_the_requests_host(self, rf, settings):
+        settings.SITE_ID = 9999
+
+        assert str(mvp_config(rf.get("/"))["site_name"]) == "testserver"
+
+    def test_nothing_is_looked_up_until_a_template_reads_it(
+        self, rf, settings, django_assert_num_queries
+    ):
+        with django_assert_num_queries(0):
+            mvp_config(rf.get("/"))
+
+
+@pytest.mark.django_db
+class TestPageWithoutTheCurrentSiteMiddleware:
+    @pytest.fixture
+    def page(self, client, settings):
+        settings.MIDDLEWARE = [
+            name for name in settings.MIDDLEWARE if "CurrentSiteMiddleware" not in name
+        ]
+        Site.objects.clear_cache()
+        Site.objects.filter(pk=settings.SITE_ID).update(name="Portal")
+        response = client.get("/")
+        return BeautifulSoup(response.content, "html.parser")
+
+    def test_the_title_ends_in_the_site_name_not_a_bare_separator(
+        self, page, monkeypatch
+    ):
+        assert " ".join(page.title.get_text().split()).endswith("| Portal")
+
+    def test_the_brand_names_the_site(self, page):
+        assert page.select_one(".mvp-brand-name").get_text(strip=True) == "Portal"

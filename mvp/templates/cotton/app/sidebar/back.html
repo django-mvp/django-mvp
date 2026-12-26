@@ -2,7 +2,6 @@
 {# @prop url:text | default:"/" | description:"The URL the back link points to." #}
 {% load i18n %}
 <c-vars url="/" />
-{% firstof mvp_config.site_name request.site.name as site_name %}
 {% if site_name %}
   {% blocktranslate asvar label %}Back to {{ site_name }}{% endblocktranslate %}
 {% else %}
@@ -13,7 +12,6 @@
                icon="arrow-left"
                class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
                data-tip="{{ label }}"
-               aria-label="{{ label }}"
                data-back-link
                only>
     <span class="mvpl-rail-hide">{{ label }}</span>

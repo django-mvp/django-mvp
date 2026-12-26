@@ -185,6 +185,48 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
     return render_to_string(template_name, new, request=context.get("request"))
 
 
+class FocusableFinder(HTMLParser):
+    """Notes whether any element of the markup it is fed can take keyboard focus."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = False
+
+    def handle_starttag(self, tag, attrs):
+        """Set ``found`` for a link with an ``href``, an enabled control, or a tab stop."""
+        attributes = dict(attrs)
+        if "tabindex" in attributes:
+            self.found |= not str(attributes["tabindex"]).strip().startswith("-")
+        elif "contenteditable" in attributes:
+            self.found = True
+        elif tag in ("a", "area"):
+            self.found |= "href" in attributes
+        elif tag in ("button", "select", "textarea", "summary"):
+            self.found |= "disabled" not in attributes
+        elif tag == "input":
+            self.found |= "disabled" not in attributes and attributes.get("type") != "hidden"
+
+
+@register.filter
+def slot_has_focusable(slot: Any):
+    """Return whether a Cotton slot holds something the keyboard can focus.
+
+    A scroller whose items can take focus needs no tab stop of its own, because
+    moving focus to one scrolls it into view. Links with an ``href``, enabled
+    buttons, fields and ``summary`` elements, and anything with a ``tabindex`` of
+    zero or more or ``contenteditable`` count.
+
+    Args:
+        slot: The slot value.
+
+    Returns:
+        ``True`` when the markup holds a focusable element.
+    """
+    finder = FocusableFinder()
+    finder.feed(str(slot))
+    return finder.found
+
+
 @register.filter
 def slot_is_empty(slot: Any):
     """Return whether a Cotton slot has no content.

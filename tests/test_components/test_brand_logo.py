@@ -30,6 +30,7 @@ def use_resolver(monkeypatch, key, name):
     )
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize(("component", "key"), COMPONENTS)
 class TestBrandImages:
     def test_a_dark_asset_adds_a_second_image(

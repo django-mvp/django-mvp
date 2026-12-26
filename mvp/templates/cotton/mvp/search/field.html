@@ -1,6 +1,6 @@
 {# @description The site search drawn like a search field, for a wide screen. It opens the search dialog, and so does Ctrl K. #}
 {% load i18n %}
-{% firstof mvp_config.site_name request.site.name as site %}
+{% firstof site_name as site %}
 <button type="button"
         commandfor="mvp-search"
         command="show-modal"

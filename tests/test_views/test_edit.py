@@ -800,7 +800,7 @@ class TestMVPCreateViewPageTitle:
         view.kwargs = {}
         view.args = []
         view.object = None
-        assert view.get_page_title().endswith("Order Line")
+        assert view.get_page_title().endswith("Order line")
 
     def test_explicit_page_title_returned(self):
         view = make_create_view(extra_attrs={"page_title": "Add a new product"})
@@ -1627,7 +1627,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         context = delete_context(ProjectDeleteSummary, project, make_user("nobody"))
 
         assert context["related_objects"] == []
-        assert context["related_hidden"] == [("Project Tasks", 3)]
+        assert context["related_hidden"] == [("Project tasks", 3)]
 
     def test_related_records_are_named_with_view_permission(self, make_user):
         project = ProjectFactory()
@@ -1638,7 +1638,7 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         context = delete_context(ProjectDeleteSummary, project, user)
 
         ((label, shown, overflow),) = context["related_objects"]
-        assert (label, len(shown), overflow) == ("Project Tasks", 2, 1)
+        assert (label, len(shown), overflow) == ("Project tasks", 2, 1)
         assert context["related_hidden"] == []
 
     def test_a_view_can_narrow_the_related_records_it_names(self, make_user):

@@ -222,9 +222,9 @@ On a page served through the mount:
 - **The sidebar draws the app's menu**, and none of `AppMenu`.
 - **A back link opens the sidebar**, reading "Back to *site name*" and going to the same address
   as the sidebar's brand link, the host's home page. The site name is the one the page title
-  ends with: `MVP_CONFIG["site_name"]`, then the current site's name. A project with no site name
-  gets "Back". In the collapsed icon rail the link shows its icon, and the label is its
-  accessible name. If the app's menu has nothing visible for the current person, the back link
+  ends with: `MVP_CONFIG["site_name"]`, then the current site's name, then the request's host.
+  In the collapsed icon rail the link shows its icon, and the label stays in its accessible
+  name. If the app's menu has nothing visible for the current person, the back link
   is all the sidebar shows.
 - **The title names the app**: `Detail | Library | Example` for a page titled "Detail", and
   ` | Library | Example` for a page with no title of its own.

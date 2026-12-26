@@ -1,22 +1,24 @@
 {# @description The brand icon image, via the configured icon resolver. A second image follows when the resolver has a dark variant, and the theme's scheme decides which one shows. #}
 {# @prop max-height:text | description:"Max height passed to the icon resolver." #}
+{# @prop decorative:boolean | description:"Give the image an empty text alternative, for where the site's name is written beside it and would be read twice. Otherwise the image's text alternative is the site's name." #}
 {# @prop class:text | description:"Extra classes on the img elements." #}
-{% load i18n mvp %}
-<c-vars max-height class />
+{% load mvp %}
+<c-vars max-height class decorative />
+{% if decorative %}{% firstof "" as alt %}{% else %}{% firstof site_name as alt %}{% endif %}
 {% icon_url max_height "light" as light %}
 {% icon_url max_height "dark" as dark %}
 {% if dark and dark != light %}
   <img src="{{ light }}"
-       alt="{% trans "Icon" %}"
+       alt="{{ alt }}"
        class="hide-on-dark-theme {{ class }}"
        {{ attrs }} />
   <img src="{{ dark }}"
-       alt="{% trans "Icon" %}"
+       alt="{{ alt }}"
        class="hide-on-light-theme {{ class }}"
        {{ attrs }} />
 {% else %}
   <img src="{{ light }}"
-       alt="{% trans "Icon" %}"
+       alt="{{ alt }}"
        {% if class %}class="{{ class }}"{% endif %}
        {{ attrs }} />
 {% endif %}

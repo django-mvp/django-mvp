@@ -7,8 +7,7 @@
       <div class="mvp-nav-branch-row{% if current %} menu-active{% endif %}">
         <a href="{{ url }}"
            class="mvp-nav-branch-link"
-           {% if current %}aria-current="page"{% endif %}
-           aria-label="{{ label }}">
+           {% if current %}aria-current="page"{% endif %}>
           <c-app.sidebar.label :icon="icon" :label="label" :in_group="in_group" only />
         </a>
         <button type="button"
@@ -25,7 +24,7 @@
       </ul>
     {% else %}
       <details{% if selected %} open{% endif %}>
-        <summary aria-label="{{ label }}">
+        <summary>
           <c-app.sidebar.label :icon="icon" :label="label" :in_group="in_group" only />
         </summary>
         <ul>

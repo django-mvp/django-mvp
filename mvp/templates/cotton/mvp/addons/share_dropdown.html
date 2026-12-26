@@ -5,13 +5,17 @@
 {# @prop id:text | description:"The sheet's id. Each share sheet gets one of its own, so two on a page do not clash; set it to open the sheet from your own trigger." #}
 {# @prop class:text | description:"Extra classes on the trigger button." #}
 {% load i18n mvp_layout %}
-<c-vars url="{{ request.build_absolute_uri }}"
-        title="{{ page.title|default:'' }}"
-        id
-        size
-        class />
+<c-vars url title id size class />
 {% layout_uid "share" as generated_id %}
 {% firstof id generated_id as sheet_id %}
+{% comment %}
+  `with` keeps the raw text. A default written in c-vars is rendered first, which
+  turns "&" into "&amp;" before `urlencode` sees it. The page's own values are read
+  first, in their own `with`, because a filter argument that does not exist raises
+  where a variable that does not exist renders empty.
+{% endcomment %}
+{% with page_url=request.build_absolute_uri page_title=page.title|default:"" %}
+  {% with url=url|default:page_url title=title|default:page_title %}
 <c-button type="button"
           :size="size"
           icon="share"
@@ -63,3 +67,5 @@
     </li>
   </c-menu>
 </c-bottom-sheet>
+{% endwith %}
+{% endwith %}

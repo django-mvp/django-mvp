@@ -13,6 +13,7 @@ without a request, and still draw their menu with one. They fail again if the
 dependency floor slips below the release that carries the fix.
 """
 
+import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
 from django.template import loader
@@ -33,6 +34,7 @@ class TestShellRendersWithoutARequest:
         label = str(AppMenu.extra_context["label"])
         assert not soup.find("nav", attrs={"aria-label": label})
 
+    @pytest.mark.django_db
     def test_a_request_still_draws_the_sidebar_menu(self):
         request = RequestFactory().get("/")
         request.user = AnonymousUser()

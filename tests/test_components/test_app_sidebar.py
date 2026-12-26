@@ -3,6 +3,9 @@
 Source: mvp/templates/cotton/app/sidebar/index.html and back.html
 """
 
+import re
+from pathlib import Path
+
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
@@ -184,15 +187,15 @@ class TestSidebarBackLink:
     def test_link_is_named_by_its_label_when_the_rail_hides_the_text(self):
         link = back_link(self.render())
 
-        assert SITE_NAME in link["aria-label"]
-        assert link["aria-label"] == link.get_text(" ", strip=True)
+        assert link.get("aria-label") is None
+        assert SITE_NAME in link.get_text(" ", strip=True)
 
     def test_configured_site_name_wins_over_the_site_record(self, monkeypatch):
         from mvp.config import MVP_CONFIG
 
         monkeypatch.setitem(MVP_CONFIG, "site_name", "FairDM")
 
-        assert "FairDM" in back_link(self.render())["aria-label"]
+        assert "FairDM" in back_link(self.render()).get_text(" ", strip=True)
 
     def test_site_name_is_escaped_once(self, monkeypatch):
         from mvp.config import MVP_CONFIG
@@ -213,7 +216,6 @@ class TestSidebarBackLink:
         label = back_link(self.render()).get_text(" ", strip=True)
 
         assert label
-        assert back_link(self.render())["aria-label"] == label
 
 
 @pytest.mark.django_db
@@ -339,3 +341,24 @@ class TestSidebarPanelAreas:
 
         assert len(toggles) == 1
         assert toggles[0].find_parent(class_="mvpl-header") is not None
+
+
+class TestTheRailKeepsLabelsInTheName:
+    """The rail hides a label from sight and leaves it in the name."""
+
+    @pytest.fixture(scope="class")
+    def stylesheet(self):
+        path = Path(__file__).resolve().parents[2] / "mvp/static/css/django-mvp.css"
+        return re.sub(r"\s+", "", path.read_text())
+
+    def test_a_label_inside_a_link_is_moved_out_of_sight_not_removed(self, stylesheet):
+        rule = re.search(
+            r"\.mvp-sidebar--icons>\.mvpl-panel:is\(a,button,summary,\[role=button\]\)"
+            r"\.mvpl-rail-hide\{([^}]*)\}",
+            stylesheet,
+        )
+
+        assert rule
+        assert "position:absolute!important" in rule.group(1)
+        assert "display:block!important" in rule.group(1)
+        assert "display:none" not in rule.group(1)

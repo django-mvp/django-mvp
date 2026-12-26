@@ -55,6 +55,37 @@ class TestShareDropdownLinks:
             assert {"noopener", "noreferrer"} <= set(link["rel"])
 
 
+class TestShareDropdownDefaults:
+    """With no url or title given, the page's own are shared, encoded once."""
+
+    def hrefs(self, cotton_render_string_soup):
+        request = RequestFactory().get("/things/?a=1&b=2")
+        soup = cotton_render_string_soup(
+            "<c-mvp.addons.share-dropdown />",
+            context={
+                "mvp_config": MVP_CONFIG,
+                "request": request,
+                "page": {"title": "Q&A \"with\" 'quotes'"},
+            },
+        )
+        return [link["href"] for link in soup.select("ul.menu a[href]")]
+
+    def test_the_address_is_encoded_from_the_text_not_from_its_html(
+        self, cotton_render_string_soup
+    ):
+        facebook = self.hrefs(cotton_render_string_soup)[0]
+
+        assert "%3Fa%3D1%26b%3D2" in facebook
+        assert "amp" not in facebook
+
+    def test_a_title_with_markup_characters_is_encoded_from_the_text(
+        self, cotton_render_string_soup
+    ):
+        twitter = self.hrefs(cotton_render_string_soup)[1]
+
+        assert "text=Q%26A%20%22with%22%20%27quotes%27" in twitter
+
+
 class TestShareDropdownCopyLink:
     def copied_text(self, soup):
         """The address the Copy link row hands to the clipboard."""

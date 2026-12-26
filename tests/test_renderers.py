@@ -14,6 +14,17 @@ from mvp.menus import MenuCollapse, MenuGroup
 from mvp.renderers import LocalNavigationRenderer, SidebarRenderer
 
 
+def named(soup, selector, label):
+    """The first element matching ``selector`` whose own text is ``label``.
+
+    A sidebar link or summary is named by what it contains: the label is drawn
+    in it, and the icon rail only hides it from sight.
+    """
+    return next(
+        (el for el in soup.select(selector) if el.get_text(strip=True) == label), None
+    )
+
+
 class TestSidebarRenderer:
     """Which labels the icon rail hides, and how each keeps its name (FR-012)."""
 
@@ -71,16 +82,17 @@ class TestSidebarRenderer:
         assert not self.hidden(link.select_one(".badge"))
         assert self.hidden(summary.select_one("span"))
 
-    def test_a_top_level_link_is_named_by_an_attribute(self):
+    def test_a_top_level_link_is_named_by_what_it_holds_badge_included(self):
         link = self.link(self.render(), "home")
 
-        assert link["aria-label"] == "Home"
+        assert link.get("aria-label") is None
         assert link["data-tip"] == "Home"
+        assert link.get_text(" ", strip=True) == "Home 3"
 
-    def test_a_group_summary_is_named_by_an_attribute(self):
+    def test_a_group_summary_is_named_by_what_it_holds(self):
         summary = self.render().select_one("details > summary")
 
-        assert summary["aria-label"] == "Reports"
+        assert summary.get("aria-label") is None
 
     def test_no_rail_class_of_the_project_is_used(self):
         html = str(self.render())
@@ -254,7 +266,8 @@ class TestTheMenuAsADeveloperDeclaresIt:
         named = soup.select("a, summary")
 
         assert len(named) == 3
-        assert all(element.get("aria-label") for element in named)
+        assert all(element.get_text(strip=True) for element in named)
+        assert not any(element.get("aria-label") for element in named)
 
 
 class TestSidebarRendererLinkedSections:
@@ -320,11 +333,11 @@ class TestSidebarRendererLinkedSections:
     @staticmethod
     def toggle(soup, label):
         """The button that opens the section called ``label``."""
-        return soup.select_one(f'a[aria-label="{label}"]').parent.find("button")
+        return named(soup, "a", label).parent.find("button")
 
     @staticmethod
     def link(soup, label):
-        return soup.select_one(f'a[aria-label="{label}"]')
+        return named(soup, "a", label)
 
     @staticmethod
     def row(soup, label):
@@ -401,7 +414,7 @@ class TestSidebarRendererLinkedSections:
 
         assert self.toggle(soup, "Outer")["aria-expanded"] == "true"
         assert self.toggle(soup, "Middle")["aria-expanded"] == "true"
-        assert soup.select_one("details[open] > summary[aria-label='Inner']")
+        assert named(soup, "details[open] > summary", "Inner")
 
     def test_each_level_is_drawn_inside_the_list_of_the_one_above(self):
         soup = self.render("/outer/middle/leaf/")
@@ -410,7 +423,7 @@ class TestSidebarRendererLinkedSections:
         middle = soup.find(id=self.toggle(soup, "Middle")["aria-controls"])
 
         assert outer.select_one("button") is self.toggle(soup, "Middle")
-        assert middle.select_one("details summary[aria-label='Inner']")
+        assert named(middle, "details summary", "Inner")
         assert middle.select_one('a[href="/outer/middle/leaf/"]')
 
     def test_a_group_inside_a_section_draws_its_heading_under_it(self):
@@ -423,7 +436,7 @@ class TestSidebarRendererLinkedSections:
     def test_a_section_without_a_link_is_still_a_details_element(self):
         soup = self.render("/plain/child/")
 
-        summary = soup.select_one("details[open] > summary[aria-label='Plain']")
+        summary = named(soup, "details[open] > summary", "Plain")
 
         assert summary
         assert summary.select_one("a") is None
@@ -432,7 +445,7 @@ class TestSidebarRendererLinkedSections:
     def test_a_section_without_a_link_stays_closed_away_from_its_pages(self):
         soup = self.render("/elsewhere/")
 
-        assert soup.select_one("details > summary[aria-label='Plain']")
+        assert named(soup, "details > summary", "Plain")
         assert soup.select_one("details[open]") is None
 
 
