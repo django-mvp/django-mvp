@@ -572,58 +572,41 @@ def check_mounted_apps(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
                 id="mvp.E001",
             )
         ]
-    return unguarded_includes(get_resolver(), mounts)
 
+    def walk(resolver: URLResolver) -> list[CheckMessage]:
+        """Warn of each plain include of a URL module that a mount also serves.
 
-def unguarded_includes(
-    resolver: URLResolver, mounts: list[MountedAppResolver]
-) -> list[CheckMessage]:
-    """Warn of each plain include of a URL module that a mount also serves.
+        An app's ``check`` runs only for requests that come in through its
+        mount, so the same module included the ordinary way serves its pages to
+        anyone.
+        """
+        found: list[CheckMessage] = []
+        for pattern in resolver.url_patterns:
+            if not isinstance(pattern, URLResolver):
+                continue
+            if not isinstance(pattern, MountedAppResolver):
+                twin = next(
+                    (m for m in mounts if pattern.urlconf_name is m.urlconf_name),
+                    None,
+                )
+                if twin is not None:
+                    module = getattr(twin.urlconf_name, "__name__", None)
+                    found.append(
+                        checks.Warning(
+                            f'The URLs of the app "{twin.app.name}" '
+                            f"({module or 'its URL patterns'}) are mounted at "
+                            f'"{twin.pattern}" and also included at '
+                            f'"{pattern.pattern}". The app\'s check runs only '
+                            "for the mounted route, so the pages under the "
+                            "second route are served to anyone.",
+                            hint=(
+                                "Remove the plain include, or protect those "
+                                "pages yourself."
+                            ),
+                            id="mvp.W007",
+                        )
+                    )
+            found.extend(walk(pattern))
+        return found
 
-    An app's ``check`` runs only for requests that come in through its mount, so
-    the same module included the ordinary way serves its pages to anyone.
-
-    Args:
-        resolver: The resolver whose patterns are walked.
-        mounts: The mounts found in the same URLconf.
-
-    Returns:
-        One warning for each plain resolver pointing at a mounted URL module.
-    """
-    warnings: list[CheckMessage] = []
-    for pattern in resolver.url_patterns:
-        if not isinstance(pattern, URLResolver):
-            continue
-        if not isinstance(pattern, MountedAppResolver):
-            for mount_ in mounts:
-                if pattern.urlconf_name is mount_.urlconf_name:
-                    warnings.append(unguarded_include_warning(pattern, mount_))
-                    break
-        warnings.extend(unguarded_includes(pattern, mounts))
-    return warnings
-
-
-def unguarded_include_warning(
-    plain: URLResolver, mount_: MountedAppResolver
-) -> CheckMessage:
-    """Describe a plain include that skips the app's check.
-
-    Args:
-        plain: The resolver included the ordinary way.
-        mount_: The mount of the same URL module.
-
-    Returns:
-        The warning, naming the app, the module and both routes.
-    """
-    module = getattr(mount_.urlconf_name, "__name__", None) or "its URL patterns"
-    return checks.Warning(
-        f'The URLs of the app "{mount_.app.name}" ({module}) are mounted at '
-        f'"{mount_.pattern}" and also included at "{plain.pattern}". '
-        "The app's check runs only for the mounted route, so the pages under "
-        "the second route are served to anyone.",
-        hint=(
-            "Remove the plain include, or protect those pages yourself. "
-            "The mount is the only route the app's check guards."
-        ),
-        id="mvp.W007",
-    )
+    return walk(get_resolver())
