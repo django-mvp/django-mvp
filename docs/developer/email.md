@@ -327,6 +327,10 @@ EMAIL_HOST = "localhost"
 EMAIL_PORT = 1025
 ```
 
+Links in the email use the `Site`'s domain, so while you develop set it to the address you run
+the project on, such as `localhost:8000`, in the admin or a shell, or the links point at
+`example.com`.
+
 Then trigger the email the way a person would, for example by asking for a password reset, and open
 `http://localhost:8025`. Because Mailpit receives what was actually sent, it shows a third-party
 package's email exactly as that package built it, with your template override in place.
