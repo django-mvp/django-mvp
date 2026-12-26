@@ -18,9 +18,12 @@ import pytest
 from bs4 import BeautifulSoup
 from django import forms as django_forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.db import connection
+from django.db.models.deletion import Collector
+from django.db.models.signals import post_init
 from django.test import RequestFactory, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -1193,6 +1196,11 @@ class TestMVPDeleteViewRelatedObjects:
 
 @pytest.mark.django_db
 class TestMVPDeleteViewRelatedObjectsPresentation:
+    @pytest.fixture(autouse=True)
+    def sign_in(self, client, superuser):
+        """The summary names records only to a person who may view them."""
+        client.force_login(superuser)
+
     @staticmethod
     def _stub_related_objects(monkeypatch, category):
         from mvp.views.edit import MVPDeleteView
@@ -1330,6 +1338,171 @@ class TestMVPDeleteViewFastDeletedRelatedObjects:
         assert Project not in related
 
 
+def delete_context(view_cls, obj, user):
+    """Return the context a delete view builds for ``obj`` on a GET by ``user``."""
+    request = RequestFactory().get("/")
+    request.user = user
+    view = view_cls()
+    view.setup(request, pk=obj.pk)
+    view.object = obj
+    return view.get_context_data()
+
+
+class ProjectDeleteSummary(MVPDeleteView):
+    model = Project
+    show_related_objects = True
+    related_objects_max_per_group = 2
+    success_url = "/"
+
+
+class ProjectDeleteNoSummary(MVPDeleteView):
+    model = Project
+    success_url = "/"
+
+
+@pytest.fixture
+def instances_built():
+    """Count the ``ProjectTask`` instances Django builds while a test runs."""
+    built = []
+
+    def record(sender, instance, **kwargs):
+        built.append(instance.pk)
+
+    post_init.connect(record, sender=ProjectTask)
+    yield built
+    post_init.disconnect(record, sender=ProjectTask)
+
+
+@pytest.mark.django_db
+class TestMVPDeleteViewLoadsOnlyWhatItShows:
+    def test_no_related_record_is_loaded_when_the_summary_is_off(
+        self, superuser, instances_built
+    ):
+        project = ProjectFactory()
+        ProjectTaskFactory.create_batch(3, project=project)
+        instances_built.clear()
+
+        delete_context(ProjectDeleteNoSummary, project, superuser)
+
+        assert instances_built == []
+
+    def test_the_summary_loads_only_the_rows_it_lists(
+        self, superuser, instances_built
+    ):
+        project = ProjectFactory()
+        ProjectTaskFactory.create_batch(5, project=project)
+        instances_built.clear()
+
+        context = delete_context(ProjectDeleteSummary, project, superuser)
+
+        ((label, shown, overflow),) = context["related_objects"]
+        assert (len(shown), overflow) == (2, 3)
+        assert len(instances_built) == 2
+
+    def test_a_protected_post_collects_the_cascade_once(self, client, monkeypatch):
+        product = ProductFactory()
+        OrderLineFactory(product=product)
+        collected = []
+        original = Collector.collect
+
+        def counting(self, *args, **kwargs):
+            collected.append(1)
+            return original(self, *args, **kwargs)
+
+        monkeypatch.setattr(Collector, "collect", counting)
+
+        response = client.post(reverse("product-delete-related", kwargs={"pk": product.pk}))
+
+        assert response.status_code == 200
+        assert len(collected) == 1
+
+
+@pytest.mark.django_db
+class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
+    def test_protecting_records_are_counted_not_named_without_view_permission(
+        self, client, make_user
+    ):
+        product = ProductFactory()
+        line = OrderLineFactory(product=product)
+        client.force_login(make_user("nobody"))
+
+        response = client.get(reverse("product-delete", kwargs={"pk": product.pk}))
+
+        assert response.context["is_protected"] is True
+        assert response.context["protected_objects"] == []
+        assert response.context["protected_hidden"] == [("Order Lines", 1)]
+        assert str(line) not in response.content.decode()
+
+    def test_protecting_records_are_named_with_view_permission(
+        self, client, make_user
+    ):
+        product = ProductFactory()
+        line = OrderLineFactory(product=product)
+        user = make_user("viewer")
+        user.user_permissions.add(Permission.objects.get(codename="view_orderline"))
+        client.force_login(user)
+
+        response = client.get(reverse("product-delete", kwargs={"pk": product.pk}))
+
+        assert response.context["protected_objects"] == [line]
+        assert response.context["protected_hidden"] == []
+        assert str(line) in response.content.decode()
+
+    def test_related_records_are_counted_not_named_without_view_permission(
+        self, make_user
+    ):
+        project = ProjectFactory()
+        ProjectTaskFactory.create_batch(3, project=project)
+
+        context = delete_context(ProjectDeleteSummary, project, make_user("nobody"))
+
+        assert context["related_objects"] == []
+        assert context["related_hidden"] == [("Project Tasks", 3)]
+
+    def test_related_records_are_named_with_view_permission(self, make_user):
+        project = ProjectFactory()
+        ProjectTaskFactory.create_batch(3, project=project)
+        user = make_user("viewer")
+        user.user_permissions.add(Permission.objects.get(codename="view_projecttask"))
+
+        context = delete_context(ProjectDeleteSummary, project, user)
+
+        ((label, shown, overflow),) = context["related_objects"]
+        assert (label, len(shown), overflow) == ("Project Tasks", 2, 1)
+        assert context["related_hidden"] == []
+
+    def test_a_view_can_narrow_the_related_records_it_names(self, make_user):
+        project = ProjectFactory()
+        mine = ProjectTaskFactory(project=project, title="Mine")
+        ProjectTaskFactory(project=project, title="Theirs")
+
+        class OwnTasksOnly(ProjectDeleteSummary):
+            def filter_related_objects(self, model, instances):
+                return [obj for obj in instances if obj.title == "Mine"]
+
+        context = delete_context(OwnTasksOnly, project, make_user("nobody"))
+
+        ((_, shown, overflow),) = context["related_objects"]
+        assert shown == [mine]
+        assert overflow == 1
+
+    def test_a_view_can_choose_which_protecting_records_it_names(self, make_user):
+        product = ProductFactory()
+        first, second = (OrderLineFactory(product=product) for _ in range(2))
+
+        class FirstOnly(MVPDeleteView):
+            model = Product
+            success_url = "/"
+
+            def get_protected_display(self, objs):
+                return [obj for obj in objs if obj.pk == first.pk]
+
+        context = delete_context(FirstOnly, product, make_user("nobody"))
+
+        assert context["protected_objects"] == [first]
+        assert context["protected_hidden"] == [("Order Lines", 1)]
+
+
 @pytest.mark.django_db
 class TestMVPDeleteViewProtected:
     def test_get_shows_protected_flag_when_orderline_exists(self, client, product):
@@ -1339,7 +1512,8 @@ class TestMVPDeleteViewProtected:
         assert response.status_code == 200
         assert response.context["is_protected"] is True
 
-    def test_get_lists_protected_objects(self, client, product):
+    def test_get_lists_protected_objects(self, client, product, superuser):
+        client.force_login(superuser)
         line = OrderLineFactory(product=product, quantity=1)
         url = reverse("product-delete", kwargs={"pk": product.pk})
         response = client.get(url)
