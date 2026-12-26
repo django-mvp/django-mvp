@@ -23,9 +23,14 @@ class ModelKind(Kind):
 
     Attributes:
         model: The indexed model to search.
+        search_fields: The names of the indexed fields the query is matched
+            against, or ``None`` to match every field the model indexes. A
+            field named here is matched for every request, whether or not the
+            result shows it.
     """
 
     model: type[models.Model]
+    search_fields: Sequence[str] | None = None
 
     def get_queryset(self, request: HttpRequest) -> models.QuerySet:
         """Return the records the request may see.
@@ -56,9 +61,16 @@ class ModelKind(Kind):
             The matching records, best match first.
 
         Raises:
-            ImproperlyConfigured: The kind does not define ``get_queryset``.
+            ImproperlyConfigured: The kind does not define ``get_queryset``, or
+                it returns records of another model.
         """
-        visible = self.get_queryset(request).values("pk")
+        visible = self.get_queryset(request)
+        if visible.model._meta.concrete_model is not self.model._meta.concrete_model:
+            raise ImproperlyConfigured(
+                f"{type(self).__name__}.get_queryset(request) must return "
+                f"{self.model.__name__} records, not {visible.model.__name__}."
+            )
+        visible = visible.values("pk")
         queryset = self.model._default_manager.filter(pk__in=visible)
         # modelsearch's SQLite backend passes a double quote into an FTS5 MATCH
         # and raises, so none reaches it.
@@ -66,10 +78,10 @@ class ModelKind(Kind):
         if not query:
             return []
         backend = get_search_backend()
-        found = backend.search(query, queryset)
+        found = backend.search(query, queryset, fields=self.search_fields)
         indexed: Any = self.model
         if not found.count() and indexed.get_autocomplete_search_fields():
-            found = backend.autocomplete(query, queryset)
+            found = backend.autocomplete(query, queryset, fields=self.search_fields)
         return found
 
     def result(self, item: models.Model) -> Result:

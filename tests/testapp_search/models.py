@@ -25,6 +25,13 @@ class Note(index.Indexed, models.Model):
         return f"/notes/{self.pk}/"
 
 
+class ProxyNote(Note):
+    """A proxy of the indexed record, to show a proxy is the same model."""
+
+    class Meta:
+        proxy = True
+
+
 class PlainNote(models.Model):
     """A record that is not indexed at all."""
 
