@@ -18,7 +18,7 @@ The developer makes an email template extend `mvp/email/base.html` and writes th
 
 1. **Given** a template that extends `mvp/email/base.html` and fills `body`, **When** it renders with only the sender's own variables in its context, **Then** it renders with the site's logo, name, colours, dark-scheme rules and phone-width rules.
 2. **Given** a `preheader` block, **When** it renders, **Then** the text is placed where mail clients show it after the subject. **Given** no `footer` block, **Then** the footer reads "Sent by" and the site's name, linked to the site.
-3. **Given** `{% email_url '/accounts/confirm/abc/' %}`, `{% email_url obj.get_absolute_url %}` or `{% email_url 'item' pk=7 %}`, **When** it renders with a `request` in the context, **Then** it is an absolute address on that request's scheme and host. **Without** a request, **Then** it is on the current `Site`'s domain, over `https` (or `http` while `DEBUG` is on). An address that already names a host is returned unchanged.
+3. **Given** `{% email_url '/accounts/confirm/abc/' %}`, `{% email_url obj.get_absolute_url %}` or `{% email_url 'item' pk=7 %}`, **When** it renders, **Then** it is an absolute address on the domain of the `Site` that `SITE_ID` names, whatever host a `request` in the context named: over the request's scheme when there is one, otherwise over `https` (or `http` while `DEBUG` is on). **When** there is no such `Site` and the context has a `request`, **Then** it is on that request's scheme and host. An address that already names a host is returned unchanged.
 4. **Given** no request and no usable `Site` (`django.contrib.sites` not installed, no `Site` for `SITE_ID`, or an empty domain), **When** a tag needs the site's address or name, **Then** rendering fails with `ImproperlyConfigured` naming `django.contrib.sites` and `SITE_ID`.
 5. **Given** a project template at `<prefix>_message.html` that extends the base, for a third-party package that renders `<prefix>_subject.txt`, `<prefix>_message.txt` and `<prefix>_message.html`, **When** that package sends its confirmation email, **Then** the HTML part is the project's, and the package's subject and plain-text templates are unchanged.
 6. **Given** a project template at `mvp/email/base.html` or `cotton/mvp/email/<piece>.html`, **When** an email renders, **Then** the project's template is used in place of the package's.
@@ -37,8 +37,8 @@ The developer changes nothing for email. The email reads its colours from the th
 2. **Given** a theme written as a palette of the project's own custom properties mapped with `var()`, **When** the brand is read, **Then** each `var()` resolves to the property's value in the same theme, or to its fallback.
 3. **Given** a theme that sets only `--color-primary`, **When** the brand is read, **Then** every other colour comes from the package's theme of the same name, or else from its `light` or `dark` theme.
 4. **Given** a theme no stylesheet rule names on its own, or a property whose value is not a colour or whose `var()` cannot be resolved, **When** the checks run, **Then** `mvp.W002` or `mvp.W003` is reported, and the email still renders with the package's colour in its place.
-5. **Given** a project `brand/logo.svg` and no project `brand/email/logo.png`, **When** the checks run, **Then** `mvp.W004` asks the developer to run `mvp_email_logos`.
-6. **Given** `resvg-py` installed, **When** the developer runs `mvp_email_logos`, **Then** it writes `brand/email/logo.png`, and `logo_dark.png` when `brand/logo_dark.svg` exists, each 64 px high, to the first unprefixed `STATICFILES_DIRS` entry or `--output-dir`. Without `resvg-py` it stops and names the package.
+5. **Given** a project `brand/logo.svg` and no project `brand/email/logo.png`, **When** the checks run, **Then** `mvp.W004` asks the developer to run `mvp_email_logos`. The same holds for a project `brand/logo_dark.svg` and the dark PNG.
+6. **Given** `resvg-py` installed, **When** the developer runs `mvp_email_logos`, **Then** it writes `brand/email/logo.png`, and `logo_dark.png` when `brand/logo_dark.svg` exists, each 64 px high, to the first unprefixed `STATICFILES_DIRS` entry or `--output-dir`. It draws no dark logo from the package's own `brand/logo_dark.svg` when the light logo is the project's. Without `resvg-py` it stops and names the package.
 7. **Given** a brand that cannot be read at all, as when a static file manifest has not been built, **When** the checks run, **Then** `mvp.W005` is reported.
 
 ### US-3 — A user reads a site's email in their mail client — **delivered**
@@ -51,7 +51,7 @@ A person receives an email from a site built on django-mvp and reads it in Gmail
 
 1. **Given** a client that ignores `<style>` elements, **When** the email opens, **Then** its layout and colours hold, because they are inline on the markup.
 2. **Given** a client that blocks images, **When** the email opens, **Then** the site's name shows where the logo would be, and the message reads in full.
-3. **Given** a client that honours `prefers-color-scheme: dark`, **When** the email opens in a dark scheme, **Then** it uses the dark palette, and the dark logo when one was found.
+3. **Given** a client that honours `prefers-color-scheme: dark`, **When** the email opens in a dark scheme, **Then** it uses the dark palette, and the dark logo when one was found that is the project's, or the package's beside the package's own light logo.
 4. **Given** a screen 620 px wide or narrower, **When** the email opens, **Then** the card takes the full width with smaller padding, with no sideways scrolling.
 5. **Given** Outlook, **When** the email opens, **Then** the page, card and button colours show, because they are set on table cells.
 
@@ -88,7 +88,7 @@ Each reads the brand itself.
 | `{% email_brand as brand %}` | `brand.light`, `brand.dark` (palettes), `brand.logo`, `brand.logo_dark` (absolute, or `None`). |
 | `{% email_inline %}...{% endemail_inline %}` | Inlines the `<style>` rules of the enclosed markup. |
 
-A request's host comes from `HttpRequest.get_host()`, which is only as trustworthy as `ALLOWED_HOSTS`.
+The site's address is the `Site`'s domain when `SITE_ID` names one with a domain. A request's host is used only when there is none, and comes from `HttpRequest.get_host()`, which is only as trustworthy as `ALLOWED_HOSTS`.
 
 ### Brand (`mvp.email.brand`)
 
@@ -110,7 +110,7 @@ A request's host comes from `HttpRequest.get_host()`, which is only as trustwort
 
 ### Logos
 
-`brand/email/logo.png` and `brand/email/logo_dark.png`, 64 px high. The package ships both. The dark logo is used only when the file is found. `mvp_email_logos [--output-dir DIR]` renders them from `brand/logo.svg` and `brand/logo_dark.svg` with the optional `resvg-py`, and says so when a source is the package's own.
+`brand/email/logo.png` and `brand/email/logo_dark.png`, 64 px high. The package ships both. The dark logo is used only when the file is found and is the project's, or the light logo is the package's too. `mvp_email_logos [--output-dir DIR]` renders them from `brand/logo.svg` and `brand/logo_dark.svg` with the optional `resvg-py`, and says so when a source is the package's own.
 
 ### System checks (warnings only)
 
@@ -118,7 +118,7 @@ A request's host comes from `HttpRequest.get_host()`, which is only as trustwort
 |---|---|
 | `mvp.W002` | A theme in `MVP_CONFIG["theme"]` that no rule names on its own. |
 | `mvp.W003` | A theme property whose value is not a colour, or whose `var()` cannot be resolved (the unresolved property is named). |
-| `mvp.W004` | The project has its own `brand/logo.svg`, but the email's PNG logo is still the package's. |
+| `mvp.W004` | The project has its own `brand/logo.svg` or `brand/logo_dark.svg`, but the email's PNG for it is still the package's, or missing. |
 | `mvp.W005` | The brand could not be read at all. |
 
 ### Previewing

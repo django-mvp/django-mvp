@@ -239,6 +239,33 @@ class TestEmailLogoCheck:
 
         assert check_email_brand(None) == []
 
+    def test_a_project_dark_logo_with_the_packages_dark_png_is_a_warning(self, project_static):
+        (project_static / "logo.svg").write_text(self.LOGO_SVG)
+        (project_static / "logo_dark.svg").write_text(self.LOGO_SVG)
+        (project_static / "email").mkdir()
+        (project_static / "email" / "logo.png").write_bytes(b"")
+
+        messages = check_email_brand(None)
+
+        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W004")]
+        assert "logo_dark" in messages[0].msg
+
+    def test_a_project_dark_logo_with_its_own_png_means_no_warning(self, project_static):
+        (project_static / "logo.svg").write_text(self.LOGO_SVG)
+        (project_static / "logo_dark.svg").write_text(self.LOGO_SVG)
+        (project_static / "email").mkdir()
+        (project_static / "email" / "logo.png").write_bytes(b"")
+        (project_static / "email" / "logo_dark.png").write_bytes(b"")
+
+        assert check_email_brand(None) == []
+
+    def test_a_project_without_a_dark_logo_means_no_dark_warning(self, project_static):
+        (project_static / "logo.svg").write_text(self.LOGO_SVG)
+        (project_static / "email").mkdir()
+        (project_static / "email" / "logo.png").write_bytes(b"")
+
+        assert check_email_brand(None) == []
+
     def test_no_project_logo_means_no_warning(self, project_static):
         assert check_email_brand(None) == []
 

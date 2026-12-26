@@ -38,7 +38,7 @@ def render(source):
 
 
 class TestEmailTemplateOverrides:
-    def test_a_project_base_template_replaces_the_packages(self, project_templates):
+    def test_a_project_base_template_replaces_the_packages(self, db, project_templates):
         project_templates("mvp/email/base.html", "<main>PROJECT-BASE{% block body %}{% endblock %}</main>")
 
         html = render(CHILD)
@@ -47,7 +47,7 @@ class TestEmailTemplateOverrides:
         assert "<p>Hello</p>" in html
         assert "mvp-email-card" not in html
 
-    def test_a_project_piece_replaces_the_packages(self, project_templates):
+    def test_a_project_piece_replaces_the_packages(self, db, project_templates):
         project_templates(
             "cotton/mvp/email/button.html",
             '<c-vars href text /><a class="project-button" href="{{ href }}">{{ text }}</a>',

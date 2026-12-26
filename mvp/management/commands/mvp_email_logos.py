@@ -17,10 +17,15 @@ from pathlib import Path
 from django.contrib.staticfiles import finders
 from django.core.management.base import BaseCommand, CommandError
 
-from mvp.email.brand import LOGO, LOGO_DARK, LOGO_SOURCE, PACKAGE_STATIC
+from mvp.email.brand import (
+    LOGO,
+    LOGO_DARK,
+    LOGO_DARK_SOURCE,
+    LOGO_SOURCE,
+    PACKAGE_STATIC,
+)
 from mvp.management.commands.mvp_pwa_icons import Command as PwaIconsCommand
 
-SOURCE_DARK = "brand/logo_dark.svg"
 HEIGHT = 64
 
 
@@ -47,8 +52,18 @@ class Command(BaseCommand):
             ) from error
 
         root = PwaIconsCommand.output_root(options["output_dir"])
-        sources = [(self.find_source(LOGO_SOURCE), LOGO)]
-        if dark := self.find_source(SOURCE_DARK, required=False):
+        light = self.find_source(LOGO_SOURCE)
+        sources = [(light, LOGO)]
+        dark = self.find_source(LOGO_DARK_SOURCE, required=False)
+        if dark and dark.is_relative_to(PACKAGE_STATIC) and not light.is_relative_to(
+            PACKAGE_STATIC
+        ):
+            self.stdout.write(
+                f"Skipping {LOGO_DARK}: {LOGO_DARK_SOURCE} is the package's own, "
+                "and the email would show it beside your logo. "
+                f"Add {LOGO_DARK_SOURCE} to your static files to draw a dark logo."
+            )
+        elif dark:
             sources.append((dark, LOGO_DARK))
 
         for source, target in sources:

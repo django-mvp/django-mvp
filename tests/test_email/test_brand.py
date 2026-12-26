@@ -306,6 +306,31 @@ class TestEmailBrandLogos:
 
         assert (brand.logo, brand.logo_dark) == ("/static/brand/email/logo.png", None)
 
+    @pytest.fixture
+    def project_static(self, tmp_path, settings):
+        """A project static directory, found before the package's own."""
+        settings.STATICFILES_DIRS = [tmp_path]
+        (tmp_path / "brand" / "email").mkdir(parents=True)
+        return tmp_path / "brand" / "email"
+
+    def test_a_project_logo_alone_hides_the_packages_dark_logo(self, project_static):
+        (project_static / "logo.png").write_bytes(b"")
+
+        brand = EmailBrand.current()
+
+        assert (brand.logo, brand.logo_dark) == ("/static/brand/email/logo.png", None)
+
+    def test_a_project_dark_logo_is_given(self, project_static):
+        (project_static / "logo.png").write_bytes(b"")
+        (project_static / "logo_dark.png").write_bytes(b"")
+
+        assert EmailBrand.current().logo_dark == "/static/brand/email/logo_dark.png"
+
+    def test_a_project_dark_logo_is_given_beside_the_packages_light_logo(self, project_static):
+        (project_static / "logo_dark.png").write_bytes(b"")
+
+        assert EmailBrand.current().logo_dark == "/static/brand/email/logo_dark.png"
+
 
 class TestEmailBrandFallbacks:
     def test_an_undefined_light_theme_gives_the_packaged_light_palette(self, monkeypatch):
@@ -396,7 +421,7 @@ class TestEmailBrandFallbacks:
 
 
 class TestEmailBrandRendering:
-    def test_an_email_still_renders_when_the_theme_is_undefined(self, monkeypatch):
+    def test_an_email_still_renders_when_the_theme_is_undefined(self, db, monkeypatch):
         monkeypatch.setitem(MVP_CONFIG["theme"], "default", "nosuchtheme")
         monkeypatch.setitem(MVP_CONFIG, "site_name", "Acme")
         source = Template('{% extends "mvp/email/base.html" %}{% block body %}<p>Hello</p>{% endblock %}')
