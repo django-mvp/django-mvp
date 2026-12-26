@@ -46,6 +46,7 @@ from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from django.contrib.auth.views import redirect_to_login
+from django.core import checks
 from django.core.checks import CheckMessage, Error
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -331,7 +332,8 @@ class MountedApp:
     def claiming_menu(cls, request: HttpRequest) -> MountedApp | None:
         """Return the first mounted app whose menu marks ``request`` current.
 
-        A main app, or one that refuses the request, never claims it.
+        A main app, one that refuses the request and one with no menu never
+        claim it.
 
         Args:
             request: The request being served.
@@ -344,7 +346,7 @@ class MountedApp:
                 # The main app's menu draws on every unclaimed page already;
                 # letting it claim them would give those pages a back link.
                 continue
-            if not mount_.app.has_permission(request):
+            if mount_.app.menu is None or not mount_.app.has_permission(request):
                 continue
             if mount_.app.menu.process(request).selected:
                 return mount_.app
@@ -554,10 +556,11 @@ def check_mounted_apps(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         **kwargs: Anything else Django passes a check. Unused.
 
     Returns:
-        An error when one app is mounted inside another or two are main.
+        An error when one app is mounted inside another or two are main, and a
+        warning for each plain ``include()`` of a mounted app's URL module.
     """
     try:
-        MountedApp.mounts()
+        mounts = MountedApp.mounts()
     except ImproperlyConfigured as error:
         return [
             Error(
@@ -569,4 +572,41 @@ def check_mounted_apps(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
                 id="mvp.E001",
             )
         ]
-    return []
+
+    def walk(resolver: URLResolver) -> list[CheckMessage]:
+        """Warn of each plain include of a URL module that a mount also serves.
+
+        An app's ``check`` runs only for requests that come in through its
+        mount, so the same module included the ordinary way serves its pages to
+        anyone.
+        """
+        found: list[CheckMessage] = []
+        for pattern in resolver.url_patterns:
+            if not isinstance(pattern, URLResolver):
+                continue
+            if not isinstance(pattern, MountedAppResolver):
+                twin = next(
+                    (m for m in mounts if pattern.urlconf_name is m.urlconf_name),
+                    None,
+                )
+                if twin is not None:
+                    module = getattr(twin.urlconf_name, "__name__", None)
+                    found.append(
+                        checks.Warning(
+                            f'The URLs of the app "{twin.app.name}" '
+                            f"({module or 'its URL patterns'}) are mounted at "
+                            f'"{twin.pattern}" and also included at '
+                            f'"{pattern.pattern}". The app\'s check runs only '
+                            "for the mounted route, so the pages under the "
+                            "second route are served to anyone.",
+                            hint=(
+                                "Remove the plain include, or protect those "
+                                "pages yourself."
+                            ),
+                            id="mvp.W007",
+                        )
+                    )
+            found.extend(walk(pattern))
+        return found
+
+    return walk(get_resolver())
