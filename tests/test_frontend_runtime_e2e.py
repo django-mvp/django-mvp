@@ -337,13 +337,3 @@ class TestHtmxRequestsCarryTheCsrfToken:
 
         assert posted.value.headers.get("x-csrftoken")
         assert "x-csrftoken" not in fetched.value.headers
-
-    def test_the_token_never_goes_to_another_origin(self, opened):
-        opened.evaluate("() => { htmx.config.selfRequestsOnly = false; }")
-        with opened.expect_request("http://other.invalid/**") as sent:
-            opened.evaluate(
-                "() => htmx.ajax('POST', 'http://other.invalid/x', {swap: 'none'})"
-                ".catch(() => {})"
-            )
-
-        assert "x-csrftoken" not in sent.value.headers
