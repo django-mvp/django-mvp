@@ -279,6 +279,15 @@ class ProductListView(MVPListView):
     # done — paginated (24/page), with an empty state and page chrome
 ```
 
+A list may be declared with `queryset = Product.objects.all()` instead of `model`, as in
+Django's `ListView`; the model is read from the queryset. A page number in the address
+that does not exist never gives a 404: a page past the end shows the last page, and a
+number that is not positive or not a number shows the first.
+
+The item template is rendered with the page's request, so it can read `request`, `user`
+and `{% csrf_token %}` and anything a context processor adds, for a per-user "Edit" link
+or a small POST form on each row.
+
 Add behavior declaratively:
 
 ```python

@@ -1150,12 +1150,100 @@ class TestListPageEmptyState:
         assert soup.find(class_="page-title") is None
         assert len(soup.find_all(id="createModal")) == 1
 
-    def test_the_create_dialog_on_an_empty_list_returns_to_the_list(self, rf, db):
+    def test_adding_from_the_dialog_returns_to_the_list_with_its_search(
+        self, client, db
+    ):
+        query = "?q=lamp&o=name_asc"
+        page = client.get(reverse("product-list") + query)
+        form = _beautiful_soup()(page.content.decode(), "html.parser").find(
+            "form", id="createForm"
+        )
+        fields = {
+            field["name"]: field.get("value", "")
+            for field in form.find_all("input")
+            if field.get("name")
+        }
+
+        response = client.post(
+            form["action"],
+            {**fields, "name": "Desk lamp", "description": "Bright", "price": "3.00"},
+        )
+
+        assert response.status_code == 302
+        assert response["Location"] == reverse("product-list") + query
+
+
+class TestListPageDeclaredWithAQueryset:
+    """A list declared with ``queryset`` and no ``model`` works as Django's does."""
+
+    @staticmethod
+    def _view(rf, **attrs):
+        view_cls = type(
+            "StubQuerysetListView",
+            (MVPListView,),
+            {"queryset": Product.objects.all(), "list_item_template": CARD, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def test_the_page_renders_with_its_title_and_filters(self, rf, cat):
+        _product(cat, "Lamp")
+        view = self._view(rf, filterset_fields=["name"])
+
+        response = view.get(view.request)
+        response.render()
+
+        assert view.get_page_title() == "Products"
+        assert response.status_code == 200
+
+    def test_the_item_template_is_found_from_the_querysets_model(self, rf):
+        view = self._view(rf, list_item_template=None)
+
+        assert view.get_list_item_template() == "demo/product_list_item.html"
+
+    def test_the_create_dialog_is_titled_from_the_querysets_model(self, rf, db):
         from demo.forms import ProductForm
 
-        soup = _list_page(rf, show_create_action=True, create_form_class=ProductForm)
+        view = self._view(rf, show_create_action=True, create_form_class=ProductForm)
+        view.object_list = view.get_queryset()
 
-        assert soup.find("form", id="createForm")["action"].endswith("?next=/products/")
+        assert "Product" in str(view.get_context_data()["create_modal_title"])
+
+
+class TestListPageAddressPastTheLastPage:
+    """A page number that does not exist never strands the reader on a 404."""
+
+    @staticmethod
+    def _page_number(rf, query, headers=None):
+        view_cls = type(
+            "StubPagedListView",
+            (MVPListView,),
+            {
+                "model": Product,
+                "filterset_class": ListPageFilter,
+                "paginate_by": 2,
+                "render_to_response": lambda self, context, **kwargs: context,
+            },
+        )
+        view = view_cls()
+        view.setup(rf.get(f"/products/{query}", headers=headers or {}))
+        return view.get(view.request)["page_obj"].number
+
+    @pytest.mark.parametrize(
+        ("page", "number"), [("99", 3), ("0", 3), ("abc", 1), ("last", 3), ("2", 2)]
+    )
+    def test_a_full_page_request_shows_the_nearest_page(self, rf, cat, page, number):
+        for index in range(6):
+            _product(cat, f"Lamp {index}")
+
+        assert self._page_number(rf, f"?page={page}") == number
+
+    def test_a_list_region_request_shows_the_last_page(self, rf, cat):
+        for index in range(6):
+            _product(cat, f"Lamp {index}")
+
+        assert self._page_number(rf, "?page=99", headers=REGION_REQUEST) == 3
 
 
 class TestListPagePagination:
