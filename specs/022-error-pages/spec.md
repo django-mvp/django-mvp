@@ -78,7 +78,7 @@ The demo project, not the package, serves previews at `/errors/400/`, `/errors/4
 
 ### Site name and the database
 
-The title's site name is `MVP_CONFIG["site_name"]` or `request.site.name`. Reading the current `Site` can need the database, so a project whose 500 page has to survive a database outage sets `MVP_CONFIG["site_name"]`. An overriding `500.html` must make no queries of its own.
+The 500 page's site name is `MVP_CONFIG["site_name"]`, else the request's host. It never reads the current `Site`, so the page makes no query when the database is down. An overriding `500.html` must make no queries of its own.
 
 ## Decisions
 

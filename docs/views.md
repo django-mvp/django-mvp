@@ -286,7 +286,7 @@ number that is not positive or not a number shows the first.
 
 The item template is rendered with the page's request, so it can read `request`, `user`
 and `{% csrf_token %}` and anything a context processor adds, for a per-user "Edit" link
-or a small POST form on each row.
+or a small POST form on each row. The context processors run once per row.
 
 Add behavior declaratively:
 
@@ -314,8 +314,8 @@ dialog still says what it creates.
 
 Every title, breadcrumb and heading that names a model takes the name from
 `mvp.utils.model_label(model, plural=False)`: the model's `verbose_name` (or
-`verbose_name_plural`) with its first letter capitalised and the rest left alone, so
-"order line" reads "Order line" and "iPhone case" is not mangled. Call it in your own titles
+`verbose_name_plural`) with its first letter capitalised, so "order line" reads "Order line". A name whose first
+word has a capital of its own, such as "iPhone case", is left as written. Call it in your own titles
 and headings so a model reads the same way on every page.
 
 ### Searching, sorting and filtering with a filterset

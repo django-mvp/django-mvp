@@ -188,10 +188,10 @@ class TestModelLabel:
     def test_plural_uses_the_plural_name(self):
         assert model_label(OrderLine, plural=True) == "Order lines"
 
-    def test_only_the_first_letter_is_changed(self):
+    def test_a_name_with_a_capital_of_its_own_is_left_alone(self):
         meta = SimpleNamespace(verbose_name="iPhone case", verbose_name_plural="")
 
-        assert model_label(SimpleNamespace(_meta=meta)) == "IPhone case"
+        assert model_label(SimpleNamespace(_meta=meta)) == "iPhone case"
 
 
 @pytest.mark.django_db

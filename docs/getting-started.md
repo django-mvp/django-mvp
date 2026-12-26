@@ -111,21 +111,10 @@ start-up with an `ImproperlyConfigured` error that names the mixin.
 
 ## Sites and the site name
 
-The shell prints `request.site.name` in the page `<title>` and the navbar. That
-attribute is set by `CurrentSiteMiddleware`, not by `django.contrib.sites` alone, so add
-the middleware and the site ID too:
-
-```python
-MIDDLEWARE = [
-    "django.contrib.sites.middleware.CurrentSiteMiddleware",
-    # ... the rest of your middleware
-]
-
-SITE_ID = 1
-```
-
-Skip either piece and nothing raises — the site name in the title and navbar just
-renders empty.
+The shell names the site in the page `<title>`, beside the logo, in the sidebar's back
+link and in the search. The name is `MVP_CONFIG["site_name"]` when set, else the current
+site's name from `django.contrib.sites` (add the app and `SITE_ID = 1` to use it), else
+the request's host. No middleware is needed.
 
 Add the preferences middleware too, below `AuthenticationMiddleware`, so that each
 person's choices apply to their requests:

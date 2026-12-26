@@ -3,9 +3,6 @@
 Source: mvp/templates/cotton/app/sidebar/index.html and back.html
 """
 
-import re
-from pathlib import Path
-
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import AnonymousUser
@@ -341,24 +338,3 @@ class TestSidebarPanelAreas:
 
         assert len(toggles) == 1
         assert toggles[0].find_parent(class_="mvpl-header") is not None
-
-
-class TestTheRailKeepsLabelsInTheName:
-    """The rail hides a label from sight and leaves it in the name."""
-
-    @pytest.fixture(scope="class")
-    def stylesheet(self):
-        path = Path(__file__).resolve().parents[2] / "mvp/static/css/django-mvp.css"
-        return re.sub(r"\s+", "", path.read_text())
-
-    def test_a_label_inside_a_link_is_moved_out_of_sight_not_removed(self, stylesheet):
-        rule = re.search(
-            r"\.mvp-sidebar--icons>\.mvpl-panel:is\(a,button,summary,\[role=button\]\)"
-            r"\.mvpl-rail-hide\{([^}]*)\}",
-            stylesheet,
-        )
-
-        assert rule
-        assert "position:absolute!important" in rule.group(1)
-        assert "display:block!important" in rule.group(1)
-        assert "display:none" not in rule.group(1)

@@ -193,7 +193,7 @@ class FocusableFinder(HTMLParser):
         self.found = False
 
     def handle_starttag(self, tag, attrs):
-        """Set ``found`` for a link with an ``href``, an enabled control, or a tab stop."""
+        """Set ``found`` for a link, an enabled control or a tab stop."""
         attributes = dict(attrs)
         if "tabindex" in attributes:
             self.found |= not str(attributes["tabindex"]).strip().startswith("-")
@@ -204,7 +204,9 @@ class FocusableFinder(HTMLParser):
         elif tag in ("button", "select", "textarea", "summary"):
             self.found |= "disabled" not in attributes
         elif tag == "input":
-            self.found |= "disabled" not in attributes and attributes.get("type") != "hidden"
+            self.found |= (
+                "disabled" not in attributes and attributes.get("type") != "hidden"
+            )
 
 
 @register.filter

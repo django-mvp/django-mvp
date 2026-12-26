@@ -69,7 +69,7 @@ class TestPageObjectMixin:
 
     def test_breadcrumb_text_defaults_to_verbose_name_plural(self):
         view = make_page_object_view()
-        expected = view.model_meta.verbose_name_plural.title()
+        expected = "Products"
         breadcrumbs = view.get_breadcrumbs()
         assert breadcrumbs[0]["text"] == expected
 

@@ -29,6 +29,7 @@ from mvp.playground import (
     Text,
     Toggle,
 )
+from mvp.utils import model_label
 from mvp.views import MVPCreateView, MVPDeleteView, MVPDetailView, MVPTemplateView
 from mvp.views.list import MVPListView
 
@@ -337,7 +338,7 @@ class FormPlayground(PlaygroundMixin, MVPCreateView):
         messages.success(
             request,
             (self.success_message or "Saved.")
-            % {"verbose_name": self.model._meta.verbose_name.title()}
+            % {"verbose_name": model_label(self.model)}
             + " (The playground saves nothing.)",
         )
         return redirect(request.path)

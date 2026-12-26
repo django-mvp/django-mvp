@@ -25,7 +25,8 @@ function sameOrigin(path) {
 export function startCsrf() {
   document.addEventListener("htmx:configRequest", (event) => {
     const { verb, path, headers } = event.detail;
-    if (verb === "get" || headers[HEADER] || !sameOrigin(path)) return;
+    const named = Object.keys(headers).some((name) => name.toLowerCase() === "x-csrftoken");
+    if (verb === "get" || named || !sameOrigin(path)) return;
     const value = token();
     if (value) headers[HEADER] = value;
   });

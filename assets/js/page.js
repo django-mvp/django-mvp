@@ -22,6 +22,15 @@
 const pageHooks = [];
 const contentHooks = [];
 
+// One hook that throws must not stop the others, or the bundle that called it.
+function guarded(fn, ...args) {
+  try {
+    fn(...args);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 export function onPage(fn) {
   pageHooks.push(fn);
 }
@@ -32,7 +41,7 @@ export function onContent(fn) {
 
 /** Runs the page hooks now and after each body swap, and the content hooks as content arrives. */
 export function startPage() {
-  const runPage = () => pageHooks.forEach((fn) => fn());
+  const runPage = () => pageHooks.forEach((fn) => guarded(fn));
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", runPage, { once: true });
   } else {
@@ -42,6 +51,6 @@ export function startPage() {
     if (event.detail?.target === document.body) runPage();
   });
   document.addEventListener("htmx:load", (event) => {
-    contentHooks.forEach((fn) => fn(event.target));
+    contentHooks.forEach((fn) => guarded(fn, event.target));
   });
 }

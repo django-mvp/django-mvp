@@ -362,32 +362,28 @@ class TestRenderListItem:
 
 
 class TestSlotHasFocusable:
-    @pytest.mark.parametrize(
-        "markup",
-        [
+    def test_only_what_the_keyboard_reaches_counts(self):
+        reached = [
             '<a href="/x">X</a>',
             "<button>X</button>",
             '<input type="search">',
             "<select></select>",
             '<span tabindex="0">X</span>',
-        ],
-    )
-    def test_an_element_the_keyboard_reaches_counts(self, markup):
-        assert slot_has_focusable(markup)
-
-    @pytest.mark.parametrize(
-        "markup",
-        [
+        ]
+        not_reached = [
             "<span>X</span>",
             "<a>X</a>",
             "<button disabled>X</button>",
             '<input type="hidden">',
             '<span tabindex="-1">X</span>',
+            '<a href="/x" tabindex="-1">X</a>',
             "",
-        ],
-    )
-    def test_an_element_it_does_not_reach_does_not(self, markup):
-        assert not slot_has_focusable(markup)
+        ]
+
+        wrong = [m for m in reached if not slot_has_focusable(m)]
+        wrong += [m for m in not_reached if slot_has_focusable(m)]
+
+        assert wrong == []
 
 
 class TestWithoutAttrs:
