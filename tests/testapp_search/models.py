@@ -1,4 +1,4 @@
-"""Models the search tests index: one a request may filter, a proxy of it, one never indexed."""
+"""Models the search tests index: a filterable one, a proxy of it, an unindexed one."""
 
 from django.db import models
 from modelsearch import index
