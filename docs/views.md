@@ -1107,6 +1107,44 @@ Setting it replaces the default rather than adding to it, so state every attribu
 want — `{"class": "mt-4"}` alone gives you an alert with no variant. Presentation only:
 the collector, the cap and the overflow count are unchanged.
 
+### What the page names, and what it only counts
+
+The related-records summary and the list of records that block a delete name records by
+their `str()`. By default the page names a model's records only to a person who has that
+model's `view` permission (`app_label.view_model`). For any other model it shows how many
+there are, and says that some records are counted but not named.
+
+These lists do not follow the view's `get_queryset()`. A site that scopes records by owner,
+or by anything other than a model permission, overrides the hooks to say what each person may
+see:
+
+```python
+class TaskDeleteView(MVPDeleteView):
+    model = Task
+    show_related_objects = True
+
+    def filter_related_objects(self, model, instances):
+        # Name only the records this person owns; the rest are counted.
+        return [obj for obj in instances if obj.owner_id == self.request.user.pk]
+
+    def get_protected_display(self, objs):
+        return [obj for obj in objs if obj.owner_id == self.request.user.pk]
+```
+
+- `can_view_related(model)` returns whether the person may see the names of that model's
+  records. The default checks the `view` permission, and both hooks below call it.
+- `filter_related_objects(model, instances)` returns the related records, of the at most
+  `related_objects_max_per_group` the summary would list, that the person may be shown. When it
+  returns none, the model's records are counted instead. The rest of the group is counted in
+  the overflow line.
+- `get_protected_display(objs)` returns the records blocking the delete that the person may be
+  shown. The others are counted per model.
+
+The page reads the cascade once per request. Each model's records reach the summary as a
+`RelatedRecords`: `len()` counts them without loading any, and slicing loads only the rows asked for. Without `show_related_objects` it loads none of the
+records a delete would remove; with it, it counts each group and loads only the rows it lists.
+Deleting the record still runs Django's own collection once more.
+
 ### Type-to-confirm
 
 Set `require_confirmation = True` and the page asks the user to type the record's name

@@ -1,14 +1,18 @@
 """Form, create, update and delete views with redirect and message handling."""
 
 import logging
-from collections import defaultdict
+from collections import Counter, defaultdict
+from functools import cached_property
+from itertools import chain
 from typing import Any
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_permission_codename
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ImproperlyConfigured
+from django.db.models import QuerySet
 from django.db.models.deletion import Collector, ProtectedError, RestrictedError
 from django.http import HttpResponseRedirect
 from django.urls import NoReverseMatch, reverse
@@ -429,6 +433,48 @@ class MVPUpdateView(InlinesMixin, MVPModelFormBase, generic.UpdateView):
         return f"{url}?{params}"
 
 
+class RelatedRecords:
+    """The records of one model that a delete would remove, read only as far as asked.
+
+    Django's collector hands back some of them as instances it has already
+    loaded and others as querysets it has not run. ``len()`` counts them
+    (``COUNT`` for a queryset), slicing fetches only the rows asked for, and
+    iterating reads them all.
+    """
+
+    def __init__(self, sources):
+        self.sources = sources
+
+    @cached_property
+    def total(self) -> int:
+        """Return how many records there are, counting without loading them."""
+        return sum(
+            source.count() if isinstance(source, QuerySet) else len(source)
+            for source in self.sources
+        )
+
+    def __len__(self) -> int:
+        """Return how many records there are."""
+        return self.total
+
+    def __iter__(self):
+        """Iterate over every record, loading them all."""
+        return chain.from_iterable(self.sources)
+
+    def __getitem__(self, key: slice) -> list:
+        """Return the records a slice picks, fetching no more than that."""
+        stop = key.stop
+        rows: list = []
+        for source in self.sources:
+            if stop is not None and len(rows) >= stop:
+                break
+            room = None if stop is None else stop - len(rows)
+            rows.extend(
+                source[:room] if isinstance(source, QuerySet) else list(source)[:room]
+            )
+        return rows[key]
+
+
 class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
     """DeleteView rendered in the page layout, covering four deletion scenarios.
 
@@ -461,9 +507,22 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
             the default rather than adding to it. Defaults to
             ``{"variant": "info"}``.
 
+    The page names the records that block a delete, and the ones it would remove,
+    only for models the person has the ``view`` permission on. For every other
+    model it shows how many there are. These lists do not follow the view's
+    ``get_queryset``: a site that scopes records by owner overrides the hooks below.
+
     Override hooks:
         get_confirmation_value(): Returns the string the user must type.
             Defaults to ``str(self.object)``.
+        can_view_related(model): Returns whether the person may be shown the
+            names of that model's records. Defaults to the ``view`` permission.
+        filter_related_objects(model, instances): Returns those of the listed
+            related records that the person may be shown. Defaults to all of
+            them when ``can_view_related(model)`` is true, otherwise none.
+        get_protected_display(objs): Returns those of the records that block the
+            delete that the person may be shown. Defaults to those of a model
+            ``can_view_related`` allows.
         get_back_url(): Returns the URL for the Go Back button.
             Reads ``?back`` from the query string, falling back to the list URL,
             then to ``object.get_absolute_url()`` when there is no list URL. No
@@ -521,11 +580,16 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
     def _collect_deletion_data(self):
         """Use Django's Collector to inspect what would happen on delete.
 
+        Nothing the cascade would remove is loaded here that Django's collector
+        has not loaded itself; the cascades it runs as fast deletes stay
+        querysets until the summary reads them.
+
         Returns:
-            A ``(related, protected)`` pair. ``related`` maps each model to the
-            instances a cascade would delete (excluding the object itself), and
-            is empty when protected. ``protected`` lists the objects blocking
-            deletion via PROTECT or RESTRICT, and is empty when deletion is safe.
+            A ``(related, protected)`` pair. ``related`` maps each model to a
+            ``RelatedRecords`` of what a cascade would delete (excluding the
+            object itself), and is empty when protected. ``protected`` lists the
+            objects blocking deletion via PROTECT or RESTRICT, and is empty when
+            deletion is safe.
         """
         using = self.object._state.db
         collector = Collector(using=using)
@@ -536,24 +600,67 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         except RestrictedError as exc:
             return {}, list(exc.restricted_objects)
 
-        related = defaultdict(list)
+        sources = defaultdict(list)
         for model, instances in collector.data.items():
-            if model is type(self.object):
-                continue
-            if instances:
-                related[model].extend(instances)
+            if model is not type(self.object) and instances:
+                sources[model].append(instances)
 
         # Django moves cascades with no children or signal listeners to
         # `fast_deletes`; they are deleted all the same, so reading only
         # `collector.data` would omit the commonest cascade there is.
         for queryset in collector.fast_deletes:
-            if queryset.model is type(self.object):
-                continue
-            instances = list(queryset)
-            if instances:
-                related[queryset.model].extend(instances)
+            if queryset.model is not type(self.object):
+                sources[queryset.model].append(queryset)
 
-        return dict(related), []
+        return {model: RelatedRecords(found) for model, found in sources.items()}, []
+
+    @cached_property
+    def deletion_data(self):
+        """The ``(related, protected)`` pair, collected once per request."""
+        return self._collect_deletion_data()
+
+    def can_view_related(self, model) -> bool:
+        """Return whether the person may be shown the names of ``model``'s records.
+
+        Args:
+            model: A model a delete would remove records of, or that blocks it.
+
+        Returns:
+            ``True`` when the person has the model's ``view`` permission.
+        """
+        codename = get_permission_codename("view", model._meta)
+        permission = f"{model._meta.app_label}.{codename}"
+        return self.request.user.has_perm(permission)  # type: ignore[union-attr]
+
+    def filter_related_objects(self, model, instances) -> list:
+        """Return the related records the page may name for ``model``.
+
+        Override to follow your own scoping, for example the owner of a record.
+        Records left out are counted, never named.
+
+        Args:
+            model: The model the records belong to.
+            instances: The records the summary would list, at most
+                ``related_objects_max_per_group`` of them.
+
+        Returns:
+            The instances the person may be shown.
+        """
+        return list(instances) if self.can_view_related(model) else []
+
+    def get_protected_display(self, objs) -> list:
+        """Return the records blocking the delete that the page may name.
+
+        Override to follow your own scoping. Records left out are counted per
+        model, never named.
+
+        Args:
+            objs: Every record that blocks the delete.
+
+        Returns:
+            The objects the person may be shown.
+        """
+        return [obj for obj in objs if self.can_view_related(type(obj))]
 
     def get_form_class(self):
         """Use ``DeleteConfirmForm`` when ``require_confirmation`` is set."""
@@ -653,10 +760,19 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         """Add the deletion preview, protection state and confirmation fields."""
         context = super().get_context_data(**kwargs)
 
-        related_map, protected_objects = self._collect_deletion_data()
+        related_map, protected = self.deletion_data
 
-        context["is_protected"] = bool(protected_objects)
-        context["protected_objects"] = protected_objects
+        shown_protected = self.get_protected_display(protected)
+        shown = set(shown_protected)
+        hidden_protected = Counter(
+            type(obj)._meta.verbose_name_plural.title()
+            for obj in protected
+            if obj not in shown
+        )
+
+        context["is_protected"] = bool(protected)
+        context["protected_objects"] = shown_protected
+        context["protected_hidden"] = list(hidden_protected.items())
         context["require_confirmation"] = self.require_confirmation
         context["confirmation_value"] = (
             self.get_confirmation_value() if self.require_confirmation else ""
@@ -666,21 +782,24 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
         # A protected record cannot be deleted, so the page offers no Delete
         # button — and the confirmation field that would sit above it has
         # nothing to submit to. Drop the form so the page renders neither.
-        if protected_objects:
+        if protected:
             context["form"] = None
 
-        if self.show_related_objects and not protected_objects:
+        context["related_objects"] = []
+        context["related_hidden"] = []
+        if self.show_related_objects and not protected:
             cap = self.related_objects_max_per_group
-            context["related_objects"] = [
-                (
-                    model._meta.verbose_name_plural.title(),
-                    list(instances)[:cap],
-                    max(0, len(instances) - cap),
-                )
-                for model, instances in related_map.items()
-            ]
-        else:
-            context["related_objects"] = []
+            for model, records in related_map.items():
+                if not len(records):
+                    continue
+                listed = self.filter_related_objects(model, records[:cap])
+                label = model._meta.verbose_name_plural.title()
+                if listed:
+                    context["related_objects"].append(
+                        (label, listed, max(0, len(records) - len(listed)))
+                    )
+                else:
+                    context["related_hidden"].append((label, len(records)))
         context["related_objects_attrs"] = self.related_objects_attrs
 
         context["back_url"] = self.get_back_url()
@@ -690,7 +809,7 @@ class MVPDeleteView(MVPModelFormBase, generic.DeleteView):
     def post(self, request, *args, **kwargs):
         """Refuse a protected delete before validating the confirmation form."""
         self.object = self.get_object()
-        _, protected = self._collect_deletion_data()
+        _, protected = self.deletion_data
         if protected:
             return self.render_to_response(self.get_context_data())
         form = self.get_form()

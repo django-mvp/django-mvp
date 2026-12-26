@@ -15,7 +15,13 @@
         </c-mvp.text>
         <ul class="list-disc ms-4">
           {% for obj in protected_objects %}<li>{{ obj }}</li>{% endfor %}
+          {% for label, count in protected_hidden %}<li>{{ label }}: {{ count }}</li>{% endfor %}
         </ul>
+        {% if protected_hidden %}
+          <c-mvp.text size="sm" only>
+            {% trans "You do not have permission to view some of these records, so they are counted but not named." %}
+          </c-mvp.text>
+        {% endif %}
       </div>
     </c-alert>
   {% else %}
@@ -24,7 +30,7 @@
         {% blocktrans %}You are about to <strong>permanently</strong> delete this record. This action cannot be undone.{% endblocktrans %}
       </span>
     </c-alert>
-    {% if related_objects %}
+    {% if related_objects or related_hidden %}
       <c-alert :attrs="related_objects_attrs"
                icon="{% firstof related_objects_attrs.icon related_objects_attrs.variant %}"
                only>
@@ -41,6 +47,14 @@
               </c-mvp.text>
             {% endif %}
           {% endfor %}
+          {% if related_hidden %}
+            <ul class="list-disc ms-4">
+              {% for label, count in related_hidden %}<li>{{ label }}: {{ count }}</li>{% endfor %}
+            </ul>
+            <c-mvp.text size="sm" only>
+              {% trans "You do not have permission to view some of these records, so they are counted but not named." %}
+            </c-mvp.text>
+          {% endif %}
         </div>
       </c-alert>
     {% endif %}

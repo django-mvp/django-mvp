@@ -65,6 +65,11 @@ confirms it or goes back.
    match. Please try again.".
 6. **Given** type-to-confirm, **When** the user types the exact value, **Then** the Delete button
    becomes active and confirming deletes the record.
+7. **Given** a record blocked by, or cascading to, records of a model the user has no `view`
+   permission on, **When** the page renders, **Then** it shows how many of that model there are
+   and does not name them. Records of a model the user may view are named as before.
+8. **Given** a view that overrides `filter_related_objects` or `get_protected_display`, **When**
+   the page renders, **Then** it names only the records those hooks return and counts the rest.
 
 ## Behaviour
 
@@ -84,6 +89,9 @@ Bases: `MVPModelFormBase`, `django.views.generic.DeleteView`.
 | `related_objects_attrs` | `{"variant": "info"}` | Passed to the summary's `<c-alert>`; replaces the default rather than adding to it. Its `icon`, else its `variant`, names the alert's icon. |
 | `require_confirmation` | `False` | Swap in `DeleteConfirmForm`. |
 | `confirmation_label` | `_("Type the name to confirm")` | The confirmation field's label. |
+| `can_view_related(model)` | the model's `view` permission | Whether the user may be shown the names of that model's records. |
+| `filter_related_objects(model, instances)` | all of them when `can_view_related(model)`, else none | The related records the summary may name. The rest are counted. |
+| `get_protected_display(objs)` | those of a model `can_view_related` allows | The blocking records the page may name. The rest are counted per model. |
 | `get_confirmation_value()` | `str(self.object)` | The text the user must type. |
 | `get_breadcrumbs()` | `[list, str(object), page title]` | Each `href` from `resolve_crud_url()`; plain text when not shown. |
 | `get_back_url()` | | A `?back=` URL that passes `url_has_allowed_host_and_scheme` for this host; else the list URL; else `object.get_absolute_url()` (`""` if it raises `NoReverseMatch`); else `""`, and no Back button. |
@@ -91,13 +99,17 @@ Bases: `MVPModelFormBase`, `django.views.generic.DeleteView`.
 | `form_valid()` | | Works out the success URL, deletes the object, adds the success message with `messages.success`, redirects. |
 | `post()` | | Re-checks protection first; a protected record re-renders the page without validating the form. |
 
-Context added: `is_protected`, `protected_objects`, `related_objects` (a list of
-`(plural model name, records, overflow count)`, empty unless `show_related_objects` and not
-protected), `related_objects_attrs`, `require_confirmation`, `confirmation_value`,
+Context added: `is_protected`, `protected_objects` (the blocking records the user may be shown),
+`protected_hidden` (a list of `(plural model name, count)` for the rest), `related_objects` (a list
+of `(plural model name, records, overflow count)`, empty unless `show_related_objects` and not
+protected), `related_hidden` (a list of `(plural model name, count)` for models whose records the
+user may not be shown), `related_objects_attrs`, `require_confirmation`, `confirmation_value`,
 `confirmation_label`, `back_url`. On a protected record `form` is `None`.
 
-The cascade is read with Django's `Collector` on the record's database, including the cascades
-Django would run as fast deletes. `ProtectedError` and `RestrictedError` from the collector mark
+The cascade is read with Django's `Collector` on the record's database, once per request,
+including the cascades Django would run as fast deletes. Those are counted, and only the rows
+the summary lists are loaded; without `show_related_objects` none are. The names shown do not
+follow the view's `get_queryset()`. `ProtectedError` and `RestrictedError` from the collector mark
 the record protected.
 
 ### `DeleteConfirmForm` (`mvp.forms`)
