@@ -195,7 +195,9 @@ def check_theme_choices(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         The messages from :func:`theme_choices_messages` for the merged setting.
     """
     theme = MVP_CONFIG["theme"]
-    choices = theme.get("choices") if isinstance(theme, Mapping) else None  # type: ignore[union-attr]
+    choices = None
+    if isinstance(theme, Mapping):
+        choices = theme.get("choices")
     return theme_choices_messages(choices if isinstance(choices, Sequence) else [])
 
 

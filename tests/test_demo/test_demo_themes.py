@@ -34,7 +34,10 @@ KNOWN_FAILURES: dict[tuple[str, str], str] = {
     (
         "mvp-dark",
         "border: base-300 on base-100",
-    ): "--color-base-300 (#0e1110) in demo/static/css/themes.css is 1.17:1 against base-100, below 1.3",
+    ): (
+        "--color-base-300 (#0e1110) in demo/static/css/themes.css is 1.17:1 "
+        "against base-100, below 1.3"
+    ),
 }
 
 #: The floor for a border or divider, which carries no words: WCAG 1.4.11 asks 3:1

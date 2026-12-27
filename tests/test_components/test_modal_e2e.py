@@ -76,13 +76,17 @@ class TestModalHeaderAndBody:
           };
         }""")
 
-    def test_there_is_space_between_the_header_and_the_body(self, page, live_server):
+    def test_there_is_space_between_the_header_and_the_body(
+        self, page, live_server
+    ):
         laid_out = self.open_info_modal(page, live_server)
 
         # Half a rem, the space a card leaves under its header, less rounding.
         assert laid_out["gap"] >= 7, laid_out
 
-    def test_the_body_leaves_room_for_a_focus_ring_at_its_top(self, page, live_server):
+    def test_the_body_leaves_room_for_a_focus_ring_at_its_top(
+        self, page, live_server
+    ):
         laid_out = self.open_info_modal(page, live_server)
 
         # An outline of 2px drawn 2px outside the field needs 4px.

@@ -15,11 +15,7 @@ from object_preferences.fields import PreferencesField
 
 class TestPreferencesMixin:
     def test_a_concrete_model_using_it_has_exactly_one_preferences_field(self):
-        fields = [
-            field
-            for field in get_user_model()._meta.get_fields()
-            if isinstance(field, PreferencesField)
-        ]
+        fields = [field for field in get_user_model()._meta.get_fields() if isinstance(field, PreferencesField)]
 
         assert [field.name for field in fields] == ["preferences"]
 

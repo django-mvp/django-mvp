@@ -65,7 +65,8 @@ def call_brand_resolver(name: str, fallback: Any, *args: Any) -> Any:
     Returns:
         What the resolver returned, or ``fallback``.
     """
-    resolver = import_brand_resolver(name, MVP_CONFIG["brand"][name])  # type: ignore[index]
+    path = MVP_CONFIG["brand"][name]  # type: ignore[index]
+    resolver = import_brand_resolver(name, path)
     try:
         result = resolver(*args)
     except Exception:

@@ -140,9 +140,7 @@ class TestThisDevice:
             else:
                 expect(this_device(page, other)).to_be_hidden()
 
-    @pytest.mark.parametrize(
-        ("user_agent", "device"), [(IPHONE, "ios"), (ANDROID, "android")]
-    )
+    @pytest.mark.parametrize(("user_agent", "device"), [(IPHONE, "ios"), (ANDROID, "android")])
     def test_a_phone_leaves_its_own_section_out_of_other_devices(
         self, open_as, user_agent, device
     ):
@@ -176,9 +174,7 @@ class TestTheBrowsersInstallPrompt:
         page.locator("[data-mvp-install-prompt] button").click()
 
         assert page.evaluate("() => window.promptShown") is True
-        expect(
-            page.locator('[data-mvp-install-state="just-installed"]')
-        ).to_be_visible()
+        expect(page.locator('[data-mvp-install-state="just-installed"]')).to_be_visible()
         expect(page.locator('[aria-labelledby="install-this-device"]')).to_be_hidden()
 
     def test_dismissing_the_prompt_brings_back_the_steps(self, open_as):
@@ -198,9 +194,7 @@ class TestTheBrowsersInstallPrompt:
 
         page.evaluate("() => window.dispatchEvent(new Event('appinstalled'))")
 
-        expect(
-            page.locator('[data-mvp-install-state="just-installed"]')
-        ).to_be_visible()
+        expect(page.locator('[data-mvp-install-state="just-installed"]')).to_be_visible()
 
 
 @pytest.mark.django_db(transaction=True)
@@ -217,9 +211,7 @@ class TestOpenedInTheInstalledApp:
 
         expect(page.locator('[data-mvp-install-state="installed"]')).to_be_hidden()
         expect(page.locator(".page-title")).to_be_visible()
-        expect(
-            page.locator('[aria-labelledby="install-other-devices"]')
-        ).to_be_visible()
+        expect(page.locator('[aria-labelledby="install-other-devices"]')).to_be_visible()
 
     def test_no_other_page_hides_its_title_in_the_app(self, browser, live_server):
         page = browser.new_page()

@@ -46,9 +46,7 @@ class TestModalInsideAForm:
         soup = render_modal(attrs="closable")
 
         buttons = soup.select("#demo button")
-        assert (
-            soup.select_one('#demo .mvpl-header button[aria-label="Close"]') is not None
-        )
+        assert soup.select_one('#demo .mvpl-header button[aria-label="Close"]') is not None
         assert all(button["type"] == "button" for button in buttons)
 
 
