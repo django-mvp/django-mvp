@@ -115,11 +115,11 @@ Serves G4. Formsets rendered outside the packaged form components stay out of sc
 
 ### R9 — Components honour the attributes passed to them
 
-*multi-feature · advances G7, G2*
+*delivered in [#485](https://github.com/django-mvp/django-mvp/issues/485) · advances G7, G2*
 
 A component hardcodes an attribute and also spreads the attributes it was given, so the browser silently drops the duplicate and the passed value disappears. A class passed to a text or breadcrumb component does nothing.
 
-The reported cases are fixed and closed ([#121](https://github.com/django-mvp/django-mvp/issues/121) and its peers), with `tests/test_components/test_class_attribute_merge.py` covering each component that audit named. What remains is the part those reports asked for and did not get. The audit was report-driven, so it reached the components someone happened to notice, and the test enumerates that same list rather than sweeping the library. A component added tomorrow can carry the defect and nothing fails.
+The status above covers the reported occurrences, the part the issue tracked; the library-wide sweep and the check described below are not tracked by an issue and remain to be done. The reported cases are fixed and closed ([#121](https://github.com/django-mvp/django-mvp/issues/121) and its peers), with `tests/test_components/test_class_attribute_merge.py` covering each component that audit named. What remains is the part those reports asked for and did not get. The audit was report-driven, so it reached the components someone happened to notice, and the test enumerates that same list rather than sweeping the library. A component added tomorrow can carry the defect and nothing fails.
 
 This blocks G7 at its second step: when the packaged look is not right, passing your own classes is supposed to be the next move, and today a component nobody has audited fails at it without an error.
 
