@@ -1,4 +1,4 @@
-"""Tests for ``mvp.filtering``: where a filter layout puts each field, and how an applied filter reads."""
+"""Tests for ``mvp.filtering``: where a layout puts each field, and applied filters."""
 
 import django_filters
 import pytest

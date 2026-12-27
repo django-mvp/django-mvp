@@ -160,7 +160,7 @@ class TestWithoutAttrs:
 
 
 class TestLoadMvpCarriesTheSplitLibraries:
-    """``{% load mvp %}`` keeps every tag and filter that moved to a library of its own."""
+    """``{% load mvp %}`` keeps every tag and filter that moved to its own library."""
 
     LIBRARIES = ("mvp_brand", "mvp_docs", "mvp_filtering", "mvp_formsets", "mvp_list")
 
