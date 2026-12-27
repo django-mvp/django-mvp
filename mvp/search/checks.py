@@ -207,12 +207,12 @@ def check_search(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     """
     kinds = registry.default_registry.registered()
     mounted = search_is_mounted()
-    search = MVP_CONFIG["search"]
-    names = search.get("kinds") if isinstance(search, dict) else None  # type: ignore[union-attr]
+    search: Any = MVP_CONFIG["search"]
+    names = search.get("kinds") if isinstance(search, dict) else None
     if not isinstance(names, list | tuple):
         return []  # the shape check reports a setting that is not a list of names
-    layout = MVP_CONFIG["layout"]
-    navbar = layout.get("navbar") if isinstance(layout, dict) else None  # type: ignore[union-attr]
+    layout: Any = MVP_CONFIG["layout"]
+    navbar = layout.get("navbar") if isinstance(layout, dict) else None
     widgets = navbar.get("end") if isinstance(navbar, dict) else None
     return [
         *unregistered_kind_messages(
