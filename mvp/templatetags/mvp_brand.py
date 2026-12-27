@@ -57,7 +57,8 @@ def logo_url(context: template.Context, height: int, theme: str = "light"):
         func = import_string(path)
     except ImportError as exc:
         raise ImproperlyConfigured(
-            f"MVP_CONFIG['brand']['logo_resolver'] '{path}' could not be imported: {exc}"
+            f"MVP_CONFIG['brand']['logo_resolver'] '{path}' "
+            f"could not be imported: {exc}"
         ) from exc
     try:
         result = func(context.get("request"), height, theme)
@@ -93,7 +94,8 @@ def icon_url(context: template.Context, height: int, theme: str = "light"):
         func = import_string(path)
     except ImportError as exc:
         raise ImproperlyConfigured(
-            f"MVP_CONFIG['brand']['icon_resolver'] '{path}' could not be imported: {exc}"
+            f"MVP_CONFIG['brand']['icon_resolver'] '{path}' "
+            f"could not be imported: {exc}"
         ) from exc
     try:
         result = func(context.get("request"), height, theme)
