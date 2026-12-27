@@ -4,9 +4,13 @@ import ast
 import re
 from collections import defaultdict
 
-from tests.test_docs.documents import ROOT
+from tests.test_docs.documents import ROOT, current_documents
 
 ID = re.compile(r"^mvp\.[EW]\d{3}$")
+NAMED = re.compile(r"\bmvp\.[EW]\d{3}\b")
+
+#: IDs the troubleshooting page says are not used, so a document may name them.
+UNUSED = {"mvp.E003", "mvp.E018"}
 
 
 def ids_by_module() -> dict[str, set[str]]:
@@ -54,3 +58,13 @@ class TestCheckIds:
         ]
 
         assert len(numbers) == len(set(numbers))
+
+    def test_every_id_a_current_document_names_belongs_to_a_check(self):
+        known = set(ids_by_module()) | UNUSED
+        unknown = {}
+        for path in current_documents():
+            named = set(NAMED.findall(path.read_text(encoding="utf-8"))) - known
+            if named:
+                unknown[path.relative_to(ROOT).as_posix()] = sorted(named)
+
+        assert not unknown, f"documents name check IDs no check has: {unknown}"

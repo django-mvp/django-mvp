@@ -13,6 +13,7 @@ from django.core.management.base import SystemCheckError
 
 from mvp.checks import (
     CONFIG_SHAPE,
+    FORM_APPS,
     REMOVED_KEYS,
     REQUIRED_APPS,
     check_brand_resolvers,
@@ -354,10 +355,35 @@ class TestRequiredApps:
         every = list(REQUIRED_APPS)
         found = {}
         for app in every:
-            messages = required_apps_messages([name for name in every if name != app])
+            messages = required_apps_messages(
+                [*FORM_APPS, *(name for name in every if name != app)]
+            )
             found[app] = (ids(messages), f'"{app}"' in messages[0].hint)
 
         assert found == {app: (["mvp.E014"], True) for app in every}
+
+    def test_a_missing_form_app_is_a_warning_naming_the_pages_that_need_it(self):
+        everything = [*REQUIRED_APPS, *FORM_APPS]
+
+        found = {
+            app: required_apps_messages([name for name in everything if name != app])
+            for app in FORM_APPS
+        }
+
+        assert {app: ids(found[app]) for app in found} == {
+            app: ["mvp.W011"] for app in FORM_APPS
+        }
+        assert all(isinstance(m[0], checks.Warning) for m in found.values())
+        assert all("form" in m[0].msg for m in found.values())
+
+    def test_a_project_without_the_form_apps_still_passes_the_check_command(
+        self, settings
+    ):
+        settings.INSTALLED_APPS = [
+            app for app in settings.INSTALLED_APPS if app not in FORM_APPS
+        ]
+
+        call_command("check", "mvp", stderr=StringIO())
 
     def test_a_missing_app_stops_the_check_command(self, settings):
         settings.INSTALLED_APPS = [
@@ -427,14 +453,15 @@ class TestIconsMenusAndForms:
     def test_an_unset_template_pack_and_allowed_list_are_each_an_error(self):
         messages = icons_menus_form_messages(self.ICONS, self.MENUS, None, None)
 
-        assert ids(messages) == ["mvp.E018", "mvp.E018"]
+        assert ids(messages) == ["mvp.W012", "mvp.W012"]
+        assert all(isinstance(message, checks.Warning) for message in messages)
 
     def test_a_pack_that_is_not_allowed_is_an_error(self):
         messages = icons_menus_form_messages(
             self.ICONS, self.MENUS, "daisyui", ["bootstrap5"]
         )
 
-        assert ids(messages) == ["mvp.E018"]
+        assert ids(messages) == ["mvp.W012"]
 
     def test_a_missing_setting_stops_the_check_command(self, settings):
         del settings.FLEX_MENUS
@@ -702,4 +729,4 @@ class TestWrongShapesDoNotCrashTheOtherChecks:
             {"default": {}}, {"renderers": {"sidebar": "x"}}, "daisyui", 5
         )
 
-        assert ids(messages) == ["mvp.E018"]
+        assert ids(messages) == ["mvp.W012"]

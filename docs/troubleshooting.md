@@ -78,8 +78,8 @@ other than `example.com`. Set `SITE_ID = 1`, or remove the middleware and set
 
 **`AttributeError: module 'django.conf.global_settings' has no attribute 'CRISPY_TEMPLATE_PACK'`,
 or a form page raises.** Set `CRISPY_TEMPLATE_PACK = "daisyui"` and
-`CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]` (`mvp.E018`). A list or form page also fails
-when `crispy_forms` or `mvp_forms` is not in `INSTALLED_APPS` (`mvp.E014`).
+`CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]` (`mvp.W012`). A list or form page also fails
+when `crispy_forms` or `mvp_forms` is not in `INSTALLED_APPS` (`mvp.W011`).
 
 **`TemplateDoesNotExist: <app>/<model>_list_item.html`.** A list page draws each row from this
 template and has none to use. Write it, or set `list_item_template`. See
@@ -122,11 +122,10 @@ message names the line to add or the key to fix.
 | `mvp.E011` | Error | A sidebar `behavior`, `breakpoint` or `collapse` is outside the choices. | Choose one of the values the message lists. |
 | `mvp.E012` | Error | An entry of `MVP_CONFIG["theme"]["choices"]` is neither a theme name nor a `(name, label)` pair. | Write `"dracula"` or `("dracula", "Dracula")`. See [`theme.*`](configuration.md#theme). |
 | `mvp.E013` | Error | `MVP_CONFIG["search"]["kinds"]` names a kind nothing registers. | Register the kind from `AppConfig.ready`, or remove the name. See [Search](developer/search.md#fix-a-start-up-check-error). |
-| `mvp.E014` | Error | One of `django_cotton`, `easy_icons`, `flex_menu`, `mvp_layout`, `crispy_forms` or `mvp_forms` is not in `INSTALLED_APPS`. | Add the line the message names. See [Installation](getting-started.md#installation). |
+| `mvp.E014` | Error | One of `django_cotton`, `easy_icons`, `flex_menu` or `mvp_layout` is not in `INSTALLED_APPS`. | Add the line the message names. See [Installation](getting-started.md#installation). |
 | `mvp.E015` | Error | `mvp.context_processors.mvp_config` or `django.template.context_processors.request` is not among the Django template engine's context processors. | Add it to `TEMPLATES[...]["OPTIONS"]["context_processors"]`. |
 | `mvp.E016` | Error | `EASY_ICONS` is unset or has no `"default"` entry. | See [Configure icons](getting-started.md#configure-icons). |
 | `mvp.E017` | Error | `FLEX_MENUS["renderers"]` has no `"sidebar"` entry. | See [Configure menu renderers](getting-started.md#configure-menu-renderers). |
-| `mvp.E018` | Error | `CRISPY_TEMPLATE_PACK` is not `"daisyui"`, or `CRISPY_ALLOWED_TEMPLATE_PACKS` does not allow it. | See [Configure form rendering](getting-started.md#configure-form-rendering). |
 | `mvp.E019` | Error | A `MVP_CONFIG` value has the wrong type: a section that is not a dict, a list that is not a list, a navbar entry that is not a name. | Fix the path the message names. See [Configuration](configuration.md). |
 | `mvp.E020` | Error | A `MVP_CONFIG["brand"]` resolver's dotted path does not import or is not callable. | Point it at a function. See [Brand resolvers](configuration.md#brand-resolvers). |
 | `mvp.E021` | Error | A name in `layout.navbar.end` or `layout.navbar.actions` has no Cotton component. | Check the spelling. See [Navbar widgets](layout.md#navbar-widgets). |
@@ -141,8 +140,10 @@ message names the line to add or the key to fix.
 | `mvp.W008` | Warning | A `MVP_CONFIG` key is one the package does not read. | The message names the closest known key. |
 | `mvp.W009` | Warning | `MVP_CONFIG["pwa"]` is set and the four installable-app images are not in static files. | Run `python manage.py mvp_pwa_icons` before `collectstatic`. |
 | `mvp.W010` | Warning | A URL pattern serves a create, update or delete view with no access mixin, and `LoginRequiredMiddleware` is not installed. | Add `LoginRequiredMixin` or `PermissionRequiredMixin`. See [Who can reach these pages](views.md#who-can-reach-these-pages). |
+| `mvp.W011` | Warning | `crispy_forms` or `mvp_forms` is not in `INSTALLED_APPS`. Only the list, create, update, delete and form pages need them, so a project without those pages passes. | Add the line the message names. See [Installation](getting-started.md#installation). |
+| `mvp.W012` | Warning | `CRISPY_TEMPLATE_PACK` is not `"daisyui"`, or `CRISPY_ALLOWED_TEMPLATE_PACKS` does not allow it. The pages that draw a form need both. | See [Configure form rendering](getting-started.md#configure-form-rendering). |
 
-`mvp.E003` is not used. The IDs are never reused: a project that silences one by ID keeps
+`mvp.E003` and `mvp.E018` are not used. The IDs are never reused: a project that silences one by ID keeps
 silencing only that check. To silence one on purpose, list its identifier in
 `SILENCED_SYSTEM_CHECKS`, for example `SILENCED_SYSTEM_CHECKS = ["mvp.W001"]`. A test fails
 when two checks share an ID.

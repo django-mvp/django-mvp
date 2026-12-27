@@ -90,17 +90,18 @@ uv run pytest -m "not e2e"    # everything else, which is quicker
 
 The stylesheet (`mvp/static/css/django-mvp.css`) and the script bundle
 (`mvp/static/js/django-mvp.js`) are committed build outputs. Rebuild them after a change to
-a template's classes or to `assets/`, and commit the result. The scripts call
-`uv run python`, so they work without an activated virtual environment:
+a template's classes or to `assets/`, and commit the result. The scripts call a plain
+`python`, so run them through `uv run`, which finds the project's environment and works on a
+system that ships only `python3`:
 
 ```bash
-npm ci                          # once, and after package-lock.json changes
-npm run build:css:prod          # the stylesheet
-npm run build:js:prod           # the script bundle
+npm ci                             # once, and after package-lock.json changes
+uv run npm run build:css:prod      # the stylesheet
+uv run npm run build:js:prod       # the script bundle
 uv run invoke build-stylesheet  # the stylesheet and its compressed copy
 ```
 
-`npm run watch:css` and `npm run watch:js` rebuild on every save while you work.
+`uv run npm run watch:css` and `uv run npm run watch:js` rebuild on every save while you work.
 
 ## Testing Requirements
 

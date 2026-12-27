@@ -32,6 +32,10 @@ REQUIRED_APPS = {
     "easy_icons": 'List "easy_icons" in INSTALLED_APPS.',
     "flex_menu": 'List "flex_menu" in INSTALLED_APPS.',
     "mvp_layout": 'List "mvp_layout" in INSTALLED_APPS directly below "daisy_cotton".',
+}
+
+#: The apps only the form pages need: a project with none can leave them out.
+FORM_APPS = {
     "crispy_forms": 'List "crispy_forms" in INSTALLED_APPS.',
     "mvp_forms": 'List "mvp_forms" in INSTALLED_APPS.',
 }
@@ -314,16 +318,29 @@ def required_apps_messages(app_names: Sequence[str]) -> list[CheckMessage]:
 
     Returns:
         An ``mvp.E014`` error for each app in :data:`REQUIRED_APPS` that is not
-        installed, with the line to add. Nothing when all are installed.
+        installed, and an ``mvp.W011`` warning for each app in :data:`FORM_APPS`
+        that is not, each with the line to add. Nothing when all are installed.
     """
     return [
-        checks.Error(
-            f'The app "{name}" is not in INSTALLED_APPS.',
-            hint=hint,
-            id="mvp.E014",
-        )
-        for name, hint in REQUIRED_APPS.items()
-        if name not in app_names
+        *(
+            checks.Error(
+                f'The app "{name}" is not in INSTALLED_APPS.',
+                hint=hint,
+                id="mvp.E014",
+            )
+            for name, hint in REQUIRED_APPS.items()
+            if name not in app_names
+        ),
+        *(
+            checks.Warning(
+                f'The app "{name}" is not in INSTALLED_APPS, so the list, create, '
+                "update, delete and form pages fail when they draw a form.",
+                hint=hint,
+                id="mvp.W011",
+            )
+            for name, hint in FORM_APPS.items()
+            if name not in app_names
+        ),
     ]
 
 
@@ -401,8 +418,9 @@ def icons_menus_form_messages(
     Returns:
         An ``mvp.E016`` error when ``EASY_ICONS`` has no ``"default"`` entry, an
         ``mvp.E017`` error when ``FLEX_MENUS`` registers no ``"sidebar"`` renderer
-        and an ``mvp.E018`` error when the crispy template pack is not
-        ``"daisyui"`` or is not allowed. Each hint is the line to add.
+        and an ``mvp.W012`` warning when the crispy template pack is not
+        ``"daisyui"`` or is not allowed, which only the form pages need. Each
+        hint is the line to add.
     """
     messages: list[CheckMessage] = []
     if not isinstance(icons, Mapping) or "default" not in icons:
@@ -433,11 +451,11 @@ def icons_menus_form_messages(
         )
     if pack != "daisyui":
         messages.append(
-            checks.Error(
-                f'CRISPY_TEMPLATE_PACK is {pack!r}, not "daisyui", so a form page '
-                "cannot draw its fields.",
+            checks.Warning(
+                f'CRISPY_TEMPLATE_PACK is {pack!r}, not "daisyui", so the list, '
+                "create, update, delete and form pages cannot draw a form.",
                 hint='Set CRISPY_TEMPLATE_PACK = "daisyui".',
-                id="mvp.E018",
+                id="mvp.W012",
             )
         )
     if (
@@ -445,11 +463,12 @@ def icons_menus_form_messages(
         or "daisyui" not in allowed
     ):
         messages.append(
-            checks.Error(
-                'CRISPY_ALLOWED_TEMPLATE_PACKS does not allow "daisyui", so a form '
-                "page raises.",
+            checks.Warning(
+                'CRISPY_ALLOWED_TEMPLATE_PACKS does not allow "daisyui", so the '
+                "list, create, update, delete and form pages raise when they draw "
+                "a form.",
                 hint='Set CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"].',
-                id="mvp.E018",
+                id="mvp.W012",
             )
         )
     return messages

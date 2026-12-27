@@ -29,7 +29,8 @@ INSTALLED_APPS = [
 
 Each app on the list that django-mvp needs is checked when the project starts: `python
 manage.py check` reports a missing one (`mvp.E002`, `mvp.E004`, `mvp.E014`) and names the line
-to add. See [Troubleshooting](troubleshooting.md#start-up-checks).
+to add. A missing `crispy_forms` or `mvp_forms` is a warning (`mvp.W011`), because only the
+list and form pages need them. See [Troubleshooting](troubleshooting.md#start-up-checks).
 
 ### Why the order matters
 
@@ -263,7 +264,7 @@ CRISPY_TEMPLATE_PACK = "daisyui"
 ```
 
 Both are needed. django-crispy-forms has no default pack, and it refuses one that is
-not in the allowed list. `manage.py check` reports either one missing (`mvp.E018`).
+not in the allowed list. `manage.py check` warns when either one is missing (`mvp.W012`), because only the pages that draw a form need them.
 
 Installing the two distributions is necessary but not sufficient on its own: Django
 resolves `{% load %}` tag libraries only from apps registered in `INSTALLED_APPS`, so
