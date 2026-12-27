@@ -4,6 +4,8 @@ Each error page is rendered once per module. 404 is the representative page
 and 500 is the boundary, because it has its own template and context.
 """
 
+import copy
+
 import pytest
 from bs4 import BeautifulSoup
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
@@ -210,10 +212,11 @@ def _failing_processor(request):
 
 class TestServerErrorWithABrokenProject:
     def test_a_failing_context_processor_does_not_stop_the_styled_page(self, settings):
-        settings.TEMPLATES[0]["OPTIONS"]["context_processors"] = [
-            *settings.TEMPLATES[0]["OPTIONS"]["context_processors"],
-            "tests.test_views.test_error._failing_processor",
-        ]
+        templates = copy.deepcopy(settings.TEMPLATES)
+        templates[0]["OPTIONS"]["context_processors"].append(
+            "tests.test_views.test_error._failing_processor"
+        )
+        settings.TEMPLATES = templates
 
         response = server_error(RequestFactory().get("/"))
 
