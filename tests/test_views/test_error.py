@@ -206,7 +206,7 @@ class TestErrorPagesAccessibilityE2E:
         )
 
 
-def _failing_processor(request):
+def failing_processor(request):
     raise RuntimeError("the database is down")
 
 
@@ -214,7 +214,7 @@ class TestServerErrorWithABrokenProject:
     def test_a_failing_context_processor_does_not_stop_the_styled_page(self, settings):
         templates = copy.deepcopy(settings.TEMPLATES)
         templates[0]["OPTIONS"]["context_processors"].append(
-            "tests.test_views.test_error._failing_processor"
+            "tests.test_views.test_error.failing_processor"
         )
         settings.TEMPLATES = templates
 

@@ -84,16 +84,16 @@ def quick_start() -> dict[str, str]:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     section = text.split("## Quick start", 1)[1].split("\n## ", 1)[0]
     found = {}
-    for language, source in code_blocks(section):
-        first = source.lstrip().splitlines()[0]
+    for block in code_blocks(section):
+        first = block.source.lstrip().splitlines()[0]
         if first.startswith("# settings.py"):
-            found["settings"] = source
+            found["settings"] = block.source
         elif first.startswith("# urls.py"):
-            found["urls"] = source
+            found["urls"] = block.source
         elif first.startswith("# accounts/models.py"):
-            found["models"] = source
-        elif language == "html":
-            found["page"] = source
+            found["models"] = block.source
+        elif block.language == "html":
+            found["page"] = block.source
     return found
 
 
@@ -107,9 +107,9 @@ def without_ellipsis(source: str) -> str:
 def installed_apps(path: str) -> set[str]:
     """Return the apps the first ``INSTALLED_APPS`` list in a document names."""
     text = (ROOT / path).read_text(encoding="utf-8")
-    for _language, source in code_blocks(text):
-        if "INSTALLED_APPS = [" in source:
-            listed = source.split("INSTALLED_APPS = [", 1)[1].split("\n]", 1)[0]
+    for block in code_blocks(text):
+        if "INSTALLED_APPS = [" in block.source:
+            listed = block.source.split("INSTALLED_APPS = [", 1)[1].split("\n]", 1)[0]
             return set(re.findall(r'"([\w.]+)"', listed))
     raise AssertionError(f"{path} has no INSTALLED_APPS list")
 

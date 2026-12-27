@@ -162,8 +162,8 @@ class TestReferences:
             and not name.startswith(("mvp.actions.", "mvp.pwa.", "mvp.brand."))
             and (path.relative_to(ROOT).as_posix(), name) not in REMOVED_ON_PURPOSE
         }
-        for _language, block in code_blocks(text):
-            for module, names in FROM_IMPORT.findall(block):
+        for fenced in code_blocks(text):
+            for module, names in FROM_IMPORT.findall(fenced.source):
                 named.add(module)
                 named.update(
                     f"{module}.{name.strip()}"

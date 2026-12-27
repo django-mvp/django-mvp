@@ -8,6 +8,7 @@ package as it was.
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,12 +57,19 @@ def text_without_fences(text: str) -> str:
     return "\n".join(parts)
 
 
-def code_blocks(text: str) -> Iterator[tuple[str, str]]:
-    """Yield each fenced block of a document as its language and its source."""
+class Block(NamedTuple):
+    """A fenced block: the language on its opening fence, and what it holds."""
+
+    language: str
+    source: str
+
+
+def code_blocks(text: str) -> Iterator[Block]:
+    """Yield each fenced block of a document."""
     for match in re.finditer(
         r"^(?:```|~~~)(\w*)[^\n]*\n(.*?)^(?:```|~~~)\s*$", text, re.M | re.S
     ):
-        yield match.group(1), match.group(2)
+        yield Block(match.group(1), match.group(2))
 
 
 def anchor(heading: str) -> str:

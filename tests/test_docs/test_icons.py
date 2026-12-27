@@ -47,7 +47,7 @@ class TestIconNames:
         offenders = {}
         for path in DOCUMENTS:
             text = path.read_text(encoding="utf-8")
-            blocks = [source for _language, source in code_blocks(text)]
+            blocks = [block.source for block in code_blocks(text)]
             prose = re.sub(r"^(```|~~~).*?^(```|~~~)\s*$", "", text, flags=re.M | re.S)
             found = set().union(*(undefined(b) for b in blocks), undefined(prose))
             if found:
