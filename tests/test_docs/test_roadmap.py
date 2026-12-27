@@ -27,25 +27,23 @@ def meta_line(item: re.Match) -> str:
     return following
 
 
-def test_the_roadmap_has_items():
-    assert len(ITEMS) > 25
+class TestRoadmapStatus:
+    def test_the_roadmap_has_items(self):
+        assert len(ITEMS) > 25
 
+    @pytest.mark.parametrize("item", ITEMS, ids=[m.group(1) for m in ITEMS])
+    def test_an_item_states_its_status_in_one_of_the_five_forms(self, item):
+        line = meta_line(item)
 
-@pytest.mark.parametrize("item", ITEMS, ids=[m.group(1) for m in ITEMS])
-def test_an_item_states_its_status_in_one_of_the_five_forms(item):
-    line = meta_line(item)
+        assert line.startswith("*") and line.endswith("*"), f"{item.group(1)}: {line}"
+        first = line.strip("*").split(" · ")[0]
+        assert STATUS.match(first), f"{item.group(1)} reads {first!r}"
 
-    assert line.startswith("*") and line.endswith("*"), f"{item.group(1)}: {line}"
-    first = line.strip("*").split(" · ")[0]
-    assert STATUS.match(first), f"{item.group(1)} reads {first!r}"
+    @pytest.mark.parametrize("item", ITEMS, ids=[m.group(1) for m in ITEMS])
+    def test_a_heading_carries_no_status_of_its_own(self, item):
+        assert "delivered" not in item.group(2).lower(), item.group(1)
 
+    def test_every_item_is_listed_once(self):
+        numbers = [m.group(1) for m in ITEMS]
 
-@pytest.mark.parametrize("item", ITEMS, ids=[m.group(1) for m in ITEMS])
-def test_a_heading_carries_no_status_of_its_own(item):
-    assert "delivered" not in item.group(2).lower(), item.group(1)
-
-
-def test_every_item_is_listed_once():
-    numbers = [m.group(1) for m in ITEMS]
-
-    assert len(numbers) == len(set(numbers))
+        assert len(numbers) == len(set(numbers))

@@ -130,6 +130,11 @@ When the URLs match, or the `"dark"` call returns nothing, one image renders.
 A region given a theme of its own in CSS, such as a dark sidebar on a light
 theme, still shows the image for the page's theme.
 
+Your own code can use the same handling: `mvp.utils.import_brand_resolver(name, path)`
+imports a resolver once and keeps it, and `mvp.utils.call_brand_resolver(name, fallback, *args)`
+calls the one `MVP_CONFIG["brand"][name]` names and gives `fallback` when it returns `None` or,
+with `DEBUG` off, raises.
+
 All three fail the same way:
 
 - A dotted path that does not import raises `ImproperlyConfigured` naming the setting and

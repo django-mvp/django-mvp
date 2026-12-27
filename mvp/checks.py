@@ -645,6 +645,7 @@ def resolver_messages(brand: Any) -> list[CheckMessage]:
         path = brand.get(name)
         if not isinstance(path, str):
             continue
+        problem: str | None
         try:
             resolver = import_string(path)
         except ImportError as error:

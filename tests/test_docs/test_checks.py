@@ -30,37 +30,35 @@ def ids_by_function() -> dict[str, set[str]]:
     return found
 
 
-def test_the_package_names_some_check_ids():
-    assert len(ids_by_function()) > 20
-
-
-def test_no_two_checks_share_an_id():
-    shared = {
-        check_id: sorted(functions)
-        for check_id, functions in ids_by_function().items()
-        if len(_distinct(functions)) > 1
-    }
-
-    assert not shared, f"these IDs belong to more than one check: {shared}"
-
-
 def _distinct(functions: set[str]) -> set[str]:
     """Collapse a check and the helper it builds its messages in to one check."""
     return {name.split(":")[0] for name in functions}
 
 
-def test_the_troubleshooting_page_lists_every_id_once():
-    page = (ROOT / "docs" / "troubleshooting.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| `(mvp\.[EW]\d{3})` \|", page, flags=re.M)
+class TestCheckIds:
+    def test_the_package_names_some_check_ids(self):
+        assert len(ids_by_function()) > 20
 
-    assert sorted(rows) == sorted(set(rows)), "an ID is listed twice"
-    assert set(rows) == set(ids_by_function())
+    def test_no_two_checks_share_an_id(self):
+        shared = {
+            check_id: sorted(functions)
+            for check_id, functions in ids_by_function().items()
+            if len(_distinct(functions)) > 1
+        }
 
+        assert not shared, f"these IDs belong to more than one check: {shared}"
 
-def test_the_adr_numbers_are_unique():
-    numbers = [
-        path.name.split("-")[0]
-        for path in sorted((ROOT / "docs" / "adr").glob("0*.md"))
-    ]
+    def test_the_troubleshooting_page_lists_every_id_once(self):
+        page = (ROOT / "docs" / "troubleshooting.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| `(mvp\.[EW]\d{3})` \|", page, flags=re.M)
 
-    assert len(numbers) == len(set(numbers))
+        assert sorted(rows) == sorted(set(rows)), "an ID is listed twice"
+        assert set(rows) == set(ids_by_function())
+
+    def test_the_adr_numbers_are_unique(self):
+        numbers = [
+            path.name.split("-")[0]
+            for path in sorted((ROOT / "docs" / "adr").glob("0*.md"))
+        ]
+
+        assert len(numbers) == len(set(numbers))

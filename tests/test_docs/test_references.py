@@ -72,26 +72,6 @@ def component_exists(name: str) -> bool:
     return False
 
 
-@pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
-def test_every_component_a_document_names_has_a_template(path):
-    text = read(path)
-    missing = sorted(
-        {
-            match.group(1)
-            for match in COMPONENT.finditer(text)
-            if match.group(1) not in NOT_COMPONENTS
-            and match.group(1).split(".")[0] not in OTHER_PACKAGES_COMPONENTS
-            and text[match.end() : match.end() + 2] not in {".…", ".*", "..", ". "}
-            and text[match.end() : match.end() + 1] != "."
-            and (path.relative_to(ROOT).as_posix(), match.group(1))
-            not in REMOVED_ON_PURPOSE
-            and not component_exists(match.group(1))
-        }
-    )
-
-    assert not missing, f"{path.name} names components nothing installed provides"
-
-
 def resolves(dotted: str) -> bool:
     """Return whether a dotted name is a module, or an attribute of one."""
     parts = dotted.split(".")
@@ -131,29 +111,6 @@ NOT_PYTHON_SUFFIXES = (
 )
 
 
-@pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
-def test_every_mvp_path_a_document_names_resolves(path):
-    text = read(path)
-    named = {
-        name
-        for name in DOTTED.findall(text_without_fences(text))
-        if name.rsplit(".", 1)[-1] not in NOT_PYTHON_SUFFIXES
-        and not re.match(r"mvp\.[EW]\d+$", name)
-        and not name.startswith(("mvp.actions.", "mvp.pwa.", "mvp.brand."))
-        and (path.relative_to(ROOT).as_posix(), name) not in REMOVED_ON_PURPOSE
-    }
-    for _language, block in code_blocks(text):
-        for module, names in FROM_IMPORT.findall(block):
-            named.add(module)
-            named.update(
-                f"{module}.{name.strip()}" for name in names.split(",") if name.strip()
-            )
-
-    missing = sorted(name for name in named if not resolves(name))
-
-    assert not missing, f"{path.name} names paths that do not resolve"
-
-
 def key_exists(keys: list[str]) -> bool:
     """Return whether a chain of keys exists in the defaults."""
     if any(tuple(keys[: len(gone)]) == gone for gone in REMOVED_KEYS):
@@ -171,35 +128,78 @@ def key_exists(keys: list[str]) -> bool:
 KEY_CHAIN = re.compile(r"MVP_CONFIG((?:\[\"[\w\-]+\"\])+)")
 
 
-@pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
-def test_every_setting_a_document_names_is_in_the_defaults(path):
-    text = read(path)
-    missing = set()
-    for chain in KEY_CHAIN.findall(text):
-        keys = re.findall(r'"([\w\-]+)"', chain)
-        if keys != ["table"] and not key_exists(keys):
-            missing.add("".join(f'["{key}"]' for key in keys))
-
-    assert not missing, f"{path.name} names MVP_CONFIG keys that do not exist"
-
-
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 
 
-@pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
-def test_every_internal_link_and_anchor_resolves(path):
-    broken = []
-    for target in LINK.findall(text_without_fences(read(path))):
-        if re.match(r"[a-z]+:|#$|mailto:", target):
-            continue
-        file_part, _, fragment = target.partition("#")
-        linked = path if not file_part else (path.parent / file_part).resolve()
-        if (file_part and not linked.exists()) or (
-            fragment
-            and linked.suffix == ".md"
-            and linked.exists()
-            and fragment not in anchors(read(linked))
-        ):
-            broken.append(target)
+class TestReferences:
+    @pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
+    def test_every_component_a_document_names_has_a_template(self, path):
+        text = read(path)
+        missing = sorted(
+            {
+                match.group(1)
+                for match in COMPONENT.finditer(text)
+                if match.group(1) not in NOT_COMPONENTS
+                and match.group(1).split(".")[0] not in OTHER_PACKAGES_COMPONENTS
+                and text[match.end() : match.end() + 2] not in {".…", ".*", "..", ". "}
+                and text[match.end() : match.end() + 1] != "."
+                and (path.relative_to(ROOT).as_posix(), match.group(1))
+                not in REMOVED_ON_PURPOSE
+                and not component_exists(match.group(1))
+            }
+        )
 
-    assert not broken, f"{path.name} links to places that do not exist: {broken}"
+        assert not missing, f"{path.name} names components nothing installed provides"
+
+    @pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
+    def test_every_mvp_path_a_document_names_resolves(self, path):
+        text = read(path)
+        named = {
+            name
+            for name in DOTTED.findall(text_without_fences(text))
+            if name.rsplit(".", 1)[-1] not in NOT_PYTHON_SUFFIXES
+            and not re.match(r"mvp\.[EW]\d+$", name)
+            and not name.startswith(("mvp.actions.", "mvp.pwa.", "mvp.brand."))
+            and (path.relative_to(ROOT).as_posix(), name) not in REMOVED_ON_PURPOSE
+        }
+        for _language, block in code_blocks(text):
+            for module, names in FROM_IMPORT.findall(block):
+                named.add(module)
+                named.update(
+                    f"{module}.{name.strip()}"
+                    for name in names.split(",")
+                    if name.strip()
+                )
+
+        missing = sorted(name for name in named if not resolves(name))
+
+        assert not missing, f"{path.name} names paths that do not resolve"
+
+    @pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
+    def test_every_setting_a_document_names_is_in_the_defaults(self, path):
+        text = read(path)
+        missing = set()
+        for chain in KEY_CHAIN.findall(text):
+            keys = re.findall(r'"([\w\-]+)"', chain)
+            if keys != ["table"] and not key_exists(keys):
+                missing.add("".join(f'["{key}"]' for key in keys))
+
+        assert not missing, f"{path.name} names MVP_CONFIG keys that do not exist"
+
+    @pytest.mark.parametrize("path", DOCUMENTS, ids=IDS)
+    def test_every_internal_link_and_anchor_resolves(self, path):
+        broken = []
+        for target in LINK.findall(text_without_fences(read(path))):
+            if re.match(r"[a-z]+:|#$|mailto:", target):
+                continue
+            file_part, _, fragment = target.partition("#")
+            linked = path if not file_part else (path.parent / file_part).resolve()
+            if (file_part and not linked.exists()) or (
+                fragment
+                and linked.suffix == ".md"
+                and linked.exists()
+                and fragment not in anchors(read(linked))
+            ):
+                broken.append(target)
+
+        assert not broken, f"{path.name} links to places that do not exist: {broken}"

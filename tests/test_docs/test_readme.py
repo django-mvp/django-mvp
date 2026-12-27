@@ -104,44 +104,6 @@ def without_ellipsis(source: str) -> str:
     )
 
 
-def test_a_project_set_up_from_the_readme_passes_its_checks_and_draws_a_page(tmp_path):
-    blocks = quick_start()
-    assert set(blocks) == {"settings", "urls", "models", "page"}
-    (tmp_path / "accounts").mkdir()
-    (tmp_path / "accounts" / "__init__.py").write_text("")
-    (tmp_path / "accounts" / "models.py").write_text(blocks["models"])
-    (tmp_path / "templates").mkdir()
-    (tmp_path / "templates" / "dashboard.html").write_text(blocks["page"])
-    (tmp_path / "project_urls.py").write_text(
-        "from django.urls import include, path\n"
-        + without_ellipsis(blocks["urls"])
-        + URLS_TAIL
-    )
-    settings = without_ellipsis(blocks["settings"]).replace('"your_app"', '"accounts"')
-    (tmp_path / "project_settings.py").write_text(
-        PREAMBLE
-        + f"TEMPLATE_DIR = {str(tmp_path / 'templates')!r}\n"
-        + settings
-        + POSTAMBLE
-    )
-    pages = {"/": "Dashboard", "/account/login/": "development"}
-
-    result = subprocess.run(  # noqa: S603 - the interpreter running a script this test wrote
-        [
-            sys.executable,
-            "-c",
-            textwrap.dedent(START.format(path=str(tmp_path), pages=pages)),
-        ],
-        capture_output=True,
-        text=True,
-        cwd=tmp_path,
-        check=False,
-    )
-
-    assert result.returncode == 0, result.stderr[-3000:]
-    assert result.stdout.strip().endswith("ok")
-
-
 def installed_apps(path: str) -> set[str]:
     """Return the apps the first ``INSTALLED_APPS`` list in a document names."""
     text = (ROOT / path).read_text(encoding="utf-8")
@@ -152,12 +114,54 @@ def installed_apps(path: str) -> set[str]:
     raise AssertionError(f"{path} has no INSTALLED_APPS list")
 
 
-def test_the_setup_lists_name_the_same_apps():
-    full = installed_apps("docs/getting-started.md")
-    needed = {name for name in full if not name.startswith("django.contrib")}
-    needed -= {"your_app"}
+class TestReadmeQuickStart:
+    def test_a_project_set_up_from_the_readme_passes_its_checks_and_draws_a_page(
+        self, tmp_path
+    ):
+        blocks = quick_start()
+        assert set(blocks) == {"settings", "urls", "models", "page"}
+        (tmp_path / "accounts").mkdir()
+        (tmp_path / "accounts" / "__init__.py").write_text("")
+        (tmp_path / "accounts" / "models.py").write_text(blocks["models"])
+        (tmp_path / "templates").mkdir()
+        (tmp_path / "templates" / "dashboard.html").write_text(blocks["page"])
+        (tmp_path / "project_urls.py").write_text(
+            "from django.urls import include, path\n"
+            + without_ellipsis(blocks["urls"])
+            + URLS_TAIL
+        )
+        settings = without_ellipsis(blocks["settings"]).replace(
+            '"your_app"', '"accounts"'
+        )
+        (tmp_path / "project_settings.py").write_text(
+            PREAMBLE
+            + f"TEMPLATE_DIR = {str(tmp_path / 'templates')!r}\n"
+            + settings
+            + POSTAMBLE
+        )
+        pages = {"/": "Dashboard", "/account/login/": "development"}
 
-    for path in ("README.md", "skills/django-mvp/SKILL.md"):
-        missing = needed - installed_apps(path)
+        result = subprocess.run(  # noqa: S603 - the interpreter running a script this test wrote
+            [
+                sys.executable,
+                "-c",
+                textwrap.dedent(START.format(path=str(tmp_path), pages=pages)),
+            ],
+            capture_output=True,
+            text=True,
+            cwd=tmp_path,
+            check=False,
+        )
 
-        assert not missing, f"{path} leaves out {sorted(missing)}"
+        assert result.returncode == 0, result.stderr[-3000:]
+        assert result.stdout.strip().endswith("ok")
+
+    def test_the_setup_lists_name_the_same_apps(self):
+        full = installed_apps("docs/getting-started.md")
+        needed = {name for name in full if not name.startswith("django.contrib")}
+        needed -= {"your_app"}
+
+        for path in ("README.md", "skills/django-mvp/SKILL.md"):
+            missing = needed - installed_apps(path)
+
+            assert not missing, f"{path} leaves out {sorted(missing)}"

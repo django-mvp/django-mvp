@@ -44,24 +44,28 @@ def undefined(example: str) -> set[str]:
     }
 
 
-@pytest.mark.parametrize(
-    "path", DOCUMENTS, ids=[p.relative_to(ROOT).as_posix() for p in DOCUMENTS]
-)
-def test_every_icon_in_a_document_is_defined_or_registered_in_its_example(path):
-    text = path.read_text(encoding="utf-8")
-    blocks = [source for _language, source in code_blocks(text)]
-    prose = re.sub(r"^(```|~~~).*?^(```|~~~)\s*$", "", text, flags=re.M | re.S)
-    found = set().union(*(undefined(block) for block in blocks), undefined(prose))
+class TestIconNames:
+    @pytest.mark.parametrize(
+        "path", DOCUMENTS, ids=[p.relative_to(ROOT).as_posix() for p in DOCUMENTS]
+    )
+    def test_every_icon_in_a_document_is_defined_or_registered_in_its_example(
+        self, path
+    ):
+        text = path.read_text(encoding="utf-8")
+        blocks = [source for _language, source in code_blocks(text)]
+        prose = re.sub(r"^(```|~~~).*?^(```|~~~)\s*$", "", text, flags=re.M | re.S)
+        found = set().union(*(undefined(block) for block in blocks), undefined(prose))
 
-    assert not found, f"{path.name} gives icon names the package does not define"
+        assert not found, f"{path.name} gives icon names the package does not define"
 
+    @pytest.mark.parametrize(
+        "path", SOURCES, ids=[p.relative_to(ROOT).as_posix() for p in SOURCES]
+    )
+    def test_every_icon_in_a_docstring_is_defined_or_registered_in_its_example(
+        self, path
+    ):
+        source = path.read_text(encoding="utf-8")
+        docstrings = re.findall(r'"""(.*?)"""', source, flags=re.S)
+        found = set().union(*(undefined(docstring) for docstring in docstrings), set())
 
-@pytest.mark.parametrize(
-    "path", SOURCES, ids=[p.relative_to(ROOT).as_posix() for p in SOURCES]
-)
-def test_every_icon_in_a_docstring_is_defined_or_registered_in_its_example(path):
-    source = path.read_text(encoding="utf-8")
-    docstrings = re.findall(r'"""(.*?)"""', source, flags=re.S)
-    found = set().union(*(undefined(docstring) for docstring in docstrings), set())
-
-    assert not found, f"{path.name} gives icon names the package does not define"
+        assert not found, f"{path.name} gives icon names the package does not define"
