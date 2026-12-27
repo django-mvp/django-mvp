@@ -28,8 +28,9 @@
     <c-mvp.form id="createForm"
             icon="{{ icon }}"
             method="post"
-            action="{{ directory.create_url }}?next={{ request.path }}"
+            action="{{ directory.create_url }}"
             :form-obj="create_form">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
     </c-mvp.form>
     </c-modal.body>
     <c-modal.footer only>

@@ -4,7 +4,7 @@
 
 Site search is one search across every kind of thing a site holds, opened from the navbar on any page. A developer registers each **kind** of result once: records of a model indexed with modelsearch, or anything else that can answer a query for a request, such as a documentation index a package ships. Each kind answers the query on its own and decides from the request what the reader may see. The answers come back side by side, one group per kind, and are never ranked across kinds.
 
-A reader opens the search from the navbar's field or button, or with Ctrl K (⌘ K on a Mac) or `/`. A dialog lists the kinds it covers, then answers as the reader types, grouped by kind, and is navigable from the keyboard. A results page lists every kind with its count and can be narrowed to one kind to page through all of its results. django-mvp provides the interface. The search engine is modelsearch, or whatever a function kind calls.
+A reader opens the search from the navbar's field or button, or with Ctrl K (⌘ K on a Mac). A dialog lists the kinds it covers, then answers as the reader types, grouped by kind, and is navigable from the keyboard. A results page lists every kind with its count and can be narrowed to one kind to page through all of its results. django-mvp provides the interface. The search engine is modelsearch, or whatever a function kind calls.
 
 ## User stories
 
@@ -31,12 +31,12 @@ The developer registers kinds from `AppConfig.ready()` with `mvp.search.register
 
 Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
-The reader opens the search from the navbar, or with Ctrl K, ⌘ K or `/`. Before typing, they see what kinds of thing it finds. As they type, results arrive grouped by kind. They move through the results with the arrow keys and open one with Enter. With nothing highlighted, Enter opens the results page, which can be narrowed to one kind.
+The reader opens the search from the navbar, or with Ctrl K or ⌘ K. Before typing, they see what kinds of thing it finds. As they type, results arrive grouped by kind. They move through the results with the arrow keys and open one with Enter. With nothing highlighted, Enter opens the results page, which can be narrowed to one kind.
 
 **Acceptance scenarios**
 
 1. **Given** a page with the widget in its navbar, **When** the reader activates the field (wide screens) or the button (narrow screens), **Then** the dialog opens with its field focused.
-2. **Given** any page with the widget, **When** the reader presses Ctrl K, or ⌘ K on a Mac, **Then** the dialog opens, even while focus is in another field. **When** they press `/` outside a text field, **Then** the dialog opens. Inside a text field, `/` is typed.
+2. **Given** any page with the widget, **When** the reader presses Ctrl K, or ⌘ K on a Mac, **Then** the dialog opens, even while focus is in another field. **When** they press `/` anywhere, **Then** nothing opens, because a single-character shortcut that cannot be turned off fails WCAG 2.2 success criterion 2.1.4 and speech input and quick find would trigger it by accident.
 3. **Given** the dialog open with an empty field, **When** it renders, **Then** it lists each active kind with its label and its description.
 4. **Given** the reader types, **When** the panel answers, **Then** it shows up to four results per kind that found something, with each group's total and a link to the rest when there are more. Kinds that found nothing are left out. An answer overtaken by later typing is not shown.
 5. **Given** results in the dialog, **When** the reader presses the down and up arrows, **Then** the highlight moves through every result and link while the field keeps focus. **When** they press Enter on a highlighted result, **Then** its address opens. **When** nothing is highlighted, **Then** the results page opens for the query.

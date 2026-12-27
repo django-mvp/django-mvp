@@ -1,5 +1,5 @@
 {% extends "page_view.html" %}
-{% load i18n static crispy_forms_tags mvp %}
+{% load i18n crispy_forms_tags mvp %}
 {% block title %}
   {{ page.title|default:"" }}
   {% if page_obj and page_obj.paginator.num_pages > 1 %}
@@ -46,7 +46,7 @@
   {# Blocks: page.toolbar (page.filters, page.controls), page.refinements (page.summary), #}
   {# page.results (page.empty), page.pagination. #}
   {# Each control carries its own target, not this region; the panel is refreshed out of band (docs/adr/0034-what-sits-beside-the-list-region-is-refreshed-out-of-band.md). #}
-  {# The swap is said once, here, and every control inside inherits it. show:none because the region is display: contents and has no box to scroll to; list_view.js brings the toolbar back under the header instead. #}
+  {# The swap is said once, here, and every control inside inherits it. show:none because the region is display: contents and has no box to scroll to; the bundled script brings the toolbar back under the header instead. #}
   <div id="{{ list_region_id }}" class="contents" data-mvp-list-region hx-swap="outerHTML show:none">
     <div class="flex flex-col gap-4 mt-3">
       {% block page.toolbar %}
@@ -188,6 +188,5 @@
 {% endblock page.content %}
 {% block extra_js %}
   {{ block.super }}
-  <script src="{% static "js/list_view.js" %}"></script>
   {% if filter %}{{ filter.form.media }}{% endif %}
 {% endblock extra_js %}

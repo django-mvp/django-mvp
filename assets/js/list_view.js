@@ -1,9 +1,10 @@
 /**
  * The list page's filter form (list_view.html).
  *
- * The listeners sit on the document, and `formdata` in the capture phase: it
- * does not bubble, and capturing it there needs no element to exist when this
- * file runs.
+ * The listeners sit on the document and are bound once, from index.js, so a
+ * boosted navigation that visits a list page again adds none. `formdata` is
+ * listened for in the capture phase: it does not bubble, and capturing it there
+ * needs no element to exist when this runs.
  *
  * formdata — a field nobody set stays out of the address. An entry is dropped
  *   when its value is empty, or when it is "unknown" from a <select>: that is
@@ -36,20 +37,34 @@
  *   The document's scroll-padding-top is the header's height, so scrolling
  *   the first child to its start clears a pinned header.
  */
-(() => {
-  const FORM_ID = "filterForm";
+const FORM_ID = "filterForm";
 
-  const chosenUnknown = (form) =>
-    new Set(
-      [...form.elements]
-        .filter(
-          (el) =>
-            el.tagName === "SELECT" &&
-            [...el.selectedOptions].some((option) => option.value === "unknown"),
-        )
-        .map((el) => el.name),
-    );
+const chosenUnknown = (form) =>
+  new Set(
+    [...form.elements]
+      .filter(
+        (el) =>
+          el.tagName === "SELECT" &&
+          [...el.selectedOptions].some((option) => option.value === "unknown"),
+      )
+      .map((el) => el.name),
+  );
 
+const started = new WeakMap();
+
+const valueOf = (wrapper) => {
+  const form = wrapper.closest("form");
+  const name = wrapper.dataset.mvpToolbarField;
+  return form ? new FormData(form).getAll(name).join("\u0000") : "";
+};
+
+const TEXT_LIKE = [
+  "text", "search", "number", "email", "url", "tel",
+  "date", "time", "datetime-local", "month", "week",
+];
+
+/** Starts the list page's filter form. Call it once, when the script loads. */
+export function startListView() {
   document.addEventListener(
     "formdata",
     (event) => {
@@ -67,13 +82,6 @@
     true,
   );
 
-  const started = new WeakMap();
-
-  const valueOf = (wrapper) => {
-    const form = wrapper.closest("form");
-    const name = wrapper.dataset.mvpToolbarField;
-    return form ? new FormData(form).getAll(name).join("\u0000") : "";
-  };
 
   document.addEventListener("focusin", (event) => {
     const wrapper = event.target.closest?.("[data-mvp-toolbar-field]");
@@ -89,10 +97,6 @@
     button.setAttribute("aria-expanded", String(!collapsed));
   });
 
-  const TEXT_LIKE = [
-    "text", "search", "number", "email", "url", "tel",
-    "date", "time", "datetime-local", "month", "week",
-  ];
 
   document.addEventListener("change", (event) => {
     const field = event.target;
@@ -123,4 +127,4 @@
     const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     if (top.getBoundingClientRect().top < clear - 1) top.scrollIntoView({ block: "start" });
   });
-})();
+}

@@ -15,6 +15,14 @@ function markAll() {
   document.querySelectorAll(".mvp-scroller").forEach(mark);
 }
 
+// Marks the scrollers of content htmx just brought in, and those already there when the
+// window is resized or a row is scrolled. Registered by index.js with onContent.
+export function markScrollers(root = document) {
+  if (window.CSS && CSS.supports("animation-timeline: scroll()")) return;
+  root.querySelectorAll?.(".mvp-scroller").forEach(mark);
+  if (root.matches?.(".mvp-scroller")) mark(root);
+}
+
 let started = false;
 
 export function startScrollers() {
@@ -28,7 +36,4 @@ export function startScrollers() {
     true,
   );
   window.addEventListener("resize", markAll);
-  document.addEventListener("DOMContentLoaded", markAll);
-  document.addEventListener("htmx:afterSettle", markAll);
-  markAll();
 }

@@ -238,7 +238,7 @@ Per-page override:
 
 The sidebar footer is a fixed composition, not a configured widget list: it holds
 one control that fills the sidebar's width. A signed-in visitor sees the account button,
-labelled "Account menu", with their avatar, name and email, and it opens the user menu. Anyone
+labelled "Account menu for" their name, with their avatar, name and email, and it opens the user menu. Anyone
 else sees a medium-sized log-in button. The theme and language controls are in the header's
 actions, not here.
 

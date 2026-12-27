@@ -52,7 +52,7 @@ message confirming what was created, or stay on the form with the errors shown.
 **Acceptance scenarios**
 
 1. **Given** a valid form, **When** the user selects "Save & continue", **Then** the record is
-   saved and the next page (the list page when the view shows the list action) shows the
+   saved and the next page (the list page, whichever links the view draws) shows the
    message "Product successfully created.".
 2. **Given** an invalid form, **When** the user saves, **Then** nothing is saved and the page is
    drawn again with the same heading and trail and the field errors shown.

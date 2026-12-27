@@ -6,6 +6,7 @@ from django.utils.functional import SimpleLazyObject
 
 from .config import MVP_CONFIG
 from .mounted import MountedApp
+from .utils import site_name
 
 
 def mvp_config(request: HttpRequest) -> dict:
@@ -14,6 +15,11 @@ def mvp_config(request: HttpRequest) -> dict:
     Exposes the merged MVP_CONFIG dict as ``mvp_config`` so templates and
     Cotton components can read settings-driven configuration, e.g.
     ``{{ mvp_config.layout.sidebar.breakpoint }}``.
+
+    ``site_name`` is the name the shell gives the site in page titles, the brand
+    mark, the sidebar's back link and the search: ``MVP_CONFIG["site_name"]`` when
+    set, else the current site's name, else the request's host. It needs no
+    middleware, because it asks the sites framework itself. It is lazy too.
 
     It also exposes two lazy values that the shell reads. ``mounted_app`` is the
     app to name in the page title and the sidebar's back link, and
@@ -31,12 +37,15 @@ def mvp_config(request: HttpRequest) -> dict:
         request: The current request.
 
     Returns:
-        A dict with "mvp_config", "mounted_app", "mounted_menu" and
+        A dict with "mvp_config", "site_name", "mounted_app", "mounted_menu" and
         "icon_stylesheet_url".
     """
     icon_stylesheet = MVP_CONFIG["icon_stylesheet"]
     return {
         "mvp_config": MVP_CONFIG,
+        "site_name": SimpleLazyObject(
+            lambda: MVP_CONFIG["site_name"] or site_name(request)
+        ),
         "mounted_app": SimpleLazyObject(lambda: MountedApp.shell(request).app),
         "mounted_menu": SimpleLazyObject(lambda: MountedApp.shell(request).menu),
         "icon_stylesheet_url": SimpleLazyObject(

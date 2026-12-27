@@ -120,13 +120,11 @@ function reorder() {
   // still in flight is for an older order and is dropped.
   function post(ids) {
     stop();
-    const token = root.querySelector("[name=csrfmiddlewaretoken]");
     htmx.ajax("POST", root.dataset.mvpReorderUrl, {
       source: root,
       target: root,
       swap: "outerHTML",
       values: { [root.dataset.mvpReorderName]: ids },
-      headers: { "X-CSRFToken": token ? token.value : "" },
     });
   }
 

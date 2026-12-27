@@ -184,15 +184,15 @@ class TestSidebarBackLink:
     def test_link_is_named_by_its_label_when_the_rail_hides_the_text(self):
         link = back_link(self.render())
 
-        assert SITE_NAME in link["aria-label"]
-        assert link["aria-label"] == link.get_text(" ", strip=True)
+        assert link.get("aria-label") is None
+        assert SITE_NAME in link.get_text(" ", strip=True)
 
     def test_configured_site_name_wins_over_the_site_record(self, monkeypatch):
         from mvp.config import MVP_CONFIG
 
         monkeypatch.setitem(MVP_CONFIG, "site_name", "FairDM")
 
-        assert "FairDM" in back_link(self.render())["aria-label"]
+        assert "FairDM" in back_link(self.render()).get_text(" ", strip=True)
 
     def test_site_name_is_escaped_once(self, monkeypatch):
         from mvp.config import MVP_CONFIG
@@ -213,7 +213,6 @@ class TestSidebarBackLink:
         label = back_link(self.render()).get_text(" ", strip=True)
 
         assert label
-        assert back_link(self.render())["aria-label"] == label
 
 
 @pytest.mark.django_db

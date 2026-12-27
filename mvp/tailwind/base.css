@@ -441,6 +441,24 @@
     justify-content: center;
   }
 
+  /* The rail drops a label with .mvpl-rail-hide, which is display:none, and a
+     label that is not drawn is not read: the link would be named by nothing, and
+     a badge such as "3 new" would never be heard. Inside a link, a button or a
+     summary the label is moved out of sight instead, as Tailwind's sr-only does,
+     so it stays in the name. */
+  :is(a, button, summary, [role="button"]) .mvpl-rail-hide {
+    position: absolute !important;
+    display: block !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
   /* Footer action (login button / user-menu trigger) → centered icon tile
      the same size as a nav row, instead of a full-width, overflowing .btn. */
   .btn {

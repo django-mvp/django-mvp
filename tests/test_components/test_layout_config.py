@@ -252,6 +252,7 @@ class TestAnnouncementBlock:
 
 
 class TestFullPageFill:
+    @pytest.mark.django_db
     def test_page_fill_marks_itself_for_the_shell(self):
         html = _render("tests/page_fill.html")
         assert "mvp-page-fill" in html

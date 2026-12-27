@@ -155,13 +155,21 @@ class TestOpening:
         assert dialog_is_open(page)
         expect(page.locator("[data-mvp-search-modifier]")).to_have_text("⌘")
 
-    def test_slash_opens_it_outside_a_text_field(self, page, live_server):
+    def test_slash_outside_a_text_field_is_left_to_the_browser(self, page, live_server):
         open_page(page, live_server)
 
-        page.keyboard.press("/")
+        claimed = page.evaluate(
+            """() => {
+                const press = new KeyboardEvent('keydown', {
+                    key: '/', bubbles: true, cancelable: true,
+                });
+                document.body.dispatchEvent(press);
+                return press.defaultPrevented;
+            }"""
+        )
 
-        assert dialog_is_open(page)
-        expect(page.locator("#mvp-search input[name=q]")).to_have_value("")
+        assert not claimed
+        assert not dialog_is_open(page)
 
     def test_slash_is_typed_inside_a_text_field(self, page, live_server):
         open_page(page, live_server)

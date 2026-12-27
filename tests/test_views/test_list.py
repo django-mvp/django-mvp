@@ -182,7 +182,7 @@ class TestMVPListViewMixinZeroConfig:
         view = _make_list_view()
         view.object_list = view.get_queryset()
         ctx = view.get_context_data()
-        expected = Product._meta.verbose_name_plural.title()
+        expected = "Products"
         assert ctx["page"]["title"] == expected
 
     def test_default_list_item_template_convention(self, db):
@@ -1150,12 +1150,102 @@ class TestListPageEmptyState:
         assert soup.find(class_="page-title") is None
         assert len(soup.find_all(id="createModal")) == 1
 
-    def test_the_create_dialog_on_an_empty_list_returns_to_the_list(self, rf, db):
+    def test_adding_from_the_dialog_returns_to_the_list_with_its_search(
+        self, client, db
+    ):
+        query = "?q=lamp&o=name_asc"
+        page = client.get(reverse("product-list") + query)
+        form = _beautiful_soup()(page.content.decode(), "html.parser").find(
+            "form", id="createForm"
+        )
+        fields = {
+            field["name"]: field.get("value", "")
+            for field in form.find_all("input")
+            if field.get("name")
+        }
+
+        response = client.post(
+            form["action"],
+            {**fields, "name": "Desk lamp", "description": "Bright", "price": "3.00"},
+        )
+
+        assert response.status_code == 302
+        assert response["Location"] == reverse("product-list") + query
+
+
+class TestListPageDeclaredWithAQueryset:
+    """A list declared with ``queryset`` and no ``model`` works as Django's does."""
+
+    @staticmethod
+    def build_view(rf, **attrs):
+        view_cls = type(
+            "StubQuerysetListView",
+            (MVPListView,),
+            {"queryset": Product.objects.all(), "list_item_template": CARD, **attrs},
+        )
+        view = view_cls()
+        view.setup(rf.get("/products/"))
+        return view
+
+    def test_the_page_renders_with_its_title_and_filters(self, rf, cat):
+        _product(cat, "Lamp")
+        view = self.build_view(rf, filterset_fields=["name"])
+
+        response = view.get(view.request)
+        response.render()
+
+        assert view.get_page_title() == "Products"
+        assert response.status_code == 200
+
+    def test_the_item_template_is_found_from_the_querysets_model(self, rf):
+        view = self.build_view(rf, list_item_template=None)
+
+        assert view.get_list_item_template() == "demo/product_list_item.html"
+
+    def test_the_create_dialog_is_titled_from_the_querysets_model(self, rf, db):
         from demo.forms import ProductForm
 
-        soup = _list_page(rf, show_create_action=True, create_form_class=ProductForm)
+        view = self.build_view(
+            rf, show_create_action=True, create_form_class=ProductForm
+        )
+        view.object_list = view.get_queryset()
 
-        assert soup.find("form", id="createForm")["action"].endswith("?next=/products/")
+        assert "Product" in str(view.get_context_data()["create_modal_title"])
+
+
+class TestListPageAddressPastTheLastPage:
+    """A page number that does not exist never strands the reader on a 404."""
+
+    @staticmethod
+    def page_number_shown(rf, query, headers=None):
+        view_cls = type(
+            "StubPagedListView",
+            (MVPListView,),
+            {
+                "model": Product,
+                "filterset_class": ListPageFilter,
+                "paginate_by": 2,
+                "render_to_response": lambda self, context, **kwargs: context,
+            },
+        )
+        view = view_cls()
+        view.setup(rf.get(f"/products/{query}", headers=headers or {}))
+        return view.get(view.request)["page_obj"].number
+
+    @pytest.mark.parametrize(
+        ("page", "number"), [("99", 3), ("0", 3), ("abc", 1), ("last", 3), ("2", 2)]
+    )
+    def test_a_full_page_request_shows_the_nearest_page(self, rf, cat, page, number):
+        for index in range(6):
+            _product(cat, f"Lamp {index}")
+
+        assert self.page_number_shown(rf, f"?page={page}") == number
+
+    def test_a_list_region_request_shows_the_last_page(self, rf, cat):
+        for index in range(6):
+            _product(cat, f"Lamp {index}")
+
+        assert self.page_number_shown(rf, "?page=99", headers=REGION_REQUEST) == 3
 
 
 class TestListPagePagination:
@@ -1440,20 +1530,6 @@ LIST_PAGE_BLOCKS = [
 ]
 
 
-class TestListPageScript:
-    def test_the_page_loads_a_script_the_package_ships(self, rf, cat):
-        from django.contrib.staticfiles import finders
-        from django.templatetags.static import static
-
-        _product(cat, "Lamp")
-
-        soup = _filtered_list_page(rf)
-
-        src = static("js/list_view.js")
-        assert soup.find("script", src=src) is not None
-        assert finders.find("js/list_view.js") is not None
-
-
 class TestListPageBlocks:
     def test_a_project_can_replace_each_part_of_the_page(self, rf, cat):
         for number in range(3):
@@ -1494,7 +1570,7 @@ class TestListPageBlocks:
 
 
 class TestFilterDisplay:
-    def _view(self, rf, filterset_class):
+    def build_view(self, rf, filterset_class):
         view_cls = type(
             "StubDisplayListView",
             (MVPListView,),
@@ -1521,14 +1597,14 @@ class TestFilterDisplay:
         return ProductFilterSet
 
     def test_a_range_with_only_a_lower_bound_names_that_bound(self, rf, db):
-        view, filterset = self._view(rf, self._filterset_class())
+        view, filterset = self.build_view(rf, self._filterset_class())
 
         display = view.get_filter_display(filterset, "price", slice(5, None))
 
         assert "5" in display
 
     def test_a_range_with_only_an_upper_bound_names_that_bound(self, rf, db):
-        view, filterset = self._view(rf, self._filterset_class())
+        view, filterset = self.build_view(rf, self._filterset_class())
 
         display = view.get_filter_display(filterset, "price", slice(None, 20))
 
@@ -1536,7 +1612,7 @@ class TestFilterDisplay:
         assert "None" not in display
 
     def test_a_boolean_is_not_shown_as_a_python_literal(self, rf, db):
-        view, filterset = self._view(rf, self._filterset_class())
+        view, filterset = self.build_view(rf, self._filterset_class())
 
         yes = view.get_filter_display(filterset, "is_available", True)
         no = view.get_filter_display(filterset, "is_available", False)
@@ -1545,7 +1621,7 @@ class TestFilterDisplay:
         assert {yes, no}.isdisjoint({"True", "False"})
 
     def test_several_choices_show_each_choice_label(self, rf, db):
-        view, filterset = self._view(rf, self._filterset_class())
+        view, filterset = self.build_view(rf, self._filterset_class())
         labels = dict(Product._meta.get_field("status").flatchoices)
         first, second = list(labels)[:2]
 
@@ -1571,7 +1647,7 @@ class TestFilterDisplay:
                 model = Product
                 fields = ["name"]
 
-        view, filterset = self._view(rf, ProductFilterSet)
+        view, filterset = self.build_view(rf, ProductFilterSet)
 
         assert view.get_filter_params(filterset, "name") == ["name_0", "name_1"]
 
@@ -1588,7 +1664,7 @@ class ProductListFilter(django_filters.FilterSet):
 
 
 class TestListFilterset:
-    def _view(self, rf, query="", **attrs):
+    def build_view(self, rf, query="", **attrs):
         view_cls = type(
             "StubFiltersetListView",
             (MVPListView,),
@@ -1610,7 +1686,7 @@ class TestListFilterset:
         _product(cat, "Lamp", status="draft")
         _product(cat, "Chair", status="published")
         _product(cat2, "Lamp shade", status="draft")
-        view = self._view(
+        view = self.build_view(
             rf, f"?q=lamp&category={cat.pk}", filterset_class=ProductListFilter
         )
 
@@ -1619,7 +1695,7 @@ class TestListFilterset:
         assert self._names(context) == ["Lamp"]
 
     def test_the_filterset_is_in_the_context_under_both_names(self, rf, db):
-        view = self._view(rf, filterset_class=ProductListFilter)
+        view = self.build_view(rf, filterset_class=ProductListFilter)
 
         context = view.get(view.request)
 
@@ -1627,7 +1703,7 @@ class TestListFilterset:
         assert context["filterset"] is context["filter"]
 
     def test_the_filterset_is_built_once_per_request(self, rf, db):
-        view = self._view(rf, filterset_class=ProductListFilter)
+        view = self.build_view(rf, filterset_class=ProductListFilter)
 
         assert view.get_filterset() is view.get_filterset()
 
@@ -1638,7 +1714,7 @@ class TestListFilterset:
         def get_queryset(self):
             return super(type(self), self).get_queryset().filter(is_featured=True)
 
-        view = self._view(
+        view = self.build_view(
             rf, "?q=lamp", filterset_class=ProductListFilter, get_queryset=get_queryset
         )
 
@@ -1648,7 +1724,7 @@ class TestListFilterset:
         assert self._names(context) == ["Lamp mine"]
 
     def test_the_filterset_reads_the_request(self, rf, db):
-        view = self._view(rf, "?status=draft", filterset_class=ProductListFilter)
+        view = self.build_view(rf, "?status=draft", filterset_class=ProductListFilter)
 
         filterset = view.get_filterset()
 
@@ -1658,7 +1734,7 @@ class TestListFilterset:
     def test_filterset_fields_alone_get_a_generated_filterset(self, rf, cat):
         _product(cat, "Lamp", status="draft")
         _product(cat, "Chair", status="published")
-        view = self._view(rf, "?status=draft", filterset_fields=["status"])
+        view = self.build_view(rf, "?status=draft", filterset_fields=["status"])
 
         context = view.get(view.request)
 
@@ -1667,7 +1743,7 @@ class TestListFilterset:
 
     def test_a_view_with_no_filterset_has_no_filter_in_its_context(self, rf, cat):
         _product(cat, "Lamp")
-        view = self._view(rf)
+        view = self.build_view(rf)
 
         context = view.get(view.request)
 
@@ -1696,7 +1772,7 @@ class TestListFilterset:
     ):
         _product(cat, "Lamp", status="draft")
         _product(cat2, "Chair", status="draft")
-        view = self._view(
+        view = self.build_view(
             rf, f"?status=bogus&category={cat.pk}", filterset_class=ProductListFilter
         )
 
@@ -1707,7 +1783,7 @@ class TestListFilterset:
     def test_a_bad_value_never_empties_the_list(self, rf, cat):
         _product(cat, "Lamp")
         _product(cat, "Chair")
-        view = self._view(rf, "?category=99999", filterset_class=ProductListFilter)
+        view = self.build_view(rf, "?category=99999", filterset_class=ProductListFilter)
 
         context = view.get(view.request)
 
@@ -1717,7 +1793,7 @@ class TestListFilterset:
         for name in ["Beta", "Alpha", "Gamma"]:
             _product(cat, name, status="draft")
         default = [p.name for p in Product.objects.all()]
-        view = self._view(
+        view = self.build_view(
             rf, "?o=-price&status=draft", filterset_class=ProductListFilter
         )
 

@@ -13,6 +13,7 @@ import pytest
 from mvp.config import MVP_CONFIG
 
 
+@pytest.mark.django_db
 class TestADeclaredTrailRendersInTheHeader:
     @pytest.fixture
     def trail(self, cotton_render_string_soup):

@@ -67,14 +67,13 @@ const PLACEMENTS = [
 
 const DEFAULT_PLACEMENT = "bottom-start";
 
-// Every autoUpdate loop currently running. A panel open when a boosted
-// navigation replaces the body is removed without firing `toggle`, so its
-// teardown never runs and its listeners would outlive the markup.
-const tracking = new Set();
+// Every autoUpdate loop currently running, with the panel it positions. A panel
+// open when a boosted navigation replaces the body is removed without firing
+// `toggle`, so its teardown never runs and its listeners would outlive the markup.
+const tracking = new Map();
 
-// One dropdown's upgrade, for a component that arrives after the page's own: a row an
-// htmx swap brings in is not covered by startDropdowns(). A panel already promoted is
-// left alone, so calling this twice is harmless.
+// One dropdown's upgrade. A panel already promoted is left alone, so calling this
+// twice is harmless.
 export function upgradeDropdown(wrapper) {
   const panel = wrapper.querySelector(":scope > .dropdown-content");
   const trigger = wrapper.firstElementChild;
@@ -140,7 +139,7 @@ export function upgradeDropdown(wrapper) {
       // Costs a set of listeners and two observers per panel, so started
       // here rather than once at upgrade time.
       stop = autoUpdate(trigger, panel, position);
-      tracking.add(stop);
+      tracking.set(stop, panel);
       return;
     }
 
@@ -180,7 +179,10 @@ export function upgradeDropdown(wrapper) {
   }
 }
 
-export function startDropdowns() {
+// Upgrades every dropdown in the content htmx just brought in (the whole page on
+// load, a list's toolbar after a filter), and stops the loops of panels that left
+// the page with the content they sat in.
+export function upgradeDropdowns(root) {
   // Everything here is built on the Popover API. Where it is missing there is
   // nothing to enhance and nothing to repair: the markup is untouched daisyUI
   // and already works.
@@ -188,8 +190,15 @@ export function startDropdowns() {
     return;
   }
 
-  tracking.forEach((stop) => stop());
-  tracking.clear();
+  tracking.forEach((panel, stop) => {
+    if (!panel.isConnected) {
+      stop();
+      tracking.delete(stop);
+    }
+  });
 
-  document.querySelectorAll("[data-mvp-dropdown]").forEach(upgradeDropdown);
+  if (root.matches?.("[data-mvp-dropdown]")) {
+    upgradeDropdown(root);
+  }
+  root.querySelectorAll?.("[data-mvp-dropdown]").forEach(upgradeDropdown);
 }

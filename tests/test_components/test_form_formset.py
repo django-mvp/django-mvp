@@ -554,7 +554,7 @@ class TestFormsetHeading:
 
         divider = BeautifulSoup(html, "html.parser").find(class_="divider")
         assert divider is not None
-        assert divider.get_text(strip=True) == "Order Lines"
+        assert divider.get_text(strip=True) == "Order lines"
 
     def test_the_title_attribute_wins_over_the_default(self):
         formset = forms.modelformset_factory(OrderLine, fields=["quantity"])(
@@ -646,7 +646,7 @@ class TestFormsetRowLabel:
         )
         html = render('<c-mvp.form.formset :formset="formset" />', formset=formset)
 
-        assert f"New {OrderLine._meta.verbose_name}" in html
+        assert "New Order line" in html
         assert "object (None)" not in html
 
     def test_a_plain_form_gets_no_label(self):

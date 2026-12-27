@@ -1,8 +1,11 @@
 """Django error handler view functions for mvp."""
 
 from django.conf import settings
+from django.core.exceptions import DisallowedHost
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+
+from ..config import MVP_CONFIG
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
@@ -48,7 +51,8 @@ def server_error(request: HttpRequest) -> HttpResponse:
     """Render the 500 Internal Server Error page.
 
     No DB queries permitted — this handler may itself be running because
-    the database is unavailable.
+    the database is unavailable, so the page names the site from the
+    configuration or the host and never asks the sites framework.
 
     Args:
         request: The current request.
@@ -57,4 +61,9 @@ def server_error(request: HttpRequest) -> HttpResponse:
         The rendered 500 response.
     """
     support_email = getattr(settings, "DEFAULT_FROM_EMAIL", None) or None
-    return render(request, "500.html", {"support_email": support_email}, status=500)
+    try:
+        name = MVP_CONFIG["site_name"] or request.get_host()
+    except DisallowedHost:
+        name = ""
+    context = {"support_email": support_email, "site_name": name}
+    return render(request, "500.html", context, status=500)

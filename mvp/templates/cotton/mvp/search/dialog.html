@@ -1,6 +1,6 @@
 {# @description The site search as a dialog: the field, and what it finds as the reader types, grouped by kind. Enter opens the highlighted result, or the full results page when none is. #}
 {% load i18n mvp %}
-{% firstof mvp_config.site_name request.site.name as site %}
+{% firstof site_name as site %}
 {% search_kinds as kinds %}
 <c-portal to="body">
 <c-modal id="mvp-search"

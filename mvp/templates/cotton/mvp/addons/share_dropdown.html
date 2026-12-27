@@ -4,7 +4,7 @@
 {# @prop size:text | description:"Size of the trigger button." #}
 {# @prop id:text | description:"The sheet's id. Each share sheet gets one of its own, so two on a page do not clash; set it to open the sheet from your own trigger." #}
 {# @prop class:text | description:"Extra classes on the trigger button." #}
-{% load i18n mvp_layout %}
+{% load i18n mvp mvp_layout %}
 <c-vars url="{{ request.build_absolute_uri }}"
         title="{{ page.title|default:'' }}"
         id
@@ -30,27 +30,27 @@
   <c-menu aria-label="{% trans "Share this page" %}" class="menu-lg w-full p-0" only>
     <c-menu.item text="Facebook"
                  icon="facebook"
-                 href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}"
+                 href="https://www.facebook.com/sharer/sharer.php?u={{ url|unescape_html|urlencode }}"
                  target="_blank"
                  rel="noopener noreferrer" only />
     <c-menu.item text="X / Twitter"
                  icon="twitter"
-                 href="https://twitter.com/intent/tweet?text={{ title|urlencode }}&url={{ url|urlencode }}"
+                 href="https://twitter.com/intent/tweet?text={{ title|unescape_html|urlencode }}&url={{ url|unescape_html|urlencode }}"
                  target="_blank"
                  rel="noopener noreferrer" only />
     <c-menu.item text="Reddit"
                  icon="reddit"
-                 href="https://www.reddit.com/submit?title={{ title|urlencode }}&url={{ url|urlencode }}"
+                 href="https://www.reddit.com/submit?title={{ title|unescape_html|urlencode }}&url={{ url|unescape_html|urlencode }}"
                  target="_blank"
                  rel="noopener noreferrer" only />
     <c-menu.item text="Pinterest"
                  icon="pinterest"
-                 href="https://www.pinterest.com/pin/create/button/?url={{ url|urlencode }}"
+                 href="https://www.pinterest.com/pin/create/button/?url={{ url|unescape_html|urlencode }}"
                  target="_blank"
                  rel="noopener noreferrer" only />
     <c-menu.item text="{% trans "Email" %}"
                  icon="email"
-                 href="mailto:?subject={{ title|urlencode }}&body={{ url|urlencode }}" only />
+                 href="mailto:?subject={{ title|unescape_html|urlencode }}&body={{ url|unescape_html|urlencode }}" only />
     <li x-data="mvpShareCopy"
         data-url="{{ url }}"
         data-copy-label="{% trans "Copy link" %}"

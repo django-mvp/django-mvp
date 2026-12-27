@@ -42,10 +42,11 @@
       <title>
         {% block head.title %}{% block title %}
         {% endblock title %}{% if mounted_app %} | {{ mounted_app.name }}{% endif %}{% endblock head.title %}
-        | {% firstof mvp_config.site_name request.site.name %}
+        {% if site_name %}| {{ site_name }}{% endif %}
       </title>
       <meta name="viewport"
             content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      <meta name="csrf-token" content="{{ csrf_token }}" />
       {% comment %}
         Two links, not one merged file: the light/dark SVGs would go stale
         if merged. The light link is unconditional as well as media-scoped,

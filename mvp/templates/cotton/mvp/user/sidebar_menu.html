@@ -7,9 +7,10 @@
       {# One full-width row: avatar, name over email, and the up-down chevron #}
       {# that marks it as a menu. A faint fill and border at rest say it is a #}
       {# button before it is pointed at. #}
+      {% firstof request.user.get_full_name request.user.get_username as account_name %}
       <div tabindex="0"
            role="button"
-           aria-label="{% trans "Account menu" %}"
+           aria-label="{% blocktranslate %}Account menu for {{ account_name }}{% endblocktranslate %}"
            class="mvp-account-button flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-field border border-line bg-base-100/50 p-2 text-start transition-colors hover:border-base-content/25 hover:bg-base-100 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         <c-mvp.avatar size="w-9" class="shrink-0" />
         <span class="mvpl-rail-hide grid min-w-0 flex-1 leading-tight">

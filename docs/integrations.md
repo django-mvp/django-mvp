@@ -112,6 +112,15 @@ pip install django-htmx
 The htmx mixins live in `mvp.views.htmx`. They import `django_htmx` directly, so
 importing the module without **django-htmx** installed raises an `ImportError`.
 
+Every htmx request that changes something (`hx-post`, `hx-put`, `hx-patch`, `hx-delete`) to
+your own site carries Django's CSRF token in an `X-CSRFToken` header, taken from a
+`<meta name="csrf-token">` that `mvp/base.html` writes into the head. A button outside a
+form, such as a list row's `hx-post` action, needs no `hx-headers` of its own, and no view
+needs `@csrf_exempt`. The header works with `CSRF_COOKIE_HTTPONLY` and under a
+Content-Security-Policy. A page that replaces the template's `head` block without
+`{{ block.super }}` loses the tag and must write it again. A request to another origin never
+receives the token. Rendering the tag reads the CSRF token, so every page built on the shell sets the CSRF cookie and varies on `Cookie`, as any page with a form already does.
+
 The htmx *library* is a separate matter from the package. It ships in django-mvp's bundled
 front-end runtime and runs on every page, so there's no script tag to add — which also
 means `hx-*` attributes are live anywhere in your markup. Strip them along with anything

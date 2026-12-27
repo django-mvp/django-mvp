@@ -28,6 +28,7 @@ from django_filters.views import FilterMixin
 from mvp_forms.layout import ToolbarItem
 
 from ..filters import SearchFilter, SortFilter
+from ..utils import model_label
 from ..warnings import MVPDeprecationWarning
 from .base import BaseTemplateNameMixin, PageMixin
 from .detail import CRUDDirectoryMixin
@@ -694,7 +695,7 @@ class MVPListViewMixin(
             message exists to point at the create button. Set to ``None`` to suppress the
             paragraph for everyone. Default: translated library string.
         page_title (str | Promise): Overrides the model-derived page title. When falsy, the
-            title falls back to ``model._meta.verbose_name_plural.title()``.
+            title falls back to the model's plural name from ``model_label``.
         filterset_class (type[FilterSet] | None): The filterset every search, sort and filter
             comes from. Declare the search with ``mvp.filters.SearchFilter`` and the sort with
             ``mvp.filters.SortFilter``. Default: ``None``.
@@ -735,7 +736,7 @@ class MVPListViewMixin(
         get_empty_state_heading(): Return the empty-state heading string (or ``None``).
         get_empty_state_message(): Return the empty-state message string (or ``None``).
         get_grid_config(): Return the grid breakpoint dict passed to context.
-        get_page_title(): Return the page title; falls back to verbose_name_plural.title().
+        get_page_title(): Return the page title; falls back to the model's plural name.
         get_breadcrumbs(): Return the breadcrumb list. Default is empty: a list is
             usually at the top of the site's navigation.
         get_filterset_class(): Return the filterset class, declared or generated.
@@ -850,7 +851,9 @@ class MVPListViewMixin(
         if self.filterset_class is not None:
             return self.filterset_class
         if self.filterset_fields:
-            return filterset_factory(self.model, fields=self.filterset_fields)
+            return filterset_factory(
+                self.get_model_class(), fields=self.filterset_fields
+            )
         return None
 
     def get_filterset(self, filterset_class=None):
@@ -911,10 +914,9 @@ class MVPListViewMixin(
 
         if self.show_action("create") and self.create_form_class:
             context["create_form"] = self.get_create_form()
-            title = (
-                self.create_modal_title
-                or f"Add {self.model._meta.verbose_name.title()}"
-            )
+            title = self.create_modal_title or _("Add %(verbose_name)s") % {
+                "verbose_name": model_label(self.get_model_class())
+            }
             context["create_modal_title"] = title
 
         context["list_region_id"] = self.list_region_id
@@ -1034,7 +1036,8 @@ class MVPListViewMixin(
         if self.list_item_template:
             return self.list_item_template
 
-        if not hasattr(self, "model") or self.model is None:
+        model = self.get_model_class_or_none()
+        if model is None:
             msg = (
                 f"{self.__class__.__name__} is missing a model. "
                 "Define {0}.model or override "
@@ -1042,8 +1045,35 @@ class MVPListViewMixin(
             ).format(self.__class__.__name__)
             raise AttributeError(msg)
 
-        opts = self.model._meta
+        opts = model._meta
         return f"{opts.app_label}/{opts.model_name}_list_item.html"
+
+    def paginate_queryset(self, queryset, page_size):
+        """Paginate ``queryset``, clamping a page number that does not exist.
+
+        A page past the last one shows the last page, and a number that is not
+        positive or not a number shows the first, so a shared link or a reader
+        left on page 5 by deleted records never meets a 404.
+
+        Args:
+            queryset: The filtered records.
+            page_size: How many records a page holds.
+
+        Returns:
+            The ``(paginator, page, object_list, is_paginated)`` quadruple
+            ``MultipleObjectMixin`` returns.
+        """
+        paginator = self.get_paginator(
+            queryset,
+            page_size,
+            orphans=self.get_paginate_orphans(),
+            allow_empty_first_page=self.get_allow_empty(),
+        )
+        page = self.kwargs.get(self.page_kwarg) or self.request.GET.get(self.page_kwarg)
+        if page == "last":
+            page = paginator.num_pages
+        page_obj = paginator.get_page(page)
+        return (paginator, page_obj, page_obj.object_list, page_obj.has_other_pages())
 
     def get_empty_state_heading(self) -> str | Promise | None:
         """Return the heading shown when the list is empty.
@@ -1086,7 +1116,7 @@ class MVPListViewMixin(
             return False
         if self.page_title:
             return self.page_title
-        return self.model._meta.verbose_name_plural.title()
+        return model_label(self.get_model_class(), plural=True)
 
 
 class MVPListView(MVPListViewMixin, ListView):

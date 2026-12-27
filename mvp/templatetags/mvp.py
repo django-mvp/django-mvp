@@ -1,6 +1,7 @@
 """Template tags and filters for MVP navbar widgets."""
 
 import copy
+import html
 import textwrap
 from html.parser import HTMLParser
 from typing import Any
@@ -160,8 +161,11 @@ def icon_url(context: template.Context, height: int, theme: str = "light"):
 def render_list_item(context: template.Context, item: Any, template_name: str):
     """Render one list item template, with ``item`` bound as "object" and by model name.
 
+    The item template is rendered with the page's request, so it sees ``request``,
+    ``user``, ``{% csrf_token %}`` and whatever the context processors add.
+
     Args:
-        context: The template context (unused, required by ``takes_context``).
+        context: The page's template context, which supplies the request.
         item: The object to render.
         template_name: The template to render.
 
@@ -179,7 +183,68 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
 
     new[name] = item
 
-    return render_to_string(template_name, new)
+    return render_to_string(template_name, new, request=context.get("request"))
+
+
+@register.filter
+def unescape_html(value: Any) -> str:
+    """Return ``value`` with its HTML entities decoded, so it can be URL-encoded.
+
+    A Cotton ``c-vars`` default such as ``{{ request.build_absolute_uri }}`` is
+    rendered, and so HTML-escaped, before the template reads it. ``urlencode``
+    then encodes ``&amp;`` instead of ``&``. Decode first.
+
+    Args:
+        value: The escaped text.
+
+    Returns:
+        The text with ``&amp;``, ``&#x27;`` and the like turned back into characters.
+    """
+    return html.unescape(str(value))
+
+
+class FocusableFinder(HTMLParser):
+    """Notes whether any element of the markup it is fed can take keyboard focus."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = False
+
+    def handle_starttag(self, tag, attrs):
+        """Set ``found`` for a link, an enabled control or a tab stop."""
+        attributes = dict(attrs)
+        if "tabindex" in attributes:
+            self.found |= not str(attributes["tabindex"]).strip().startswith("-")
+        elif "contenteditable" in attributes:
+            self.found = True
+        elif tag in ("a", "area"):
+            self.found |= "href" in attributes
+        elif tag in ("button", "select", "textarea", "summary"):
+            self.found |= "disabled" not in attributes
+        elif tag == "input":
+            self.found |= (
+                "disabled" not in attributes and attributes.get("type") != "hidden"
+            )
+
+
+@register.filter
+def slot_has_focusable(slot: Any):
+    """Return whether a Cotton slot holds something the keyboard can focus.
+
+    A scroller whose items can take focus needs no tab stop of its own, because
+    moving focus to one scrolls it into view. Links with an ``href``, enabled
+    buttons, fields and ``summary`` elements, and anything with a ``tabindex`` of
+    zero or more or ``contenteditable`` count.
+
+    Args:
+        slot: The slot value.
+
+    Returns:
+        ``True`` when the markup holds a focusable element.
+    """
+    finder = FocusableFinder()
+    finder.feed(str(slot))
+    return finder.found
 
 
 @register.filter
@@ -496,7 +561,7 @@ def formset_row_label(form):
         return ""
     if instance.pk:
         return str(instance)
-    return _("New %(model)s") % {"model": instance._meta.verbose_name}
+    return _("New %(model)s") % {"model": utils.model_label(instance)}
 
 
 @register.filter
@@ -509,7 +574,7 @@ def formset_label(formset):
     model = getattr(formset, "model", None)
     if model is None:
         return ""
-    return model._meta.verbose_name_plural.title()
+    return utils.model_label(model, plural=True)
 
 
 @register.filter

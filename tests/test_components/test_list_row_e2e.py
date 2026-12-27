@@ -978,10 +978,30 @@ class TestTrackpad:
             "() => !document.querySelector('.mvp-row').classList.contains('is-open')"
         )
 
-    def test_a_long_wheel_swipe_runs_the_main_action(self, desk_page):
+    def test_a_long_wheel_swipe_only_opens_the_row_and_never_runs_the_main_action(
+        self, desk_page
+    ):
         swipe_with_trackpad(desk_page, 1100, steps=11)
 
-        desk_page.wait_for_function("() => location.hash === '#ran-open'")
+        desk_page.wait_for_function(
+            "() => document.querySelector('.mvp-row').classList.contains('is-open')"
+        )
+        assert desk_page.evaluate("() => location.hash") != "#ran-open"
+        assert row_state(desk_page)["x"] == pytest.approx(-REST, abs=2)
+
+    def test_a_sideways_wheel_is_left_to_the_browser(self, desk_page):
+        claimed = desk_page.evaluate(
+            """() => {
+                const row = document.querySelector('.mvp-row');
+                const turn = new WheelEvent('wheel', {
+                    deltaX: 40, deltaY: 0, bubbles: true, cancelable: true,
+                });
+                row.dispatchEvent(turn);
+                return turn.defaultPrevented;
+            }"""
+        )
+
+        assert not claimed
 
     @pytest.mark.parametrize("desk_page", ["many"], indirect=True)
     def test_a_mostly_vertical_wheel_is_left_to_the_page(self, desk_page):

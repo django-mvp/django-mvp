@@ -41,6 +41,36 @@ class TestScroller:
         assert 'aria-label="Filters"' in html
         assert 'tabindex="0"' in html
 
+    def test_a_row_of_buttons_needs_no_tab_stop_of_its_own(self):
+        html = render("<c-mvp.scroller><button>A</button></c-mvp.scroller>")
+
+        assert "tabindex" not in html
+        assert "role=" not in html
+
+    def test_a_row_of_plain_chips_is_a_named_tab_stop(self):
+        html = render(
+            '<c-mvp.scroller aria-label="Active filters">'
+            "<span>A</span></c-mvp.scroller>"
+        )
+
+        assert 'tabindex="0"' in html
+        assert 'role="region"' in html
+        assert 'aria-label="Active filters"' in html
+
+    def test_a_row_of_chips_is_named_even_when_the_caller_gives_no_label(self):
+        html = render("<c-mvp.scroller><span>A</span></c-mvp.scroller>")
+
+        assert 'role="region"' in html
+        assert re.search(r'aria-label="[^"]+"', html)
+
+    def test_a_caller_who_names_the_row_keeps_their_own_name(self):
+        html = render(
+            '<c-mvp.scroller aria-label="Filters"><span>A</span></c-mvp.scroller>'
+        )
+
+        assert html.count("aria-label") == 1
+        assert 'aria-label="Filters"' in html
+
     def test_no_style_or_script_is_written(self):
         html = render("<c-mvp.scroller>x</c-mvp.scroller>")
         assert "<style" not in html

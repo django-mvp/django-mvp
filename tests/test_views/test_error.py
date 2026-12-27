@@ -124,6 +124,14 @@ class TestServerErrorHandler:
             server_error(RequestFactory().get("/"))
 
 
+class TestServerErrorWithADisallowedHost:
+    @override_settings(ALLOWED_HOSTS=["example.com"])
+    def test_the_500_page_still_renders(self):
+        response = server_error(RequestFactory().get("/", HTTP_HOST="evil.invalid"))
+
+        assert response.status_code == 500
+
+
 class TestPermissionDeniedHandler:
     @pytest.mark.django_db
     @override_settings(DEBUG=False)

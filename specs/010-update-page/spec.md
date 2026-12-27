@@ -54,9 +54,9 @@ saves. They can leave for the delete page from the same form.
    saved and the next page shows "product successfully updated.".
 2. **Given** an invalid change, **When** the user saves, **Then** nothing is saved and the form is
    drawn again with the errors shown.
-3. **Given** a view that shows the update action, **When** the user selects "Save & continue
+3. **Given** an update page, **When** the user selects "Save & continue
    editing" and the save succeeds, **Then** they come back to the same update page.
-4. **Given** the Delete button on a view that shows the list action, **When** the user follows
+4. **Given** the Delete button on an update page, **When** the user follows
    it and then selects Back on the delete page, **Then** they return to this update page;
    **When** they confirm the deletion instead, **Then** they land on the list page.
 

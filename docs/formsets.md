@@ -116,7 +116,7 @@ class ProjectCreateView(MVPCreateView):
 
 Both sets render, each under its own heading, in the order `inlines` lists them. Neither
 declaration above sets `title`, so each falls back to its related model's `verbose_name_plural`
-— the same heading `django.contrib.admin` would give it. Set `title` to override it, the way
+with the first letter capitalised, the way every other page names a model. Set `title` to override it, the way
 `OrderLineInline` does above.
 
 The demo's Form page playground draws this page at `/playground/form/?set-form=two_sets`.

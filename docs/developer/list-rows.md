@@ -18,6 +18,10 @@ An action is a link when it has an `href` and a button otherwise. It is built on
 `c-menu.item`, so an `id`, a `form` or any `hx-*` attribute you give it lands
 on that link or button, and appears once in the row.
 
+An `hx-post` action needs no CSRF token of its own: the page sends Django's with every
+htmx request that changes something, so the delete view needs no `@csrf_exempt`. See
+[htmx](../integrations.md#htmx).
+
 ### Properties of `c-mvp.list.row.action`
 
 | Property | What it does |
@@ -190,7 +194,10 @@ A list element must not carry `data-mvp-rows-paused` in your markup: the rows ow
 ## How a row is swiped
 
 A row moves under a finger on a touch screen and under a two-finger sideways swipe on a
-trackpad. It does not move under a mouse: a mouse reaches the actions from the menu.
+trackpad. It does not move under a mouse: a mouse reaches the actions from the menu. A
+trackpad swipe only shows the buttons. It never runs the main action (a finger's long
+swipe or a press on the button does), and it does not block the browser's own back and
+forward gesture over the list.
 
 - The row moves towards the start of the line, to the left on a left-to-right page and to
   the right on a right-to-left page. A swipe the other way moves it a few pixels and

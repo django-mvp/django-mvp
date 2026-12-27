@@ -1,7 +1,6 @@
 // Alpine.data("mvpRowActions"), registered in index.js (docs/adr/0035). A row declares
 // each action once, as an item of its menu; this script draws them again as the buttons
 // a swipe reveals and moves the one menu between the dropdown and the row's sheet.
-import { upgradeDropdown } from "./dropdown.js";
 
 // The window event a sheet trigger raises; see assets/js/sheet.js.
 const SHEET_OPEN_EVENT = "mvp-sheet-open";
@@ -413,16 +412,18 @@ function swallow(event) {
   event.stopPropagation();
 }
 
-// A two-finger swipe on a trackpad moves the row as a finger does.
+// A two-finger swipe on a trackpad moves the row to show its buttons. It never runs the
+// main action: a finger can pull back before letting go, but a trackpad has no release
+// to cancel on, and its momentum keeps sending events after the fingers lift. The
+// events are left alone too, so the browser's own back and forward swipe still works
+// over a list.
 let wheel = null;
 
 function endWheel() {
   const { row, x } = wheel;
   clearTimeout(wheel.timer);
   wheel = null;
-  if (row.classList.contains("is-full")) {
-    commit(row);
-  } else if (-x > restOf(row) / 2) {
+  if (-x > restOf(row) / 2) {
     reveal(row);
   } else {
     shut(row);
@@ -437,7 +438,6 @@ function turn(event) {
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
     return;
   }
-  event.preventDefault();
   if (wheel && wheel.row !== row) {
     endWheel();
   }
@@ -449,14 +449,8 @@ function turn(event) {
     row.classList.add("is-dragging");
     under(row).inert = false;
   }
-  const width = row.offsetWidth;
-  const hasMain = Boolean(mainButton(row));
-  wheel.x = Math.min(0, Math.max(-width, wheel.x - wheel.dir * event.deltaX));
-  if (!hasMain) {
-    wheel.x = Math.max(wheel.x, -restOf(row) * 1.15);
-  }
+  wheel.x = Math.min(0, Math.max(-restOf(row), wheel.x - wheel.dir * event.deltaX));
   place(row, wheel.x);
-  setFull(row, hasMain && -wheel.x > width * FULL);
   clearTimeout(wheel.timer);
   wheel.timer = setTimeout(endWheel, WHEEL_MS);
 }
@@ -482,7 +476,7 @@ function listen() {
   document.addEventListener("pointermove", follow, { passive: false });
   document.addEventListener("pointerup", (event) => settle(event, false));
   document.addEventListener("pointercancel", (event) => settle(event, true));
-  document.addEventListener("wheel", turn, { passive: false });
+  document.addEventListener("wheel", turn, { passive: true });
   document.addEventListener("click", swallow, true);
   document.addEventListener("keydown", escape);
   document.addEventListener("mvp:reorder-start", announce);
@@ -508,7 +502,6 @@ function rowActions() {
       const row = this.$el;
       this.menu = row.querySelector("[data-mvp-row-menu]");
       this.panel = this.menu.parentElement;
-      row.querySelectorAll("[data-mvp-dropdown]").forEach(upgradeDropdown);
       this.buildUnder();
       this.followSheet();
       row.setAttribute("data-mvp-row-ready", "");

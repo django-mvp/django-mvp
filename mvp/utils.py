@@ -6,10 +6,33 @@ from typing import Any
 from django.apps import apps
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.staticfiles import finders
-from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import DisallowedHost, ObjectDoesNotExist
 from django.http import HttpRequest
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
+from django.utils.text import capfirst
+
+
+def model_label(model: Any, plural: bool = False) -> str:
+    """Return the name a page uses for a model, with its first letter capitalised.
+
+    Every title, breadcrumb and heading that names a model takes it from here, so
+    the same model reads the same way everywhere. A name whose first word carries
+    a capital of its own ("iPhone case") is left as written, and the name stays
+    translatable because it starts from the model's own ``verbose_name``.
+
+    Args:
+        model: A model class or instance.
+        plural: Use ``verbose_name_plural`` rather than ``verbose_name``.
+
+    Returns:
+        The capitalised name as a string.
+    """
+    meta = model._meta
+    name = str(meta.verbose_name_plural if plural else meta.verbose_name)
+    if any(letter.isupper() for letter in name.split(" ", 1)[0]):
+        return name
+    return str(capfirst(name))
 
 
 def avatar_url(user: Any, size: str) -> None:
@@ -295,4 +318,7 @@ def site_name(request):
         name = get_current_site(request).name
     except ObjectDoesNotExist:
         name = ""
-    return name or request.get_host()
+    try:
+        return name or request.get_host()
+    except DisallowedHost:
+        return ""

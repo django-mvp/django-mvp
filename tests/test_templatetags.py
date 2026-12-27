@@ -10,13 +10,15 @@ Covers:
 
 import re
 from importlib import import_module
+from types import SimpleNamespace
 
 import pytest
 from crispy_forms.layout import Fieldset, Layout
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.template import Context, Template
+from django.template import Context, RequestContext, Template
+from django.test import RequestFactory
 from django.urls import path
 from django.utils.safestring import SafeData, mark_safe
 from django.utils.translation import gettext_lazy
@@ -24,7 +26,12 @@ from django.views.generic import TemplateView
 from django_cotton.templatetags import Attrs
 from mvp_forms.layout import ToolbarDropdown
 
-from mvp.templatetags.mvp import BREAKPOINT_WIDTHS, breakpoint_px, without_attrs
+from mvp.templatetags.mvp import (
+    BREAKPOINT_WIDTHS,
+    breakpoint_px,
+    slot_has_focusable,
+    without_attrs,
+)
 from tests.conftest import urlconf_of
 
 
@@ -338,6 +345,45 @@ class TestMvpFilterLayout:
         assert "Pick" in html
         assert 'name="status"' in html
         assert "<form" not in html
+
+
+class TestRenderListItem:
+    def test_an_item_template_sees_the_request_the_user_and_a_csrf_token(self, user):
+        request = RequestFactory().get("/products/")
+        request.user = user
+        probe = "testapp_mounted/list_item_probe.html"
+
+        html = Template(
+            f"{{% load mvp %}}{{% render_list_item item '{probe}' %}}"
+        ).render(RequestContext(request, {"item": SimpleNamespace()}))
+
+        assert html.startswith(f"/products/|{user.username}|")
+        assert "csrfmiddlewaretoken" in html
+
+
+class TestSlotHasFocusable:
+    def test_only_what_the_keyboard_reaches_counts(self):
+        reached = [
+            '<a href="/x">X</a>',
+            "<button>X</button>",
+            '<input type="search">',
+            "<select></select>",
+            '<span tabindex="0">X</span>',
+        ]
+        not_reached = [
+            "<span>X</span>",
+            "<a>X</a>",
+            "<button disabled>X</button>",
+            '<input type="hidden">',
+            '<span tabindex="-1">X</span>',
+            '<a href="/x" tabindex="-1">X</a>',
+            "",
+        ]
+
+        wrong = [m for m in reached if not slot_has_focusable(m)]
+        wrong += [m for m in not_reached if slot_has_focusable(m)]
+
+        assert wrong == []
 
 
 class TestWithoutAttrs:

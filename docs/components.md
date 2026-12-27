@@ -261,14 +261,16 @@ A menu or panel opened from an item inside the row is drawn whole, not cut off b
 when it opens in the top layer: a `<c-mvp.dropdown>` menu and a django-mvp-forms
 `<c-toolbar-dropdown>` panel do.
 
-The row cannot take keyboard focus itself, so a keyboard user reaches the items that are
-scrolled out of sight only by tabbing to them. A row of items that cannot take focus, such
-as plain text or chips, should be given `tabindex="0"` and an `aria-label` through
-attributes, as [ADR 0013](adr/0013-a-scrollable-region-is-focusable-and-named.md) asks of
-every scrollable region.
+A row whose items can take focus needs no tab stop of its own: tabbing to an item scrolls
+it into view. A row with nothing focusable in it, such as plain text or chips, would leave
+a keyboard user no way to scroll it, so it becomes a tab stop with `tabindex="0"`,
+`role="region"` and a translatable `aria-label`, as
+[ADR 0013](adr/0013-a-scrollable-region-is-focusable-and-named.md) asks of every
+scrollable region. Name it by writing your own `aria-label`; it, a `tabindex` or a `role`
+you write on the row is kept.
 
 ```html
-<c-mvp.scroller gap="3" aria-label="Quick filters" tabindex="0">
+<c-mvp.scroller gap="3" aria-label="Quick filters">
   <span class="badge">Open</span>
   <span class="badge">Assigned to me</span>
   <span class="badge">Updated this week</span>
@@ -847,7 +849,8 @@ sit anywhere. The count and the sort in use make the row under the toolbar, and 
 add the refinements there as chips, as the example below does; the toolbar holds no count.
 The package's own list page draws no chips, and a "Clear all" link to
 `clear_refinements_url` in their place. A page that draws these
-components itself loads the package's `js/list_view.js`, as `list_view.html` does: it
+components itself needs nothing extra: the bundled `django-mvp.js` handles the filter form, as on
+the package's own list page. It
 keeps the fields nobody set out of the address, and submits the form when focus leaves a
 `[data-mvp-toolbar-field]` wrapper with a different value than it found. The create action draws itself only when
 `show_create_action` allows it. `share` takes no context and always renders, so it

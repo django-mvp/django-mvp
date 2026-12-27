@@ -279,6 +279,15 @@ class ProductListView(MVPListView):
     # done — paginated (24/page), with an empty state and page chrome
 ```
 
+A list may be declared with `queryset = Product.objects.all()` instead of `model`, as in
+Django's `ListView`; the model is read from the queryset. A page number in the address
+that does not exist never gives a 404: a page past the end shows the last page, and a
+number that is not positive or not a number shows the first.
+
+The item template is rendered with the page's request, so it can read `request`, `user`
+and `{% csrf_token %}` and anything a context processor adds, for a per-user "Edit" link
+or a small POST form on each row. The context processors run once per row.
+
 Add behavior declaratively:
 
 ```python
@@ -297,10 +306,17 @@ class ProductListView(MVPListView):
     show_create_action = lambda self, user: user.is_staff
 ```
 
-That modal is headed "Add Product", built from the model's verbose name. Set
+That modal is headed "Add Product", built from the model's verbose name and translatable
+as `Add %(verbose_name)s`. Set
 `create_modal_title` on the view to write the heading yourself. The button that opens it
 keeps its own short label either way, so a crowded action row stays readable while the
 dialog still says what it creates.
+
+Every title, breadcrumb and heading that names a model takes the name from
+`mvp.utils.model_label(model, plural=False)`: the model's `verbose_name` (or
+`verbose_name_plural`) with its first letter capitalised, so "order line" reads "Order line". A name whose first
+word has a capital of its own, such as "iPhone case", is left as written. Call it in your own titles
+and headings so a model reads the same way on every page.
 
 ### Searching, sorting and filtering with a filterset
 
@@ -434,7 +450,7 @@ How each control applies:
 Every change returns to the first page. The address carries only the fields that are
 set: an empty field is left out, and so is the empty choice of a yes/no select (Django's
 `NullBooleanSelect` sends `unknown`). A search for the word "unknown" is kept. The page's
-`js/list_view.js` static file does this, and finds the form by its id, `filterForm`. It
+bundled script (`django-mvp.js`) does this, and finds the form by its id, `filterForm`. It
 also submits the form when an inline field changes (see above), and applies a toolbar list of several values when focus leaves it with a different value
 than it found, so a list that opens applies once, on closing, and not at all when nothing
 changed. A widget of your own sits in a toolbar dropdown, which applies when its panel
@@ -991,14 +1007,20 @@ class ProductUpdateView(MVPUpdateView):
   `helper` is rendered through it; otherwise the default crispy rendering applies.
   There is no per-view renderer setting.
 - **Success URL chain** — a validated `?next=` (open-redirect safe, via `NextURLMixin`)
-  wins first. Failing that, `success_url` is tried as a CRUD shorthand (`"list"`,
-  `"detail"`, ...) through the same resolver that builds the action links, gated by the
-  same `show_<action>_action` flags; when it isn't a recognised shorthand, or the flag is
-  off, the raw value is used verbatim as a URL path instead. Failing that,
-  `self.object.get_absolute_url()` is used if the model defines it. With nothing left to
-  try, the view raises `ImproperlyConfigured`.
+  wins first. `?next=` here and `?back=` on the delete page pass the same check: a path
+  on this site is accepted, and a bare word or another host is refused. To allow another
+  host, set Django's `success_url_allowed_hosts` on the view. Failing that, `success_url` is used: a string containing `/` is a path, filled
+  in from the record's fields as Django's own `success_url` is (`"/products/{id}/"`); any
+  other string must be a CRUD shorthand (`"list"`, `"detail"`, ...), reversed from the URL
+  name in `MVP_CONFIG["view_names"]`. The `show_<action>_action` flags decide only whether
+  a link is drawn, never where a save goes, so a shorthand works with every flag off. A
+  shorthand whose URL is not registered raises `NoReverseMatch` naming the URL to register.
+  Failing that, `self.object.get_absolute_url()` is used if the model defines it. With
+  nothing left to try, the view raises `ImproperlyConfigured`. The "Save & continue" and
+  "Save & continue editing" buttons send the visitor to the list and to the edit page by the
+  same rule; one whose URL is not registered falls through to the rest of the chain.
 - Model form views derive page titles and success messages from the model's
-  `verbose_name`.
+  `verbose_name`, with the first letter capitalised ("Create Order line").
 
 Three ways to change what a form looks like, cheapest first: give the form a crispy
 `helper` for layouts, rows and field ordering — set `helper.form_tag = False` since the
@@ -1081,8 +1103,11 @@ A blocked delete re-renders the same page with a 200 rather than redirecting or 
 the POST that triggered it never reaches Django's own `ProtectedError` or `RestrictedError`.
 
 A successful delete's redirect chain differs from the other form views' at its last step:
-without an explicit `success_url`, it lands on the registered list URL rather than
+without an explicit `success_url`, it lands on the registered list URL (named in
+`MVP_CONFIG["view_names"]`, whether or not `show_list_action` is set) rather than
 `get_absolute_url()` — there's no object left to link a detail page to once it's deleted.
+When no list URL is registered, the POST raises `NoReverseMatch` naming the URL to register
+or the `success_url` to set.
 
 ### Related-objects summary
 
@@ -1205,7 +1230,7 @@ MVP_CONFIG = {
 `<model_name>-page` suffix alongside `mvp-page`. Its `directory` defaults to
 `["update", "delete"]` — list is deliberately absent, since the breadcrumb trail already
 links it. `list_view_title` overrides the label on that breadcrumb link; left unset, it
-falls back to `verbose_name_plural.title()`.
+falls back to the model's plural name, capitalised.
 
 Each action's URL kwargs come from `get_url_kwargs(action)`, which defaults to `{}` for
 `list` and `create` and `self.kwargs` for everything else. Override it for nested URL

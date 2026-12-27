@@ -142,6 +142,10 @@ redirect target: no validated `?next=`, and no `success_url`. Set `success_url` 
 (`list`, `detail`, `create`, `update`, `delete`) only resolve on the model form views. See
 [Forms: create / update / generic](views.md#forms-create--update--generic).
 
+**A form view raises `ImproperlyConfigured` saying `success_url` is neither a path nor a shorthand.**
+A `success_url` with no `/` must be one of `list`, `detail`, `create`, `update` or `delete`.
+Write a path (`"/thanks/"`) or use `reverse_lazy()` instead.
+
 **An edit or delete link raises `NoReverseMatch`.** `show_<action>_action` draws the link,
 then the view reverses `{model_name}-<action>` from `MVP_CONFIG["view_names"]` — a shown
 action whose route isn't registered raises rather than quietly dropping the link, so the
