@@ -3,8 +3,9 @@
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import HTML, Column, Fieldset, Layout, Row
 from django import forms
+from mvp_forms.layout import Join
 
-from .models import Product
+from .models import OrderLine, Product
 
 
 class ProductForm(forms.ModelForm):
@@ -101,3 +102,16 @@ class LayoutDemoForm(forms.Form):
             ),
             Fieldset("Preferences", "shipping_method", "newsletter"),
         )
+
+
+class LaidOutOrderLineForm(forms.ModelForm):
+    """An order line whose helper puts a prefix before the quantity."""
+
+    class Meta:
+        model = OrderLine
+        fields = ["quantity"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(Join(HTML("\N{MULTIPLICATION SIGN}"), "quantity"))
