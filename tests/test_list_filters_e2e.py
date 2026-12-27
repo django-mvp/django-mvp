@@ -379,7 +379,8 @@ class TestFilterPanel:
         loaded = page.evaluate(
             """() => performance.getEntriesByType('resource')
                 .map((entry) => new URL(entry.name).pathname)
-                .filter((path) => /tom-?select/i.test(path) && !path.includes('/mvp_forms/tomselect.'))"""
+                .filter((path) => /tom-?select/i.test(path))
+                .filter((path) => !path.includes('/mvp_forms/tomselect.'))"""
         )
         assert sorted(loaded) == [
             "/static/mvp_forms/vendor/tom-select/tom-select.complete.min.js",
