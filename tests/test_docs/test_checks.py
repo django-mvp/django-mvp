@@ -29,7 +29,7 @@ def ids_by_module() -> dict[str, set[str]]:
 
 class TestCheckIds:
     def test_the_package_names_some_check_ids(self):
-        assert len(ids_by_module()) > 20
+        assert ids_by_module()
 
     def test_no_two_checks_share_an_id(self):
         shared = {

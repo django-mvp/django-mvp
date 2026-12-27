@@ -44,12 +44,14 @@ The examples in this guide show `LoginRequiredMixin`, and leave its import out. 
 lines keep a mistake from becoming a hole:
 
 - Add Django's `LoginRequiredMiddleware` (Django 5.1 and later), which requires a sign-in
-  for every page; a page meant to be open takes `@login_not_required`. See
+  for every page; a class-based page meant to be open takes `@method_decorator(login_not_required, name="dispatch")`. See
   [Getting Started](getting-started.md#middleware).
 - `python manage.py check` warns (`mvp.W010`) of each URL pattern that resolves to one of
   these three views when the view has no access mixin and the middleware is not installed.
   A view that is open on purpose takes `@method_decorator(login_not_required,
-  name="dispatch")`, which also silences the warning. See
+  name="dispatch")`, and a view wrapped by `login_required`, `permission_required` or another
+  decorator on its `dispatch` or its route is left alone; both silence the warning. A mounted
+  app whose `check` refuses anyone is left alone too. See
   [Troubleshooting](troubleshooting.md#start-up-checks).
 
 [Action links are not access control](#action-links-are-not-access-control) explains why

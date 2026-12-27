@@ -180,7 +180,8 @@ def _warn_on_removed_sidebar_footer_setting(config):
     template can read a value that no longer means anything, and warn so
     the project learns why its footer looks unchanged.
     """
-    sidebar = config["layout"]["sidebar"]
+    layout = config["layout"]
+    sidebar = layout.get("sidebar") if isinstance(layout, dict) else None
     if isinstance(sidebar, dict) and "footer" in sidebar:
         sidebar.pop("footer")
         warnings.warn(
@@ -205,7 +206,10 @@ def _warn_on_removed_navbar_lists(config):
     old keys. Pop them so no template can read a value that no longer means
     anything, and warn so the project learns why its widgets are missing.
     """
-    navbar = config["layout"]["navbar"]
+    layout = config["layout"]
+    navbar = layout.get("navbar") if isinstance(layout, dict) else None
+    if not isinstance(navbar, dict):
+        return
     for width in ("desktop", "mobile"):
         if isinstance(navbar.get(width), dict) and "end" in navbar[width]:
             navbar[width].pop("end")

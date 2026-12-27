@@ -84,7 +84,7 @@ The reader opens the search from the navbar, or with Ctrl K or ⌘ K. Before typ
 
 | Key | Default | Meaning |
 |---|---|---|
-| `MVP_CONFIG["search"]["kinds"]` | `[]` | Names of the kinds to search, in group order. Empty: every registered kind, in registration order. A name nothing registers is skipped (and reported by `mvp.E004`). |
+| `MVP_CONFIG["search"]["kinds"]` | `[]` | Names of the kinds to search, in group order. Empty: every registered kind, in registration order. A name nothing registers is skipped (and reported by `mvp.E013`). |
 | `MVP_CONFIG["layout"]["navbar"]["end"]` | — | Add `"mvp.actions.search"` to place the widget. |
 
 ### Components
@@ -103,7 +103,7 @@ The keyboard and fetch behaviour is `assets/js/search.js`, shipped in the bundle
 
 | ID | Condition |
 |---|---|
-| `mvp.E004` | `search.kinds` names a kind nothing registers. |
+| `mvp.E013` | `search.kinds` names a kind nothing registers. |
 | `mvp.E005` | The search's pages are mounted and no kind is active. |
 | `mvp.E006` | A model kind's model is not indexed (`index.Indexed` with `search_fields`). |
 | `mvp.E007` | The indexed model has no `FilterField` on its primary key. |

@@ -216,6 +216,8 @@ def check_email_brand(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         warning when the brand cannot be read at all, as when a static file
         manifest does not exist yet.
     """
+    if not isinstance(MVP_CONFIG["theme"], Mapping):
+        return []
     try:
         problems = EmailBrand.problems()
     except ValueError as error:
@@ -438,7 +440,10 @@ def icons_menus_form_messages(
                 id="mvp.E018",
             )
         )
-    if "daisyui" not in (allowed or ()):
+    if (
+        not isinstance(allowed, list | tuple | set | frozenset)
+        or "daisyui" not in allowed
+    ):
         messages.append(
             checks.Error(
                 'CRISPY_ALLOWED_TEMPLATE_PACKS does not allow "daisyui", so a form '
@@ -527,6 +532,7 @@ REMOVED_KEYS = {
     ("page_title",),
     ("layout", "sidebar", "footer"),
     ("layout", "navbar", "desktop"),
+    ("layout", "navbar", "mobile", "end"),
 }
 
 #: The lists whose entries are the names of Cotton components or search kinds.
@@ -800,9 +806,12 @@ def check_pwa(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
 def unguarded_view_messages(resolver: URLResolver) -> list[CheckMessage]:
     """Warn of each create, update or delete view that anyone can reach.
 
-    A view is left alone when it has an access mixin, when it is marked public
-    with Django's ``login_not_required``, or when a mounted app guards it. None
-    is reported when ``LoginRequiredMiddleware`` is installed.
+    A view is left alone when it has an access mixin, when its dispatch method or
+    the route's callback is wrapped by a decorator (``login_required``,
+    ``permission_required`` or ``login_not_required``, which the check cannot tell
+    apart and takes as deliberate), or when a mounted app whose ``check`` is not
+    the default of letting everyone in guards it. None is reported when
+    ``LoginRequiredMiddleware`` is installed.
 
     Args:
         resolver: The URL resolver to walk.
@@ -825,17 +834,24 @@ def unguarded_view_messages(resolver: URLResolver) -> list[CheckMessage]:
         for pattern in current.url_patterns:
             route = prefix + str(pattern.pattern)
             if isinstance(pattern, URLResolver):
-                if not isinstance(pattern, MountedAppResolver):
+                guarded = (
+                    isinstance(pattern, MountedAppResolver)
+                    and pattern.app.check is not True
+                )
+                if not guarded:
                     found.extend(walk(pattern, route))
                 continue
             if not isinstance(pattern, URLPattern):
                 continue
             view = getattr(pattern.callback, "view_class", None)
+            wrapped = hasattr(pattern.callback, "__wrapped__") or hasattr(
+                getattr(view, "dispatch", None), "__wrapped__"
+            )
             if (
                 view is not None
                 and issubclass(view, editing)
                 and not issubclass(view, AccessMixin)
-                and getattr(pattern.callback, "login_required", True) is not False
+                and not wrapped
             ):
                 found.append(
                     checks.Warning(
@@ -846,7 +862,8 @@ def unguarded_view_messages(resolver: URLResolver) -> list[CheckMessage]:
                             "Add LoginRequiredMixin or PermissionRequiredMixin to "
                             "the view, or add "
                             f'"{LOGIN_REQUIRED_MIDDLEWARE}" to MIDDLEWARE. A '
-                            "view meant to be public takes @login_not_required."
+                            "view meant to be public takes "
+                            '@method_decorator(login_not_required, name="dispatch").'
                         ),
                         id="mvp.W010",
                     )

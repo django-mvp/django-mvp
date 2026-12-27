@@ -57,7 +57,7 @@ def function_kind(name="pages"):
 
 
 class TestUnregisteredKindMessages:
-    def test_a_name_no_kind_is_registered_under_is_error_e004(self):
+    def test_a_name_no_kind_is_registered_under_is_error_e013(self):
         messages = unregistered_kind_messages(["pages", "ghost"], {"pages"})
 
         assert [message.id for message in messages] == ["mvp.E013"]

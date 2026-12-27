@@ -221,7 +221,7 @@ class TestServerErrorWithABrokenProject:
         response = server_error(RequestFactory().get("/"))
 
         assert response.status_code == 500
-        assert "Something went wrong" in response.content.decode()
+        assert b"<html" in response.content and b"<c-" not in response.content
 
     def test_a_page_that_cannot_render_falls_back_to_a_bare_500(self, monkeypatch):
         def broken(*args, **kwargs):

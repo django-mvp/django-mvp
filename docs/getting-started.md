@@ -182,7 +182,7 @@ listed after `AuthenticationMiddleware`:
 "django.contrib.auth.middleware.LoginRequiredMiddleware",
 ```
 
-A page that should be open takes `@login_not_required`. The sign-in page the package
+A page that should be open takes `@method_decorator(login_not_required, name="dispatch")` on a class-based view, or `@login_not_required` on a function view. The sign-in page the package
 serves is open already. The create, update and delete views are open to anyone until a
 project guards them, so this is the one line that makes a mistake in one view harmless.
 The middleware also sends a signed-out visitor who uses the header's language control to

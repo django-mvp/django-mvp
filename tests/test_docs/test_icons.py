@@ -7,8 +7,6 @@ production. See docs/icons.md.
 
 import re
 
-import pytest
-
 from mvp.utils import BS5_ICONS
 from tests.test_docs.documents import ROOT, code_blocks, current_documents
 
@@ -45,27 +43,20 @@ def undefined(example: str) -> set[str]:
 
 
 class TestIconNames:
-    @pytest.mark.parametrize(
-        "path", DOCUMENTS, ids=[p.relative_to(ROOT).as_posix() for p in DOCUMENTS]
-    )
-    def test_every_icon_in_a_document_is_defined_or_registered_in_its_example(
-        self, path
-    ):
-        text = path.read_text(encoding="utf-8")
-        blocks = [source for _language, source in code_blocks(text)]
-        prose = re.sub(r"^(```|~~~).*?^(```|~~~)\s*$", "", text, flags=re.M | re.S)
-        found = set().union(*(undefined(block) for block in blocks), undefined(prose))
+    def test_every_icon_in_a_document_or_docstring_is_defined_or_registered(self):
+        offenders = {}
+        for path in DOCUMENTS:
+            text = path.read_text(encoding="utf-8")
+            blocks = [source for _language, source in code_blocks(text)]
+            prose = re.sub(r"^(```|~~~).*?^(```|~~~)\s*$", "", text, flags=re.M | re.S)
+            found = set().union(*(undefined(b) for b in blocks), undefined(prose))
+            if found:
+                offenders[path.relative_to(ROOT).as_posix()] = sorted(found)
+        for path in SOURCES:
+            source = path.read_text(encoding="utf-8")
+            docstrings = re.findall(r'"""(.*?)"""', source, flags=re.S)
+            found = set().union(*(undefined(d) for d in docstrings))
+            if found:
+                offenders[path.relative_to(ROOT).as_posix()] = sorted(found)
 
-        assert not found, f"{path.name} gives icon names the package does not define"
-
-    @pytest.mark.parametrize(
-        "path", SOURCES, ids=[p.relative_to(ROOT).as_posix() for p in SOURCES]
-    )
-    def test_every_icon_in_a_docstring_is_defined_or_registered_in_its_example(
-        self, path
-    ):
-        source = path.read_text(encoding="utf-8")
-        docstrings = re.findall(r'"""(.*?)"""', source, flags=re.S)
-        found = set().union(*(undefined(docstring) for docstring in docstrings), set())
-
-        assert not found, f"{path.name} gives icon names the package does not define"
+        assert not offenders, f"icon names the package does not define: {offenders}"

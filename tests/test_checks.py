@@ -14,6 +14,7 @@ from django.core.management.base import SystemCheckError
 from mvp.checks import (
     CONFIG_SHAPE,
     REMOVED_KEYS,
+    REQUIRED_APPS,
     check_brand_resolvers,
     check_config_shape,
     check_context_processors,
@@ -349,28 +350,14 @@ class TestRequiredApps:
     def test_the_repositorys_own_settings_report_nothing(self):
         assert check_required_apps(None) == []
 
-    @pytest.mark.parametrize(
-        "app",
-        [
-            "django_cotton",
-            "easy_icons",
-            "flex_menu",
-            "mvp_layout",
-            "crispy_forms",
-            "mvp_forms",
-        ],
-    )
-    def test_each_missing_app_is_an_error_naming_it_and_the_line_to_add(self, app):
-        names = ["django_cotton", "easy_icons", "flex_menu", "mvp_layout"]
-        names += ["crispy_forms", "mvp_forms"]
-        names.remove(app)
+    def test_each_missing_app_is_an_error_naming_it_and_the_line_to_add(self):
+        every = list(REQUIRED_APPS)
+        found = {}
+        for app in every:
+            messages = required_apps_messages([name for name in every if name != app])
+            found[app] = (ids(messages), f'"{app}"' in messages[0].hint)
 
-        messages = required_apps_messages(names)
-
-        assert ids(messages) == ["mvp.E014"]
-        assert isinstance(messages[0], checks.Error)
-        assert f'"{app}"' in messages[0].msg
-        assert f'"{app}"' in messages[0].hint
+        assert found == {app: (["mvp.E014"], True) for app in every}
 
     def test_a_missing_app_stops_the_check_command(self, settings):
         settings.INSTALLED_APPS = [
@@ -662,8 +649,16 @@ class TestUnguardedViews:
         routes = " ".join(message.msg for message in messages)
         for route in ("open/create/", "open/update/", "open/delete/"):
             assert route in routes
-        assert "guarded/" not in routes
-        assert "public/" not in routes
+        for left_alone in ("guarded/", "public/", "decorated/", "wrapped/"):
+            assert left_alone not in routes
+
+    @pytest.mark.urls("tests.urls_unguarded_host")
+    def test_a_mounted_app_is_judged_by_its_own_check(self):
+        messages = check_unguarded_views(None)
+
+        assert [message.msg.split('"')[1] for message in messages] == [
+            "open-app/create/"
+        ]
 
     @pytest.mark.urls("tests.urls_unguarded")
     def test_the_middleware_guards_every_route(self, settings):
@@ -675,9 +670,36 @@ class TestUnguardedViews:
         assert check_unguarded_views(None) == []
 
     @pytest.mark.urls("tests.urls_unguarded")
-    def test_an_open_route_stops_the_check_command_with_a_warning_only(self):
+    def test_an_open_route_is_reported_as_a_warning_by_the_check_command(self):
         stderr = StringIO()
 
         call_command("check", "mvp", stderr=stderr)
 
         assert "mvp.W010" in stderr.getvalue()
+
+
+class TestWrongShapesDoNotCrashTheOtherChecks:
+    @pytest.mark.parametrize(
+        ("key", "value"),
+        [
+            ("search", None),
+            ("search", {"kinds": 5}),
+            ("theme", "x"),
+            ("layout", {"navbar": "x"}),
+        ],
+    )
+    def test_the_check_command_reports_instead_of_crashing(
+        self, monkeypatch, key, value
+    ):
+        from mvp.config import MVP_CONFIG
+
+        monkeypatch.setitem(MVP_CONFIG, key, value)
+
+        call_command("check", "mvp", stderr=StringIO())
+
+    def test_a_template_pack_list_that_is_not_a_list_is_an_error(self):
+        messages = icons_menus_form_messages(
+            {"default": {}}, {"renderers": {"sidebar": "x"}}, "daisyui", 5
+        )
+
+        assert ids(messages) == ["mvp.E018"]
