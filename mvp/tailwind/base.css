@@ -905,14 +905,21 @@
   transition: opacity 200ms ease-in;
 }
 
-/* The bare navbar row, until assets/js/header_height.js publishes the real height (docs/layout.md).
-   :where() gives it no weight, so a project's own :root rule wins. */
-:where(:root) {
-  --mvp-header-height: 4rem;
+/* The layout measures its header and publishes it as --mvpl-header-h on its root. A header that stays
+   in place (an upper-case H in the layout code) takes that room; one that scrolls away takes none.
+   --mvp-header-height is that room under its old name, kept for projects that read it
+   (docs/layout.md, "Header height"). */
+:where(:root, .mvpl) {
+  --mvp-header-height: 0px;
 }
 
-html {
-  scroll-padding-top: var(--mvp-header-height);
+.mvpl[data-mvpl-header-fixed] {
+  --mvp-header-height: var(--mvpl-header-h);
+}
+
+/* A link to an anchor and a field focused by keyboard land below a header that stays in place. */
+.mvpl[data-mvpl-header-fixed] :where(:target, :focus) {
+  scroll-margin-top: var(--mvpl-header-h);
 }
 
 /* The page side panel, <c-mvp.page.side>: a drawer or stacked block below its breakpoint, a column
@@ -943,7 +950,7 @@ html {
      through --mvp-page-side-top (docs/adr/0036-a-tall-side-panel-moves-with-the-page.md). */
   &[data-mvp-side-sticky] {
     position: sticky;
-    top: var(--mvp-page-side-top, calc(var(--mvp-header-height) + 1rem));
+    top: var(--mvp-page-side-top, calc(var(--mvp-header-height, 0px) + 1rem));
   }
 
   /* Undo the drawer: in a column there is nothing to open or close. */

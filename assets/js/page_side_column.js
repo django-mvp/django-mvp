@@ -9,10 +9,11 @@ function clamp(value, low, high) {
   return Math.min(Math.max(value, low), high);
 }
 
-// header_height.js publishes pixels; until it has run the property is the stylesheet's 4rem.
-function headerHeight(rem) {
-  const value = getComputedStyle(document.documentElement).getPropertyValue("--mvp-header-height").trim();
-  return value.endsWith("rem") ? parseFloat(value) * rem : parseFloat(value) || 0;
+// The layout measures its header and publishes the pixels as --mvpl-header-h on its root. A header
+// that does not stay in place takes no room: only a fixed one (data-mvpl-header-fixed) counts.
+function headerHeight(layout) {
+  if (!layout?.hasAttribute("data-mvpl-header-fixed")) return 0;
+  return parseFloat(getComputedStyle(layout).getPropertyValue("--mvpl-header-h")) || 0;
 }
 
 // The state lives in this closure, not on the Alpine object: the aside is nested inside the
@@ -47,7 +48,7 @@ function pageSideColumn() {
     aside.setAttribute("tabindex", sticky ? "-1" : "0");
 
     gap = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const nextHigh = headerHeight(gap) + gap;
+    const nextHigh = headerHeight(root.closest(".mvpl")) + gap;
     const height = root.getBoundingClientRect().height;
     if (!sticky || height + nextHigh <= window.innerHeight) {
       release();
@@ -114,7 +115,7 @@ function pageSideColumn() {
   }
 
   const resizeObserver = new ResizeObserver(sync);
-  // header_height.js writes the header's height to :root's style whenever it changes.
+  // The layout writes the header's height to its root's style whenever it changes.
   const styleObserver = new MutationObserver(sync);
 
   return {
@@ -126,7 +127,8 @@ function pageSideColumn() {
       window.addEventListener("resize", sync);
       aside.addEventListener("focusin", onFocusIn);
       resizeObserver.observe(root);
-      styleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+      const layout = root.closest(".mvpl");
+      if (layout) styleObserver.observe(layout, { attributes: true, attributeFilter: ["style"] });
       sync();
     },
 

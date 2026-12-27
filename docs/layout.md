@@ -548,16 +548,17 @@ scroll away with the page. Set it in `layout.view`.
 ## Header height
 
 The header's height is not a constant: a tray, a wrapped breadcrumb trail or your own `above`
-and `below` content change it. django-mvp measures the header and publishes the result as the
-custom property `--mvp-header-height` on `:root`, updating it whenever the header's size changes.
-A header that scrolls away (a lower-case `h` in the layout code) and a page with no `.mvp-header`
-publish `0px`. Until the script has run the property is `4rem`.
+and `below` content change it. The layout measures the header and publishes the result as the
+custom property `--mvpl-header-h` on its root element (the `.mvpl` the shell draws), updating it
+whenever the header's size changes. Until the layout's script has run it is `0px`.
 
-The stylesheet already uses it to pad the document's scroll, so a link to an anchor and a field
-focused by keyboard land below a pinned header instead of under it.
+django-mvp reads that value for a header that stays in place (an upper-case `H` in the layout
+code). A header that scrolls away (a lower-case `h`) takes no room, and neither does a page with
+no `.mvp-header`. The stylesheet uses it to keep a link to an anchor and a field focused by
+keyboard below a pinned header instead of under it, and to hold a sticky side panel under it.
 
-To keep an element of your own clear of the header, read the property. A sticky sidebar of your
-own sits just under the header like this:
+To keep an element of your own clear of the header, read the property inside the layout. A
+sticky sidebar of your own sits just under the header like this:
 
 ```css
 .my-sticky-column {
@@ -566,8 +567,10 @@ own sits just under the header like this:
 }
 ```
 
-To use a different fallback, set the property in your own stylesheet; the packaged `4rem` has no
-specificity, so your `:root` rule wins until the script writes the measured value.
+`--mvp-header-height` is the header's room under its earlier name: the value of
+`--mvpl-header-h` for a header that stays in place, `0px` for one that does not. It is kept for
+projects that already read it, and is removed in a later minor release; read `--mvpl-header-h`
+in new code.
 
 ## Header background
 
@@ -1170,5 +1173,5 @@ being reachable:
 ```
 
 Without `<c-layout.header>` the header is drawn outside the layout: it no longer stays in place
-as the layout code says, and `--mvp-header-height` reads 0. Keep the `mvp-header` class on it
-too, since the header's height script and the shell's styles find the header by it.
+as the layout code says, and the header's height is not measured. Keep the `mvp-header` class on it
+too, since the shell's styles find the header by it.

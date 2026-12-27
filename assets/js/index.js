@@ -27,7 +27,6 @@ import { startCsrf } from "./csrf.js";
 import { upgradeDropdowns } from "./dropdown.js";
 import { startHeadSupport } from "./head_support.js";
 import { registerFormset } from "./formset.js";
-import { startHeaderHeight } from "./header_height.js";
 import { registerInstallPage } from "./install.js";
 import { startListView } from "./list_view.js";
 import { startNavBranches } from "./nav_branch.js";
@@ -91,9 +90,6 @@ onContent(markScrollers);
 
 // Keeps the browser toolbar the colour of the header in the applied theme.
 startThemeColor();
-
-// Publishes the header's height. See header_height.js.
-onPage(startHeaderHeight);
 
 // Keeps the icon rail's tooltips and fly-outs beside their item. See rail.js.
 startRail();
