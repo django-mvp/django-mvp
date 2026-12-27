@@ -110,9 +110,9 @@ finding it answers. Each remedy was checked against the finding's evidence.
 **Chosen:** keep writing the form's media.
 
 **Why:** a widget's `Media` is the widget's contract with Django's forms, the same as on any page
-that renders a form. The package names no library and ships nothing for it. The project still
-loads the library the widget depends on (Tom Select, for django-mvp-forms), as the widget's own
-documentation says. **Revisit if** Sam reads FR-027 as excluding form media.
+that renders a form. The package names no library and ships nothing for it. The library a widget
+depends on comes in the widget's media (django-mvp-forms' Tom Select widgets name their own copy),
+so the page loads nothing for it by hand. **Revisit if** Sam reads FR-027 as excluding form media.
 
 **ADR:** none — Django's own form-media contract, nothing new to record
 

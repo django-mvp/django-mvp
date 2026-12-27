@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import HTML, Layout
+from crispy_forms.layout import HTML, Layout, Row
 from django import forms
 from django.conf import settings
 from django.template import Template
@@ -919,7 +919,26 @@ class HelperOnlyRowForm(forms.Form):
         self.helper = FormHelper()
 
 
+class LayoutQuantityRowForm(forms.Form):
+    """A row whose helper sets its two fields side by side, one of them a number."""
+
+    name = forms.CharField()
+    qty = forms.IntegerField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.layout = Layout(Row("name", "qty"))
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("name") == "clash":
+            raise forms.ValidationError("This row clashes with another.")
+        return cleaned
+
+
 LayoutRowFormSet = forms.formset_factory(LayoutRowForm, can_delete=True, extra=1)
+LayoutQuantityRowFormSet = forms.formset_factory(LayoutQuantityRowForm, extra=1)
 HelperOnlyRowFormSet = forms.formset_factory(
     HelperOnlyRowForm, can_delete=True, extra=1
 )
@@ -963,3 +982,46 @@ class TestFormsetRowHelperLayout:
         soup = self.row_soup(HelperOnlyRowFormSet)
         assert "https://" not in soup.get_text()
         assert soup.select("input[name='form-0-url']")
+
+    def bound_row(self, name, qty):
+        formset = LayoutQuantityRowFormSet(
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "0",
+                "form-0-name": name,
+                "form-0-qty": qty,
+            }
+        )
+        formset.is_valid()
+        form = formset.forms[0]
+        html = render('<c-mvp.form.formset.row :form="form" />', form=form)
+        return form, BeautifulSoup(html, "html.parser")
+
+    def test_a_field_error_in_a_layout_row_shows_its_message_and_error_border(self):
+        form, soup = self.bound_row("lamp", "x")
+
+        assert form.errors["qty"][0] in soup.get_text()
+        assert "input-error" in soup.select_one("input[name='form-0-qty']")["class"]
+
+    def test_a_layout_rows_own_error_is_shown_once(self):
+        form, soup = self.bound_row("clash", "1")
+
+        assert soup.get_text().count(form.non_field_errors()[0]) == 1
+
+    def test_a_tabular_layout_rows_own_error_sits_above_its_columns(self):
+        formset = LayoutQuantityRowFormSet(
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "0",
+                "form-0-name": "clash",
+                "form-0-qty": "1",
+            }
+        )
+        formset.is_valid()
+
+        soup = BeautifulSoup(_tabular(formset), "html.parser")
+        row = soup.select_one("div.group")
+        grid = row.select_one("div[style*='grid-template-columns']")
+        message = formset.forms[0].non_field_errors()[0]
+        assert message in row.get_text()
+        assert message not in grid.get_text()

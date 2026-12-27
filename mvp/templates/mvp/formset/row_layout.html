@@ -1,0 +1,9 @@
+{% load daisyui %}
+{% comment %}
+  The template pack's display_form.html without its error summary: a formset
+  row draws its own summary above its fields, and form_show_errors stays on so
+  each field keeps its message and error border.
+{% endcomment %}
+{% if include_media %}{{ form.media }}{% endif %}
+{% daisyui_sized form.form_html %}
+{% include "daisyui/inputs.html" %}

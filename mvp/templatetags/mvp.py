@@ -28,6 +28,9 @@ register = template.Library()
 
 compiler = CottonCompiler()
 
+#: Draws a formset row's helper layout without the template pack's error summary.
+ROW_LAYOUT_TEMPLATE = "mvp/formset/row_layout.html"
+
 #: Supported sidebar breakpoints, mapped to their Tailwind min-width in px.
 BREAKPOINT_WIDTHS = {
     "sm": 640,
@@ -707,7 +710,10 @@ def as_crispy_layout(form):
 
     The helper is copied before it is changed, because it belongs to the form.
     The copy drops the ``<form>`` tag and the CSRF input, which the page already
-    carries, and the error summary, which the row draws itself.
+    carries, and is drawn without the pack's error summary, which the row draws
+    itself above its fields. ``form_show_errors`` stays as the form set it,
+    because the pack uses that one switch for each field's message and error
+    border as well as the summary.
     """
     helper = getattr(form, "helper", None)
     if helper is None or not getattr(helper, "layout", None):
@@ -715,7 +721,7 @@ def as_crispy_layout(form):
     helper = copy.copy(helper)
     helper.form_tag = False
     helper.disable_csrf = True
-    helper.form_show_errors = False
+    helper.template = ROW_LAYOUT_TEMPLATE
     return render_crispy_form(form, helper)
 
 

@@ -424,8 +424,9 @@ class LinkForm(forms.Form):
 ```
 
 The row keeps its own controls around the layout: the remove control, the reorder controls and
-the row's errors. The helper's `form_tag` and CSRF input are left out, because the page already
-has them. In the tabular layout the row keeps its column grid from `sm` up: the layout's output
+the row's error summary, drawn once above its fields. Each field in the layout shows its own
+message and error border, as it does on a form of its own. The helper's `form_tag` and CSRF input
+are left out, because the page already has them. In the tabular layout the row keeps its column grid from `sm` up: the layout's output
 fills the field cells, the remove control keeps its trailing column, and the row header and the
 layout's field labels are hidden, because the set's heading row names the columns. Below `sm` the
 row stacks. The grid gives each top-level element the layout draws one column, which holds for
