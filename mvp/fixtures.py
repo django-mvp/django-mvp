@@ -27,7 +27,7 @@ compiler = CottonCompiler()
 def _beautiful_soup():
     """Return ``beautiful_soup()``, warning that the private name is going.
 
-    Packages built on django-mvp imported this name before ``beautiful_soup`` was public.
+    Packages built on django-mvp imported this name before it was public.
     It is removed in the next minor release.
     """
     warnings.warn(
