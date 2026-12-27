@@ -19,6 +19,44 @@ from mvp.views import (
 )
 ```
 
+## Who can reach these pages
+
+`MVPCreateView`, `MVPUpdateView` and `MVPDeleteView` have no access control of their own,
+like Django's generic views. A page built from them with only `model` and `fields` accepts
+a change from anyone who can reach its URL, signed in or not: a signed-out `POST` saves the
+form, or deletes the row. Put an access mixin first in the bases of every one of them:
+
+```python
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+
+
+class ProductCreateView(LoginRequiredMixin, MVPCreateView):
+    model = Product
+    fields = ["name", "category", "price"]
+
+
+class ProductDeleteView(PermissionRequiredMixin, MVPDeleteView):
+    model = Product
+    permission_required = "shop.delete_product"
+```
+
+The examples in this guide show `LoginRequiredMixin`, and leave its import out. Two more
+lines keep a mistake from becoming a hole:
+
+- Add Django's `LoginRequiredMiddleware` (Django 5.1 and later), which requires a sign-in
+  for every page; a class-based page meant to be open takes `@method_decorator(login_not_required, name="dispatch")`. See
+  [Getting Started](getting-started.md#middleware).
+- `python manage.py check` warns (`mvp.W010`) of each URL pattern that resolves to one of
+  these three views when the view has no access mixin and the middleware is not installed.
+  A view that is open on purpose takes `@method_decorator(login_not_required,
+  name="dispatch")`, and a view wrapped by `login_required`, `permission_required` or another
+  decorator on its `dispatch` or its route is left alone; both silence the warning. A mounted
+  app whose `check` refuses anyone is left alone too. See
+  [Troubleshooting](troubleshooting.md#start-up-checks).
+
+[Action links are not access control](#action-links-are-not-access-control) explains why
+hiding a link is not enough.
+
 ## Page basics
 
 Every MVP view includes `PageMixin`, which injects a `page` context dict
@@ -148,10 +186,12 @@ it lays the page's content out as a column so a map, a chart or an editor can ta
 space left under the title with `h-full`. See [Full-page content](layout.md#full-page-content).
 
 ```python
+from django.contrib.auth.mixins import LoginRequiredMixin
+
 from mvp.views import MVPUpdateView, PageWidth
 
 
-class OrderLinesView(MVPUpdateView):
+class OrderLinesView(LoginRequiredMixin, MVPUpdateView):
     model = Order
     page_width = PageWidth.MEDIUM
 ```
@@ -992,11 +1032,11 @@ For how the filter state reaches the template, see
 ## Forms: create / update / generic
 
 ```python
-class ProductCreateView(MVPCreateView):
+class ProductCreateView(LoginRequiredMixin, MVPCreateView):
     model = Product
     fields = ["name", "category", "price"]
 
-class ProductUpdateView(MVPUpdateView):
+class ProductUpdateView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     form_class = ProductForm
 ```
@@ -1077,7 +1117,7 @@ class OrderLineInline(InlineFormSet):
     fields = ["quantity"]
 
 
-class ProductOrderLinesView(MVPUpdateView):
+class ProductOrderLinesView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     fields = ["name", "category"]
     inlines = [OrderLineInline]
@@ -1122,7 +1162,7 @@ accepts can be set from the view without touching the shell's markup. The alert 
 daisy-cotton's, and its `variant` is one of `info`, `success`, `warning` or `error`:
 
 ```python
-class DatasetDeleteView(MVPDeleteView):
+class DatasetDeleteView(LoginRequiredMixin, MVPDeleteView):
     model = Dataset
     show_related_objects = True
     related_objects_attrs = {"variant": "warning"}
@@ -1144,7 +1184,7 @@ or by anything other than a model permission, overrides the hooks to say what ea
 see:
 
 ```python
-class TaskDeleteView(MVPDeleteView):
+class TaskDeleteView(LoginRequiredMixin, MVPDeleteView):
     model = Task
     show_related_objects = True
 
@@ -1178,7 +1218,7 @@ before the Delete button becomes active. The string they must type defaults to
 `confirmation_label` to change the field's label.
 
 ```python
-class ProductDeleteView(MVPDeleteView):
+class ProductDeleteView(LoginRequiredMixin, MVPDeleteView):
     model = Product
     require_confirmation = True
     confirmation_label = _("Product SKU")

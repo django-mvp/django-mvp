@@ -190,7 +190,7 @@ Browse <https://icons.getbootstrap.com/> for more glyphs. The class is `bi bi-<s
 
 | Site | Form |
 | --- | --- |
-| Menu items | `MenuItem(..., extra_context={"icon": "dashboard"})` |
+| Menu items | `MenuItem(..., extra_context={"icon": "overview"})` |
 | Component attribute | `<c-button icon="add" />`, `<c-menu.item icon="logout" text="Log out" />` |
 | Direct render | `<c-icon name="search" />` |
 

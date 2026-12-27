@@ -37,14 +37,14 @@ def unregistered_kind_messages(
         registered: The names kinds are registered under.
 
     Returns:
-        One ``mvp.E004`` error for each name no kind is registered under.
+        One ``mvp.E013`` error for each name no kind is registered under.
     """
     return [
         checks.Error(
             f'MVP_CONFIG["search"]["kinds"] names {name!r}, '
             "but no search kind is registered under that name.",
             hint="Register the kind from AppConfig.ready, or remove the name.",
-            id="mvp.E004",
+            id="mvp.E013",
         )
         for name in names
         if name not in registered
@@ -207,9 +207,16 @@ def check_search(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     """
     kinds = registry.default_registry.registered()
     mounted = search_is_mounted()
+    search: Any = MVP_CONFIG["search"]
+    names = search.get("kinds") if isinstance(search, dict) else None
+    if not isinstance(names, list | tuple):
+        return []  # the shape check reports a setting that is not a list of names
+    layout: Any = MVP_CONFIG["layout"]
+    navbar = layout.get("navbar") if isinstance(layout, dict) else None
+    widgets = navbar.get("end") if isinstance(navbar, dict) else None
     return [
         *unregistered_kind_messages(
-            MVP_CONFIG["search"]["kinds"],  # type: ignore[index]
+            names,
             {kind.name for kind in kinds},
         ),
         *unindexed_model_messages(kinds),
@@ -219,7 +226,7 @@ def check_search(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         ),
         *no_active_kind_messages(registry.default_registry.active(), mounted),
         *unmounted_widget_messages(
-            MVP_CONFIG["layout"]["navbar"]["end"],  # type: ignore[index]
+            widgets if isinstance(widgets, list | tuple) else [],
             mounted,
         ),
     ]

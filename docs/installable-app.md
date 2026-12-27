@@ -17,8 +17,8 @@ MVP_CONFIG = {
 ```
 
 `theme_color` is required. It is the colour of the launch screen, and of the browser toolbar
-until the page has loaded, so match it to the header of your default theme. Any other value that is on, such as `True`, fails when the
-manifest is built.
+until the page has loaded, so match it to the header of your default theme. Any other value that is on, such as `True`, is reported
+when the project starts (`mvp.E022`) and would otherwise fail when the manifest is built.
 
 The manifest and the worker are served by `mvp.urls`, the same URLconf that serves the Account
 Center. Those two routes exist only while `MVP_CONFIG["pwa"]` is set: with it off, reversing
@@ -185,7 +185,8 @@ python manage.py collectstatic --noinput
 generated afterwards are not served. With a manifest static files storage (for example
 `ManifestStaticFilesStorage`) the consequence is worse than a missing icon: the page head names
 the images through the static tag, and a file that is not in the manifest makes that tag raise, so
-pages fail to render.
+pages fail to render. `manage.py check` warns (`mvp.W009`) when the four images cannot be
+found through the static files finders, and names this command.
 
 | Detail | Behaviour |
 | --- | --- |

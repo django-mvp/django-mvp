@@ -94,6 +94,14 @@ mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.8.0" 
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.scriv]
+format = "md"
+fragment_directory = "changelog.d"
+categories = ["Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"]
+md_header_level = "2"
+md_html_anchors = false
+entry_title_template = "[v{{ version }}] - {{ date.strftime('%Y-%m-%d') }}"
+
 [tool.forge.docs]
 # Plumbing behind the packaged components, not a surface a project writes
 # against — each name exists to serve one component, documented as that
@@ -101,12 +109,13 @@ build-backend = "hatchling.build"
 exempt-paths = ["mvp/templatetags/"]
 
 [tool.forge.conformance]
-# Each entry's subject is a template, a build artifact, demo/ (a top-level
+# Each entry's subject is a template, a document, a build artifact, demo/ (a top-level
 # app, not an mvp/ submodule) or test infrastructure — none has a matching
 # Python module for the mirror-the-source-tree rule to find by design.
 non-mirror-paths = [
     "tests/test_components/",
     "tests/test_demo/",
+    "tests/test_docs/",
     "tests/test_templates.py",
     "tests/test_email/test_base_template.py",
     "tests/test_email/test_mail_clients.py",

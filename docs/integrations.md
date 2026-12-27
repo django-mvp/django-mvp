@@ -144,7 +144,7 @@ from mvp.views import MVPCreateView
 from mvp.views.htmx import HtmxFormMixin
 
 
-class ProductCreateView(HtmxFormMixin, MVPCreateView):
+class ProductCreateView(LoginRequiredMixin, HtmxFormMixin, MVPCreateView):
     model = Product
     fields = ["name", "price"]
     htmx_success_component = "ui.product-created"

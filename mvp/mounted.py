@@ -25,7 +25,7 @@ with a subclass of its own::
 
     from literature.mounted import LiteratureApp
 
-    literature = LiteratureApp(icon="journal")
+    literature = LiteratureApp(icon="document")
 
     urlpatterns = [
         mount("literature/", literature),
@@ -121,7 +121,7 @@ class MountedApp:
 
 
         # in the host project
-        literature = LiteratureApp(icon="journal", name=_("Journal"))
+        literature = LiteratureApp(icon="document", name=_("Journal"))
 
     Args:
         **kwargs: New values for attributes the class already defines.

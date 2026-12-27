@@ -4,6 +4,8 @@ Each error page is rendered once per module. 404 is the representative page
 and 500 is the boundary, because it has its own template and context.
 """
 
+import copy
+
 import pytest
 from bs4 import BeautifulSoup
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
@@ -202,3 +204,32 @@ class TestErrorPagesAccessibilityE2E:
         assert violations == [], (
             f"Critical WCAG 2.1 AA violations on /404/: {violation_descriptions}"
         )
+
+
+def failing_processor(request):
+    raise RuntimeError("the database is down")
+
+
+class TestServerErrorWithABrokenProject:
+    def test_a_failing_context_processor_does_not_stop_the_styled_page(self, settings):
+        templates = copy.deepcopy(settings.TEMPLATES)
+        templates[0]["OPTIONS"]["context_processors"].append(
+            "tests.test_views.test_error.failing_processor"
+        )
+        settings.TEMPLATES = templates
+
+        response = server_error(RequestFactory().get("/"))
+
+        assert response.status_code == 500
+        assert b"<html" in response.content and b"<c-" not in response.content
+
+    def test_a_page_that_cannot_render_falls_back_to_a_bare_500(self, monkeypatch):
+        def broken(*args, **kwargs):
+            raise RuntimeError("no template engine")
+
+        monkeypatch.setattr("mvp.views.error.loader.get_template", broken)
+
+        response = server_error(RequestFactory().get("/"))
+
+        assert response.status_code == 500
+        assert b"Server Error" in response.content

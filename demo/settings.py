@@ -132,6 +132,11 @@ CRISPY_TEMPLATE_PACK = "daisyui"
 # django-mvp configuration — demonstrates deep-merge overrides of package
 # defaults (mvp/config.py). Unset keys keep their package defaults. Experiment
 # freely here; tests pin their own values in tests/settings.py.
+# The demo serves static files without a manifest, so the missing installable-app
+# images (see below) draw nothing instead of failing a page. A deployment generates
+# them, and keeps this check on.
+SILENCED_SYSTEM_CHECKS = ["mvp.W009"]
+
 MVP_CONFIG = {
     # App images are a deployment step (`manage.py mvp_pwa_icons`), never
     # committed — see docs/installable-app.md. Colour matches the demo's own
