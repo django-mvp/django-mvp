@@ -152,7 +152,7 @@ class TestLogoUrlCustomResolver:
         settings.DEBUG = True
         _patch_logo(monkeypatch, _RAISING_RESOLVER)
 
-        with pytest.raises(Exception, match="boom|raise|resolver"):
+        with pytest.raises(RuntimeError, match="resolver error"):
             _render("{% logo_url height=40 %}")
 
     def test_an_avatar_resolver_that_raises_is_handled_like_the_others(
