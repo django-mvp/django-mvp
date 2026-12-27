@@ -532,6 +532,12 @@ To change where a field goes in code, override `get_filter_layout(filterset)`, w
 returns the layout, or `get_filter_placement(filterset, layout)`, which returns a
 `FilterPlacement` of `toolbar_items`, `panel_layout`, `toolbar_names` and `panel_names`.
 
+The toolbar's engine is `FilterContextMixin`, in `mvp.filtering`, and does not need a list
+view: put it on any class-based view whose context holds a django-filter `FilterSet` as
+`filter`, and give the view a `get_url_without(*params)`. `mvp.views.list` imports it too,
+so `from mvp.views.list import FilterContextMixin` keeps working. `FilterPlacement` is in
+`mvp.filtering`.
+
 The toolbar is laid out in rows that depend on the screen:
 
 - **On a phone** the first row holds the search, the sort and the filter button. The
