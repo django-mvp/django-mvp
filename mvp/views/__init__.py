@@ -17,7 +17,7 @@ from .inline import InlineFormSet
 from .list import MVPListView
 
 # The concrete views, the values their settings take, and the error handlers.
-# Mixins and everything else public are listed in docs/public-api.md, with their
+# Mixins and everything else public are listed in docs/reference/public-api.md, with their
 # modules.
 
 __all__ = [

@@ -1,4 +1,4 @@
-"""Every name ``docs/public-api.md`` lists exists, so removing one fails the build."""
+"""Every name ``docs/reference/public-api.md`` lists exists, so a removal fails."""
 
 import importlib
 import re

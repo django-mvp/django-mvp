@@ -110,6 +110,8 @@ exempt-paths = ["mvp/templatetags/"]
 non-mirror-paths = [
     "tests/test_components/",
     "tests/test_demo/",
+    "tests/test_docs/",
+    "tests/test_package.py",
     "tests/test_templates.py",
     "tests/test_email/test_base_template.py",
     "tests/test_email/test_mail_clients.py",
