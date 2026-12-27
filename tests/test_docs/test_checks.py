@@ -9,41 +9,33 @@ from tests.test_docs.documents import ROOT
 ID = re.compile(r"^mvp\.[EW]\d{3}$")
 
 
-def ids_by_function() -> dict[str, set[str]]:
-    """Map each check ID in the package to the functions that name it.
+def ids_by_module() -> dict[str, set[str]]:
+    """Map each check ID in the package to the modules that name it.
 
-    Several messages of one check may share an ID, so the unit is the function.
+    A check, the function that builds its messages and the walk inside it all name
+    the same ID, so the unit is the module: two modules naming one ID are two checks.
     """
     found: dict[str, set[str]] = defaultdict(set)
     for path in sorted((ROOT / "mvp").rglob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for function in ast.walk(tree):
-            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
-                continue
-            for node in ast.walk(function):
-                if (
-                    isinstance(node, ast.Constant)
-                    and isinstance(node.value, str)
-                    and ID.match(node.value)
-                ):
-                    found[node.value].add(f"{path.name}:{function.name}")
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and ID.match(node.value)
+            ):
+                found[node.value].add(path.relative_to(ROOT).as_posix())
     return found
-
-
-def _distinct(functions: set[str]) -> set[str]:
-    """Collapse a check and the helper it builds its messages in to one check."""
-    return {name.split(":")[0] for name in functions}
 
 
 class TestCheckIds:
     def test_the_package_names_some_check_ids(self):
-        assert len(ids_by_function()) > 20
+        assert len(ids_by_module()) > 20
 
     def test_no_two_checks_share_an_id(self):
         shared = {
-            check_id: sorted(functions)
-            for check_id, functions in ids_by_function().items()
-            if len(_distinct(functions)) > 1
+            check_id: sorted(modules)
+            for check_id, modules in ids_by_module().items()
+            if len(modules) > 1
         }
 
         assert not shared, f"these IDs belong to more than one check: {shared}"
@@ -53,7 +45,7 @@ class TestCheckIds:
         rows = re.findall(r"^\| `(mvp\.[EW]\d{3})` \|", page, flags=re.M)
 
         assert sorted(rows) == sorted(set(rows)), "an ID is listed twice"
-        assert set(rows) == set(ids_by_function())
+        assert set(rows) == set(ids_by_module())
 
     def test_the_adr_numbers_are_unique(self):
         numbers = [
