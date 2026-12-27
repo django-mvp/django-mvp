@@ -106,7 +106,9 @@ class TestHeaderHeight:
 
         page.wait_for_function(
             """
-            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement)
+            () => getComputedStyle(
+              document.querySelector('.mvpl') || document.documentElement
+            )
                 .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
@@ -167,7 +169,9 @@ class TestHeaderHeight:
 
         page.wait_for_function(
             """
-            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement)
+            () => getComputedStyle(
+              document.querySelector('.mvpl') || document.documentElement
+            )
                 .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
