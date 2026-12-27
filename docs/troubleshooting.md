@@ -155,10 +155,9 @@ name, drop the action from `directory`, turn its flag off, or return `None` from
 
 ## Integrations
 
-**Importing `mvp.views.htmx` raises an `ImportError`.** The htmx mixins import
-`django_htmx` directly. Install `django-htmx` and add `django_htmx.middleware.HtmxMiddleware` to `MIDDLEWARE`.
-`HtmxFormMixin` reads `request.htmx`, which only that middleware sets; `HtmxMixin` doesn't,
-so it works without it. See [htmx](integrations.md#htmx).
+**Importing `mvp.views.htmx` raises `ImproperlyConfigured`.** The htmx mixins build their
+responses with `django-htmx`. Install it with `pip install 'django-mvp[htmx]'`. No middleware is
+needed: the mixins read the `HX-Request` header. See [htmx](integrations.md#htmx).
 
 **A list view raises `ImproperlyConfigured` as soon as its module imports.** It declares
 one of the removed search or sort settings (`search_fields`, `max_search_words`,

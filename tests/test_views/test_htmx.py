@@ -12,13 +12,17 @@ Covers FS-004 US-3 (specs/004-form-pages/spec.md):
 Source: mvp/views/htmx.py
 """
 
+import importlib.util
+import sys
+
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponse, HttpResponseRedirect
 from django.test import RequestFactory
-from django_htmx.middleware import HtmxDetails
 
+import mvp.views.htmx as htmx_module
 from demo.models import Product
 from mvp.views import MVPCreateView
 from mvp.views.htmx import HtmxFormMixin, HtmxMixin
@@ -76,8 +80,8 @@ def make_htmx_view(
     data:
         POST body or GET query-string dict.
     htmx:
-        When ``True``, adds ``HX-Request: true`` header so ``request.htmx``
-        evaluates to truthy.
+        When ``True``, adds the ``HX-Request: true`` header, which is all the
+        mixins read: no middleware runs in these tests.
     extra_attrs:
         Additional class-level attributes merged into the stub view class.
     kwargs:
@@ -97,8 +101,6 @@ def make_htmx_view(
     )
 
     request.user = User()
-    # Attach HtmxDetails so request.htmx is available (middleware not run in unit tests)
-    request.htmx = HtmxDetails(request)
 
     attrs = {
         "model": Product,
@@ -292,7 +294,6 @@ class TestHtmxFormDefaultComponent:
     def test_invalid_htmx_post_without_a_form_component_returns_the_form_partial(self):
         request = RequestFactory().post("/", data={"name": ""}, **HTMX_HEADERS)
         request.user = User()
-        request.htmx = HtmxDetails(request)
 
         response = DefaultFormComponentView.as_view()(request)
 
@@ -472,3 +473,28 @@ class TestHtmxTriggerHeaders:
         assert "HX-Trigger" not in response
         assert "HX-Trigger-After-Settle" not in response
         assert "HX-Trigger-After-Swap" not in response
+
+
+class TestHtmxRequestDetection:
+    def test_the_hx_request_header_makes_an_htmx_request(self):
+        assert make_htmx_view(htmx=True).is_htmx_request() is True
+
+    def test_a_request_without_the_header_is_not_one(self):
+        assert make_htmx_view(htmx=False).is_htmx_request() is False
+
+    def test_a_request_reads_the_header_with_no_middleware_details_on_it(self):
+        view = make_htmx_view(htmx=True)
+
+        assert not hasattr(view.request, "htmx")
+
+
+class TestHtmxNotInstalled:
+    def test_importing_the_mixins_names_the_extra_to_install(self, monkeypatch):
+        monkeypatch.setitem(sys.modules, "django_htmx.http", None)
+        spec = importlib.util.spec_from_file_location(
+            "mvp_views_htmx_without_django_htmx", htmx_module.__file__
+        )
+        module = importlib.util.module_from_spec(spec)
+
+        with pytest.raises(ImproperlyConfigured, match=r"django-mvp\[htmx\]"):
+            spec.loader.exec_module(module)

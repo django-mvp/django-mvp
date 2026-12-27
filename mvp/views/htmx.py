@@ -1,5 +1,9 @@
 """HTMX mixins for Django MVP views.
 
+Needs the ``htmx`` extra (``pip install 'django-mvp[htmx]'``) for the response
+helpers it builds on. A request is an htmx request when it carries the
+``HX-Request`` header, so ``django_htmx.middleware.HtmxMiddleware`` is not needed.
+
 Provides two classes:
 
 * ``HtmxMixin`` — lightweight base for all htmx-enhanced views; injects
@@ -26,7 +30,14 @@ from django.contrib.messages import get_messages
 from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponse
 from django_cotton import render_component
-from django_htmx.http import HttpResponseClientRedirect, trigger_client_event
+
+try:
+    from django_htmx.http import HttpResponseClientRedirect, trigger_client_event
+except ImportError as error:
+    raise ImproperlyConfigured(
+        "mvp.views.htmx needs django-htmx. Install it with "
+        "`pip install 'django-mvp[htmx]'`."
+    ) from error
 
 
 class HtmxMixin:
@@ -44,6 +55,13 @@ class HtmxMixin:
 
     htmx_trigger = None
     htmx_trigger_after = "receive"
+
+    def is_htmx_request(self):
+        """Return whether htmx sent this request, read from its ``HX-Request`` header.
+
+        Needs no middleware, the same way the list page tells its own htmx requests apart.
+        """
+        return self.request.headers.get("HX-Request") == "true"
 
     def get_context_data(self, **kwargs):
         """Add ``htmx_enabled = True`` to the context."""
@@ -189,7 +207,7 @@ class HtmxFormMixin(HtmxMixin):
 
     def form_valid(self, form):
         """On an htmx POST, render or redirect to the success partial; else defer up."""
-        if not self.request.htmx:
+        if not self.is_htmx_request():
             return super().form_valid(form)
 
         # Save the object and queue messages; discard the redirect response.
@@ -209,7 +227,7 @@ class HtmxFormMixin(HtmxMixin):
 
     def form_invalid(self, form):
         """On an htmx POST, render the form-error partial at HTTP 200; else defer up."""
-        if not self.request.htmx:
+        if not self.is_htmx_request():
             return super().form_invalid(form)
 
         template = self.get_htmx_form_component()

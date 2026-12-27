@@ -1290,11 +1290,14 @@ def show_delete_action(self, user):
 
 ## htmx
 
-With [django-htmx](https://django-htmx.readthedocs.io/) installed and its middleware
-active, `HtmxFormMixin` (`mvp.views.htmx`) upgrades form views: invalid submissions
+With [django-htmx](https://django-htmx.readthedocs.io/) installed (`pip install
+'django-mvp[htmx]'`), `HtmxFormMixin` (`mvp.views.htmx`) upgrades form views: invalid submissions
 re-render only the form partial, successful ones return an `HX-Redirect` or a
-success partial, and server-triggered events go out via `HX-Trigger`. The views degrade
-gracefully when the request isn't from htmx.
+success partial, and server-triggered events go out via `HX-Trigger`. A request is an
+htmx request when it carries the `HX-Request` header, as it does on a list page, so
+`HtmxMiddleware` is not needed. The views degrade gracefully when the request isn't from
+htmx. Importing `mvp.views.htmx` without django-htmx raises `ImproperlyConfigured`,
+naming the command to install it.
 
 List pages update in place with no setup and without django-htmx: see
 [Updating in place](#updating-in-place).

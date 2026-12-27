@@ -106,11 +106,13 @@ that hook names them.
 ## htmx
 
 ```bash
-pip install django-htmx
+pip install 'django-mvp[htmx]'
 ```
 
-The htmx mixins live in `mvp.views.htmx`. They import `django_htmx` directly, so
-importing the module without **django-htmx** installed raises an `ImportError`.
+The htmx mixins live in `mvp.views.htmx`. They build their responses with
+**django-htmx**, which the `htmx` extra installs, so importing the module without it raises
+`ImproperlyConfigured` naming that command. They tell an htmx request by its `HX-Request`
+header, so `django_htmx.middleware.HtmxMiddleware` is not needed.
 
 Every htmx request that changes something (`hx-post`, `hx-put`, `hx-patch`, `hx-delete`) to
 your own site carries Django's CSRF token in an `X-CSRFToken` header, taken from a
