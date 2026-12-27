@@ -227,7 +227,7 @@ def _warn_on_removed_navbar_lists(config):
             )
 
 
-def _warn_on_removed_page_title_setting(config):
+def warn_on_removed_page_title_setting(config):
     """Pop a project's ``page_title`` override and warn.
 
     Every page title is drawn in one layout now
@@ -265,7 +265,7 @@ def reload():
         merge(rebuilt, project)
     _warn_on_removed_sidebar_footer_setting(rebuilt)
     _warn_on_removed_navbar_lists(rebuilt)
-    _warn_on_removed_page_title_setting(rebuilt)
+    warn_on_removed_page_title_setting(rebuilt)
     MVP_CONFIG.update(rebuilt)
     for stale in MVP_CONFIG.keys() - rebuilt.keys():
         del MVP_CONFIG[stale]

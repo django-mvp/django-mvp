@@ -49,38 +49,38 @@ class TestAppIsInstalledFilter:
 
 
 class TestRootAttr:
-    def _attr(self, html, name="data-x"):
+    def attr(self, html, name="data-x"):
         return _render("{{ html|root_attr:name }}", {"html": html, "name": name})
 
     def test_returns_the_attribute_of_the_first_element(self):
-        assert self._attr('<div data-x="start" id="a">text</div>') == "start"
+        assert self.attr('<div data-x="start" id="a">text</div>') == "start"
 
     def test_ignores_the_attribute_on_a_later_element(self):
-        assert self._attr('<div id="a"></div><div data-x="end"></div>') == ""
+        assert self.attr('<div id="a"></div><div data-x="end"></div>') == ""
 
     def test_ignores_the_attribute_on_a_nested_element(self):
-        assert self._attr('<div id="a"><p data-x="end"></p></div>') == ""
+        assert self.attr('<div id="a"><p data-x="end"></p></div>') == ""
 
     def test_ignores_the_attribute_text_inside_content(self):
-        assert self._attr('<div id="a">data-x="end"</div>') == ""
+        assert self.attr('<div id="a">data-x="end"</div>') == ""
 
     def test_ignores_leading_text_and_comments_before_the_first_element(self):
         html = '  <!-- note -->  text <div data-x="start"></div>'
-        assert self._attr(html) == "start"
+        assert self.attr(html) == "start"
 
     def test_a_missing_attribute_is_empty(self):
-        assert self._attr('<div id="a"></div>') == ""
+        assert self.attr('<div id="a"></div>') == ""
 
     @pytest.mark.parametrize("html", ["", "just text"])
     def test_input_with_no_element_is_empty(self, html):
-        assert self._attr(html) == ""
+        assert self.attr(html) == ""
 
     def test_a_non_string_is_empty(self):
-        assert self._attr(None) == ""
+        assert self.attr(None) == ""
 
     def test_the_attribute_is_read_from_markup_marked_safe(self):
 
-        assert self._attr(mark_safe('<aside data-x="start"></aside>')) == "start"
+        assert self.attr(mark_safe('<aside data-x="start"></aside>')) == "start"
 
 
 class TestThemeChoicesFilter:

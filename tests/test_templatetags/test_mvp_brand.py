@@ -14,43 +14,43 @@ from django.views.generic import TemplateView
 from tests.conftest import urlconf_of
 
 
-def _custom_logo_resolver(request, height, theme):
+def custom_logo_resolver(request, height, theme):
     """Deterministic URL — encodes height and theme so tests can assert both."""
     return f"/custom/logo/{theme}/{height}.svg"
 
 
-def _custom_icon_resolver(request, height, theme):
+def custom_icon_resolver(request, height, theme):
     """Deterministic URL — encodes height and theme so tests can assert both."""
     return f"/custom/icon/{theme}/{height}.svg"
 
 
-def _none_returning_resolver(request, height, theme):
+def none_returning_resolver(request, height, theme):
     """Returns None — tag must output empty string."""
     return None
 
 
-def _raising_resolver(request, height, theme):
+def raising_resolver(request, height, theme):
     """Always raises — tag must output empty string silently."""
     raise RuntimeError("resolver error")
 
 
-_CUSTOM_LOGO = "tests.test_templatetags.test_mvp_brand._custom_logo_resolver"
-_CUSTOM_ICON = "tests.test_templatetags.test_mvp_brand._custom_icon_resolver"
-_NONE_RESOLVER = "tests.test_templatetags.test_mvp_brand._none_returning_resolver"
-_RAISING_RESOLVER = "tests.test_templatetags.test_mvp_brand._raising_resolver"
-_BAD_IMPORT_PATH = "tests.test_templatetags.test_mvp_brand.nonexistent_function_xyz_abc"
+CUSTOM_LOGO = "tests.test_templatetags.test_mvp_brand.custom_logo_resolver"
+CUSTOM_ICON = "tests.test_templatetags.test_mvp_brand.custom_icon_resolver"
+NONE_RESOLVER = "tests.test_templatetags.test_mvp_brand.none_returning_resolver"
+RAISING_RESOLVER = "tests.test_templatetags.test_mvp_brand.raising_resolver"
+BAD_IMPORT_PATH = "tests.test_templatetags.test_mvp_brand.nonexistent_function_xyz_abc"
 HERO_PAGE = urlconf_of(
     path("", TemplateView.as_view(template_name="tests/section_hero.html")),
     *import_module(settings.ROOT_URLCONF).urlpatterns,
 )
 
 
-def _patch_logo(mvp_config, resolver):
+def patch_logo(mvp_config, resolver):
     """Monkeypatch MVP_CONFIG['brand']['logo_resolver'] to *resolver*."""
     mvp_config("brand", "logo_resolver", resolver)
 
 
-def _patch_icon(mvp_config, resolver):
+def patch_icon(mvp_config, resolver):
     """Monkeypatch MVP_CONFIG['brand']['icon_resolver'] to *resolver*."""
     mvp_config("brand", "icon_resolver", resolver)
 
@@ -90,29 +90,29 @@ class TestIconUrlDefaultResolver:
 
 class TestLogoUrlCustomResolver:
     def test_custom_resolver_is_called_with_correct_args(self, mvp_config, rf):
-        _patch_logo(mvp_config, _CUSTOM_LOGO)
+        patch_logo(mvp_config, CUSTOM_LOGO)
         request = rf.get("/")
         result = _render('{% logo_url height=40 theme="dark" %}', {"request": request})
-        # _custom_logo_resolver encodes height and theme in the URL
+        # custom_logo_resolver encodes height and theme in the URL
         assert result == "/custom/logo/dark/40.svg"
 
     def test_resolver_returning_none_renders_empty_string(self, mvp_config):
-        _patch_logo(mvp_config, _NONE_RESOLVER)
+        patch_logo(mvp_config, NONE_RESOLVER)
         result = _render("{% logo_url height=40 %}")
         assert result == ""
 
     def test_resolver_raising_renders_empty_string_silently(self, mvp_config):
-        _patch_logo(mvp_config, _RAISING_RESOLVER)
+        patch_logo(mvp_config, RAISING_RESOLVER)
         result = _render("{% logo_url height=40 %}")
         assert result == ""
 
     def test_bad_import_path_raises_improperly_configured(self, mvp_config):
-        _patch_logo(mvp_config, _BAD_IMPORT_PATH)
+        patch_logo(mvp_config, BAD_IMPORT_PATH)
         with pytest.raises(ImproperlyConfigured):
             _render("{% logo_url height=40 %}")
 
     def test_output_is_plain_str_not_safe_data(self, mvp_config):
-        _patch_logo(mvp_config, _CUSTOM_LOGO)
+        patch_logo(mvp_config, CUSTOM_LOGO)
         from mvp.templatetags.mvp_brand import logo_url
 
         result = logo_url(Context({}), height=40, theme="light")
@@ -122,28 +122,28 @@ class TestLogoUrlCustomResolver:
 
 class TestIconUrlCustomResolver:
     def test_custom_resolver_is_called_with_correct_args(self, mvp_config, rf):
-        _patch_icon(mvp_config, _CUSTOM_ICON)
+        patch_icon(mvp_config, CUSTOM_ICON)
         request = rf.get("/")
         result = _render('{% icon_url height=32 theme="dark" %}', {"request": request})
         assert result == "/custom/icon/dark/32.svg"
 
     def test_resolver_returning_none_renders_empty_string(self, mvp_config):
-        _patch_icon(mvp_config, _NONE_RESOLVER)
+        patch_icon(mvp_config, NONE_RESOLVER)
         result = _render("{% icon_url height=32 %}")
         assert result == ""
 
     def test_resolver_raising_renders_empty_string_silently(self, mvp_config):
-        _patch_icon(mvp_config, _RAISING_RESOLVER)
+        patch_icon(mvp_config, RAISING_RESOLVER)
         result = _render("{% icon_url height=32 %}")
         assert result == ""
 
     def test_bad_import_path_raises_improperly_configured(self, mvp_config):
-        _patch_icon(mvp_config, _BAD_IMPORT_PATH)
+        patch_icon(mvp_config, BAD_IMPORT_PATH)
         with pytest.raises(ImproperlyConfigured):
             _render("{% icon_url height=32 %}")
 
     def test_output_is_plain_str_not_safe_data(self, mvp_config):
-        _patch_icon(mvp_config, _CUSTOM_ICON)
+        patch_icon(mvp_config, CUSTOM_ICON)
         from mvp.templatetags.mvp_brand import icon_url
 
         result = icon_url(Context({}), height=32, theme="light")
@@ -163,7 +163,7 @@ class TestBrandLogoShellIntegration:
 
 class TestBrandResolverFailures:
     def test_resolver_raising_is_logged_with_its_traceback(self, mvp_config, caplog):
-        _patch_logo(mvp_config, _RAISING_RESOLVER)
+        patch_logo(mvp_config, RAISING_RESOLVER)
 
         _render("{% logo_url height=40 %}")
 
@@ -172,7 +172,7 @@ class TestBrandResolverFailures:
 
     def test_resolver_raising_raises_while_debug_is_on(self, mvp_config, settings):
         settings.DEBUG = True
-        _patch_logo(mvp_config, _RAISING_RESOLVER)
+        patch_logo(mvp_config, RAISING_RESOLVER)
 
         with pytest.raises(RuntimeError, match="resolver error"):
             _render("{% logo_url height=40 %}")
@@ -180,6 +180,6 @@ class TestBrandResolverFailures:
     def test_an_avatar_resolver_that_raises_is_handled_like_the_others(
         self, mvp_config
     ):
-        mvp_config("brand", "avatar_resolver", _RAISING_RESOLVER)
+        mvp_config("brand", "avatar_resolver", RAISING_RESOLVER)
 
         assert _render("{% avatar_url user 'md' %}", {"user": None}) == "None"
