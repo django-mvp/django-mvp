@@ -29,10 +29,11 @@ pytestmark = pytest.mark.urls("tests.urls_unmounted")
 
 
 @pytest.fixture(autouse=True)
-def navbar_without_the_search_widget(monkeypatch):
+def navbar_without_the_search_widget(mvp_config):
     navbar = MVP_CONFIG["layout"]["navbar"]
-    monkeypatch.setitem(
-        navbar,
+    mvp_config(
+        "layout",
+        "navbar",
         "end",
         [name for name in navbar["end"] if name != "mvp.actions.search"],
     )
@@ -188,8 +189,8 @@ class TestSearchCheck:
 
         assert ids == ["mvp.E006"]
 
-    def test_a_setting_naming_an_unregistered_kind_is_reported(self, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["search"], "kinds", ["ghost"])
+    def test_a_setting_naming_an_unregistered_kind_is_reported(self, mvp_config):
+        mvp_config("search", "kinds", ["ghost"])
 
         assert [message.id for message in check_search(None)] == ["mvp.E004"]
 
@@ -203,8 +204,8 @@ class TestSearchCheck:
 
         assert check_search(None) == []
 
-    def test_the_widget_without_the_addresses_is_reported(self, monkeypatch):
+    def test_the_widget_without_the_addresses_is_reported(self, mvp_config):
         navbar = MVP_CONFIG["layout"]["navbar"]
-        monkeypatch.setitem(navbar, "end", [*navbar["end"], "mvp.actions.search"])
+        mvp_config("layout", "navbar", "end", [*navbar["end"], "mvp.actions.search"])
 
         assert [message.id for message in check_search(None)] == ["mvp.E009"]

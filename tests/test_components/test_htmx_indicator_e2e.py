@@ -10,7 +10,6 @@ has been seen on screen, then lets it finish and waits for it to go away.
 import pytest
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -29,9 +28,9 @@ def _hold(page, pattern):
 @pytest.mark.django_db
 class TestTheIndicatorShowsDuringARequest:
     def test_a_boosted_sidebar_link_shows_the_spinner(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+        mvp_config("layout", "sidebar", "boost", True)
         page.set_viewport_size(DESKTOP)
         page.goto(live_server.url)
         indicator = page.locator("#mvp-htmx-indicator")

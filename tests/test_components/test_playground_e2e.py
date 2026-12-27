@@ -10,7 +10,6 @@ Source: assets/js/playground.js, mvp/templates/cotton/mvp/playground/index.html
 import pytest
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser, wait_for_alpine, wait_until_still
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
@@ -22,9 +21,9 @@ STAGE = "#mvp-playground-stage"
 
 
 @pytest.fixture(autouse=True)
-def playground_urls(settings, monkeypatch):
+def playground_urls(settings, mvp_config):
     # The icon font is the project's own choice and the demo's is a CDN's.
-    monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", "")
+    mvp_config("icon_stylesheet", "")
     settings.ROOT_URLCONF = "tests.test_playground.urls"
 
 

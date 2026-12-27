@@ -18,7 +18,6 @@ import pytest
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -28,8 +27,8 @@ DESKTOP = {"width": 1280, "height": 800}
 
 
 @pytest.fixture
-def boosted(monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+def boosted(mvp_config):
+    mvp_config("layout", "sidebar", "boost", True)
 
 
 def _mark_document(page):

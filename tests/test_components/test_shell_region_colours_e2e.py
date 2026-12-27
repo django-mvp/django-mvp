@@ -13,7 +13,6 @@ the value it wrote arrived where the contract says it should.
 
 import pytest
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser, wait_for_transitions
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -97,12 +96,12 @@ class TestAThemeColoursOneRegion:
 @pytest.mark.django_db
 class TestAPanelOpenedFromARegion:
     def test_a_dropdown_panel_is_drawn_in_the_surface_and_text_pair(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
         """A panel's text is read from the same place as its base-100 surface, so
         a region that re-sets the pair gets a panel drawn in it."""
         # With choices set, the header's theme control is a dropdown.
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", ["light", "dark"])
+        mvp_config("theme", "choices", ["light", "dark"])
         _open(
             page,
             live_server,

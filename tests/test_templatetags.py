@@ -68,18 +68,14 @@ def _render(template_str, context_dict=None):
     return t.render(Context(context_dict or {}))
 
 
-def _patch_logo(monkeypatch, resolver):
+def _patch_logo(mvp_config, resolver):
     """Monkeypatch MVP_CONFIG['brand']['logo_resolver'] to *resolver*."""
-    from mvp.config import MVP_CONFIG
-
-    monkeypatch.setitem(MVP_CONFIG["brand"], "logo_resolver", resolver)
+    mvp_config("brand", "logo_resolver", resolver)
 
 
-def _patch_icon(monkeypatch, resolver):
+def _patch_icon(mvp_config, resolver):
     """Monkeypatch MVP_CONFIG['brand']['icon_resolver'] to *resolver*."""
-    from mvp.config import MVP_CONFIG
-
-    monkeypatch.setitem(MVP_CONFIG["brand"], "icon_resolver", resolver)
+    mvp_config("brand", "icon_resolver", resolver)
 
 
 class TestBreakpointPx:
@@ -123,30 +119,30 @@ class TestIconUrlDefaultResolver:
 
 
 class TestLogoUrlCustomResolver:
-    def test_custom_resolver_is_called_with_correct_args(self, monkeypatch, rf):
-        _patch_logo(monkeypatch, _CUSTOM_LOGO)
+    def test_custom_resolver_is_called_with_correct_args(self, mvp_config, rf):
+        _patch_logo(mvp_config, _CUSTOM_LOGO)
         request = rf.get("/")
         result = _render('{% logo_url height=40 theme="dark" %}', {"request": request})
         # _custom_logo_resolver encodes height and theme in the URL
         assert result == "/custom/logo/dark/40.svg"
 
-    def test_resolver_returning_none_renders_empty_string(self, monkeypatch):
-        _patch_logo(monkeypatch, _NONE_RESOLVER)
+    def test_resolver_returning_none_renders_empty_string(self, mvp_config):
+        _patch_logo(mvp_config, _NONE_RESOLVER)
         result = _render("{% logo_url height=40 %}")
         assert result == ""
 
-    def test_resolver_raising_renders_empty_string_silently(self, monkeypatch):
-        _patch_logo(monkeypatch, _RAISING_RESOLVER)
+    def test_resolver_raising_renders_empty_string_silently(self, mvp_config):
+        _patch_logo(mvp_config, _RAISING_RESOLVER)
         result = _render("{% logo_url height=40 %}")
         assert result == ""
 
-    def test_bad_import_path_raises_improperly_configured(self, monkeypatch):
-        _patch_logo(monkeypatch, _BAD_IMPORT_PATH)
+    def test_bad_import_path_raises_improperly_configured(self, mvp_config):
+        _patch_logo(mvp_config, _BAD_IMPORT_PATH)
         with pytest.raises(ImproperlyConfigured):
             _render("{% logo_url height=40 %}")
 
-    def test_output_is_plain_str_not_safe_data(self, monkeypatch):
-        _patch_logo(monkeypatch, _CUSTOM_LOGO)
+    def test_output_is_plain_str_not_safe_data(self, mvp_config):
+        _patch_logo(mvp_config, _CUSTOM_LOGO)
         from mvp.templatetags.mvp import logo_url
 
         result = logo_url(Context({}), height=40, theme="light")
@@ -155,29 +151,29 @@ class TestLogoUrlCustomResolver:
 
 
 class TestIconUrlCustomResolver:
-    def test_custom_resolver_is_called_with_correct_args(self, monkeypatch, rf):
-        _patch_icon(monkeypatch, _CUSTOM_ICON)
+    def test_custom_resolver_is_called_with_correct_args(self, mvp_config, rf):
+        _patch_icon(mvp_config, _CUSTOM_ICON)
         request = rf.get("/")
         result = _render('{% icon_url height=32 theme="dark" %}', {"request": request})
         assert result == "/custom/icon/dark/32.svg"
 
-    def test_resolver_returning_none_renders_empty_string(self, monkeypatch):
-        _patch_icon(monkeypatch, _NONE_RESOLVER)
+    def test_resolver_returning_none_renders_empty_string(self, mvp_config):
+        _patch_icon(mvp_config, _NONE_RESOLVER)
         result = _render("{% icon_url height=32 %}")
         assert result == ""
 
-    def test_resolver_raising_renders_empty_string_silently(self, monkeypatch):
-        _patch_icon(monkeypatch, _RAISING_RESOLVER)
+    def test_resolver_raising_renders_empty_string_silently(self, mvp_config):
+        _patch_icon(mvp_config, _RAISING_RESOLVER)
         result = _render("{% icon_url height=32 %}")
         assert result == ""
 
-    def test_bad_import_path_raises_improperly_configured(self, monkeypatch):
-        _patch_icon(monkeypatch, _BAD_IMPORT_PATH)
+    def test_bad_import_path_raises_improperly_configured(self, mvp_config):
+        _patch_icon(mvp_config, _BAD_IMPORT_PATH)
         with pytest.raises(ImproperlyConfigured):
             _render("{% icon_url height=32 %}")
 
-    def test_output_is_plain_str_not_safe_data(self, monkeypatch):
-        _patch_icon(monkeypatch, _CUSTOM_ICON)
+    def test_output_is_plain_str_not_safe_data(self, mvp_config):
+        _patch_icon(mvp_config, _CUSTOM_ICON)
         from mvp.templatetags.mvp import icon_url
 
         result = icon_url(Context({}), height=32, theme="light")

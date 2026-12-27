@@ -27,14 +27,13 @@ import pytest
 from django.urls import reverse
 
 from demo.settings import MVP_CONFIG as DEMO_MVP_CONFIG
-from mvp.config import MVP_CONFIG
 
 DEMO_THEME_CHOICES = DEMO_MVP_CONFIG["theme"]["choices"]
 
 
 @pytest.fixture
-def demo_theme_choices(monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG["theme"], "choices", DEMO_THEME_CHOICES)
+def demo_theme_choices(mvp_config):
+    mvp_config("theme", "choices", DEMO_THEME_CHOICES)
 
 
 @pytest.mark.django_db

@@ -40,9 +40,9 @@ class TestPrePaintThemeGuardPosition:
 class TestPrePaintThemeGuardDefault:
     @pytest.mark.django_db
     def test_configured_default_is_used_when_nothing_is_stored(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dracula")
+        mvp_config("theme", "default", "dracula")
         script = _guard_script(client.get("/").content.decode())
         assert script is not None
         assert '"dracula"' in script
@@ -52,10 +52,10 @@ class TestPrePaintThemeGuardDefault:
 class TestPrePaintThemeGuardEscaping:
     @pytest.mark.django_db
     def test_configured_default_cannot_break_out_of_the_script(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
         malicious = '"; alert(1); //</script><script>alert(2)</script>'
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", malicious)
+        mvp_config("theme", "default", malicious)
         content = client.get("/").content.decode()
 
         assert malicious not in content
@@ -94,9 +94,9 @@ def _theme_toggle_html(content):
 class TestThemeControllerUnconfiguredShape:
     @pytest.mark.django_db
     def test_renders_the_checkbox_toggle_over_the_configured_pair(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [])
+        mvp_config("theme", "choices", [])
         content = client.get("/").content.decode()
         toggle = _theme_toggle_html(content)
         assert toggle is not None, "the checkbox toggle must render"
@@ -119,9 +119,9 @@ class TestThemeControllerUnconfiguredShape:
         assert toggle["aria-label"].strip()
 
     @pytest.mark.django_db
-    def test_the_toggle_follows_a_replaced_pair(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "sunrise")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "midnight")
+    def test_the_toggle_follows_a_replaced_pair(self, client, mvp_config):
+        mvp_config("theme", "default", "sunrise")
+        mvp_config("theme", "dark", "midnight")
         toggle = _theme_toggle_html(client.get("/").content.decode())
 
         assert toggle is not None, "the checkbox toggle must render"
@@ -132,8 +132,8 @@ class TestThemeControllerOfferedSetShape:
     CHOICES = ["dracula", "synthwave", "forest"]
 
     @pytest.mark.django_db
-    def test_offers_exactly_the_configured_themes_in_order(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.CHOICES)
+    def test_offers_exactly_the_configured_themes_in_order(self, client, mvp_config):
+        mvp_config("theme", "choices", self.CHOICES)
         content = client.get("/").content.decode()
 
         positions = [content.find(f'data-set-theme="{name}"') for name in self.CHOICES]
@@ -153,17 +153,17 @@ class TestThemeControllerOfferedSetShape:
 
     @pytest.mark.django_db
     def test_configured_shape_drops_the_unconfigured_checkbox_toggle(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.CHOICES)
+        mvp_config("theme", "choices", self.CHOICES)
 
         assert not _controller(cotton_render_string_soup).select("[data-toggle-theme]")
 
     @pytest.mark.django_db
     def test_each_entry_is_keyboard_reachable_with_an_accessible_name(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.CHOICES)
+        mvp_config("theme", "choices", self.CHOICES)
         soup = _controller(cotton_render_string_soup)
 
         for name in self.CHOICES:
@@ -174,9 +174,9 @@ class TestThemeControllerOfferedSetShape:
 
     @pytest.mark.django_db
     def test_the_choices_menu_has_an_accessible_name(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.CHOICES)
+        mvp_config("theme", "choices", self.CHOICES)
 
         soup = cotton_render_string_soup(
             "<c-mvp.actions.theme-controller />", context={"mvp_config": MVP_CONFIG}
@@ -190,9 +190,9 @@ class TestThemeControllerLabelledChoices:
 
     @pytest.mark.django_db
     def test_a_pair_shows_its_label_and_sets_its_name(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.PAIRS)
+        mvp_config("theme", "choices", self.PAIRS)
         soup = _controller(cotton_render_string_soup)
 
         entry = soup.select_one('[data-set-theme="open-language-dark"]')
@@ -201,11 +201,9 @@ class TestThemeControllerLabelledChoices:
 
     @pytest.mark.django_db
     def test_a_plain_name_is_shown_as_written_beside_a_pair(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["theme"], "choices", ["forest", ("dracula", "Dracula")]
-        )
+        mvp_config("theme", "choices", ["forest", ("dracula", "Dracula")])
         soup = _controller(cotton_render_string_soup)
 
         assert soup.select_one('[data-set-theme="forest"]').get_text(strip=True) == (
@@ -217,11 +215,9 @@ class TestThemeControllerLabelledChoices:
 
     @pytest.mark.django_db
     def test_a_lazy_label_is_drawn_as_its_text(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["theme"], "choices", [("dracula", gettext_lazy("Night"))]
-        )
+        mvp_config("theme", "choices", [("dracula", gettext_lazy("Night"))])
         soup = _controller(cotton_render_string_soup)
 
         assert soup.select_one('[data-set-theme="dracula"]').get_text(strip=True) == (
@@ -230,10 +226,10 @@ class TestThemeControllerLabelledChoices:
 
     @pytest.mark.django_db
     def test_a_single_pair_naming_the_default_draws_nothing(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dark")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [("dark", "Evening")])
+        mvp_config("theme", "default", "dark")
+        mvp_config("theme", "choices", [("dark", "Evening")])
 
         soup = _controller(cotton_render_string_soup)
 
@@ -241,9 +237,9 @@ class TestThemeControllerLabelledChoices:
 
     @pytest.mark.django_db
     def test_the_guard_checks_a_stored_theme_against_the_names(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.PAIRS)
+        mvp_config("theme", "choices", self.PAIRS)
         script = _guard_script(client.get("/").content.decode())
 
         assert '["dracula", "open\\u002Dlanguage\\u002Ddark"]' in script
@@ -253,11 +249,11 @@ class TestThemeControllerLabelledChoices:
 class TestThemeControllerWithOneReachableTheme:
     @pytest.mark.django_db
     def test_no_toggle_when_default_and_dark_are_the_same_theme(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dark")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "dark")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [])
+        mvp_config("theme", "default", "dark")
+        mvp_config("theme", "dark", "dark")
+        mvp_config("theme", "choices", [])
 
         soup = _controller(cotton_render_string_soup)
 
@@ -265,10 +261,10 @@ class TestThemeControllerWithOneReachableTheme:
 
     @pytest.mark.django_db
     def test_no_menu_when_choices_offer_only_the_default(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dark")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", ["dark"])
+        mvp_config("theme", "default", "dark")
+        mvp_config("theme", "choices", ["dark"])
 
         soup = _controller(cotton_render_string_soup)
 
@@ -276,9 +272,9 @@ class TestThemeControllerWithOneReachableTheme:
 
     @pytest.mark.django_db
     def test_a_single_choice_other_than_the_default_keeps_the_menu(
-        self, cotton_render_string_soup, monkeypatch
+        self, cotton_render_string_soup, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", ["dracula"])
+        mvp_config("theme", "choices", ["dracula"])
 
         soup = _controller(cotton_render_string_soup)
 
@@ -289,8 +285,8 @@ class TestUnmatchedThemeNameFallsThrough:
     UNMATCHED_NAME = "totallynotarealtheme"
 
     @pytest.mark.django_db
-    def test_unmatched_theme_name_is_emitted_unvalidated(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", self.UNMATCHED_NAME)
+    def test_unmatched_theme_name_is_emitted_unvalidated(self, client, mvp_config):
+        mvp_config("theme", "default", self.UNMATCHED_NAME)
         script = _guard_script(client.get("/").content.decode())
         assert script is not None
         assert f'"{self.UNMATCHED_NAME}"' in script
@@ -301,9 +297,9 @@ class TestPrePaintThemeGuardMembership:
 
     @pytest.mark.django_db
     def test_offered_set_reaches_the_guard_for_the_membership_check(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", self.CHOICES)
+        mvp_config("theme", "choices", self.CHOICES)
         script = _guard_script(client.get("/").content.decode())
         assert script is not None
         for name in self.CHOICES:

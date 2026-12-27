@@ -11,11 +11,11 @@ import zlib
 from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import override_settings
 
-from mvp.config import MVP_CONFIG
 from mvp.pwa import IMAGE_DIRECTORY, IMAGES
 
 RED_SQUARE = (
@@ -75,8 +75,8 @@ def first_row(data):
 
 
 @pytest.fixture(autouse=True)
-def pwa_on(monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG, "pwa", {"theme_color": "#ffffff"})
+def pwa_on(mvp_config):
+    mvp_config("pwa", {"theme_color": "#ffffff"})
 
 
 @pytest.fixture
@@ -105,11 +105,10 @@ def render_images(tmp_path_factory, svg, theme_color):
     static = root / "project-static"
     (static / "brand").mkdir(parents=True)
     (static / "brand" / "icon.svg").write_text(svg)
-    with (
-        override_settings(STATICFILES_DIRS=[static]),
-        pytest.MonkeyPatch.context() as patch,
+    with override_settings(
+        STATICFILES_DIRS=[static],
+        MVP_CONFIG={**settings.MVP_CONFIG, "pwa": {"theme_color": theme_color}},
     ):
-        patch.setitem(MVP_CONFIG, "pwa", {"theme_color": theme_color})
         call_command(
             "mvp_pwa_icons", output_dir=str(root / "out"), stdout=io.StringIO()
         )
@@ -170,8 +169,8 @@ class TestMvpPwaIcons:
         row = first_row(images["icon_maskable_512"])
         assert row[len(row) // 2] != (255, 0, 0, 255)
 
-    def test_it_refuses_to_run_with_pwa_off(self, mark, output_dir, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "pwa", False)
+    def test_it_refuses_to_run_with_pwa_off(self, mark, output_dir, mvp_config):
+        mvp_config("pwa", False)
 
         with pytest.raises(CommandError, match="theme_color"):
             call_command(

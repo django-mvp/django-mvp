@@ -24,8 +24,27 @@ TEMPLATES = [{"OPTIONS": {"context_processors": [
 ]}}]
 ```
 
-Read the merged result in Python with `from mvp.config import MVP_CONFIG`, and in a
-template as `{{ mvp_config.layout.sidebar.breakpoint }}`.
+Read the merged result in Python with `from mvp.config import get_config`
+(`get_config()["layout"]["sidebar"]["breakpoint"]`), and in a template as
+`{{ mvp_config.layout.sidebar.breakpoint }}`. `MVP_CONFIG` in `mvp.config` is the
+same dict that `get_config()` returns, and `DEFAULTS` holds the packaged values
+before your settings are merged in.
+
+### Changing the configuration in a test
+
+`override_settings(MVP_CONFIG={...})` works: the configuration is rebuilt from
+`DEFAULTS` and your override when the setting changes, and rebuilt again when the
+override ends. Outside `override_settings`, call `mvp.config.reload()` to rebuild
+it after changing `settings.MVP_CONFIG` yourself.
+
+```python
+from django.test import override_settings
+
+
+@override_settings(MVP_CONFIG={"site_name": "Acme"})
+def test_the_name_is_acme(client):
+    ...
+```
 
 django-cotton's `COTTON_ISOLATE_BY_DEFAULT = True` is supported and worth switching on: it
 stops a view's own context variables reaching the packaged components. See
@@ -103,7 +122,8 @@ Each value is a `str.format` template given two names: `model_name` and
 `app_name`. `"{app_name}:{model_name}-list"` works for a namespaced URLconf. The
 CRUD views read this to build the edit, delete and back links they render, and a
 single view class can override the whole mapping by setting `crud_views` on
-itself. Asking for an action outside these five keys raises `ValueError`.
+itself. `crud_views` reads this setting when a view needs it, so a test's
+`override_settings` reaches it. Asking for an action outside these five keys raises `ValueError`.
 
 ## `brand.*` resolvers
 

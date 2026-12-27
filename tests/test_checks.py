@@ -130,10 +130,8 @@ class TestLayoutCheck:
     def test_the_repositorys_own_settings_report_nothing(self):
         assert check_layout(None) == []
 
-    def test_a_refused_code_stops_the_check_command(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "nonsense")
+    def test_a_refused_code_stops_the_check_command(self, mvp_config):
+        mvp_config("layout", "view", "nonsense")
 
         with pytest.raises(SystemCheckError, match=r"mvp\.E010"):
             call_command("check", "mvp", stderr=StringIO())
@@ -161,32 +159,32 @@ class TestEmailBrandCheck:
     def test_the_repositorys_own_settings_report_nothing(self):
         assert check_email_brand(None) == []
 
-    def test_an_undefined_theme_is_a_warning_naming_it(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "nosuchtheme")
+    def test_an_undefined_theme_is_a_warning_naming_it(self, mvp_config):
+        mvp_config("theme", "default", "nosuchtheme")
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W002")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W002")
+        ]
         assert "nosuchtheme" in messages[0].msg
 
-    def test_an_unreadable_colour_is_a_warning_naming_the_theme_and_property(self, project_css, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "brandx")
+    def test_an_unreadable_colour_is_a_warning_naming_the_theme_and_property(
+        self, project_css, mvp_config
+    ):
+        mvp_config("theme", "default", "brandx")
         project_css("[data-theme=brandx]{--color-primary:not-a-colour}")
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W003")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W003")
+        ]
         assert "brandx" in messages[0].msg
         assert "primary" in messages[0].msg
 
-    def test_a_problem_does_not_stop_the_check_command(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "nosuchtheme")
+    def test_a_problem_does_not_stop_the_check_command(self, mvp_config):
+        mvp_config("theme", "default", "nosuchtheme")
         stderr = StringIO()
 
         call_command("check", "mvp", stderr=stderr)
@@ -197,7 +195,9 @@ class TestEmailBrandCheck:
         class UnreadableBrand:
             @staticmethod
             def problems():
-                raise ValueError("Missing staticfiles manifest entry for 'brand/email/logo.png'")
+                raise ValueError(
+                    "Missing staticfiles manifest entry for 'brand/email/logo.png'"
+                )
 
         monkeypatch.setattr("mvp.checks.EmailBrand", UnreadableBrand)
 
@@ -224,12 +224,16 @@ class TestEmailLogoCheck:
         (tmp_path / "brand").mkdir()
         return tmp_path / "brand"
 
-    def test_a_project_logo_with_the_packages_png_is_a_warning_naming_the_command(self, project_static):
+    def test_a_project_logo_with_the_packages_png_is_a_warning_naming_the_command(
+        self, project_static
+    ):
         (project_static / "logo.svg").write_text(self.LOGO_SVG)
 
         messages = check_email_brand(None)
 
-        assert [(message.level, message.id) for message in messages] == [(checks.WARNING, "mvp.W004")]
+        assert [(message.level, message.id) for message in messages] == [
+            (checks.WARNING, "mvp.W004")
+        ]
         assert "mvp_email_logos" in messages[0].hint
 
     def test_a_project_png_means_no_warning(self, project_static):
@@ -303,10 +307,8 @@ class TestThemeChoicesCheck:
     def test_the_repositorys_own_settings_report_nothing(self):
         assert check_theme_choices(None) == []
 
-    def test_a_bad_entry_stops_the_check_command(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", [("dracula",)])
+    def test_a_bad_entry_stops_the_check_command(self, mvp_config):
+        mvp_config("theme", "choices", [("dracula",)])
 
         with pytest.raises(SystemCheckError, match=r"mvp\.E012"):
             call_command("check", "mvp", stderr=StringIO())

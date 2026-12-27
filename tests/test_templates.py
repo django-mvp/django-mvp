@@ -186,10 +186,8 @@ class TestIconStylesheet:
             ("vendor/set.css", "/static/vendor/set.css"),
         ],
     )
-    def test_the_setting_replaces_the_default(self, monkeypatch, value, href):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", value)
+    def test_the_setting_replaces_the_default(self, mvp_config, value, href):
+        mvp_config("icon_stylesheet", value)
 
         assert self.stylesheets() == [
             href,
@@ -197,10 +195,8 @@ class TestIconStylesheet:
             "/static/css/django-mvp.css",
         ]
 
-    def test_none_links_no_icon_stylesheet(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", None)
+    def test_none_links_no_icon_stylesheet(self, mvp_config):
+        mvp_config("icon_stylesheet", None)
 
         assert self.stylesheets() == [
             "/static/mvp_layout/layout.css",
@@ -225,11 +221,9 @@ class TestShellHeadWithPwaOn:
 
         assert link["href"] == "/static/brand/pwa/apple-touch-icon.png"
 
-    def test_the_apple_title_carries_the_short_name(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "short_name", "Shop")
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "The Corner Shop")
+    def test_the_apple_title_carries_the_short_name(self, mvp_config):
+        mvp_config("short_name", "Shop")
+        mvp_config("site_name", "The Corner Shop")
 
         meta = head_soup().find("meta", attrs={"name": "apple-mobile-web-app-title"})
 
@@ -279,11 +273,9 @@ class TestShellHeadWithPwaOn:
         assert meta["content"] == "example.com"
 
     def test_the_apple_title_is_the_configured_site_name_without_a_short_name(
-        self, monkeypatch
+        self, mvp_config
     ):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "The Corner Shop")
+        mvp_config("site_name", "The Corner Shop")
 
         meta = head_soup().find("meta", attrs={"name": "apple-mobile-web-app-title"})
 
@@ -378,10 +370,8 @@ class TestShellTitle:
     def test_the_suffix_is_the_site_name_by_default(self):
         assert self.title() == "| example.com"
 
-    def test_the_suffix_is_the_configured_site_name(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "The Corner Shop")
+    def test_the_suffix_is_the_configured_site_name(self, mvp_config):
+        mvp_config("site_name", "The Corner Shop")
 
         assert self.title() == "| The Corner Shop"
 
@@ -1315,11 +1305,11 @@ class TestShellSecondarySidebar:
         ],
     )
     def test_each_configured_option_is_drawn(
-        self, monkeypatch, option, attribute, value
+        self, mvp_config, option, attribute, value
     ):
         # A value that differs from the component's own default, so dropping
         # the option from the markup cannot go unnoticed.
-        monkeypatch.setitem(MVP_CONFIG["layout"]["secondary_sidebar"], option, value)
+        mvp_config("layout", "secondary_sidebar", option, value)
 
         aside = secondary_page().select_one(RIGHT_ASIDE)
 
@@ -1381,9 +1371,9 @@ class TestShellSidebarsResizable:
 
     @pytest.mark.parametrize(("section", "selector"), SIDEBARS)
     def test_a_resizable_sidebar_is_drawn_with_a_handle(
-        self, monkeypatch, section, selector
+        self, mvp_config, section, selector
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"][section], "resizable", True)
+        mvp_config("layout", section, "resizable", True)
 
         aside = secondary_page().select_one(selector)
 
@@ -1391,9 +1381,9 @@ class TestShellSidebarsResizable:
 
     @pytest.mark.parametrize(("section", "selector"), SIDEBARS)
     def test_a_sidebar_not_set_resizable_is_drawn_without_one(
-        self, monkeypatch, section, selector
+        self, mvp_config, section, selector
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"][section], "resizable", False)
+        mvp_config("layout", section, "resizable", False)
 
         aside = secondary_page().select_one(selector)
 

@@ -4,6 +4,7 @@ Standardized per Phase 2: all model fixtures and view factory helpers live here
 so individual test files stay focused on assertions, not setup boilerplate.
 """
 
+import copy
 import importlib
 import importlib.util
 import os
@@ -14,16 +15,16 @@ import types
 from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
 from django.core.signals import request_finished, request_started
-from django.test import RequestFactory
+from django.test import RequestFactory, override_settings
 from django.urls import URLResolver, clear_url_caches
 from django.views.generic import TemplateView
 
 import mvp.urls as mvp_urls
-from mvp.config import MVP_CONFIG
 from mvp.menus import AccountCenterMenu
 from tests.factories import ArticleFactory, CategoryFactory, ProductFactory
 from tests.testapp_account.menus import build_entries
@@ -84,22 +85,40 @@ def reload_pwa_urlconfs():
 
 
 @pytest.fixture
-def mobile_navbar_toggle(monkeypatch):
-    monkeypatch.setitem(
-        MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", True
-    )
+def mvp_config(settings):
+    """Set one ``MVP_CONFIG`` value for the test, undone when it ends.
+
+    Name the keys down to the value, then the value itself:
+    ``mvp_config("layout", "sidebar", "collapse", "icons")``. Each call merges
+    into what the test has set so far, the way a project's own
+    ``settings.MVP_CONFIG`` merges into the packaged defaults.
+    """
+
+    def set_value(*keys_and_value):
+        *keys, value = keys_and_value
+        overrides = copy.deepcopy(getattr(settings, "MVP_CONFIG", {}))
+        node = overrides
+        for key in keys[:-1]:
+            node = node.setdefault(key, {})
+        node[keys[-1]] = value
+        settings.MVP_CONFIG = overrides
+
+    return set_value
+
+
+@pytest.fixture
+def mobile_navbar_toggle(mvp_config):
+    mvp_config("layout", "navbar", "mobile", "sidebar_toggle", True)
 
 
 @pytest.fixture
 def pwa_enabled():
-    patch = pytest.MonkeyPatch()
-    patch.setitem(MVP_CONFIG, "pwa", {"theme_color": "#123456"})
-    reload_pwa_urlconfs()
-    try:
-        yield
-    finally:
-        patch.undo()
+    with override_settings(
+        MVP_CONFIG={**settings.MVP_CONFIG, "pwa": {"theme_color": "#123456"}}
+    ):
         reload_pwa_urlconfs()
+        yield
+    reload_pwa_urlconfs()
 
 
 @pytest.fixture

@@ -18,7 +18,6 @@ from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
 from demo import urls as demo_urls
-from mvp.config import MVP_CONFIG
 from tests.conftest import (
     frames,
     requires_browser,
@@ -239,9 +238,9 @@ def landing_page(request):
 
 
 @pytest.fixture(autouse=True)
-def row_test_urls(settings, monkeypatch):
+def row_test_urls(settings, mvp_config):
     # The icon font is the project's own choice and the demo's is a CDN's.
-    monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", "")
+    mvp_config("icon_stylesheet", "")
     settings.ROOT_URLCONF = urlconf_of(
         path("row-test/", row_test_page),
         path("row-test/posted/", landing_page),

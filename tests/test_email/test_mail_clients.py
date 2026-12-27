@@ -10,12 +10,13 @@ import re
 
 import pytest
 from bs4 import BeautifulSoup
+from django.conf import settings
 from django.contrib.sites.models import Site
 from django.db import transaction
 from django.template import Context, Template
+from django.test import override_settings
 from django_cotton.compiler_regex import CottonCompiler
 
-from mvp.config import MVP_CONFIG
 from mvp.email import brand as brand_module
 from mvp.email.brand import LOGO_DARK, EmailBrand
 
@@ -52,9 +53,9 @@ def fresh_brand():
 
 
 @pytest.fixture
-def site(db, monkeypatch):
+def site(db, mvp_config):
     """The current Site, named and addressed, with no configured site name."""
-    monkeypatch.setitem(MVP_CONFIG, "site_name", None)
+    mvp_config("site_name", None)
     Site.objects.clear_cache()
     Site.objects.filter(pk=1).update(domain="mail.example.com", name="Acme Mail")
     Site.objects.clear_cache()
@@ -71,11 +72,10 @@ def html(django_db_setup, django_db_blocker):
     one render leaves nothing behind for the next module.
     """
     with (
-        pytest.MonkeyPatch.context() as patch,
+        override_settings(MVP_CONFIG={**settings.MVP_CONFIG, "site_name": None}),
         django_db_blocker.unblock(),
         transaction.atomic(),
     ):
-        patch.setitem(MVP_CONFIG, "site_name", None)
         Site.objects.clear_cache()
         Site.objects.filter(pk=1).update(domain="mail.example.com", name="Acme Mail")
         Site.objects.clear_cache()

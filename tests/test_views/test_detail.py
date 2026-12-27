@@ -411,3 +411,18 @@ class TestBreadcrumbOfAPageWithoutATitle:
     def test_a_detail_page_falls_back_to_its_object(self, product):
         view = make_detail_view(Product, product, extra_attrs={"page_title": False})
         assert view.get_breadcrumbs()[-1] == {"text": str(product)}
+
+
+class TestCrudViewsFollowTheConfiguration:
+    def test_a_view_reads_the_view_names_when_it_is_asked(self, settings):
+        settings.MVP_CONFIG = {"view_names": {"list": "all-{model_name}"}}
+
+        view = _make_stub_view(CRUDDirectoryMixin)
+
+        assert view.crud_views == {
+            "list": "all-{model_name}",
+            "detail": "{model_name}-detail",
+            "create": "{model_name}-create",
+            "update": "{model_name}-update",
+            "delete": "{model_name}-delete",
+        }

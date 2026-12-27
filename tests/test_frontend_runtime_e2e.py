@@ -16,7 +16,6 @@ import pytest
 from playwright.sync_api import expect
 
 from demo.settings import MVP_CONFIG as DEMO_MVP_CONFIG
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser, wait_for_alpine, wait_until_still
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -110,11 +109,9 @@ class TestThemeChangeStillWorks:
         )
 
     def test_a_dropdown_entry_sets_that_theme_and_it_survives_a_reload(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["theme"], "choices", DEMO_MVP_CONFIG["theme"]["choices"]
-        )
+        mvp_config("theme", "choices", DEMO_MVP_CONFIG["theme"]["choices"])
 
         page.goto(f"{live_server.url}/theme/")
 
@@ -165,16 +162,16 @@ class TestThemeChangeStillWorks:
         )
 
     def test_a_stored_theme_the_project_no_longer_offers_stays_rejected(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "choices", ["light", "dark"])
+        mvp_config("theme", "choices", ["light", "dark"])
         # Pin the default inside this scenario's own choices. It used to be
         # "light" package-wide, so the fixture read as self-consistent without
         # saying so; the packaged default is now "mvp" (docs/adr/0012), which
         # this project does not offer. Stating it here keeps the subject of the
         # test — a dropped theme staying dropped — independent of what the
         # package happens to default to.
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "light")
+        mvp_config("theme", "default", "light")
 
         page.goto(f"{live_server.url}/theme/")
         page.evaluate("() => localStorage.setItem('theme', 'dracula')")
@@ -248,12 +245,12 @@ class TestThemeColourFollowsTheTheme:
         assert page.evaluate(THEME_COLOUR) == after
 
     def test_the_colour_still_follows_the_theme_after_a_boosted_sidebar_link(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
         """A boosted sidebar merges the next page's head, which swaps the
         rewritten tag for the server's copy. The colour has to follow both the
         new page and a theme change made after it."""
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+        mvp_config("layout", "sidebar", "boost", True)
         page.set_viewport_size({"width": 1280, "height": 800})
         page.goto(f"{live_server.url}/components/", wait_until="load")
         page.evaluate("() => { window.__sameDocument = true }")
@@ -288,9 +285,9 @@ class TestThemeColourFollowsTheTheme:
         assert page.locator('meta[name="theme-color"]').count() == 1
 
     def test_a_header_with_no_colour_of_its_own_takes_the_one_behind_it(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "class", "")
+        mvp_config("layout", "navbar", "class", "")
 
         page.goto(f"{live_server.url}/components/", wait_until="load")
 

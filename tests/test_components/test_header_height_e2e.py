@@ -8,7 +8,6 @@ the document's scroll, not about any one page's markup.
 
 import pytest
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -127,9 +126,9 @@ class TestHeaderHeight:
         assert _published(page) == f"{height}px"
 
     def test_a_header_that_scrolls_away_publishes_zero(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "lhh LpR lff")
+        mvp_config("layout", "view", "lhh LpR lff")
         page.goto(f"{live_server.url}{PAGE}")
 
         assert _published(page) == "0px"
@@ -141,9 +140,9 @@ class TestHeaderHeight:
         assert _published(page) == "0px"
 
     def test_a_boosted_navigation_measures_the_new_header(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+        mvp_config("layout", "sidebar", "boost", True)
         page.set_viewport_size({"width": 1440, "height": 900})
         page.goto(f"{live_server.url}/")
         page.evaluate("() => { window.__sameDocument = true }")

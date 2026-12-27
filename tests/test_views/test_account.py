@@ -22,8 +22,6 @@ from django.template.loader import render_to_string
 from django.test import RequestFactory, override_settings
 from django.urls import include, path, reverse
 
-from mvp.config import MVP_CONFIG
-
 # A project's own template at the same path: mirrors mvp/templates/mvp/account/login.html
 # in demo/templates/tests/, the loader's DIRS checked ahead of any app's own APP_DIRS
 # entry (T009, FR-010) — scoped to the one test that needs it via override_settings
@@ -434,11 +432,9 @@ class TestAccountLayout:
 
     @pytest.mark.parametrize("sidebar_breakpoint", ["sm"])
     def test_no_second_navigation_is_drawn_in_the_main_content(
-        self, signed_in, monkeypatch, sidebar_breakpoint
+        self, signed_in, mvp_config, sidebar_breakpoint
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["sidebar"], "breakpoint", sidebar_breakpoint
-        )
+        mvp_config("layout", "sidebar", "breakpoint", sidebar_breakpoint)
 
         main = main_content(signed_in.get(reverse("account-center")))
 
