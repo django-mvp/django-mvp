@@ -22,7 +22,6 @@ HISTORY = (
     "specs/*/plan.md",
     "specs/*/checklists/",
     "docs/adr/",
-    "docs/ROADMAP.md",
     "AGENTS.md",
     "worktrees/",
 )
