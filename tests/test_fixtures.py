@@ -16,6 +16,7 @@ import pytest
 from django.test import RequestFactory, override_settings
 
 from mvp.fixtures import beautiful_soup
+from mvp.warnings import MVPDeprecationWarning
 
 
 class TestCottonRender:
@@ -107,3 +108,11 @@ class TestBeautifulSoupGuard:
 
         with pytest.raises(ImportError, match="beautifulsoup4"):
             beautiful_soup()
+
+
+class TestPrivateBeautifulSoupName:
+    def test_the_old_name_still_answers_and_warns(self):
+        from mvp.fixtures import _beautiful_soup, beautiful_soup
+
+        with pytest.warns(MVPDeprecationWarning, match="beautiful_soup"):
+            assert _beautiful_soup() is beautiful_soup()

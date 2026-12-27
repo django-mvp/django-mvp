@@ -154,8 +154,8 @@ class ProductCreateView(HtmxFormMixin, MVPCreateView):
     success_url = "list"
 ```
 
-Unlike the plain mixin, this one needs `HtmxMiddleware` in `MIDDLEWARE`: its `form_valid()`
-and `form_invalid()` branch on `request.htmx`, which that middleware sets.
+Both mixins tell an htmx request by its `HX-Request` header, so neither needs
+`HtmxMiddleware` in `MIDDLEWARE`.
 
 | Attribute | Default | Purpose |
 |---|---|---|

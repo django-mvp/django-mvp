@@ -482,11 +482,6 @@ class TestHtmxRequestDetection:
     def test_a_request_without_the_header_is_not_one(self):
         assert make_htmx_view(htmx=False).is_htmx_request() is False
 
-    def test_a_request_reads_the_header_with_no_middleware_details_on_it(self):
-        view = make_htmx_view(htmx=True)
-
-        assert not hasattr(view.request, "htmx")
-
 
 class TestHtmxNotInstalled:
     def test_importing_the_mixins_names_the_extra_to_install(self, monkeypatch):

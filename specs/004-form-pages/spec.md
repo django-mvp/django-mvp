@@ -251,8 +251,8 @@ invalid row is a way to fix the page.
 `HtmxFormMixin(HtmxMixin)`: `htmx_success_component` (`None`), `htmx_success_components`
 (`()`, `(alias, component)` pairs chosen by the `X-Success-Component` header),
 `htmx_form_component` (`"mvp.form"`), `htmx_redirect_on_success` (`False`); hooks
-`get_htmx_success_component()` and `get_htmx_form_component()`. It relies on django-htmx's
-`HtmxMiddleware` for `request.htmx`. On a valid htmx POST the messages queued by the save are
+`get_htmx_success_component()` and `get_htmx_form_component()`. It tells an htmx request by its
+`HX-Request` header, so it needs no middleware. On a valid htmx POST the messages queued by the save are
 drained, so none appear as a stale toast on the next full page; feedback goes through
 `htmx_trigger` instead. Partials are rendered with `render_component`, which has no `head` or
 `body` portal.

@@ -32,10 +32,12 @@ before your settings are merged in.
 
 ### Changing the configuration in a test
 
-`override_settings(MVP_CONFIG={...})` works: the configuration is rebuilt from
+`override_settings(MVP_CONFIG={...})` works for everything read when a page is drawn: the
+configuration is rebuilt from
 `DEFAULTS` and your override when the setting changes, and rebuilt again when the
 override ends. Outside `override_settings`, call `mvp.config.reload()` to rebuild
-it after changing `settings.MVP_CONFIG` yourself.
+it after changing `settings.MVP_CONFIG` yourself. The one thing read when the URLconf
+loads is whether `pwa` is on, which decides whether the installable app's routes exist.
 
 ```python
 from django.test import override_settings

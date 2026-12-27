@@ -143,10 +143,11 @@ that area in place while the page scrolls. See
 
 ### Header height
 
-The height of the app header, published as the CSS custom property `--mvp-header-height` on
-`:root` and kept current as the header changes size. It is `0px` for a header that does not stick
-and for a page with no header. Anything that has to clear the sticky header reads it, such as the
-side panel and the document's `scroll-padding-top`. See
+The height of the app header, measured by the layout and published as the CSS custom property
+`--mvpl-header-h` on the layout's root, kept current as the header changes size. Anything that
+has to clear a header that stays in place reads it, such as the side panel. `--mvp-header-height`
+is the same value for a header that stays in place and `0px` for one that does not, kept under its
+earlier name for one minor release. See
 [Header height](docs/layout.md#header-height).
 
 ### List row

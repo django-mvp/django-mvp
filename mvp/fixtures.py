@@ -1,5 +1,6 @@
 """Pytest fixtures for testing django-mvp's Cotton components."""
 
+import warnings
 from typing import Any
 
 import pytest
@@ -8,6 +9,8 @@ from django.template.context import make_context
 from django.test import RequestFactory
 from django_cotton.compiler_regex import CottonCompiler  # type: ignore[import-untyped]
 from django_cotton.utils import render_component  # type: ignore[import-untyped]
+
+from mvp.warnings import MVPDeprecationWarning
 
 __all__ = [
     "beautiful_soup",
@@ -19,6 +22,21 @@ __all__ = [
 
 
 compiler = CottonCompiler()
+
+
+def _beautiful_soup():
+    """Return ``beautiful_soup()``, warning that the private name is going.
+
+    Packages built on django-mvp imported this name before ``beautiful_soup`` was public.
+    It is removed in the next minor release.
+    """
+    warnings.warn(
+        "mvp.fixtures._beautiful_soup is renamed beautiful_soup and the old name "
+        "is removed in the next minor release.",
+        MVPDeprecationWarning,
+        stacklevel=2,
+    )
+    return beautiful_soup()
 
 
 def beautiful_soup():

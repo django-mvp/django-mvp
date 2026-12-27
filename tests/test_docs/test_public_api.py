@@ -48,7 +48,7 @@ class TestPythonNames:
             imported = importlib.import_module(module)
             if not hasattr(imported, name):
                 missing.append(f"{module}.{name}")
-            elif name not in getattr(imported, "__all__", [name]):
+            elif name not in getattr(imported, "__all__", []):
                 missing.append(f"{module}.{name} (not in __all__)")
 
         assert missing == []
