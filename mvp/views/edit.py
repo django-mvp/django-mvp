@@ -28,6 +28,18 @@ from .base import BaseTemplateNameMixin, PageWidth
 from .detail import PageObjectMixin
 from .inline import InlinesMixin
 
+__all__ = [
+    "MVPCreateView",
+    "MVPDeleteView",
+    "MVPFormBase",
+    "MVPFormView",
+    "MVPModelFormBase",
+    "MVPUpdateView",
+    "NextURLMixin",
+    "RelatedRecords",
+]
+
+
 logger = logging.getLogger(__name__)
 
 

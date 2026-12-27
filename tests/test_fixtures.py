@@ -15,7 +15,8 @@ what proves the plugin works.
 import pytest
 from django.test import RequestFactory, override_settings
 
-from mvp.fixtures import _beautiful_soup
+from mvp.fixtures import beautiful_soup
+from mvp.warnings import MVPDeprecationWarning
 
 
 class TestCottonRender:
@@ -68,7 +69,6 @@ class TestRequestAwareTags:
         assert "q=widget" in html
 
 
-
 class TestRequestAwareTagsUnderCottonIsolation:
     """The string renderers build their context the way a view does.
 
@@ -92,6 +92,7 @@ class TestRequestAwareTagsUnderCottonIsolation:
         soup = cotton_render_string_soup('<c-mvp.pagination.link :page="2" text="2" />')
         assert "page=2" in soup.find("a")["href"]
 
+
 class TestBeautifulSoupGuard:
     def test_fails_with_install_instructions_when_missing(self, monkeypatch):
         import builtins
@@ -106,4 +107,12 @@ class TestBeautifulSoupGuard:
         monkeypatch.setattr(builtins, "__import__", missing_bs4)
 
         with pytest.raises(ImportError, match="beautifulsoup4"):
-            _beautiful_soup()
+            beautiful_soup()
+
+
+class TestPrivateBeautifulSoupName:
+    def test_the_old_name_still_answers_and_warns(self):
+        from mvp.fixtures import _beautiful_soup, beautiful_soup
+
+        with pytest.warns(MVPDeprecationWarning, match="beautiful_soup"):
+            assert _beautiful_soup() is beautiful_soup()

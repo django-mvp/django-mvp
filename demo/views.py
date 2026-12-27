@@ -20,6 +20,7 @@ from django.utils.safestring import mark_safe
 from django.views import View
 from markdown_it import MarkdownIt
 
+from demo.access import OpenToEveryone
 from demo.component_docs import COMPONENTS, COMPONENTS_BY_SLUG
 from demo.models import (
     Article,
@@ -512,7 +513,7 @@ class ProductListView(MVPListView):
     filterset_class = ProductFilter
 
 
-class ProductCreateView(MVPCreateView):
+class ProductCreateView(OpenToEveryone, MVPCreateView):
     """Demo product creation form, auto-detecting its form renderer and layout."""
 
     model = Product
@@ -575,7 +576,7 @@ class ArticleDetailView(MVPDetailView):
     model = Article
 
 
-class ProductUpdateView(MVPUpdateView):
+class ProductUpdateView(OpenToEveryone, MVPUpdateView):
     """Demo product edit form, pre-populated and auto-detecting its layout."""
 
     model = Product
@@ -599,7 +600,7 @@ class OrderLineInline(InlineFormSet):
     )
 
 
-class ProductOrderLinesView(MVPUpdateView):
+class ProductOrderLinesView(OpenToEveryone, MVPUpdateView):
     """A product and its order lines, validated and saved together.
 
     The worked example docs/formsets.md walks through: one view, no template
@@ -615,7 +616,7 @@ class ProductOrderLinesView(MVPUpdateView):
     show_detail_action = True
 
 
-class ProductOrderLinesRowsOnlyView(MVPUpdateView):
+class ProductOrderLinesRowsOnlyView(OpenToEveryone, MVPUpdateView):
     """A product's order lines, with no parent fields on the page at all.
 
     ``fields = []`` selects the rows-only page: the parent form is never
@@ -655,14 +656,14 @@ class ProjectNoteInline(InlineFormSet):
     extra = 1
 
 
-class ProductDeleteView(MVPDeleteView):
+class ProductDeleteView(OpenToEveryone, MVPDeleteView):
     """Demo product delete confirmation, auto-detecting its form renderer and layout."""
 
     model = Product
     show_list_action = True
 
 
-class ProductDeleteWithRelatedView(MVPDeleteView):
+class ProductDeleteWithRelatedView(OpenToEveryone, MVPDeleteView):
     """Delete confirmation that summarises cascade-deleted related records."""
 
     model = Product
@@ -670,7 +671,7 @@ class ProductDeleteWithRelatedView(MVPDeleteView):
     show_list_action = True
 
 
-class ProductDeleteWithConfirmView(MVPDeleteView):
+class ProductDeleteWithConfirmView(OpenToEveryone, MVPDeleteView):
     """Delete confirmation that requires the user to type the product name."""
 
     model = Product
@@ -681,7 +682,7 @@ class ProductDeleteWithConfirmView(MVPDeleteView):
 # ======== HTMX Form Mixin Demo ========
 
 
-class HtmxProductCreateView(HtmxFormMixin, MVPCreateView):
+class HtmxProductCreateView(OpenToEveryone, HtmxFormMixin, MVPCreateView):
     """Demo view for HtmxFormMixin: create a product with htmx-powered form submission.
 
     The form only shows the ``name`` field for simplicity. On a valid htmx POST
@@ -731,7 +732,7 @@ class HtmxProductCreateView(HtmxFormMixin, MVPCreateView):
         return super().form_valid(form)
 
 
-class CategoryUpdateView(MVPUpdateView):
+class CategoryUpdateView(OpenToEveryone, MVPUpdateView):
     """Demo category update view — no delete view registered (US4 verification).
 
     Used by E2E tests to verify the delete button is hidden when no delete
@@ -742,7 +743,7 @@ class CategoryUpdateView(MVPUpdateView):
     fields = ["name", "slug"]
 
 
-class CategoryDeleteWithRelatedView(MVPDeleteView):
+class CategoryDeleteWithRelatedView(OpenToEveryone, MVPDeleteView):
     """Delete confirmation for Category — shows cascade-deleted Products as related objects.
 
     Uses a low cap (3) to allow overflow testing without creating large datasets.

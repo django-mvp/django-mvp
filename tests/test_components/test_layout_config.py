@@ -59,11 +59,9 @@ class TestNavbarWidgetNames:
 
     @pytest.mark.django_db
     def test_the_default_end_region_draws_no_log_in_button(
-        self, client, monkeypatch, packaged_navbar
+        self, client, mvp_config, packaged_navbar
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"], "end", packaged_navbar["end"]
-        )
+        mvp_config("layout", "navbar", "end", packaged_navbar["end"])
         login = f'a[href^="{reverse("account_login")}"]'
 
         end = header_region(client, ".navbar-end")
@@ -72,11 +70,9 @@ class TestNavbarWidgetNames:
 
     @pytest.mark.django_db
     def test_a_name_for_the_projects_own_component_is_used_as_written(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"], "end", ["navbar.test-widget"]
-        )
+        mvp_config("layout", "navbar", "end", ["navbar.test-widget"])
 
         found = header_region(client, ".navbar-end").select("li.nav-item")
 
@@ -94,8 +90,8 @@ class TestNavbarWidgetNames:
         assert language in theme.find_all_next(attrs={"name": "language"})
 
     @pytest.mark.django_db
-    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+    def test_no_actions_draw_no_actions_row(self, client, mvp_config):
+        mvp_config("layout", "navbar", "actions", [])
 
         soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
 
@@ -123,8 +119,8 @@ class TestHeaderBackground:
     """The header takes its background from MVP_CONFIG (#422)."""
 
     @pytest.mark.django_db
-    def test_the_header_renders_the_configured_class(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "class", "bg-base-300")
+    def test_the_header_renders_the_configured_class(self, client, mvp_config):
+        mvp_config("layout", "navbar", "class", "bg-base-300")
         header = _class_list(client.get("/").content.decode(), "mvp-header")
         assert "bg-base-300" in header
 
@@ -183,14 +179,12 @@ class TestShellRendersConfig:
 class TestPackagedHeaderActions:
     @pytest.mark.django_db
     def test_the_default_header_draws_the_theme_cycle_and_the_language_dialog(
-        self, client, monkeypatch, settings
+        self, client, mvp_config, settings
     ):
         settings.MVP_CONFIG = {}
         packaged = runpy.run_path(str(Path(mvp.config.__file__)))["MVP_CONFIG"]
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"],
-            "actions",
-            packaged["layout"]["navbar"]["actions"],
+        mvp_config(
+            "layout", "navbar", "actions", packaged["layout"]["navbar"]["actions"]
         )
 
         soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
@@ -210,8 +204,8 @@ class TestComponentOverrides:
 
 class TestSidebarTitle:
     @pytest.mark.django_db
-    def test_default_name_is_the_site_name(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured Name")
+    def test_default_name_is_the_site_name(self, client, mvp_config):
+        mvp_config("site_name", "Configured Name")
         soup = BeautifulSoup(client.get("/").content.decode(), "html.parser")
 
         name = soup.select_one(".mvp-sidebar-header .mvp-brand-name")
@@ -290,8 +284,8 @@ class TestTheShellIsOneLayout:
         assert root.has_attr("data-mvpl-right-fixed")
 
     @pytest.mark.django_db
-    def test_another_configured_code_is_what_renders(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"], "view", "hhh lpr fFf")
+    def test_another_configured_code_is_what_renders(self, client, mvp_config):
+        mvp_config("layout", "view", "hhh lpr fFf")
 
         root = _soup(client.get("/").content.decode()).select_one("#mvp-app")
 
@@ -331,12 +325,11 @@ class TestTheLeftSidebarCarriesItsSettings:
         assert aside["data-mvpl-persist"] == "mvp-sidebar"
 
     @pytest.mark.django_db
-    def test_each_option_is_what_the_setting_says(self, client, monkeypatch):
-        sidebar = MVP_CONFIG["layout"]["sidebar"]
-        monkeypatch.setitem(sidebar, "collapse", "icons")
-        monkeypatch.setitem(sidebar, "breakpoint", "xl")
-        monkeypatch.setitem(sidebar, "behavior", "docked")
-        monkeypatch.setitem(sidebar, "width", "20rem")
+    def test_each_option_is_what_the_setting_says(self, client, mvp_config):
+        mvp_config("layout", "sidebar", "collapse", "icons")
+        mvp_config("layout", "sidebar", "breakpoint", "xl")
+        mvp_config("layout", "sidebar", "behavior", "docked")
+        mvp_config("layout", "sidebar", "width", "20rem")
 
         aside = _soup(client.get("/").content.decode()).select_one(
             "aside.mvpl-sidebar.mvp-sidebar"
@@ -350,9 +343,9 @@ class TestTheLeftSidebarCarriesItsSettings:
 
     @pytest.mark.django_db
     def test_collapse_none_draws_it_open_despite_a_closed_cookie(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "none")
+        mvp_config("layout", "sidebar", "collapse", "none")
         client.cookies["mvpl-mvp-sidebar"] = "closed"
 
         aside = _soup(client.get("/").content.decode()).select_one(
@@ -383,8 +376,8 @@ class TestTheWrapperKeepsTheShellsResponsiveClasses:
         assert self.wrapper(client).has_attr("x-data")
 
     @pytest.mark.django_db
-    def test_an_overlay_sidebar_has_no_breakpoint(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "behavior", "overlay")
+    def test_an_overlay_sidebar_has_no_breakpoint(self, client, mvp_config):
+        mvp_config("layout", "sidebar", "behavior", "overlay")
 
         assert self.wrapper(client)["data-mvp-breakpoint"] == "never"
 
@@ -406,8 +399,8 @@ class TestSidebarHtmxBoost:
         assert "head-support" not in aside
 
     @pytest.mark.django_db
-    def test_config_enables_the_boost_attribute(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "boost", True)
+    def test_config_enables_the_boost_attribute(self, client, mvp_config):
+        mvp_config("layout", "sidebar", "boost", True)
         aside = _sidebar_aside_tag(client.get("/").content.decode())
         assert aside is not None
         assert 'hx-boost="true"' in aside

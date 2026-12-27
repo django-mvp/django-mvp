@@ -9,7 +9,6 @@ import pytest
 from playwright.sync_api import expect
 
 from demo.settings import MVP_CONFIG as DEMO_MVP_CONFIG
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -18,10 +17,8 @@ DESKTOP = {"width": 1280, "height": 800}
 
 
 @pytest.fixture
-def cycle_in_navbar(monkeypatch):
-    monkeypatch.setitem(
-        MVP_CONFIG["layout"]["navbar"], "end", ["mvp.actions.theme-cycle"]
-    )
+def cycle_in_navbar(mvp_config):
+    mvp_config("layout", "navbar", "end", ["mvp.actions.theme-cycle"])
 
 
 @pytest.fixture
@@ -179,11 +176,9 @@ class TestNoTransitionsOnSwitch:
         assert _running_transitions(page) == []
 
     def test_a_named_theme_entry_starts_no_transitions(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["theme"], "choices", DEMO_MVP_CONFIG["theme"]["choices"]
-        )
+        mvp_config("theme", "choices", DEMO_MVP_CONFIG["theme"]["choices"])
         page.goto(f"{live_server.url}/theme/")
 
         page.locator('[data-set-theme="dracula"]').first.evaluate("el => el.click()")

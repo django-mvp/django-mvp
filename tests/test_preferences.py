@@ -96,6 +96,12 @@ class TestUserModelCheck:
         assert "mvp.models.PreferencesMixin" in result.stderr
         assert "PreferencesField" in result.stderr
 
+    def test_djangos_own_model_is_told_to_set_the_user_model_setting(self, tmp_path):
+        result = start_django(tmp_path)
+
+        assert "AUTH_USER_MODEL is auth.User" in result.stderr
+        assert "before the first migrate" in result.stderr
+
     def test_the_error_names_the_user_model(self, tmp_path):
         result = start_django(tmp_path, "plain")
 

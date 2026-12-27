@@ -1,16 +1,90 @@
 """Default resolvers, icon aliases and small helpers for django-mvp."""
 
+import functools
 import json
+import logging
+from collections.abc import Callable
 from typing import Any
 
 from django.apps import apps
+from django.conf import settings
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.staticfiles import finders
-from django.core.exceptions import DisallowedHost, ObjectDoesNotExist
+from django.core.exceptions import (
+    DisallowedHost,
+    ImproperlyConfigured,
+    ObjectDoesNotExist,
+)
 from django.http import HttpRequest
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
+from django.utils.module_loading import import_string
 from django.utils.text import capfirst
+
+from .config import get_config
+
+__all__ = [
+    "BS5_ICONS",
+    "action_tags",
+    "app_is_installed",
+    "message_action",
+    "model_label",
+    "reverse_or_none",
+    "site_name",
+]
+
+logger = logging.getLogger(__name__)
+
+
+@functools.cache
+def import_brand_resolver(name: str, path: str) -> Callable[..., Any]:
+    """Import a brand resolver, once for each setting and path.
+
+    Args:
+        name: The key under ``MVP_CONFIG["brand"]`` that holds the path.
+        path: The resolver's dotted path.
+
+    Returns:
+        The function the path names.
+
+    Raises:
+        ImproperlyConfigured: If the path does not import. The message names the
+            setting.
+    """
+    try:
+        return import_string(path)
+    except ImportError as error:
+        raise ImproperlyConfigured(
+            f'MVP_CONFIG["brand"]["{name}"] "{path}" could not be imported: {error}'
+        ) from error
+
+
+def call_brand_resolver(name: str, fallback: Any, *args: Any) -> Any:
+    """Call the project's brand resolver the same way for every kind.
+
+    A resolver that raises is logged with its traceback. It then raises again
+    while ``DEBUG`` is on, so the project sees its own mistake at once, and
+    gives ``fallback`` in production so a page still draws.
+
+    Args:
+        name: The key under ``MVP_CONFIG["brand"]``: ``avatar_resolver``,
+            ``logo_resolver`` or ``icon_resolver``.
+        fallback: What to give when the resolver raises or returns ``None``.
+        *args: What the resolver is called with.
+
+    Returns:
+        What the resolver returned, or ``fallback``.
+    """
+    path = get_config()["brand"][name]  # type: ignore[index]
+    resolver = import_brand_resolver(name, path)
+    try:
+        result = resolver(*args)
+    except Exception:
+        logger.exception('MVP_CONFIG["brand"]["%s"] raised an error', name)
+        if settings.DEBUG:
+            raise
+        return fallback
+    return fallback if result is None else result
 
 
 def model_label(model: Any, plural: bool = False) -> str:

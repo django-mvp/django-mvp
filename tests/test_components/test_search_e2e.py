@@ -65,14 +65,14 @@ def vegetables(query, request):
 
 
 @pytest.fixture(autouse=True)
-def search_site(settings, monkeypatch):
+def search_site(settings, monkeypatch, mvp_config):
     """Serve the search at ``search/`` with the widget in the navbar."""
     monkeypatch.setitem(globals(), "slow", SlowAnswer())
     search_registry = SearchRegistry()
     monkeypatch.setattr(registry_module, "default_registry", search_registry)
     settings.ROOT_URLCONF = "tests.urls_search"
     navbar = MVP_CONFIG["layout"]["navbar"]
-    monkeypatch.setitem(navbar, "end", [*navbar["end"], "mvp.actions.search"])
+    mvp_config("layout", "navbar", "end", [*navbar["end"], "mvp.actions.search"])
     search_registry.register(fruit, name="fruit", label="Fruit", icon="file")
     search_registry.register(vegetables, name="veg", label="Vegetables", icon="file")
 

@@ -34,9 +34,9 @@ class TestThemeCycleButton:
         assert button["data-theme-cycle"] == "light,dark"
 
     @pytest.mark.django_db
-    def test_follows_a_replaced_pair(self, cotton_render_string_soup, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "sunrise")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "midnight")
+    def test_follows_a_replaced_pair(self, cotton_render_string_soup, mvp_config):
+        mvp_config("theme", "default", "sunrise")
+        mvp_config("theme", "dark", "midnight")
 
         soup = cotton_render_string_soup(
             "<c-mvp.actions.theme-cycle />", context={"mvp_config": MVP_CONFIG}
@@ -47,10 +47,8 @@ class TestThemeCycleButton:
         )
 
     @pytest.mark.django_db
-    def test_renders_where_the_layout_lists_it(self, client, monkeypatch):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"], "end", ["mvp.actions.theme-cycle"]
-        )
+    def test_renders_where_the_layout_lists_it(self, client, mvp_config):
+        mvp_config("layout", "navbar", "end", ["mvp.actions.theme-cycle"])
 
         content = client.get("/").content.decode()
 
@@ -72,17 +70,17 @@ class TestPrePaintGuardAutomatic:
         )
 
     @pytest.mark.django_db
-    def test_resolves_to_the_configured_dark_theme(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "midnight")
+    def test_resolves_to_the_configured_dark_theme(self, client, mvp_config):
+        mvp_config("theme", "dark", "midnight")
 
         script = _guard_script(client.get("/").content.decode())
 
         assert '"midnight"' in script
 
     @pytest.mark.django_db
-    def test_configured_dark_cannot_break_out_of_the_script(self, client, monkeypatch):
+    def test_configured_dark_cannot_break_out_of_the_script(self, client, mvp_config):
         malicious = '"; alert(1); //</script><script>alert(2)</script>'
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", malicious)
+        mvp_config("theme", "dark", malicious)
 
         content = client.get("/").content.decode()
         head_start = content.find("<head>")

@@ -3,6 +3,8 @@
 from django.db import models
 from object_preferences.fields import PreferencesField
 
+__all__ = ["PreferencesMixin"]
+
 
 class PreferencesMixin(models.Model):
     """Give a user model the field django-mvp stores each person's preferences in.

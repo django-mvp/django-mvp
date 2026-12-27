@@ -34,8 +34,9 @@
  *   visitor had scrolled past it, and the page is left alone otherwise. The
  *   region says hx-swap="outerHTML show:none" and its controls inherit it,
  *   because the region is display: contents and htmx has no box to scroll to.
- *   The document's scroll-padding-top is the header's height, so scrolling
- *   the first child to its start clears a pinned header.
+ *   The layout's header height, --mvpl-header-h, is the scroll margin of the
+ *   region's children while the header stays in place, so scrolling the first
+ *   child to its start clears a pinned header.
  */
 const FORM_ID = "filterForm";
 
@@ -124,7 +125,7 @@ export function startListView() {
     if (!region || event.detail.target?.id !== region.id) return;
     const top = [...region.children].find((el) => el.getClientRects().length);
     if (!top) return;
-    const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const clear = parseFloat(getComputedStyle(top).scrollMarginTop) || 0;
     if (top.getBoundingClientRect().top < clear - 1) top.scrollIntoView({ block: "start" });
   });
 }

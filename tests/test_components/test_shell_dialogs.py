@@ -9,8 +9,6 @@ body portal and the page holds one.
 import pytest
 from bs4 import BeautifulSoup
 
-from mvp.config import MVP_CONFIG
-
 ACTIONS = [
     "mvp.actions.theme-cycle",
     "mvp.actions.language-switcher-modal",
@@ -19,8 +17,8 @@ ACTIONS = [
 
 
 @pytest.fixture
-def shell(client, monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", ACTIONS)
+def shell(client, mvp_config):
+    mvp_config("layout", "navbar", "actions", ACTIONS)
     return BeautifulSoup(client.get("/theme/").content.decode(), "html.parser")
 
 

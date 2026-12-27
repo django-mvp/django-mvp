@@ -8,6 +8,8 @@ from .config import MVP_CONFIG
 from .mounted import MountedApp
 from .utils import site_name
 
+__all__ = ["mvp_config"]
+
 
 def mvp_config(request: HttpRequest) -> dict:
     """Provide MVP configuration and the current mounted app to all templates.

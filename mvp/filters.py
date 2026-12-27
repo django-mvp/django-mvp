@@ -30,6 +30,8 @@ import django_filters
 from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 
+__all__ = ["SearchFilter", "SortFilter"]
+
 
 class SearchFilter(django_filters.CharFilter):
     """Match any word of the term against any of the named fields.

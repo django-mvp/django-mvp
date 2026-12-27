@@ -25,7 +25,7 @@ with a subclass of its own::
 
     from literature.mounted import LiteratureApp
 
-    literature = LiteratureApp(icon="journal")
+    literature = LiteratureApp(icon="document")
 
     urlpatterns = [
         mount("literature/", literature),
@@ -53,6 +53,9 @@ from django.http import HttpRequest, HttpResponse
 from django.urls import get_resolver, include
 from django.urls.resolvers import ResolverMatch, RoutePattern, URLResolver
 from flex_menu import Menu, MenuItem
+
+__all__ = ["MountedApp", "MountedShell", "mount"]
+
 
 #: Attribute a bound view carries to say which app it was served for.
 VIEW_ATTRIBUTE = "mounted_app"
@@ -121,7 +124,7 @@ class MountedApp:
 
 
         # in the host project
-        literature = LiteratureApp(icon="journal", name=_("Journal"))
+        literature = LiteratureApp(icon="document", name=_("Journal"))
 
     Args:
         **kwargs: New values for attributes the class already defines.

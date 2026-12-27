@@ -34,6 +34,7 @@ configuration through Django settings, customization through template overrides.
 | [Email](developer/email.md) | Giving an HTML email the project's look: the theme colours and logo it is drawn in, the base template and pieces, overriding a package's email, the tags for the site's address, and checking emails with Mailpit |
 | [Preferences](developer/preferences.md) | Adding an app's own group of preferences to the Account Center's preferences page, reading a person's values through the registry, and why never through the attribute name |
 | [Integrations](integrations.md) | Working with django-tables2 (through django-mvp-tables), django-filter and htmx |
+| [Public API](reference/public-api.md) | The names, templates, blocks, tags, settings keys, check IDs and events a project can rely on across releases |
 | [Troubleshooting](troubleshooting.md) | Common symptoms, their causes, and the fix |
 
 ## Contributing

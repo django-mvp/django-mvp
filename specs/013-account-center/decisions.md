@@ -775,7 +775,7 @@ timezone.
 - **No `locale_of` helper and no unloadable-zone fallback.** The first had one caller, the second could not happen. `language` is `required=False`.
 - **SC-002 was wrong as written** ("no new setting"). Sam approved the correction at plan approval: two installation lines.
 
-**ADR:** docs/adr/0042-every-user-model-carries-preferences.md for the required field; the review's other remedies are local to this feature.
+**ADR:** docs/adr/0053-every-user-model-carries-preferences.md for the required field; the review's other remedies are local to this feature.
 
 ### D7 — Two existing test files change, and why
 

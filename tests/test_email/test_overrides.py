@@ -8,8 +8,6 @@ from django.template import Context, Template
 from django.test import RequestFactory
 from django_cotton.compiler_regex import CottonCompiler
 
-from mvp.config import MVP_CONFIG
-
 compiler = CottonCompiler()
 
 CHILD = """{% extends "mvp/email/base.html" %}
@@ -18,9 +16,9 @@ CHILD = """{% extends "mvp/email/base.html" %}
 
 
 @pytest.fixture
-def project_templates(tmp_path, settings, monkeypatch):
+def project_templates(tmp_path, settings, mvp_config):
     """A project template directory searched before the packages', and a function writing templates into it."""
-    monkeypatch.setitem(MVP_CONFIG, "site_name", "Acme")
+    mvp_config("site_name", "Acme")
     settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
 
     def write(name, text):
@@ -39,7 +37,10 @@ def render(source):
 
 class TestEmailTemplateOverrides:
     def test_a_project_base_template_replaces_the_packages(self, db, project_templates):
-        project_templates("mvp/email/base.html", "<main>PROJECT-BASE{% block body %}{% endblock %}</main>")
+        project_templates(
+            "mvp/email/base.html",
+            "<main>PROJECT-BASE{% block body %}{% endblock %}</main>",
+        )
 
         html = render(CHILD)
 

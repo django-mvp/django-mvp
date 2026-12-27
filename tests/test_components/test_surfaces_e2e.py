@@ -12,7 +12,6 @@ unless a test is about a theme's own block.
 import pytest
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser, wait_for_alpine
 from tests.factories import ProductFactory
 
@@ -207,8 +206,8 @@ class TestAStockThemeWithNoExtraCss:
 
 
 class TestTheRail:
-    def test_a_group_fly_out_is_raised(self, page, live_server, settings, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+    def test_a_group_fly_out_is_raised(self, page, live_server, settings, mvp_config):
+        mvp_config("layout", "sidebar", "collapse", "icons")
         page.context.add_cookies(
             [{"name": "mvpl-mvp-sidebar", "value": "closed", "url": live_server.url}]
         )

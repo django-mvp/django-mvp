@@ -17,7 +17,7 @@ A configurable property declared via `<c-vars>` that controls a component's appe
 
 ### Override
 
-The mechanism by which a consumer replaces a package component with their own implementation. Drop a template at the same path in your project's template directory and it replaces the package version: `templates/cotton/mvp/card/index.html` replaces `c-mvp.card`. This is the **primary extension point**.
+The mechanism by which a consumer replaces a package component with their own implementation. Drop a template at the same path in your project's template directory and it replaces the package version: `templates/cotton/card/index.html` replaces `c-card`. This is the **primary extension point**.
 
 ### Mixin
 
@@ -106,7 +106,7 @@ meaning: `base-100` is raised, `base-200` is the page and `base-300` is sunk. Se
 ### Installable app
 
 A project that a browser offers to install: it opens in its own window and has its own icon.
-A project gets one by setting `MVP_CONFIG["pwa"]` to `True` (or a dict with a `theme_color`) and mounting `mvp.pwa.urls` at the
+A project gets one by setting `MVP_CONFIG["pwa"]` to a dict with a `theme_color` and mounting `mvp.urls` at the
 root of its URLconf. Every shell page then links a web app manifest and registers a
 [service worker](#service-worker). See [Installable app](docs/installable-app.md).
 
@@ -143,10 +143,11 @@ that area in place while the page scrolls. See
 
 ### Header height
 
-The height of the app header, published as the CSS custom property `--mvp-header-height` on
-`:root` and kept current as the header changes size. It is `0px` for a header that does not stick
-and for a page with no header. Anything that has to clear the sticky header reads it, such as the
-side panel and the document's `scroll-padding-top`. See
+The height of the app header, measured by the layout and published as the CSS custom property
+`--mvpl-header-h` on the layout's root, kept current as the header changes size. Anything that
+has to clear a header that stays in place reads it, such as the side panel. `--mvp-header-height`
+is the same value for a header that stays in place and `0px` for one that does not, kept under its
+earlier name for one minor release. See
 [Header height](docs/layout.md#header-height).
 
 ### List row
@@ -450,7 +451,7 @@ c-mvp.documentation     — tabbed preview, source and output surface rendered b
 2. **Nested components** use dot notation after the prefix: `c-mvp.page.title`, `c-mvp.page.list.empty`.
 3. **Directory = namespace**: A component's directory under `mvp/templates/cotton/mvp/` determines its namespace. `mvp/templates/cotton/mvp/page/title.html` → `c-mvp.page.title`. `mvp/templates/cotton/mvp/page/list/empty.html` → `c-mvp.page.list.empty`.
 4. **No implementation leakage**: Component names must not reference DaisyUI, Tailwind, or any external design system. They describe *what they are*, not *how they look*.
-5. **The `mvp.` prefix marks this package's components**, so none of them can share a name with a daisy-cotton component. The icon is the one exception: `c-icon` stays at `mvp/templates/cotton/icon.html` for good, because daisy-cotton ships a plain icon and expects a project to replace it, and this package's icon replaces it by sitting at the same name. The card and the dialog are exceptions too: `c-card` and `c-modal` override daisy-cotton's own components of those names, at `mvp/templates/cotton/card/` and `mvp/templates/cotton/modal/` (ADR 0047). The app shell is another exception: its components are `c-app`, `c-app.sidebar`, `c-app.header`, `c-app.navbar`, `c-app.main`, and `c-app.footer`, under `mvp/templates/cotton/app/`, so that each one carries the name of the `app.*` block that draws it.
+5. **The `mvp.` prefix marks this package's components**, so none of them can share a name with a daisy-cotton component. The icon is the one exception: `c-icon` stays at `mvp/templates/cotton/icon.html` for good, because daisy-cotton ships a plain icon and expects a project to replace it, and this package's icon replaces it by sitting at the same name. The card and the dialog are exceptions too: `c-card` and `c-modal` override daisy-cotton's own components of those names, at `mvp/templates/cotton/card/` and `mvp/templates/cotton/modal/` (ADR 0047). The app shell is another exception: its components are `c-app.sidebar`, `c-app.header`, `c-app.navbar`, `c-app.main`, and `c-app.footer`, under `mvp/templates/cotton/app/`, so that each one carries the name of the `app.*` block that draws it.
 6. **The basic components are daisy-cotton's.** `c-alert`, `c-avatar.group`, `c-badge`, `c-breadcrumbs`, `c-breadcrumbs.item`, `c-button`, `c-divider`, `c-dock`, `c-dock.item`, `c-link`, `c-menu` and `c-mockup.*` come from daisy-cotton under its bare names, and this package ships no template for them (#435). A call to one of them from a template in this package carries `only`.
 
 ## Terminology

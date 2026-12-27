@@ -107,7 +107,7 @@ writing the front end first.
   area itself, and development-only sign-in and sign-out pages so a guarded page is reachable
   while you build. Full account management — sign-up, password and multi-factor flows, and
   production-ready sign-in and sign-out — still lives in
-  [django-accounts-center](https://github.com/django-mvp/django-accounts-center), which builds
+  [django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts), which builds
   on these components.
 - **A JavaScript application.** Pages are server-rendered, with Alpine and htmx where
   interaction calls for it. No build step, no single-page frontend.
@@ -137,53 +137,31 @@ Where the package is headed is a separate question, answered in [GOALS.md](https
 pip install django-mvp
 ```
 
+This is the short, complete list. [Getting Started](https://github.com/django-mvp/django-mvp/blob/main/docs/getting-started.md)
+explains each line and is the one place that lists everything.
+
 ```python
 # settings.py
 INSTALLED_APPS = [
     ...
     "your_app",         # your apps above "mvp", see below
-    "django.contrib.sites",
     "django_cotton",
     "easy_icons",
     "flex_menu",
     "object_preferences",  # stores each person's preferences, installed with django-mvp
     "mvp",
     "daisy_cotton",     # installed with django-mvp, listed below "mvp"
+    "mvp_layout",       # installed with django-mvp, listed below "daisy_cotton"
     "crispy_forms",
     "mvp_forms",        # the daisyUI template pack forms are drawn with
     "django_filters",   # a list page's search, sort and filters
 ]
-```
 
-Order matters here. Django's template loader walks `INSTALLED_APPS` top to bottom and
-takes the first copy of a name it finds, so **list your own apps above `mvp`** to
-override any template django-mvp ships. This is the same rule projects already use to
-override the Django admin's templates. Keep `daisy_cotton` below `mvp` for the same
-reason: both ship an `icon` component, and the one in `mvp` must be found first.
-
-See [Getting Started](https://github.com/django-mvp/django-mvp/blob/main/docs/getting-started.md) for the rule in full.
-
-django-mvp stores each person's preferences, such as their timezone and language, on your
-user model. Add the mixin, then run `python manage.py makemigrations`:
-
-```python
-# accounts/models.py
-from django.contrib.auth.models import AbstractUser
-from mvp.models import PreferencesMixin
-
-
-class User(PreferencesMixin, AbstractUser):
-    pass
-```
-
-A user model that already has an attribute called `preferences` can carry an
-`object_preferences.fields.PreferencesField` under another name instead.
-
-```python
-# settings.py, continued
+AUTH_USER_MODEL = "accounts.User"   # set before the first migrate, see below
 
 MIDDLEWARE = [
     ...
+    "django.middleware.locale.LocaleMiddleware",   # between sessions and common
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mvp.middleware.PreferencesMiddleware",   # applies each person's timezone and language
     ...
@@ -193,6 +171,7 @@ TEMPLATES = [{
     ...
     "OPTIONS": {"context_processors": [
         ...
+        "django.template.context_processors.request",
         "mvp.context_processors.mvp_config",
     ]},
 }]
@@ -208,12 +187,56 @@ EASY_ICONS = {
 FLEX_MENUS = {
     "renderers": {
         "sidebar": "mvp.renderers.SidebarRenderer",
+        "local": "mvp.renderers.LocalNavigationRenderer",
     },
 }
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]
 CRISPY_TEMPLATE_PACK = "daisyui"
+
+LOGIN_URL = "account_login"
+
+MVP_CONFIG = {"site_name": "Acme Portal"}
 ```
+
+```python
+# urls.py
+from django.urls import include, path
+
+urlpatterns = [
+    path("", include("mvp.urls")),                     # log-in button, Account Center
+    path("i18n/", include("django.conf.urls.i18n")),   # the header's language control
+    ...
+]
+```
+
+Order matters here. Django's template loader walks `INSTALLED_APPS` top to bottom and
+takes the first copy of a name it finds, so **list your own apps above `mvp`** to
+override any template django-mvp ships. This is the same rule projects already use to
+override the Django admin's templates. Keep `daisy_cotton` below `mvp` for the same
+reason: both ship an `icon` component, and the one in `mvp` must be found first.
+
+`python manage.py check` reports a missing app, context processor or setting from this list
+and names the line to add.
+
+django-mvp stores each person's preferences, such as their timezone and language, on your
+user model. Add the mixin, point `AUTH_USER_MODEL` at the model, then run
+`python manage.py makemigrations`. **Do this before the first `migrate`**: switching a
+project that already has migrations to another user model is a hard Django migration
+([Django's guide](https://docs.djangoproject.com/en/stable/topics/auth/customizing/#changing-to-a-custom-user-model-mid-project)).
+
+```python
+# accounts/models.py
+from django.contrib.auth.models import AbstractUser
+from mvp.models import PreferencesMixin
+
+
+class User(PreferencesMixin, AbstractUser):
+    pass
+```
+
+A user model that already has an attribute called `preferences` can carry an
+`object_preferences.fields.PreferencesField` under another name instead.
 
 ```html
 {# templates/dashboard.html #}
@@ -263,6 +286,8 @@ Details: [Layout](https://github.com/django-mvp/django-mvp/blob/main/docs/layout
 ```python
 import django_filters
 
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+
 from mvp.filters import SearchFilter, SortFilter
 from mvp.views import MVPListView, MVPCreateView, MVPUpdateView, MVPDeleteView
 
@@ -281,10 +306,25 @@ class ProductListView(MVPListView):
     filterset_class = ProductFilter                      # search, sort and filters
 
 
-class ProductCreateView(MVPCreateView):
+class ProductCreateView(LoginRequiredMixin, MVPCreateView):
     model = Product
     fields = ["name", "category", "price"]               # crispy-detected rendering
+
+
+class ProductUpdateView(LoginRequiredMixin, MVPUpdateView):
+    model = Product
+    fields = ["name", "category", "price"]
+
+
+class ProductDeleteView(PermissionRequiredMixin, MVPDeleteView):
+    model = Product
+    permission_required = "shop.delete_product"
 ```
+
+The create, update and delete views have no access control of their own, like Django's
+generic views: a page built without a mixin accepts changes from anyone, signed in or not.
+Put `LoginRequiredMixin` or `PermissionRequiredMixin` first, as above. See
+[Who can reach these pages](https://github.com/django-mvp/django-mvp/blob/main/docs/views.md#who-can-reach-these-pages).
 
 Details: [Views](https://github.com/django-mvp/django-mvp/blob/main/docs/views.md).
 
@@ -334,7 +374,7 @@ another package built on django-mvp, build your own stylesheet. The command
 imports the Tailwind stylesheet of every installed app that names one:
 
 ```bash
-npm install -D tailwindcss @tailwindcss/cli daisyui@^5.7
+npm install -D tailwindcss@^4.3 @tailwindcss/cli@^4.3 @tailwindcss/typography@^0.5 daisyui@^5.7
 python manage.py mvp_tailwind build
 ```
 

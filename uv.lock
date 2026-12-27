@@ -788,6 +788,11 @@ dependencies = [
     { name = "tinycss2" },
 ]
 
+[package.optional-dependencies]
+htmx = [
+    { name = "django-htmx" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "brotli" },
@@ -812,6 +817,7 @@ requires-dist = [
     { name = "django-easy-icons", specifier = ">=0.6,<0.8" },
     { name = "django-filter", specifier = ">=26.1,<27" },
     { name = "django-flex-menus", specifier = ">=0.4.7,<0.5" },
+    { name = "django-htmx", marker = "extra == 'htmx'", specifier = ">=1.28.0,<2.0" },
     { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.12.0,<0.13" },
     { name = "django-mvp-layout", specifier = ">=0.4.0,<0.5" },
     { name = "django-object-preferences", specifier = ">=0.3.1,<0.4" },
@@ -820,6 +826,7 @@ requires-dist = [
     { name = "modelsearch", specifier = ">=1.3.2,<2" },
     { name = "tinycss2", specifier = ">=1.5.1,<2" },
 ]
+provides-extras = ["htmx"]
 
 [package.metadata.requires-dev]
 dev = [

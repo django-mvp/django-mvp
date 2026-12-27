@@ -22,6 +22,8 @@ from object_preferences.views import PreferencesView
 
 from .base import PageMixin
 
+__all__ = ["AccountPreferencesView", "set_language"]
+
 
 @require_POST
 @csrf_protect

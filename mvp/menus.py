@@ -42,7 +42,7 @@ Example, in your app's ``menus.py``::
             MenuItem(
                 name="dashboard",
                 view_name="yourapp:dashboard",
-                extra_context={"label": "Dashboard", "icon": "speedometer"},
+                extra_context={"label": "Dashboard", "icon": "overview"},
             ),
             MenuGroup(
                 name="administration",
@@ -54,7 +54,7 @@ Example, in your app's ``menus.py``::
             ),
             MenuCollapse(
                 name="reports",
-                extra_context={"label": "Reports", "icon": "chart-bar"},
+                extra_context={"label": "Reports", "icon": "table"},
                 children=[
                     MenuItem(name="sales", view_name="reports:sales"),
                 ],
@@ -71,6 +71,8 @@ a parent expands when one of its children is active.
 
 from django.utils.translation import gettext_lazy as _
 from flex_menu import Menu, MenuItem
+
+__all__ = ["AccountCenterMenu", "AccountMenu", "AppMenu", "MenuCollapse", "MenuGroup"]
 
 
 class MenuGroup(MenuItem):
@@ -122,7 +124,7 @@ class MenuCollapse(MenuGroup):
 
         MenuCollapse(
             name="reports",
-            extra_context={"label": "Reports", "icon": "chart-bar"},
+            extra_context={"label": "Reports", "icon": "table"},
             children=[
                 MenuItem(name="sales", view_name="reports:sales"),
                 MenuItem(name="inventory", view_name="reports:inventory"),

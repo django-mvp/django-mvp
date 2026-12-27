@@ -3,7 +3,7 @@
 {# @prop formset:text | description:"A formset whose multipart-ness feeds encoding detection; not rendered by this component." #}
 {# @prop inlines:text | description:"A list of inline formsets whose multipart-ness feeds encoding detection; not rendered by this component." #}
 {# @slot Form fields and controls — The form's body content. #}
-{% load mvp %}
+{% load mvp_formsets %}
 <c-vars form-obj formset inlines />
 <form x-data="{form: {}}"
       {% if form_obj.is_multipart or formset.is_multipart or inlines|any_multipart %}enctype="multipart/form-data"{% endif %}

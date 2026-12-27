@@ -179,7 +179,10 @@ class TestSideColumn:
         """)
         page.wait_for_function(
             """
-            () => document.documentElement.style.getPropertyValue('--mvp-header-height')
+            () => getComputedStyle(
+              document.querySelector('.mvpl') || document.documentElement
+            )
+                .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
         )
@@ -360,7 +363,10 @@ class TestTallSideColumn:
         """)
         page.wait_for_function(
             """
-            () => document.documentElement.style.getPropertyValue('--mvp-header-height')
+            () => getComputedStyle(
+              document.querySelector('.mvpl') || document.documentElement
+            )
+                .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
         )

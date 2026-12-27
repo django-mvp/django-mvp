@@ -1423,11 +1423,9 @@ does. The old text above is kept as written; this section says what the code doe
   `mvp/views/__init__.py`. It is not, and never was: `mvp/views/__init__.py` exports views only,
   and the mixins are imported from `mvp.views.htmx`.
 - **Dependency.** Research §8 adds `django-htmx>=1.0,<2.0` as a required package dependency.
-  `pyproject.toml` lists `django-htmx>=1.28.0,<2.0` in the `dev` dependency group only, as it has
-  since the mixin was added (commit 51b6f04d added it as a dev dependency). For a project it is
-  optional: `mvp/views/htmx.py` imports `django_htmx` at module level, so importing that module
-  without the package raises `ImportError` (`docs/integrations.md`, and the unguarded import is
-  noted in `docs/ROADMAP.md`).
+  `pyproject.toml` declares it as the optional extra `django-mvp[htmx]`. `mvp/views/htmx.py`
+  imports `django_htmx` at module level, so importing that module without the package raises
+  `ImproperlyConfigured` naming the install command (`docs/integrations.md`).
 
 ### How forms and rows are drawn
 

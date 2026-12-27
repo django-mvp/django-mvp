@@ -17,6 +17,8 @@ from mvp_forms.widgets import TimeZoneSelect
 from object_preferences.registry import register, registry
 from timezone_field import TimeZoneFormField
 
+__all__ = ["LocalePreferences"]
+
 
 def require_preferences_field() -> None:
     """Stop startup when the user model has no preferences field.
@@ -30,6 +32,14 @@ def require_preferences_field() -> None:
     try:
         registry.get_field(user_model)
     except ImproperlyConfigured as error:
+        if settings.AUTH_USER_MODEL == "auth.User":
+            raise ImproperlyConfigured(
+                "django-mvp stores each person's preferences on the user model, "
+                "and AUTH_USER_MODEL is auth.User, which cannot carry them. Point "
+                "AUTH_USER_MODEL at your own user model that includes "
+                "mvp.models.PreferencesMixin, for example "
+                'AUTH_USER_MODEL = "accounts.User", before the first migrate.'
+            ) from error
         raise ImproperlyConfigured(
             f"django-mvp stores each person's preferences on the user model, and "
             f"{user_model._meta.label} does not have exactly one. Add "

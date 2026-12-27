@@ -21,7 +21,6 @@ from django_cotton.compiler_regex import CottonCompiler
 from flex_menu import Menu, MenuItem
 
 from demo import urls as demo_urls
-from mvp.config import MVP_CONFIG
 from mvp.menus import MenuCollapse
 from tests.conftest import (
     requires_browser,
@@ -112,10 +111,10 @@ class TestTheToggleOfALinkedSection:
 
 
 @pytest.fixture
-def rail(page, live_server, monkeypatch):
+def rail(page, live_server, mvp_config):
     """The demo's sidebar, resizable and collapsed to its icon rail."""
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "resizable", True)
+    mvp_config("layout", "sidebar", "collapse", "icons")
+    mvp_config("layout", "sidebar", "resizable", True)
     open_page(page, live_server, "/")
     page.locator(".mvp-sidebar-toggle").first.click()
     wait_until_still(page)
@@ -276,10 +275,10 @@ def nav_test_urls(settings):
 
 
 @pytest.fixture
-def nav_rail(page, live_server, monkeypatch, nav_test_urls):
+def nav_rail(page, live_server, mvp_config, nav_test_urls):
     """The test menu's sidebar, resizable and collapsed to its icon rail."""
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "resizable", True)
+    mvp_config("layout", "sidebar", "collapse", "icons")
+    mvp_config("layout", "sidebar", "resizable", True)
     open_page(page, live_server, "/")
     page.locator(".mvp-sidebar-toggle").first.click()
     wait_until_still(page)

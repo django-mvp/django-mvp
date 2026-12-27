@@ -11,6 +11,7 @@ import warnings
 from pathlib import Path
 
 import pytest
+from django.test import override_settings
 from django.utils.functional import Promise
 
 import mvp.config
@@ -18,8 +19,52 @@ from mvp.config import (
     MVP_CONFIG,
     _warn_on_removed_navbar_lists,
     _warn_on_removed_sidebar_footer_setting,
+    get_config,
+    packaged_defaults,
+    reload,
 )
 from mvp.warnings import MVPDeprecationWarning
+
+
+class TestReadingTheConfiguration:
+    def test_get_config_returns_the_one_dict_other_modules_import(self):
+        assert get_config() is MVP_CONFIG
+
+    def test_override_settings_changes_the_values_read_and_restores_them(self):
+        before = MVP_CONFIG["site_name"]
+
+        with override_settings(MVP_CONFIG={"site_name": "Overridden"}):
+            assert get_config()["site_name"] == "Overridden"
+            assert MVP_CONFIG["site_name"] == "Overridden"
+
+        assert MVP_CONFIG["site_name"] == before
+
+    def test_override_settings_merges_into_the_defaults(self):
+        with override_settings(MVP_CONFIG={"layout": {"sidebar": {"width": "20rem"}}}):
+            sidebar = MVP_CONFIG["layout"]["sidebar"]
+
+            assert sidebar["width"] == "20rem"
+            assert (
+                sidebar["behavior"]
+                == packaged_defaults()["layout"]["sidebar"]["behavior"]
+            )
+
+    def test_the_defaults_are_never_changed_by_a_reload(self):
+        packaged = copy.deepcopy(packaged_defaults())
+
+        with override_settings(MVP_CONFIG={"layout": {"sidebar": {"width": "20rem"}}}):
+            assert packaged_defaults()["layout"]["sidebar"]["width"] == "16.25rem"
+
+        assert packaged == packaged_defaults()
+
+    def test_reload_rebuilds_the_same_dict_object(self, settings):
+        settings.MVP_CONFIG = {"site_name": "Reloaded"}
+        MVP_CONFIG["site_name"] = "Edited by hand"
+
+        reload()
+
+        assert MVP_CONFIG["site_name"] == "Reloaded"
+        assert get_config() is MVP_CONFIG
 
 
 class TestRemovedSidebarFooterSetting:

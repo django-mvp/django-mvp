@@ -1,5 +1,6 @@
 """Pytest fixtures for testing django-mvp's Cotton components."""
 
+import warnings
 from typing import Any
 
 import pytest
@@ -9,10 +10,36 @@ from django.test import RequestFactory
 from django_cotton.compiler_regex import CottonCompiler  # type: ignore[import-untyped]
 from django_cotton.utils import render_component  # type: ignore[import-untyped]
 
+from mvp.warnings import MVPDeprecationWarning
+
+__all__ = [
+    "beautiful_soup",
+    "cotton_render",
+    "cotton_render_soup",
+    "cotton_render_string",
+    "cotton_render_string_soup",
+]
+
+
 compiler = CottonCompiler()
 
 
 def _beautiful_soup():
+    """Return ``beautiful_soup()``, warning that the private name is going.
+
+    Packages built on django-mvp imported this name before it was public.
+    It is removed in the next minor release.
+    """
+    warnings.warn(
+        "mvp.fixtures._beautiful_soup is renamed beautiful_soup and the old name "
+        "is removed in the next minor release.",
+        MVPDeprecationWarning,
+        stacklevel=2,
+    )
+    return beautiful_soup()
+
+
+def beautiful_soup():
     """Return the BeautifulSoup class, or raise with install instructions.
 
     This module is registered as a pytest11 entry point, so pytest imports it at
@@ -135,7 +162,7 @@ def cotton_render_soup():
         """
         request = factory.get("/")
         html = render_component(request, component_name, context, **kwargs)
-        return _beautiful_soup()(html, "html.parser")
+        return beautiful_soup()(html, "html.parser")
 
     return _render
 
@@ -238,6 +265,6 @@ def cotton_render_string_soup():
             The rendered HTML, parsed by BeautifulSoup.
         """
         html = _render_string(template_string, context, factory)
-        return _beautiful_soup()(html, "html.parser")
+        return beautiful_soup()(html, "html.parser")
 
     return _render

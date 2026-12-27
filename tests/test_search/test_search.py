@@ -3,7 +3,6 @@
 import pytest
 
 import mvp.search
-from mvp.config import MVP_CONFIG
 from mvp.search.kinds import Kind, Result
 
 
@@ -33,11 +32,11 @@ def kinds(search_registry):
 
 
 @pytest.fixture
-def kinds_setting(monkeypatch):
+def kinds_setting(mvp_config):
     """Set MVP_CONFIG["search"]["kinds"] for one test."""
 
     def set_kinds(names):
-        monkeypatch.setitem(MVP_CONFIG["search"], "kinds", names)
+        mvp_config("search", "kinds", names)
 
     return set_kinds
 
