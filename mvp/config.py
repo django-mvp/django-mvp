@@ -23,7 +23,7 @@ from mvp.warnings import MVPDeprecationWarning
 __all__ = ["DEFAULTS", "MVP_CONFIG", "get_config", "reload"]
 
 
-DEFAULTS = {
+MVP_CONFIG = {
     "view_names": {
         "list": "{model_name}-list",
         "detail": "{model_name}-detail",
@@ -170,7 +170,9 @@ DEFAULTS = {
     "pwa": False,
 }
 
-MVP_CONFIG = deepcopy(DEFAULTS)
+#: The packaged defaults, kept as they are above while ``MVP_CONFIG`` takes the
+#: project's settings merged in.
+DEFAULTS = deepcopy(MVP_CONFIG)
 
 
 def _warn_on_removed_sidebar_footer_setting(config):
