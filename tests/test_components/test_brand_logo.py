@@ -7,8 +7,6 @@ gets both images and the browser hides one. Which one stays visible is in
 
 import pytest
 
-from mvp.config import MVP_CONFIG
-
 COMPONENTS = [("icon", "icon_resolver"), ("logo", "logo_resolver")]
 
 
@@ -24,19 +22,17 @@ def no_dark_answer(request, height, theme):
     return "/only.svg" if theme == "light" else None
 
 
-def use_resolver(monkeypatch, key, name):
-    monkeypatch.setitem(
-        MVP_CONFIG["brand"], key, f"tests.test_components.test_brand_logo.{name}"
-    )
+def use_resolver(mvp_config, key, name):
+    mvp_config("brand", key, f"tests.test_components.test_brand_logo.{name}")
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(("component", "key"), COMPONENTS)
 class TestBrandImages:
     def test_a_dark_asset_adds_a_second_image(
-        self, component, key, monkeypatch, cotton_render_string_soup
+        self, component, key, mvp_config, cotton_render_string_soup
     ):
-        use_resolver(monkeypatch, key, "two_assets")
+        use_resolver(mvp_config, key, "two_assets")
 
         soup = cotton_render_string_soup(f"<c-mvp.brand.{component} />")
         light, dark = soup.find_all("img")
@@ -47,9 +43,9 @@ class TestBrandImages:
         assert "hide-on-light-theme" in dark["class"]
 
     def test_both_images_have_a_name(
-        self, component, key, monkeypatch, cotton_render_string_soup
+        self, component, key, mvp_config, cotton_render_string_soup
     ):
-        use_resolver(monkeypatch, key, "two_assets")
+        use_resolver(mvp_config, key, "two_assets")
 
         soup = cotton_render_string_soup(f"<c-mvp.brand.{component} />")
         light, dark = soup.find_all("img")
@@ -60,9 +56,9 @@ class TestBrandImages:
         assert dark["alt"] == light["alt"]
 
     def test_both_images_take_the_callers_attributes(
-        self, component, key, monkeypatch, cotton_render_string_soup
+        self, component, key, mvp_config, cotton_render_string_soup
     ):
-        use_resolver(monkeypatch, key, "two_assets")
+        use_resolver(mvp_config, key, "two_assets")
 
         soup = cotton_render_string_soup(
             f'<c-mvp.brand.{component} class="size-9" data-role="mark" />'
@@ -74,9 +70,9 @@ class TestBrandImages:
 
     @pytest.mark.parametrize("resolver", ["one_asset", "no_dark_answer"])
     def test_no_dark_asset_renders_one_image(
-        self, component, key, resolver, monkeypatch, cotton_render_string_soup
+        self, component, key, resolver, mvp_config, cotton_render_string_soup
     ):
-        use_resolver(monkeypatch, key, resolver)
+        use_resolver(mvp_config, key, resolver)
 
         soup = cotton_render_string_soup(f"<c-mvp.brand.{component} />")
         images = soup.find_all("img")

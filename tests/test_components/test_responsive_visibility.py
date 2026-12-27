@@ -22,7 +22,6 @@ from django.urls import path
 from django.views.generic import TemplateView
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
@@ -72,10 +71,9 @@ def regions_server(live_server):
         yield live_server
 
 
-def _goto(page, regions_server, monkeypatch, *, bp="lg", collapse, viewport):
-    sidebar = MVP_CONFIG["layout"]["sidebar"]
-    monkeypatch.setitem(sidebar, "breakpoint", bp)
-    monkeypatch.setitem(sidebar, "collapse", collapse)
+def _goto(page, regions_server, mvp_config, *, bp="lg", collapse, viewport):
+    mvp_config("layout", "sidebar", "breakpoint", bp)
+    mvp_config("layout", "sidebar", "collapse", collapse)
     page.set_viewport_size({"width": viewport, "height": VIEWPORT_HEIGHT})
     page.goto(f"{regions_server.url}/responsive-visibility-regions/")
 
@@ -118,12 +116,12 @@ def _open_sidebar(page):
 class TestSidebarEchoRegion:
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_both_are_drawn_below_the_breakpoint_while_the_drawer_is_shut(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             bp=bp,
             collapse="offcanvas",
             viewport=px - 1,
@@ -134,22 +132,22 @@ class TestSidebarEchoRegion:
 
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_both_give_way_while_the_sidebar_is_open_beside_the_page(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
         _goto(
-            page, regions_server, monkeypatch, bp=bp, collapse="offcanvas", viewport=px
+            page, regions_server, mvp_config, bp=bp, collapse="offcanvas", viewport=px
         )
 
         assert _display(_toggle(page)) == "none"
         assert _display(_site_icon(page)) == "none"
 
     def test_both_come_back_once_the_sidebar_is_closed(
-        self, page, regions_server, monkeypatch
+        self, page, regions_server, mvp_config
     ):
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             collapse="offcanvas",
             viewport=REAL_BREAKPOINTS["lg"],
         )
@@ -159,12 +157,12 @@ class TestSidebarEchoRegion:
         assert _display(_site_icon(page)) != "none"
 
     def test_both_give_way_to_an_open_drawer_below_the_breakpoint(
-        self, page, regions_server, monkeypatch
+        self, page, regions_server, mvp_config
     ):
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             collapse="offcanvas",
             viewport=REAL_BREAKPOINTS["lg"] - 1,
         )
@@ -175,11 +173,11 @@ class TestSidebarEchoRegion:
         assert _display(_site_icon(page)) == "none"
 
     def test_resizing_across_the_breakpoint_changes_what_is_drawn(
-        self, page, regions_server, monkeypatch
+        self, page, regions_server, mvp_config
     ):
         lg_px = REAL_BREAKPOINTS["lg"]
         _goto(
-            page, regions_server, monkeypatch, collapse="offcanvas", viewport=lg_px - 1
+            page, regions_server, mvp_config, collapse="offcanvas", viewport=lg_px - 1
         )
         assert _display(_toggle(page)) != "none"
 
@@ -191,12 +189,12 @@ class TestSidebarEchoRegion:
 class TestMobileSidebarToggleSetting:
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_drawn_below_the_breakpoint_by_default(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             bp=bp,
             collapse="offcanvas",
             viewport=px - 1,
@@ -206,15 +204,13 @@ class TestMobileSidebarToggleSetting:
 
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_hidden_below_the_breakpoint_when_switched_off(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", False
-        )
+        mvp_config("layout", "navbar", "mobile", "sidebar_toggle", False)
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             bp=bp,
             collapse="offcanvas",
             viewport=px - 1,
@@ -225,12 +221,12 @@ class TestMobileSidebarToggleSetting:
         assert _display(_site_icon(page)) != "none"
 
     def test_a_closed_desktop_sidebar_can_still_be_reopened(
-        self, page, regions_server, monkeypatch
+        self, page, regions_server, mvp_config
     ):
         _goto(
             page,
             regions_server,
-            monkeypatch,
+            mvp_config,
             collapse="offcanvas",
             viewport=REAL_BREAKPOINTS["lg"],
         )
@@ -243,9 +239,9 @@ class TestMobileSidebarToggleSetting:
 class TestAlwaysOpenSidebar:
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_no_toggle_is_drawn_at_or_above_the_breakpoint(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
-        _goto(page, regions_server, monkeypatch, bp=bp, collapse="none", viewport=px)
+        _goto(page, regions_server, mvp_config, bp=bp, collapse="none", viewport=px)
 
         assert _display(_sidebar_header_toggle(page)) == "none"
         assert _display(_toggle(page)) == "none"
@@ -253,19 +249,17 @@ class TestAlwaysOpenSidebar:
 
     @pytest.mark.parametrize(("bp", "px"), SAMPLED_BREAKPOINTS.items())
     def test_both_toggles_are_drawn_below_the_breakpoint(
-        self, page, regions_server, monkeypatch, bp, px
+        self, page, regions_server, mvp_config, bp, px
     ):
-        _goto(
-            page, regions_server, monkeypatch, bp=bp, collapse="none", viewport=px - 1
-        )
+        _goto(page, regions_server, mvp_config, bp=bp, collapse="none", viewport=px - 1)
 
         assert _display(_sidebar_header_toggle(page)) != "none"
         assert _display(_toggle(page)) != "none"
 
     def test_the_overlay_drawer_still_opens_below_the_breakpoint(
-        self, page, regions_server, monkeypatch
+        self, page, regions_server, mvp_config
     ):
-        _goto(page, regions_server, monkeypatch, collapse="none", viewport=800)
+        _goto(page, regions_server, mvp_config, collapse="none", viewport=800)
 
         _toggle(page).click()
 

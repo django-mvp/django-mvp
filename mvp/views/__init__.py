@@ -16,15 +16,9 @@ from .extra import MVPHomeView, MVPTemplateView
 from .inline import InlineFormSet
 from .list import MVPListView
 
-# Public API — concrete views, the values their settings take, and error handlers.
-# Mixins are available via full import paths:
-#   from mvp.views.base import PageMixin, BaseTemplateNameMixin, ModelInfoMixin
-#   from mvp.views.detail import CRUDDirectoryMixin, PageObjectMixin
-#   from mvp.views.edit import NextURLMixin
-#   from mvp.views.inline import InlinesMixin
-#   from mvp.views.list import MVPListViewMixin, FilterContextMixin
-# The filters a list view's filterset declares its search and sort with:
-#   from mvp.filters import SearchFilter, SortFilter
+# The concrete views, the values their settings take, and the error handlers.
+# Mixins and everything else public are listed, with their modules, in
+# docs/reference/public-api.md.
 
 __all__ = [
     "AccountCenterView",

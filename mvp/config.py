@@ -1,20 +1,28 @@
 """Package configuration for django-mvp.
 
 MVP_CONFIG is the single source of truth for all package settings. It is built by
-deep-merging package defaults with user overrides from ``settings.MVP_CONFIG``.
-Consumers import it directly::
-
-    from mvp.config import MVP_CONFIG
-
+deep-merging the packaged ``packaged_defaults()`` with user overrides from
+``settings.MVP_CONFIG``. Read it with ``get_config()``; it is one dict object for
+the life of the process, so ``from mvp.config import MVP_CONFIG`` sees every
+reload. ``reload()`` rebuilds it, and does so by itself whenever
+``MVP_CONFIG`` changes through ``override_settings``.
 """
 
+import functools
 import warnings
+from collections.abc import Mapping
+from copy import deepcopy
 
 from django.conf import settings
+from django.core.signals import setting_changed
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from mergedeep import merge  # type: ignore[import-untyped]
 
 from mvp.warnings import MVPDeprecationWarning
+
+__all__ = ["MVP_CONFIG", "get_config", "packaged_defaults", "reload"]
+
 
 MVP_CONFIG = {
     "view_names": {
@@ -163,7 +171,21 @@ MVP_CONFIG = {
     "pwa": False,
 }
 
-merge(MVP_CONFIG, getattr(settings, "MVP_CONFIG", {}))
+
+@functools.cache
+def packaged_defaults():
+    """Return the packaged defaults, as the literal above holds them.
+
+    The first call is made before any project setting is merged in, so the
+    answer never carries one. Treat the result as read-only.
+
+    Returns:
+        The default configuration.
+    """
+    return deepcopy(MVP_CONFIG)
+
+
+packaged_defaults()
 
 
 def _warn_on_removed_sidebar_footer_setting(config):
@@ -194,9 +216,6 @@ def _warn_on_removed_sidebar_footer_setting(config):
         )
 
 
-_warn_on_removed_sidebar_footer_setting(MVP_CONFIG)
-
-
 def _warn_on_removed_navbar_lists(config):
     """Pop a project's ``layout.navbar.desktop.end`` or ``mobile.end`` and warn.
 
@@ -223,19 +242,65 @@ def _warn_on_removed_navbar_lists(config):
             )
 
 
-_warn_on_removed_navbar_lists(MVP_CONFIG)
+def warn_on_removed_page_title_setting(config):
+    """Pop a project's ``page_title`` override and warn.
+
+    Every page title is drawn in one layout now
+    (docs/adr/0052-every-page-title-is-drawn-in-one-layout.md). Drop a project's
+    page_title setting so no template reads it, and warn so the project learns
+    why its titles look different.
+
+    Args:
+        config: The merged configuration, changed in place.
+    """
+    if config.pop("page_title", None) is not None:
+        warnings.warn(
+            "MVP_CONFIG['page_title']['layout'] no longer has any effect: "
+            "every page title is drawn in one layout. Override "
+            "templates/cotton/mvp/page/title/index.html in your project, or "
+            "the page.title block of a page template, to draw it differently.",
+            MVPDeprecationWarning,
+            stacklevel=2,
+        )
 
 
-# Every page title is drawn in one layout now
-# (docs/adr/0052-every-page-title-is-drawn-in-one-layout.md). Drop a project's
-# page_title setting so no template reads it, and warn so the project learns
-# why its titles look different.
-if MVP_CONFIG.pop("page_title", None) is not None:
-    warnings.warn(
-        "MVP_CONFIG['page_title']['layout'] no longer has any effect: "
-        "every page title is drawn in one layout. Override "
-        "templates/cotton/mvp/page/title/index.html in your project, or "
-        "the page.title block of a page template, to draw it differently.",
-        MVPDeprecationWarning,
-        stacklevel=2,
-    )
+def reload():
+    """Rebuild ``MVP_CONFIG`` from ``packaged_defaults()`` and ``settings.MVP_CONFIG``.
+
+    The dict object stays the same, so every name bound to it sees the new
+    values. Called once when this module is imported, and again whenever a test
+    changes ``MVP_CONFIG`` with ``override_settings``. The new values go in key
+    by key before stale keys come out, so a request being answered in another
+    thread never finds a key missing. A setting that is not a mapping adds
+    nothing: the start-up checks report it.
+    """
+    rebuilt = deepcopy(packaged_defaults())
+    project = getattr(settings, "MVP_CONFIG", {})
+    if isinstance(project, Mapping):
+        merge(rebuilt, project)
+    _warn_on_removed_sidebar_footer_setting(rebuilt)
+    _warn_on_removed_navbar_lists(rebuilt)
+    warn_on_removed_page_title_setting(rebuilt)
+    MVP_CONFIG.update(rebuilt)
+    for stale in MVP_CONFIG.keys() - rebuilt.keys():
+        del MVP_CONFIG[stale]
+
+
+def get_config():
+    """Return the live configuration, the defaults with the settings merged in."""
+    return MVP_CONFIG
+
+
+@receiver(setting_changed)
+def reload_on_setting_changed(*, setting, **kwargs):
+    """Rebuild the configuration when ``MVP_CONFIG`` is overridden or restored.
+
+    Args:
+        setting: The name of the setting that changed.
+        **kwargs: The rest of the signal's arguments, unused.
+    """
+    if setting == "MVP_CONFIG":
+        reload()
+
+
+reload()

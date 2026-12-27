@@ -12,6 +12,8 @@ from modelsearch.backends import get_search_backend
 
 from mvp.search.kinds import Kind, Result
 
+__all__ = ["ModelKind"]
+
 
 class ModelKind(Kind):
     """A kind that searches the records of one model modelsearch indexes.

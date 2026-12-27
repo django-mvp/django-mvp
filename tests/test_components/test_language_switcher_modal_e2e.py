@@ -7,7 +7,6 @@ visible dialog.
 
 import pytest
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -19,8 +18,8 @@ GLOBE = "{region} button[aria-label='Select a language']"
 
 
 @pytest.fixture
-def both_copies(monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", ACTIONS)
+def both_copies(mvp_config):
+    mvp_config("layout", "navbar", "actions", ACTIONS)
 
 
 def _open_dialog_after_click(page, live_server, width, region, drawer):

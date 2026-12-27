@@ -5,6 +5,9 @@ from typing import TYPE_CHECKING, Any
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+__all__ = ["DeleteConfirmForm"]
+
+
 if TYPE_CHECKING:
     from django_stubs_ext import StrOrPromise
 

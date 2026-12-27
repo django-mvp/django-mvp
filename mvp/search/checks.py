@@ -9,7 +9,7 @@ from django.core.checks import CheckMessage
 from django.urls import NoReverseMatch, reverse
 from modelsearch import index
 
-from mvp.config import MVP_CONFIG
+from mvp.config import get_config
 from mvp.search import registry
 from mvp.search.kinds import Kind
 from mvp.search.model_kind import ModelKind
@@ -207,11 +207,11 @@ def check_search(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     """
     kinds = registry.default_registry.registered()
     mounted = search_is_mounted()
-    search: Any = MVP_CONFIG["search"]
+    search: Any = get_config()["search"]
     names = search.get("kinds") if isinstance(search, dict) else None
     if not isinstance(names, list | tuple):
         return []  # the shape check reports a setting that is not a list of names
-    layout: Any = MVP_CONFIG["layout"]
+    layout: Any = get_config()["layout"]
     navbar = layout.get("navbar") if isinstance(layout, dict) else None
     widgets = navbar.get("end") if isinstance(navbar, dict) else None
     return [

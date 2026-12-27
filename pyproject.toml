@@ -51,6 +51,9 @@ dependencies = [
     "modelsearch>=1.3.2,<2",
 ]
 
+[project.optional-dependencies]
+htmx = ["django-htmx>=1.28.0,<2.0"]  # the response helpers behind mvp.views.htmx
+
 [project.urls]
 Homepage = "https://github.com/django-mvp/django-mvp"
 Repository = "https://github.com/django-mvp/django-mvp"
@@ -116,6 +119,7 @@ non-mirror-paths = [
     "tests/test_components/",
     "tests/test_demo/",
     "tests/test_docs/",
+    "tests/test_package.py",
     "tests/test_templates.py",
     "tests/test_email/test_base_template.py",
     "tests/test_email/test_mail_clients.py",
@@ -161,7 +165,7 @@ DEP002 = [
 # bs4: an optional extra in both call sites (mvp/fixtures.py and the component
 #   documentation tag), imported lazily inside a try/except with a fallback.
 DEP003 = ["invoke", "pytest", "bs4"]
-DEP004 = ["django_htmx", "markdown_it", "resvg_py"]
+DEP004 = ["markdown_it", "resvg_py"]
 # markdown_it: demo/views.py renders docs/utility-classes.md into the demo app's
 #   own "Utility Classes" page; demo-only, never a runtime dependency of mvp.
 # resvg_py: optional renderer for the mvp_pwa_icons command, imported lazily
@@ -214,7 +218,6 @@ indent_size = 2
 files = ["mvp"]
 strict = false
 explicit_package_bases = true
-namespace_packages = true
 
 [[tool.mypy.overrides]]
 module = [

@@ -10,7 +10,6 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -72,10 +71,10 @@ class TestBrandImageFollowsTheScheme:
         assert visible_brand_images(page) == [image]
 
     def test_a_dark_default_theme_shows_the_dark_image(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["theme"], "default", "dracula")
-        monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "black")
+        mvp_config("theme", "default", "dracula")
+        mvp_config("theme", "dark", "black")
         page.set_viewport_size(DESKTOP)
 
         page.goto(f"{live_server.url}/")
@@ -90,10 +89,10 @@ class TestBrandImageFollowsTheScheme:
         assert visible_brand_images(page) == [LIGHT_IMAGE]
 
     def test_a_project_with_no_dark_asset_shows_its_one_image(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["brand"],
+        mvp_config(
+            "brand",
             "icon_resolver",
             "tests.test_components.test_brand_logo_e2e.single_asset",
         )

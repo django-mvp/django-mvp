@@ -15,7 +15,7 @@ from django.utils.module_loading import import_string
 from mvp_layout.templatetags.mvp_layout import LayoutOptionError, Sidebar
 from mvp_layout.view import LayoutView, LayoutViewError
 
-from .config import MVP_CONFIG
+from .config import get_config
 from .email.brand import EmailBrand
 from .pwa import IMAGE_DIRECTORY, IMAGES
 
@@ -157,7 +157,7 @@ def check_layout(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     Returns:
         The messages from :func:`layout_messages` for the merged setting.
     """
-    return layout_messages(MVP_CONFIG["layout"])  # type: ignore[arg-type]
+    return layout_messages(get_config()["layout"])  # type: ignore[arg-type]
 
 
 def theme_choices_messages(choices: Sequence[Any]) -> list[CheckMessage]:
@@ -198,7 +198,7 @@ def check_theme_choices(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     Returns:
         The messages from :func:`theme_choices_messages` for the merged setting.
     """
-    theme = MVP_CONFIG["theme"]
+    theme = get_config()["theme"]
     choices = None
     if isinstance(theme, Mapping):
         choices = theme.get("choices")
@@ -220,7 +220,7 @@ def check_email_brand(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
         warning when the brand cannot be read at all, as when a static file
         manifest does not exist yet.
     """
-    if not isinstance(MVP_CONFIG["theme"], Mapping):
+    if not isinstance(get_config()["theme"], Mapping):
         return []
     try:
         problems = EmailBrand.problems()
@@ -700,7 +700,7 @@ def check_brand_resolvers(app_configs: Any, **kwargs: Any) -> list[CheckMessage]
     Returns:
         The messages from :func:`resolver_messages` for the merged setting.
     """
-    return resolver_messages(MVP_CONFIG["brand"])
+    return resolver_messages(get_config()["brand"])
 
 
 def navbar_widget_messages(navbar: Any, exists: Any) -> list[CheckMessage]:
@@ -763,7 +763,7 @@ def check_navbar_widgets(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
             return False
         return True
 
-    layout = MVP_CONFIG["layout"]
+    layout = get_config()["layout"]
     navbar = layout.get("navbar") if isinstance(layout, Mapping) else None
     return navbar_widget_messages(navbar, exists)
 
@@ -819,7 +819,7 @@ def check_pwa(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     Returns:
         The messages from :func:`pwa_messages` for the merged setting.
     """
-    return pwa_messages(MVP_CONFIG["pwa"])
+    return pwa_messages(get_config()["pwa"])
 
 
 def unguarded_view_messages(resolver: URLResolver) -> list[CheckMessage]:

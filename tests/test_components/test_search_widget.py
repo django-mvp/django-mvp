@@ -50,10 +50,8 @@ class TestSearchWidget:
         assert "mvp-mobile-only" in button["class"]
         assert "mvp-desktop-only" in soup.select_one(".mvp-search-field")["class"]
 
-    def test_names_open_with_the_site(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Acme Docs")
+    def test_names_open_with_the_site(self, mvp_config):
+        mvp_config("site_name", "Acme Docs")
 
         soup = draw()
 

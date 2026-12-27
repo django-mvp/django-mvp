@@ -16,7 +16,7 @@ from django.contrib.sites.models import Site
 from django.test import RequestFactory
 
 from mvp.config import MVP_CONFIG
-from mvp.fixtures import _beautiful_soup
+from mvp.fixtures import beautiful_soup
 
 # A demo page that declares a trail (DemoTemplateView.get_breadcrumbs), and one
 # that declares none (the home view renders the landing/dashboard templates).
@@ -25,7 +25,7 @@ PAGE_WITHOUT_TRAIL = "/"
 
 
 def _soup(client, url):
-    return _beautiful_soup()(client.get(url).content.decode(), "html.parser")
+    return beautiful_soup()(client.get(url).content.decode(), "html.parser")
 
 
 @pytest.fixture
@@ -103,11 +103,9 @@ class TestTheSidebarToggleOnMobile:
         assert "mvp-desktop-only" not in self._toggle(header).get("class", [])
 
     def test_the_toggle_gives_way_below_the_breakpoint_when_the_setting_is_off(
-        self, header, monkeypatch
+        self, header, mvp_config
     ):
-        monkeypatch.setitem(
-            MVP_CONFIG["layout"]["navbar"]["mobile"], "sidebar_toggle", False
-        )
+        mvp_config("layout", "navbar", "mobile", "sidebar_toggle", False)
         assert "mvp-desktop-only" in self._toggle(header).get("class", [])
 
 
@@ -143,8 +141,8 @@ class TestTheBrandMark:
         assert name is not None
         return name
 
-    def test_the_mark_draws_the_icon_and_the_sidebar_title(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "title", self.TITLE)
+    def test_the_mark_draws_the_icon_and_the_sidebar_title(self, client, mvp_config):
+        mvp_config("layout", "sidebar", "title", self.TITLE)
 
         brand = _soup(client, PAGE_WITHOUT_TRAIL).select_one(
             ".navbar-start .mvp-navbar-brand"
@@ -153,17 +151,17 @@ class TestTheBrandMark:
         assert brand.select_one(".mvp-brand-icon img") is not None
         assert self.name_in_header(client).get_text(strip=True) == self.TITLE
 
-    def test_no_title_falls_back_to_the_configured_site_name(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "title", None)
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured Name")
+    def test_no_title_falls_back_to_the_configured_site_name(self, client, mvp_config):
+        mvp_config("layout", "sidebar", "title", None)
+        mvp_config("site_name", "Configured Name")
 
         assert self.name_in_header(client).get_text(strip=True) == "Configured Name"
 
     def test_no_site_name_falls_back_to_the_current_sites_name(
-        self, client, monkeypatch
+        self, client, mvp_config
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "title", None)
-        monkeypatch.setitem(MVP_CONFIG, "site_name", None)
+        mvp_config("layout", "sidebar", "title", None)
+        mvp_config("site_name", None)
 
         assert (
             self.name_in_header(client).get_text(strip=True)

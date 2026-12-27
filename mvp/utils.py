@@ -21,7 +21,17 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.module_loading import import_string
 from django.utils.text import capfirst
 
-from .config import MVP_CONFIG
+from .config import get_config
+
+__all__ = [
+    "BS5_ICONS",
+    "action_tags",
+    "app_is_installed",
+    "message_action",
+    "model_label",
+    "reverse_or_none",
+    "site_name",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +75,7 @@ def call_brand_resolver(name: str, fallback: Any, *args: Any) -> Any:
     Returns:
         What the resolver returned, or ``fallback``.
     """
-    path = MVP_CONFIG["brand"][name]  # type: ignore[index]
+    path = get_config()["brand"][name]  # type: ignore[index]
     resolver = import_brand_resolver(name, path)
     try:
         result = resolver(*args)

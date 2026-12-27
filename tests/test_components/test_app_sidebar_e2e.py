@@ -14,15 +14,14 @@ PAGE = "/playground/page/?set-page_width=fill"
 
 
 @pytest.fixture
-def icon_rail(page, live_server, monkeypatch):
+def icon_rail(page, live_server, mvp_config):
     """The demo page with ``collapse: icons``, collapsed to the rail (issue #563).
 
     The rail is the sidebar's own scroll box once it is taller than the window,
     so the window is short enough that the demo menu overflows it.
     """
-    from mvp.config import MVP_CONFIG
 
-    monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+    mvp_config("layout", "sidebar", "collapse", "icons")
     page.set_viewport_size({"width": 1440, "height": 300})
     page.context.add_cookies(
         [{"name": "mvpl-mvp-sidebar", "value": "closed", "url": live_server.url}]

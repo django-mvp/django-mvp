@@ -8,8 +8,6 @@ from django.contrib.sites.models import Site
 from django.test import override_settings
 from django.urls import set_script_prefix
 
-from mvp.config import MVP_CONFIG
-
 
 @pytest.fixture(autouse=True)
 def mounted_at_root(pwa_enabled):
@@ -139,15 +137,15 @@ class TestManifestOverrides:
         ("key", "value"),
         [("site_name", "Configured"), ("short_name", "Short")],
     )
-    def test_each_name_reaches_the_manifest(self, client, monkeypatch, key, value):
-        monkeypatch.setitem(MVP_CONFIG, key, value)
+    def test_each_name_reaches_the_manifest(self, client, mvp_config, key, value):
+        mvp_config(key, value)
 
         manifest = client.get("/manifest.webmanifest").json()
 
         assert manifest["short_name" if key == "short_name" else "name"] == value
 
-    def test_the_short_name_follows_a_configured_site_name(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured")
+    def test_the_short_name_follows_a_configured_site_name(self, client, mvp_config):
+        mvp_config("site_name", "Configured")
 
         manifest = client.get("/manifest.webmanifest").json()
 
@@ -178,9 +176,9 @@ class TestInstallView:
         assert '<div data-mvp-install-other="ios" x-bind' in html
         assert '<div data-mvp-install-other="android" x-bind' in html
 
-    def test_the_title_names_the_short_name(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Corner Shop")
-        monkeypatch.setitem(MVP_CONFIG, "short_name", "Corner")
+    def test_the_title_names_the_short_name(self, client, mvp_config):
+        mvp_config("site_name", "Corner Shop")
+        mvp_config("short_name", "Corner")
 
         title = client.get("/install/").context["page"]["title"]
 

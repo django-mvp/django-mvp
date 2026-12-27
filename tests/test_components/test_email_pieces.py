@@ -11,7 +11,6 @@ import pytest
 from bs4 import BeautifulSoup
 from django.contrib.sites.models import Site
 
-from mvp.config import MVP_CONFIG
 from mvp.email.brand import EmailBrand
 
 BASE = '{% extends "mvp/email/base.html" %}{% block body %}'
@@ -19,9 +18,9 @@ END = "{% endblock %}"
 
 
 @pytest.fixture(autouse=True)
-def fresh_brand(db, monkeypatch):
+def fresh_brand(db, mvp_config):
     """Read the brand afresh for each test, on a Site with a name."""
-    monkeypatch.setitem(MVP_CONFIG, "site_name", None)
+    mvp_config("site_name", None)
     Site.objects.clear_cache()
     EmailBrand.current.cache_clear()
     yield

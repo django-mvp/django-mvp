@@ -4,12 +4,16 @@ from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
+from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
-from ..config import MVP_CONFIG
+from ..config import get_config
 from ..utils import model_label
 from .base import BaseTemplateNameMixin, ModelInfoMixin, PageMixin
+
+__all__ = ["CRUDDirectoryMixin", "MVPDetailView", "PageObjectMixin"]
+
 
 _UNSET = object()
 
@@ -50,13 +54,25 @@ class CRUDDirectoryMixin(ModelInfoMixin):
     the alternative — ignoring it — would draw a link the project had hidden.
     """
 
-    crud_views: dict[str, str] = MVP_CONFIG["view_names"]  # type: ignore[assignment]
     directory: list[str] = []
     show_list_action = False
     show_detail_action = False
     show_create_action = False
     show_update_action = False
     show_delete_action = False
+
+    @cached_property
+    def crud_views(self) -> dict[str, str]:
+        """Return the URL name pattern of each CRUD action.
+
+        Read from ``MVP_CONFIG["view_names"]`` when the view asks.
+
+        A subclass, or a keyword to ``as_view()``, replaces the whole mapping.
+
+        Returns:
+            The action names mapped to their URL name patterns.
+        """
+        return get_config()["view_names"]  # type: ignore[return-value]
 
     def get_context_data(self, **kwargs):
         """Add the resolved CRUD link directory to the context as ``directory``."""

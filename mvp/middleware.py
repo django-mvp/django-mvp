@@ -9,6 +9,8 @@ from django.http import HttpRequest, HttpResponse
 from django.utils import timezone, translation
 from object_preferences.registry import registry
 
+__all__ = ["PreferencesMiddleware"]
+
 
 class PreferencesMiddleware:
     """Show a signed-in person times in their timezone and pages in their language.

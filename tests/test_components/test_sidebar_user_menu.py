@@ -10,7 +10,6 @@ from django.conf import settings
 from django.test import Client
 from playwright.sync_api import expect
 
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
@@ -59,9 +58,9 @@ def _user_menu_trigger(sidebar, username):
 @pytest.mark.django_db
 class TestSidebarUserMenuIconRail:
     def test_dropdown_panel_stays_within_the_viewport(
-        self, page, live_server, monkeypatch, user
+        self, page, live_server, mvp_config, user
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+        mvp_config("layout", "sidebar", "collapse", "icons")
         _login_in_browser(page, live_server, user)
 
         page.set_viewport_size(DESKTOP)
@@ -85,10 +84,8 @@ class TestSidebarUserMenuIconRail:
             f"dropdown panel rendered at x={box['x']}, off-screen to the left"
         )
 
-    def test_dropdown_rows_keep_their_labels(
-        self, page, live_server, monkeypatch, user
-    ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+    def test_dropdown_rows_keep_their_labels(self, page, live_server, mvp_config, user):
+        mvp_config("layout", "sidebar", "collapse", "icons")
         _login_in_browser(page, live_server, user)
 
         page.set_viewport_size(DESKTOP)
@@ -116,9 +113,9 @@ class TestSidebarUserMenuIconRail:
             expect(labels.nth(index)).to_be_visible()
 
     def test_dropdown_panel_still_spans_the_trigger_when_expanded(
-        self, page, live_server, monkeypatch, user
+        self, page, live_server, mvp_config, user
     ):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["sidebar"], "collapse", "icons")
+        mvp_config("layout", "sidebar", "collapse", "icons")
         _login_in_browser(page, live_server, user)
 
         page.set_viewport_size(DESKTOP)

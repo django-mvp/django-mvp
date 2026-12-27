@@ -17,7 +17,6 @@ from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
 from demo import urls as demo_urls
-from mvp.config import MVP_CONFIG
 from tests.conftest import requires_browser, urlconf_of, wait_for_alpine
 from tests.factories import ProductFactory
 
@@ -61,8 +60,8 @@ def trail_page(request, name):
 
 
 @pytest.fixture(autouse=True)
-def trail_urls(settings, monkeypatch):
-    monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", "")
+def trail_urls(settings, mvp_config):
+    mvp_config("icon_stylesheet", "")
     settings.ROOT_URLCONF = urlconf_of(
         path("trail-test/<str:name>/", trail_page),
         *demo_urls.urlpatterns,
@@ -306,8 +305,8 @@ INK_ROWS = """
 
 class TestTheIconSitsLevelWithTheLabel:
     @pytest.fixture(autouse=True)
-    def with_the_icon_font(self, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", ICON_STYLESHEET)
+    def with_the_icon_font(self, mvp_config):
+        mvp_config("icon_stylesheet", ICON_STYLESHEET)
 
     def test_the_glyph_is_centred_on_the_label(self, page, live_server):
         open_trail(page, live_server)

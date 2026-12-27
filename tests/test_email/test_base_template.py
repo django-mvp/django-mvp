@@ -8,13 +8,14 @@ from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
+from django.conf import settings
 from django.contrib.sites.models import Site
 from django.core import mail
 from django.db import transaction
 from django.template import Context, Template
+from django.test import override_settings
 from django_cotton.compiler_regex import CottonCompiler
 
-from mvp.config import MVP_CONFIG
 from mvp.email.brand import EmailBrand
 from tests.testapp_email.mailer import ConfirmationMailer
 
@@ -50,9 +51,9 @@ def fresh_brand():
 
 
 @pytest.fixture
-def site(db, monkeypatch):
+def site(db, mvp_config):
     """The current Site, named and addressed, with no configured site name."""
-    monkeypatch.setitem(MVP_CONFIG, "site_name", None)
+    mvp_config("site_name", None)
     Site.objects.clear_cache()
     Site.objects.filter(pk=1).update(domain="mail.example.com", name="Acme Mail")
     Site.objects.clear_cache()
@@ -69,11 +70,10 @@ def child_html(django_db_setup, django_db_blocker):
     one render leaves nothing behind for the next module.
     """
     with (
-        pytest.MonkeyPatch.context() as patch,
+        override_settings(MVP_CONFIG={**settings.MVP_CONFIG, "site_name": None}),
         django_db_blocker.unblock(),
         transaction.atomic(),
     ):
-        patch.setitem(MVP_CONFIG, "site_name", None)
         Site.objects.clear_cache()
         Site.objects.filter(pk=1).update(domain="mail.example.com", name="Acme Mail")
         Site.objects.clear_cache()
@@ -108,8 +108,8 @@ class TestBaseTemplate:
         assert logo["src"] == f"https://mail.example.com{EmailBrand.current().logo}"
         assert logo["alt"] == "Acme Mail"
 
-    def test_the_configured_site_name_names_the_logo(self, site, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "Configured Name")
+    def test_the_configured_site_name_names_the_logo(self, site, mvp_config):
+        mvp_config("site_name", "Configured Name")
 
         assert soup_of(CHILD).find("img")["alt"] == "Configured Name"
 

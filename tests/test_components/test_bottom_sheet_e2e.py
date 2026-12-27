@@ -19,7 +19,6 @@ from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
 from demo import urls as demo_urls
-from mvp.config import MVP_CONFIG
 from tests.conftest import (
     frames,
     requires_browser,
@@ -662,11 +661,11 @@ class TestScrolling:
 
 class TestNothingFromElsewhere:
     def test_a_page_with_a_sheet_requests_nothing_from_another_origin(
-        self, page, live_server, monkeypatch
+        self, page, live_server, mvp_config
     ):
         # The icon font is the project's own choice and the demo's is a CDN's;
         # the sheet draws icons by name and adds no request of its own.
-        monkeypatch.setitem(MVP_CONFIG, "icon_stylesheet", "")
+        mvp_config("icon_stylesheet", "")
         foreign = []
         page.on(
             "request",

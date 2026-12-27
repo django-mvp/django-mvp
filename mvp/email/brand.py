@@ -18,6 +18,15 @@ from django.templatetags.static import static
 
 from mvp.config import MVP_CONFIG
 
+__all__ = [
+    "BrandProblem",
+    "EmailBrand",
+    "Palette",
+    "ThemeReader",
+    "UnresolvedReference",
+]
+
+
 #: Theme properties an email is drawn from, without their ``--color-`` prefix.
 THEME_COLOURS = (
     "base-100",

@@ -15,7 +15,6 @@ from django.urls import resolve
 from django_cotton.compiler_regex import CottonCompiler
 from flex_menu import Menu, MenuItem
 
-from mvp.config import MVP_CONFIG
 from mvp.mounted import MountedApp
 from tests.testapp_mounted.menus import TestappMountedMenu
 
@@ -187,26 +186,20 @@ class TestSidebarBackLink:
         assert link.get("aria-label") is None
         assert SITE_NAME in link.get_text(" ", strip=True)
 
-    def test_configured_site_name_wins_over_the_site_record(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "FairDM")
+    def test_configured_site_name_wins_over_the_site_record(self, mvp_config):
+        mvp_config("site_name", "FairDM")
 
         assert "FairDM" in back_link(self.render()).get_text(" ", strip=True)
 
-    def test_site_name_is_escaped_once(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "R&D <Lab>")
+    def test_site_name_is_escaped_once(self, mvp_config):
+        mvp_config("site_name", "R&D <Lab>")
         html = str(self.render())
 
         assert "R&amp;D &lt;Lab&gt;" in html
         assert "&amp;amp;" not in html
 
-    def test_no_site_name_never_reads_back_to_alone(self, monkeypatch):
-        from mvp.config import MVP_CONFIG
-
-        monkeypatch.setitem(MVP_CONFIG, "site_name", "")
+    def test_no_site_name_never_reads_back_to_alone(self, mvp_config):
+        mvp_config("site_name", "")
         Site.objects.filter(pk=Site.objects.get_current().pk).update(name="")
         Site.objects.clear_cache()
 
@@ -242,8 +235,8 @@ class TestSidebarHeader:
             button.name for button in in_header.find_all(recursive=False)
         ]
 
-    def test_no_actions_draw_no_actions_row(self, client, monkeypatch):
-        monkeypatch.setitem(MVP_CONFIG["layout"]["navbar"], "actions", [])
+    def test_no_actions_draw_no_actions_row(self, client, mvp_config):
+        mvp_config("layout", "navbar", "actions", [])
 
         assert self.header(client).select_one(".mvp-sidebar-actions") is None
 

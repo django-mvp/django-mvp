@@ -1,5 +1,7 @@
 """Warning categories raised by django-mvp."""
 
+__all__ = ["MVPDeprecationWarning"]
+
 
 class MVPDeprecationWarning(DeprecationWarning):
     """Raised where django-mvp still accepts something it intends to remove.
