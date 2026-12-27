@@ -264,7 +264,7 @@ def reload():
 
 
 def get_config():
-    """Return the live configuration: the defaults merged with the project's settings."""
+    """Return the live configuration, the defaults with the settings merged in."""
     return MVP_CONFIG
 
 
