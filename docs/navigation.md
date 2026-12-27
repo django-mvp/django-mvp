@@ -90,7 +90,7 @@ AppMenu.extend([
     # Collapsible group (<details> element)
     MenuCollapse(
         name="reports",
-        extra_context={"label": "Reports", "icon": "graph-up"},
+        extra_context={"label": "Reports", "icon": "table"},
         children=[
             MenuItem(name="sales", view_name="report-sales",
                      extra_context={"label": "Sales"}),
@@ -192,7 +192,7 @@ AppMenu.extend([
     MenuItem(name="dashboard", view_name="dashboard", check=user_is_authenticated,
              extra_context={"label": "Dashboard", "icon": "home"}),
     MenuItem(name="audit", view_name="audit", check=lambda request, **kw: request.user.is_staff,
-             extra_context={"label": "Audit log", "icon": "list"}),
+             extra_context={"label": "Audit log", "icon": "list-view"}),
 ])
 ```
 
@@ -212,7 +212,7 @@ AppMenu.extend([
     MenuGroup(name="admin", extra_context={"label": "Administration"}, children=[
         MenuItem(name="users", view_name="user-list",
                  extra_context={"label": "Users", "icon": "people"}),
-        MenuCollapse(name="reports", extra_context={"label": "Reports", "icon": "graph-up"},
+        MenuCollapse(name="reports", extra_context={"label": "Reports", "icon": "table"},
                      children=[
             MenuItem(name="sales", view_name="report-sales",
                      extra_context={"label": "Sales"}),
@@ -242,7 +242,7 @@ AppMenu.extend([
     MenuCollapse(
         name="reports",
         view_name="report-index",
-        extra_context={"label": "Reports", "icon": "graph-up"},
+        extra_context={"label": "Reports", "icon": "table"},
         children=[
             MenuItem(name="sales", view_name="report-sales",
                      extra_context={"label": "Sales"}),
@@ -298,7 +298,7 @@ wrapper that hides the dock from the sidebar breakpoint up:
                    href="{% url "home" %}"
                    :active="request.resolver_match.view_name == 'home'" />
       <c-dock.item label="{% translate "Datasets" %}"
-                   icon="dataset"
+                   icon="database"
                    href="{% url "dataset-list" %}" />
       <button type="button"
               data-mvpl-toggle="left"

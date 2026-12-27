@@ -182,7 +182,7 @@ from mvp.menus import AppMenu, MenuGroup
 
 AppMenu.extend([
     MenuItem(name="dashboard", view_name="dashboard",
-             extra_context={"label": "Dashboard", "icon": "dashboard"}),
+             extra_context={"label": "Dashboard", "icon": "overview"}),
     MenuGroup(name="admin", extra_context={"label": "Administration"}, children=[
         MenuItem(name="users", view_name="user-list",
                  extra_context={"label": "Users", "icon": "people"}),
@@ -198,7 +198,7 @@ main region and footer are assembled for you.
 {% extends "mvp/base.html" %}
 {% block content %}
   <c-mvp.container>
-    <c-mvp.section title="Dashboard" icon="dashboard">
+    <c-mvp.section title="Dashboard" icon="overview">
       <c-mvp.grid md="2" xl="4">
         <c-card>
           <c-card.header title="Orders" />

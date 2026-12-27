@@ -58,7 +58,7 @@ from django.utils.translation import gettext_lazy as _
 
 from library.mounted import LibraryApp
 
-library = LibraryApp(name=_("Journal"), icon="journal")
+library = LibraryApp(name=_("Journal"), icon="document")
 ```
 
 A keyword must name an attribute the class already defines, including one a subclass adds, and
@@ -101,12 +101,12 @@ LibraryMenu = Menu(
         MenuItem(
             name="library-catalogue",
             view_name="library:catalogue",
-            extra_context={"label": _("Catalogue"), "icon": "book"},
+            extra_context={"label": _("Catalogue"), "icon": "bookmark"},
         ),
         MenuItem(
             name="library-reading-list",
             view_name="library:reading-list",
-            extra_context={"label": _("Reading list"), "icon": "list"},
+            extra_context={"label": _("Reading list"), "icon": "list-view"},
         ),
     ],
 )

@@ -42,7 +42,7 @@ Example, in your app's ``menus.py``::
             MenuItem(
                 name="dashboard",
                 view_name="yourapp:dashboard",
-                extra_context={"label": "Dashboard", "icon": "speedometer"},
+                extra_context={"label": "Dashboard", "icon": "overview"},
             ),
             MenuGroup(
                 name="administration",
@@ -54,7 +54,7 @@ Example, in your app's ``menus.py``::
             ),
             MenuCollapse(
                 name="reports",
-                extra_context={"label": "Reports", "icon": "chart-bar"},
+                extra_context={"label": "Reports", "icon": "table"},
                 children=[
                     MenuItem(name="sales", view_name="reports:sales"),
                 ],
@@ -122,7 +122,7 @@ class MenuCollapse(MenuGroup):
 
         MenuCollapse(
             name="reports",
-            extra_context={"label": "Reports", "icon": "chart-bar"},
+            extra_context={"label": "Reports", "icon": "table"},
             children=[
                 MenuItem(name="sales", view_name="reports:sales"),
                 MenuItem(name="inventory", view_name="reports:inventory"),

@@ -1,4 +1,4 @@
-# ADR 0042 — Every user model carries preferences, stored by django-object-preferences
+# ADR 0053 — Every user model carries preferences, stored by django-object-preferences
 
 **Status:** accepted
 

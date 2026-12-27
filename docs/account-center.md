@@ -339,7 +339,7 @@ AccountCenterMenu.append(
         name="billing",
         view_name="yourapp:billing",
         check=lambda request, **kwargs: request.user.has_perm("yourapp.view_billing"),
-        extra_context={"label": "Billing", "icon": "credit-card"},
+        extra_context={"label": "Billing", "icon": "document"},
     )
 )
 ```

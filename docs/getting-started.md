@@ -485,7 +485,7 @@ from mvp.menus import AppMenu
 
 AppMenu.extend([
     MenuItem(name="dashboard", view_name="dashboard",
-             extra_context={"label": "Dashboard", "icon": "dashboard"}),
+             extra_context={"label": "Dashboard", "icon": "overview"}),
 ])
 ```
 

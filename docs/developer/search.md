@@ -52,7 +52,7 @@ then register it once the apps are loaded.
                 find_pages,
                 name="pages",
                 label=_("Pages"),
-                icon="file-text",
+                icon="document",
                 description=_("Pages of the site"),
             )
     ```
