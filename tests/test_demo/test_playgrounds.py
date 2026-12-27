@@ -251,6 +251,14 @@ class TestFormPlayground:
 
         assert response.context["form"].errors
 
+    def test_the_errors_state_draws_a_laid_out_row_sets_errors(self, client):
+        response = client.get(
+            playground_url("form", "?set-form=laid_out_rows&set-state=errors")
+        )
+
+        (formset,) = response.context["inlines"]
+        assert formset.forms[0].errors["quantity"]
+
     def test_a_valid_submission_goes_back_to_the_page_and_saves_nothing(self, client):
         category = ProductFactory().category
         before = Product.objects.count()

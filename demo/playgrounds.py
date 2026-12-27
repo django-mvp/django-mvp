@@ -19,7 +19,7 @@ from demo.filters import (
     PanelOnlyProductFilter,
     ProductFilter,
 )
-from demo.forms import LayoutDemoForm, ProductForm
+from demo.forms import LaidOutOrderLineForm, LayoutDemoForm, ProductForm
 from demo.models import Product, Project
 from demo.views import OrderLineInline, ProjectNoteInline, ProjectTaskInline
 from mvp.playground import (
@@ -235,6 +235,27 @@ class ListPlayground(PlaygroundMixin, MVPListView):
 # -- Form page --------------------------------------------------------------
 
 
+class LaidOutOrderLineInline(OrderLineInline):
+    """The order lines, each drawn through its form's helper layout."""
+
+    form = LaidOutOrderLineForm
+
+    def get_formset_kwargs(self):
+        """Bind one row with a quantity that is not a number for the errors state."""
+        kwargs = super().get_formset_kwargs()
+        if (
+            self.request.method == "GET"
+            and self.view.playground.get("state") == "errors"
+        ):
+            prefix = self.get_formset_class().get_default_prefix()
+            kwargs["data"] = {
+                f"{prefix}-TOTAL_FORMS": "1",
+                f"{prefix}-INITIAL_FORMS": "0",
+                f"{prefix}-0-quantity": "several",
+            }
+        return kwargs
+
+
 class FormSettings(PageSettings):
     """What the form playground can change."""
 
@@ -246,6 +267,7 @@ class FormSettings(PageSettings):
             ("rows", "Fields and a row set"),
             ("two_sets", "Two row sets"),
             ("laid_out", "Laid out with a helper"),
+            ("laid_out_rows", "A row set laid out with a helper"),
         ],
         values={
             "fields": {
@@ -274,6 +296,12 @@ class FormSettings(PageSettings):
                 "fields": None,
                 "inlines": [],
             },
+            "laid_out_rows": {
+                "model": Product,
+                "form_class": None,
+                "fields": ["name", "category"],
+                "inlines": [LaidOutOrderLineInline],
+            },
         },
         help_text="Row sets are formsets drawn under the fields.",
     )
@@ -282,7 +310,10 @@ class FormSettings(PageSettings):
         label="State",
         attribute=False,
         choices=[("blank", "Blank"), ("errors", "With errors")],
-        help_text="With errors submits the form empty, to show its error messages.",
+        help_text=(
+            "With errors submits the form empty, and a row set laid out with a helper "
+            "with a quantity that is not a number, to show their error messages."
+        ),
     )
     success_message = Text(label="Success message")
 

@@ -351,8 +351,8 @@ Recorded in `decisions.md` with what would revisit it.
 
 **Sam, sketch round 3: django-mvp does not support or load Tom Select.** Adopted. Nothing in the
 package names Tom Select. The toolbar draws any widget that is not its field's default as it is
-(FR-027) and applies it when focus leaves it changed. The demo's `base.html` loads Tom Select and
-`mvp_forms/tomselect.css`, as django-mvp-forms' README tells a project to.
+(FR-027) and applies it when focus leaves it changed. The demo loads nothing for Tom Select: the
+django-mvp-forms widgets name their copy of it and its stylesheets in their media.
 
 **Upstream django-mvp-forms#215 and #216.** Noted. Neither blocks this feature. The demo keeps the
 counted Category control and django-filter's range inputs until they ship.

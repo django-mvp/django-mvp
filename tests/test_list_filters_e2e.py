@@ -371,6 +371,23 @@ class TestFilterPanel:
 
         _wait_for_query(page, {"priority": ["high"]})
 
+    def test_the_tom_select_on_the_page_is_the_copy_the_form_pack_ships(
+        self, page, live_server, products
+    ):
+        _open(page, live_server, LIST_PAGE)
+
+        loaded = page.evaluate(
+            """() => performance.getEntriesByType('resource')
+                .map((entry) => new URL(entry.name).pathname)
+                .filter((path) => /tom-?select/i.test(path))
+                .filter((path) => !path.includes('/mvp_forms/tomselect.'))"""
+        )
+        assert sorted(loaded) == [
+            "/static/mvp_forms/vendor/tom-select/tom-select.complete.min.js",
+            "/static/mvp_forms/vendor/tom-select/tom-select.min.css",
+        ]
+        assert page.evaluate("typeof window.TomSelect") == "function"
+
     def test_applying_from_an_open_drawer_leaves_it_closed_and_nothing_inert(
         self, page, live_server, products
     ):
