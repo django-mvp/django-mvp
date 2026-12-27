@@ -104,7 +104,7 @@ nothing is listed by hand:
 
 ```bash
 # 1. Install build tooling (once)
-npm install -D tailwindcss @tailwindcss/cli daisyui@^5.7
+npm install -D tailwindcss@^4.3 @tailwindcss/cli@^4.3 @tailwindcss/typography@^0.5 daisyui@^5.7
 
 # 2. Build
 python manage.py mvp_tailwind build

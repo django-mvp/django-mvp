@@ -94,6 +94,14 @@ mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.8.0" 
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.scriv]
+format = "md"
+fragment_directory = "changelog.d"
+categories = ["Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"]
+md_header_level = "2"
+md_html_anchors = false
+entry_title_template = "[v{{ version }}] - {{ date.strftime('%Y-%m-%d') }}"
+
 [tool.forge.docs]
 # Plumbing behind the packaged components, not a surface a project writes
 # against — each name exists to serve one component, documented as that
