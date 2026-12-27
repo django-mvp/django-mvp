@@ -54,7 +54,9 @@ class TestBrandImages:
         soup = cotton_render_string_soup(f"<c-mvp.brand.{component} />")
         light, dark = soup.find_all("img")
 
-        assert light["alt"].strip()
+        # The icon sits beside the site's name, so it is decorative; the logo
+        # stands alone and is named.
+        assert bool(light["alt"].strip()) == (component == "logo")
         assert dark["alt"] == light["alt"]
 
     def test_both_images_take_the_callers_attributes(
