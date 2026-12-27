@@ -7,7 +7,7 @@
 {# @prop size:select['sm','md','lg'] | description:"Button size." #}
 {# @prop class:text | description:"Extra classes on the link or button." #}
 {# @slot 1 — Content shown instead of the text prop, e.g. an icon. #}
-{% load mvp %}
+{% load mvp_list %}
 <c-vars page param="page" text active disabled size class />
 {% if disabled %}
   <c-button size="{{ size }}"

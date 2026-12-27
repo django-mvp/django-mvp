@@ -12,7 +12,7 @@ from django.template import Template
 from django.template.context import Context
 from django_cotton.compiler_regex import CottonCompiler
 
-from mvp.templatetags.mvp import (
+from mvp.templatetags.mvp_formsets import (
     formset_columns,
     formset_grid_style,
     formset_row_keeps_order,
