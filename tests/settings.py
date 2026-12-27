@@ -1,16 +1,6 @@
 """
 Test-specific Django settings.
 
-The full application configuration (INSTALLED_APPS, MIDDLEWARE, TEMPLATES,
-EASY_ICONS, FLEX_MENUS, …) lives in ``demo/settings.py`` and is inherited here.
-This module only *pins* the handful of ``MVP_CONFIG`` values the test suite
-asserts on, so experimenting with the demo (``demo/settings.py``) can never
-break the tests.
-"""
-
-"""
-Test-specific Django settings.
-
 These settings stand alone: nothing here is read from ``demo/settings.py``, so
 changing the demo's settings, middleware or templates for presentation never
 changes what the test suite sees. The apps, middleware and templates listed

@@ -158,6 +158,7 @@ class TestGetFactoryKwargs:
 
         assert "absolute_max" not in declaration.get_factory_kwargs()
 
+
 @pytest.mark.django_db
 class TestMinNumRejectsFewerRows:
     def _post_formset(self, project, min_rows, total_forms, quantities):
@@ -287,6 +288,7 @@ class TestGetTitle:
         declaration = self._declaration(title="Custom heading")
 
         assert declaration.get_title() == "Custom heading"
+
 
 @pytest.mark.django_db
 class TestGetParentModel:

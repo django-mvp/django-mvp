@@ -229,6 +229,9 @@ def _warn_on_removed_page_title_setting(config):
     (docs/adr/0052-every-page-title-is-drawn-in-one-layout.md). Drop a project's
     page_title setting so no template reads it, and warn so the project learns
     why its titles look different.
+
+    Args:
+        config: The merged configuration, changed in place.
     """
     if config.pop("page_title", None) is not None:
         warnings.warn(
@@ -267,7 +270,12 @@ def get_config():
 
 @receiver(setting_changed)
 def reload_on_setting_changed(*, setting, **kwargs):
-    """Rebuild the configuration when ``override_settings`` sets or restores ``MVP_CONFIG``."""
+    """Rebuild the configuration when ``override_settings`` sets or restores ``MVP_CONFIG``.
+
+    Args:
+        setting: The name of the setting that changed.
+        **kwargs: The rest of the signal's arguments, unused.
+    """
     if setting == "MVP_CONFIG":
         reload()
 

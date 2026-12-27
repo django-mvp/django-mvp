@@ -66,6 +66,9 @@ class CRUDDirectoryMixin(ModelInfoMixin):
         """Return the URL name pattern of each CRUD action, from ``MVP_CONFIG["view_names"]``.
 
         A subclass, or a keyword to ``as_view()``, replaces the whole mapping.
+
+        Returns:
+            The action names mapped to their URL name patterns.
         """
         return get_config()["view_names"]  # type: ignore[return-value]
 

@@ -72,7 +72,9 @@ class TestMountedValues:
 
     def test_the_main_app_is_never_named_but_its_menu_is_drawn(self, rf):
         with override_settings(ROOT_URLCONF="tests.urls_mounted_main"):
-            context = context_processor(request_for(rf, "/detail/", "tests.urls_mounted_main"))
+            context = context_processor(
+                request_for(rf, "/detail/", "tests.urls_mounted_main")
+            )
             app, menu = context["mounted_app"], context["mounted_menu"]
 
             assert not app

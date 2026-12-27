@@ -14,7 +14,13 @@ from ..mounted import MountedApp
 from .extra import MVPTemplateView
 from .preferences import AccountPreferencesView
 
-__all__ = ["AccountCenterApp", "AccountCenterView", "SignInView", "SignOutView"]
+__all__ = [
+    "AccountCenterApp",
+    "AccountCenterView",
+    "SignInView",
+    "SignOutView",
+    "account_center",
+]
 
 
 class AccountCenterView(LoginRequiredMixin, MVPTemplateView):

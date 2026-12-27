@@ -12,7 +12,15 @@ from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 
-__all__ = ["app_is_installed", "model_label", "reverse_or_none", "site_name"]
+__all__ = [
+    "BS5_ICONS",
+    "action_tags",
+    "app_is_installed",
+    "message_action",
+    "model_label",
+    "reverse_or_none",
+    "site_name",
+]
 
 
 def model_label(model: Any, plural: bool = False) -> str:

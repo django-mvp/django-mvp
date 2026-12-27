@@ -105,6 +105,7 @@ Needs `pip install 'django-mvp[htmx]'`.
 
 - `AccountCenterApp`: the account area as a mounted app.
 - `AccountCenterView`: the Account Center's first page.
+- `account_center`: the Account Center mounted app a project includes.
 - `SignInView`, `SignOutView`: the packaged sign-in and sign-out pages.
 
 ### `mvp.filtering`
@@ -129,6 +130,7 @@ Registered as a pytest plugin.
 
 ### `mvp.menus`
 
+- `AppMenu`, `AccountCenterMenu`: the sidebar's menu and the Account Center's.
 - `AccountMenu`, `MenuCollapse`, `MenuGroup`: the menu classes the shell draws.
 
 ### `mvp.middleware`
@@ -170,6 +172,7 @@ Registered as a pytest plugin.
 - `SearchRegistry`: the set of kinds a site searches.
 - `default_registry`: the site's registry.
 - `register`, `registered`: add a kind to it, and list them.
+- `normalise_query`: the cleaned form of a search query.
 
 ### `mvp.search.search`
 
@@ -178,6 +181,8 @@ Registered as a pytest plugin.
 ### `mvp.utils`
 
 - `app_is_installed`, `model_label`, `reverse_or_none`, `site_name`: helpers for templates and views.
+- `action_tags`, `message_action`: give a Django message one action, and read it back.
+- `BS5_ICONS`: the packaged icon names, for a project's `EASY_ICONS` packs.
 
 ### `mvp.warnings`
 
@@ -186,6 +191,7 @@ Registered as a pytest plugin.
 ### `mvp.email.brand`
 
 - `EmailBrand`: the colours and logo an HTML email is drawn in.
+- `Palette`, `ThemeReader`, `BrandProblem`, `UnresolvedReference`: a theme's colours, the reader that finds them, and the problems it reports.
 
 ### `mvp.management.commands.mvp_tailwind`
 
