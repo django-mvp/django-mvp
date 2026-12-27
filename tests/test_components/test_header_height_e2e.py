@@ -73,7 +73,7 @@ class TestHeaderHeight:
         page.evaluate(TALL_CONTENT)
 
         # The field sits half under the header, which the browser counts as
-        # visible unless scroll-padding-top says the header covers the top.
+        # visible unless the scroll margin the layout's header height gives says the header covers the top.
         page.evaluate("""
             () => {
               const field = document.getElementById('far-field');

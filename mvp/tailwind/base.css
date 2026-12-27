@@ -917,8 +917,9 @@
   --mvp-header-height: var(--mvpl-header-h);
 }
 
-/* A link to an anchor and a field focused by keyboard land below a header that stays in place. */
-.mvpl[data-mvpl-header-fixed] :where(:target, :focus) {
+/* A link to an anchor, a field focused by keyboard and the top of a list that has just been swapped
+   land below a header that stays in place. */
+.mvpl[data-mvpl-header-fixed] :where(:target, :focus, [data-mvp-list-region] > *) {
   scroll-margin-top: var(--mvpl-header-h);
 }
 
