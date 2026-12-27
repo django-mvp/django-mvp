@@ -63,7 +63,9 @@ class CRUDDirectoryMixin(ModelInfoMixin):
 
     @cached_property
     def crud_views(self) -> dict[str, str]:
-        """Return the URL name pattern of each CRUD action, from ``MVP_CONFIG["view_names"]``.
+        """Return the URL name pattern of each CRUD action.
+
+        Read from ``MVP_CONFIG["view_names"]`` when the view asks.
 
         A subclass, or a keyword to ``as_view()``, replaces the whole mapping.
 

@@ -52,11 +52,12 @@ def logo_url(context: template.Context, height: int, theme: str = "light"):
         ImproperlyConfigured: ``MVP_LOGO_RESOLVER`` names a non-existent
             import path.
     """
+    path = MVP_CONFIG["brand"]["logo_resolver"]  # type: ignore[index]
     try:
-        func = import_string(MVP_CONFIG["brand"]["logo_resolver"])  # type: ignore[index]
+        func = import_string(path)
     except ImportError as exc:
         raise ImproperlyConfigured(
-            f"MVP_CONFIG['brand']['logo_resolver'] '{MVP_CONFIG['brand']['logo_resolver']}' could not be imported: {exc}"  # type: ignore[index]
+            f"MVP_CONFIG['brand']['logo_resolver'] '{path}' could not be imported: {exc}"
         ) from exc
     try:
         result = func(context.get("request"), height, theme)
@@ -87,11 +88,12 @@ def icon_url(context: template.Context, height: int, theme: str = "light"):
         ImproperlyConfigured: ``MVP_ICON_RESOLVER`` names a non-existent
             import path.
     """
+    path = MVP_CONFIG["brand"]["icon_resolver"]  # type: ignore[index]
     try:
-        func = import_string(MVP_CONFIG["brand"]["icon_resolver"])  # type: ignore[index]
+        func = import_string(path)
     except ImportError as exc:
         raise ImproperlyConfigured(
-            f"MVP_CONFIG['brand']['icon_resolver'] '{MVP_CONFIG['brand']['icon_resolver']}' could not be imported: {exc}"  # type: ignore[index]
+            f"MVP_CONFIG['brand']['icon_resolver'] '{path}' could not be imported: {exc}"
         ) from exc
     try:
         result = func(context.get("request"), height, theme)

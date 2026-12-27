@@ -1,4 +1,4 @@
-"""Template tags and filters for list pages: rows, paging, search kinds and page info."""
+"""Template tags and filters for list pages: rows, paging, search kinds, page info."""
 
 from typing import Any
 
@@ -42,8 +42,8 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
 def page_querystring(context: template.Context, page, param: str = "page") -> str:
     """Return the current query string with the page number set in ``param``.
 
-    Django's ``{% querystring %}`` takes the parameter's name literally, so a pager whose
-    parameter is chosen by its caller, such as a django-tables2 table's
+    Django's ``{% querystring %}`` takes the parameter's name literally, so a pager
+    whose parameter is chosen by its caller, such as a django-tables2 table's
     ``prefixed_page_field``, cannot use it.
 
     Args:

@@ -310,7 +310,8 @@ class TestEmailBrandTag:
         brand = EmailBrand.current()
 
         output = render(
-            "{% email_brand as brand %}{{ brand.light.surface }}|{{ brand.dark.surface }}",
+            "{% email_brand as brand %}"
+            "{{ brand.light.surface }}|{{ brand.dark.surface }}",
             request_on_mail_host,
         )
 
@@ -391,7 +392,9 @@ class TestEmailInline:
 
     def test_a_linked_stylesheet_is_not_fetched(self, stylesheet_server):
         output = render(
-            f'{{% email_inline %}}<link rel="stylesheet" href="{stylesheet_server}"><p>x</p>{{% endemail_inline %}}'
+            "{% email_inline %}"
+            f'<link rel="stylesheet" href="{stylesheet_server}"><p>x</p>'
+            "{% endemail_inline %}"
         )
 
         assert "<p>x</p>" in output

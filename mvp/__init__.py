@@ -1,4 +1,4 @@
-"""django-mvp: an application shell, Cotton components and enhanced class-based views."""
+"""django-mvp: an application shell, Cotton components and class-based views."""
 
 from importlib.metadata import version
 

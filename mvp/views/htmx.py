@@ -61,7 +61,7 @@ class HtmxMixin:
     def is_htmx_request(self):
         """Return whether htmx sent this request, read from its ``HX-Request`` header.
 
-        Needs no middleware, the same way the list page tells its own htmx requests apart.
+        Needs no middleware, as on the list page.
         """
         return self.request.headers.get("HX-Request") == "true"
 

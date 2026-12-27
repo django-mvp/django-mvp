@@ -1,4 +1,7 @@
-"""The filter toolbar engine: reads a filterset and its crispy layout and describes the toolbar, the panel and the summary.
+"""The filter toolbar engine.
+
+Reads a filterset and its crispy layout and describes the toolbar, the panel and the
+summary.
 
 Nothing here needs a list view. ``FilterContextMixin`` goes on any class-based view
 whose context holds a django-filter ``FilterSet`` as ``filter``, and the view supplies
@@ -182,7 +185,8 @@ class FilterContextMixin:
                 if not isinstance(filterset.filters.get(n), SortFilter)
                 for p in self.get_filter_params(filterset, n)
             ]
-            context["clear_panel_url"] = self.get_url_without(*params)  # type: ignore[attr-defined]
+            url_without = self.get_url_without  # type: ignore[attr-defined]
+            context["clear_panel_url"] = url_without(*params)
         return context
 
     def get_filter_layout(self, filterset: Any) -> Any:

@@ -280,7 +280,8 @@ class TestEmailBrandThemeReferences:
         self, project_css, brandx_theme
     ):
         project_css(
-            "[data-theme=brandx]{--color-primary:var(--nowhere, var(--also-nowhere, #ff8800))}"
+            "[data-theme=brandx]{--color-primary:"
+            "var(--nowhere, var(--also-nowhere, #ff8800))}"
         )
 
         assert EmailBrand.current().light.primary == "#ff8800"
@@ -525,7 +526,8 @@ class TestEmailBrandRendering:
         mvp_config("theme", "default", "nosuchtheme")
         mvp_config("site_name", "Acme")
         source = Template(
-            '{% extends "mvp/email/base.html" %}{% block body %}<p>Hello</p>{% endblock %}'
+            '{% extends "mvp/email/base.html" %}'
+            "{% block body %}<p>Hello</p>{% endblock %}"
         )
 
         html = source.render(Context({"request": RequestFactory().get("/")}))

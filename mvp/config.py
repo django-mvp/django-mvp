@@ -264,13 +264,13 @@ def reload():
 
 
 def get_config():
-    """Return the live configuration: ``DEFAULTS`` merged with ``settings.MVP_CONFIG``."""
+    """Return the live configuration: ``DEFAULTS`` with ``settings.MVP_CONFIG`` merged in."""
     return MVP_CONFIG
 
 
 @receiver(setting_changed)
 def reload_on_setting_changed(*, setting, **kwargs):
-    """Rebuild the configuration when ``override_settings`` sets or restores ``MVP_CONFIG``.
+    """Rebuild the configuration when ``MVP_CONFIG`` is overridden or restored.
 
     Args:
         setting: The name of the setting that changed.

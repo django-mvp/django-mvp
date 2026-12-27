@@ -45,7 +45,9 @@ def _header_bottom(page):
 
 def _published(page):
     return page.evaluate(
-        "() => getComputedStyle(document.querySelector('.mvpl') || document.documentElement).getPropertyValue('--mvp-header-height').trim()"
+        "() => getComputedStyle("
+        "document.querySelector('.mvpl') || document.documentElement"
+        ").getPropertyValue('--mvp-header-height').trim()"
     )
 
 
@@ -104,7 +106,8 @@ class TestHeaderHeight:
 
         page.wait_for_function(
             """
-            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement).getPropertyValue('--mvp-header-height').trim()
+            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement)
+                .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
         )
@@ -164,7 +167,8 @@ class TestHeaderHeight:
 
         page.wait_for_function(
             """
-            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement).getPropertyValue('--mvp-header-height').trim()
+            () => getComputedStyle(document.querySelector('.mvpl') || document.documentElement)
+                .getPropertyValue('--mvp-header-height').trim()
               === document.querySelector('.mvp-header').offsetHeight + 'px'
             """
         )
