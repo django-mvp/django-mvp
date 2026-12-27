@@ -39,7 +39,10 @@ REQUIRED_APPS = {
 #: The context processors every page's template engine needs, each with why.
 REQUIRED_CONTEXT_PROCESSORS = {
     "mvp.context_processors.mvp_config": "every MVP_CONFIG option is ignored",
-    "django.template.context_processors.request": "the sidebar cannot read the request",
+    "django.template.context_processors.request": (
+        "the components that read the request, such as the language control and the "
+        "sign-in button, are drawn without it"
+    ),
 }
 
 

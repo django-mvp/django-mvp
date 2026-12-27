@@ -69,14 +69,14 @@ A signed-in person opens the Account Center from the user menu, opens Preference
 
 Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp/pull/838
 
-Before any account-management app is installed, the developer signs in and out through the packaged pages at `/account/login/` and `/account/logout/`. Both pages say that they are for local development only and name django-accounts-center as the app to install for production.
+Before any account-management app is installed, the developer signs in and out through the packaged pages at `/account/login/` and `/account/logout/`. Both pages say that they are for local development only and name django-mvp-accounts as the app to install for production.
 
 **Acceptance scenarios**
 
 1. **Given** `LOGIN_URL = "account_login"` and no django-mvp-accounts, **When** an anonymous visitor opens a guarded page, **Then** they reach `/account/login/`, and after signing in they return to the page named by `next`.
 2. **Given** a sign-in with no `next` and `LOGIN_REDIRECT_URL` left at Django's default, **When** it succeeds, **Then** the person lands on the Account Center. **Given** a project that set `LOGIN_REDIRECT_URL`, **Then** they land there.
 3. **Given** a signed-in person, **When** they use the user menu's sign-out row, **Then** it posts to `account_logout` and renders the signed-out page rather than redirecting, unless the project set `LOGOUT_REDIRECT_URL`.
-4. **Given** either page, **When** it renders, **Then** it carries the development notice: local development only, no sign-up, password reset or multi-factor authentication, install django-accounts-center for production.
+4. **Given** either page, **When** it renders, **Then** it carries the development notice: local development only, no sign-up, password reset or multi-factor authentication, install django-mvp-accounts for production.
 5. **Given** `mvp_accounts` (django-mvp-accounts) in `INSTALLED_APPS`, **When** `mvp.urls` is loaded, **Then** it registers neither `account_login` nor `account_logout`, so that package's pages answer those names whatever the include order.
 6. **Given** `DEBUG = False`, **When** the pages are requested, **Then** they still work: they are not gated on `DEBUG`.
 
@@ -199,7 +199,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Out of scope
 
-- Sign-up, password reset, email verification, multi-factor authentication and production-ready sign-in. These belong to an account-management app such as django-accounts-center.
+- Sign-up, password reset, email verification, multi-factor authentication and production-ready sign-in. These belong to an account-management app such as django-mvp-accounts.
 - Preferences for visitors who are not signed in.
 - A setting that enables, disables or moves the area.
 

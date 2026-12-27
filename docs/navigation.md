@@ -150,18 +150,28 @@ MenuGroup(
 
 ## Active state
 
-Active-state detection is automatic, and the rule behind it is **exact string equality
-between the item's resolved URL and `request.path`** — there is no prefix matching and
-no view-name comparison. In the [icon-rail collapse mode](layout.md#sidebar-collapse-mode)
-each item's label also becomes its hover tooltip regardless of active state.
+Active-state detection is automatic, and it follows django-flex-menus' `match_url` (0.4.7).
+How an item is compared depends on how it was built:
+
+- **An item with a `view_name`** is active when the view name the request resolved to equals
+  it. The path is never compared, so the item's arguments do not matter.
+- **An item with a literal `url`, or a callable**, has no view to compare, so its path is
+  compared with `request.path`. The query string, the fragment and a trailing slash are
+  ignored on both sides, so a `url` with `?tab=2` matches the page at its path.
+- An item matches nothing when the request has no resolved view and the item has no `url`.
+
+In the [icon-rail collapse mode](layout.md#sidebar-collapse-mode) each item's label also
+becomes its hover tooltip regardless of active state.
 
 Consequences worth designing around:
 
-- A detail page does not highlight its list item. `/products/` and `/products/12/` are
-  different strings, so browsing to a product leaves "Products" unhighlighted.
-- A URL carrying a querystring never matches. `request.path` excludes the query, so an
-  item built with `params={...}` — or a hard-coded `url` containing `?` — can never be
-  active.
+- A detail page does not highlight its list item. `products-list` and `products-detail` are
+  different view names, so browsing to a product leaves "Products" unhighlighted. Give the
+  list item the detail view's name as a second item, or accept the parent's highlight.
+- Two items for one view that differ only in their `params` or URL arguments both light up,
+  because those are never compared: "Drafts" and "Live" items on `product-list`, each with a
+  `?status=` parameter, are both active on either page. Use a `url` for each when only one
+  should be active, since a `url` item compares its path.
 - A parent becomes active when any of its visible descendants is active. This
   propagates all the way up the chain, and it is what makes a `MenuCollapse` render
   open on the page its child points at.

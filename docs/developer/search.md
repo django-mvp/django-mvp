@@ -329,7 +329,7 @@ it. Each error says which kind or name is at fault.
 
 | Error | Cause | Fix |
 | --- | --- | --- |
-| `mvp.E004` | `search.kinds` names a kind nothing registers | Register the kind from `AppConfig.ready`, or remove the name |
+| `mvp.E013` | `search.kinds` names a kind nothing registers | Register the kind from `AppConfig.ready`, or remove the name |
 | `mvp.E005` | The search's addresses are mounted and no kind is active | Register a kind, and check `search.kinds` names one |
 | `mvp.E006` | A model kind's model is not indexed | Make the model inherit `index.Indexed` and give it `search_fields` |
 | `mvp.E007` | The model has no `FilterField` on its primary key | Add `index.FilterField("id")`, naming the key by its real field name. `FilterField("pk")` does not count |

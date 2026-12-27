@@ -44,7 +44,7 @@ class OrderLineInline(InlineFormSet):
     description = _("Add a row per order, or remove one to drop it when you save.")
 
 
-class ProductOrderLinesView(MVPUpdateView):
+class ProductOrderLinesView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     fields = ["name", "category"]
     inlines = [OrderLineInline]
@@ -107,7 +107,7 @@ class ProjectNoteInline(InlineFormSet):
     extra = 1
 
 
-class ProjectCreateView(MVPCreateView):
+class ProjectCreateView(LoginRequiredMixin, MVPCreateView):
     model = Project
     fields = ["name"]
     inlines = [ProjectTaskInline, ProjectNoteInline]
@@ -280,7 +280,7 @@ class OrderLineInline(InlineFormSet):
     extra = 1
 
 
-class ProductOrderLinesRowsOnlyView(MVPUpdateView):
+class ProductOrderLinesRowsOnlyView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     fields = []
     inlines = [OrderLineInline]

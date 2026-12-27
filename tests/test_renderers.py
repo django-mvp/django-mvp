@@ -502,3 +502,43 @@ class TestLocalNavigationRenderer:
 
         assert not other.has_attr("aria-current")
         assert "tab-active" not in other["class"]
+
+
+class TestActiveState:
+    """Which item django-flex-menus marks active, as docs/navigation.md describes it."""
+
+    @staticmethod
+    def selected(request_path, **items):
+        """Return which of the named items are selected for the request at the path."""
+        from django.urls import resolve
+
+        request = RequestFactory().get(request_path)
+        request.resolver_match = resolve(request.path)
+        children = [MenuItem(name=name, **options) for name, options in items.items()]
+        menu = Menu("ActiveStateTestMenu", children=children).process(request)
+        return {child.name for child in menu.children if child.selected}
+
+    def test_a_view_name_matches_the_resolved_view_whatever_its_arguments(self):
+        selected = self.selected(
+            "/products/?status=draft",
+            first={"view_name": "product-list", "params": {"status": "draft"}},
+            second={"view_name": "product-list", "params": {"status": "live"}},
+            other={"view_name": "product-create"},
+        )
+
+        assert selected == {"first", "second"}
+
+    def test_a_url_matches_its_path_ignoring_query_string_and_trailing_slash(self):
+        selected = self.selected(
+            "/products/",
+            query={"url": "/products/?tab=2"},
+            slashless={"url": "/products"},
+            elsewhere={"url": "/categories/"},
+        )
+
+        assert selected == {"query", "slashless"}
+
+    def test_a_detail_page_does_not_light_the_list_item(self):
+        assert (
+            self.selected("/products/1/", entry={"view_name": "product-list"}) == set()
+        )

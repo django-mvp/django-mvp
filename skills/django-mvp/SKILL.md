@@ -34,7 +34,7 @@ Get these right before writing anything. Each one is a mistake that looks like i
 |---|---|---|
 | Layout configuration | `settings.MVP_CONFIG` plus the `mvp.context_processors.mvp_config` processor | `settings.MVP`; layout attributes on a hand-built shell |
 | Navbar widgets | `layout.navbar.end`: one list, drawn at every width. Nothing is hidden on a narrow window for you; a widget that should give way hides itself (`mvp-desktop-only` on its root) or is left off the list. Page-specific extras go in the `app.navbar.end` block | `layout.navbar.mobile.end` and `layout.navbar.desktop.end` — removed, and no longer read; the `app.header.widgets` block — renamed `app.navbar.end` |
-| Component names | `<c-mvp.card>`, `<c-mvp.page.list>`: the package's own components sit under `mvp/templates/cotton/mvp/`; `<c-icon>` keeps its bare name, and the app shell's components are `<c-app.…>` (`<c-app.sidebar>`, `<c-app.header>`, `<c-app.navbar>`) under `mvp/templates/cotton/app/`. The sixteen basic components (`<c-button>`, `<c-alert>`, `<c-badge>`, `<c-menu>`, `<c-divider>`, `<c-link>`, the dock, daisy-cotton's own breadcrumbs, the mockups and `<c-avatar.group>`) are daisy-cotton's, not this package's | dropping the `mvp.` prefix from a component the package owns — the bare name resolves to nothing from this package; `<c-mvp.app.…>` — the shell's old names, removed |
+| Component names | `<c-mvp.page.list>`, `<c-mvp.grid>`: the package's own components sit under `mvp/templates/cotton/mvp/`; `<c-icon>`, `<c-card>` and `<c-modal>` keep their bare names, since this package replaces daisy-cotton's of those names (ADR 0047), and the app shell's components are `<c-app.…>` (`<c-app.sidebar>`, `<c-app.header>`, `<c-app.navbar>`) under `mvp/templates/cotton/app/`. The sixteen basic components (`<c-button>`, `<c-alert>`, `<c-badge>`, `<c-menu>`, `<c-divider>`, `<c-link>`, the dock, daisy-cotton's own breadcrumbs, the mockups and `<c-avatar.group>`) are daisy-cotton's, not this package's | dropping the `mvp.` prefix from a component the package owns — the bare name resolves to nothing from this package; `<c-mvp.card>` and `<c-mvp.modal>` — removed with no alias, and a call renders nothing, with no error; `<c-mvp.app.…>` — the shell's old names, removed |
 | Basic component attributes | look each attribute up in [daisy-cotton's documentation](https://github.com/django-mvp/daisy-cotton) or in the description at the top of its template; add `only` to a call when the page context may hold a variable named after one of its attributes ([`components.md`](../../docs/components.md#isolating-a-call-with-only)), or switch on `COTTON_ISOLATE_BY_DEFAULT`, which the packaged pages support ([`components.md`](../../docs/components.md#switching-on-cottons-context-isolation)) | guessing an attribute from another library; an unknown attribute is not an error, it is written onto the element as an HTML attribute |
 | A row you add to the sidebar or to the user menu's slot | `<c-menu.item icon="…" href="…"><span>Label</span></c-menu.item>`, with the label in a `<span>` so the collapsed icon rail can hide it | passing `text` where the rail has to hide the label, which leaves the label showing beside the icon |
 | Breadcrumbs | declare them on the view; the app header draws them from `page.breadcrumbs` with `<c-mvp.breadcrumbs>`, which folds what does not fit into a "…" menu. Start at the first level below home (the site icon links home), show the site's hierarchy and never the visitor's history, one fixed path for a page with several parents, end with the current page as text, every other step a real page, no maximum number of steps, short labels (Nielsen Norman Group, "Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"; full list in [layout](../../docs/layout.md#breadcrumbs)). Where the view is another package's, fill the `app.breadcrumbs` block with `<c-mvp.breadcrumbs.item>` steps | a `Home` step; adding a breadcrumb component to a page template, since the header already has one |
@@ -76,7 +76,8 @@ Get these right before writing anything. Each one is a mistake that looks like i
 
 Enough to boot. Every step has a page behind it.
 
-**1. Settings.** Your own apps go above `mvp` so your templates win.
+**1. Settings.** This is the short, complete list; [`getting-started.md`](../../docs/getting-started.md)
+is the one full list and explains each line. Your own apps go above `mvp` so your templates win.
 
 ```python
 # settings.py
@@ -86,7 +87,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django.contrib.sites",
     "your_app",
     "django_cotton",
     "easy_icons",
@@ -94,13 +94,19 @@ INSTALLED_APPS = [
     "object_preferences",  # installed with django-mvp; stores each person's preferences
     "mvp",
     "daisy_cotton",     # installed with django-mvp; keep it below "mvp"
+    "mvp_layout",       # installed with django-mvp; keep it below "daisy_cotton"
     "crispy_forms",
     "mvp_forms",
+    "django_filters",   # a list page's search, sort and filters
 ]
-SITE_ID = 1
+
+# Set before the first migrate: changing the user model afterwards is a hard migration.
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_URL = "account_login"
 
 MIDDLEWARE = [
     # ...
+    "django.middleware.locale.LocaleMiddleware",      # between sessions and common
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mvp.middleware.PreferencesMiddleware",   # below authentication; applies each person's timezone and language
     # ...
@@ -127,6 +133,7 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]
 
 FLEX_MENUS = {"renderers": {
     "sidebar": "mvp.renderers.SidebarRenderer",
+    "local": "mvp.renderers.LocalNavigationRenderer",
 }}
 
 EASY_ICONS = {"default": {
@@ -135,7 +142,20 @@ EASY_ICONS = {"default": {
     "packs": ["mvp.utils.BS5_ICONS"],
     "icons": {"dashboard, overview": "bi bi-speedometer2"},  # comma keys are aliases
 }}
+
+MVP_CONFIG = {"site_name": "Acme Portal"}   # the sites framework is the option for several sites
 ```
+
+```python
+# urls.py
+urlpatterns = [
+    path("", include("mvp.urls")),                     # log-in button, Account Center
+    path("i18n/", include("django.conf.urls.i18n")),   # the header's language control
+    # ...
+]
+```
+
+`python manage.py check` reports a missing app, context processor or setting from this list.
 
 **2. Layout.** `MVP_CONFIG` is deep-merged over the package defaults, so set only what you
 change. Resolution order everywhere is component attribute, then `MVP_CONFIG`, then the

@@ -17,7 +17,7 @@ A configurable property declared via `<c-vars>` that controls a component's appe
 
 ### Override
 
-The mechanism by which a consumer replaces a package component with their own implementation. Drop a template at the same path in your project's template directory and it replaces the package version: `templates/cotton/mvp/card/index.html` replaces `c-mvp.card`. This is the **primary extension point**.
+The mechanism by which a consumer replaces a package component with their own implementation. Drop a template at the same path in your project's template directory and it replaces the package version: `templates/cotton/card/index.html` replaces `c-card`. This is the **primary extension point**.
 
 ### Mixin
 
@@ -106,7 +106,7 @@ meaning: `base-100` is raised, `base-200` is the page and `base-300` is sunk. Se
 ### Installable app
 
 A project that a browser offers to install: it opens in its own window and has its own icon.
-A project gets one by setting `MVP_CONFIG["pwa"]` to `True` (or a dict with a `theme_color`) and mounting `mvp.pwa.urls` at the
+A project gets one by setting `MVP_CONFIG["pwa"]` to a dict with a `theme_color` and mounting `mvp.urls` at the
 root of its URLconf. Every shell page then links a web app manifest and registers a
 [service worker](#service-worker). See [Installable app](docs/installable-app.md).
 

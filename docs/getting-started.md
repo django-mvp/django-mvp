@@ -22,9 +22,14 @@ INSTALLED_APPS = [
     "mvp_layout",      # the layout the card, dialog and sheet are stacked with, installed with django-mvp
     "crispy_forms",    # Form rendering
     "mvp_forms",       # daisyUI template pack for crispy forms
+    "django_filters",  # a list page's search, sort and filters
     ...
 ]
 ```
+
+Each app on the list that django-mvp needs is checked when the project starts: `python
+manage.py check` reports a missing one (`mvp.E002`, `mvp.E004`, `mvp.E014`) and names the line
+to add. See [Troubleshooting](troubleshooting.md#start-up-checks).
 
 ### Why the order matters
 
@@ -51,7 +56,7 @@ missing. See [Troubleshooting](troubleshooting.md#start-up-checks).
 Templates in a directory listed under `TEMPLATES` `DIRS` sidestep the question entirely:
 that loader runs before any app is consulted, whatever the order.
 
-Add the context processor so layout configuration reaches every template:
+Add the two context processors the shell reads:
 
 ```python
 TEMPLATES = [
@@ -60,6 +65,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 ...
+                "django.template.context_processors.request",
                 "mvp.context_processors.mvp_config",
             ],
         },
@@ -67,11 +73,11 @@ TEMPLATES = [
 ]
 ```
 
-Without `django.template.context_processors.request`, menu rendering raises `KeyError:
-'request'` — the sidebar reads `request` from the template context directly.
-Without `mvp.context_processors.mvp_config`, every settings-driven option resolves to
-nothing: no theme applied on first paint, no sidebar breakpoint, empty navbar widget
-lists.
+Without `mvp.context_processors.mvp_config`, every settings-driven option is ignored: no
+theme applied on first paint, no sidebar breakpoint, empty navbar widget lists. Without
+`django.template.context_processors.request`, the components that read the request, such as
+the language control and the sign-in button, are drawn without it. Pages still render.
+`manage.py check` reports either one missing (`mvp.E015`).
 
 ## Your user model
 
@@ -90,8 +96,18 @@ class User(PreferencesMixin, AbstractUser):
     pass
 ```
 
-Then run `python manage.py makemigrations`. The migration adds one column to your user
-table and nothing else.
+Then point Django at it, and run `python manage.py makemigrations`. The migration adds
+one column to your user table and nothing else:
+
+```python
+# settings.py
+AUTH_USER_MODEL = "accounts.User"
+```
+
+> **Set `AUTH_USER_MODEL` before the first `migrate`.** Django cannot switch a project that
+> already has migrations from `auth.User` to another user model without a hard,
+> hand-written migration. See Django's guide to
+> [changing to a custom user model mid-project](https://docs.djangoproject.com/en/stable/topics/auth/customizing/#changing-to-a-custom-user-model-mid-project).
 
 If your user model already has an attribute called `preferences`, add the field under
 another name instead. django-mvp finds it whatever it is called:
@@ -106,18 +122,42 @@ class User(AbstractUser):
 ```
 
 Django's own `auth.User` cannot carry the field, so a project that has not set
-`AUTH_USER_MODEL` needs a custom user model first. A user model with no field stops
-start-up with an `ImproperlyConfigured` error that names the mixin.
+`AUTH_USER_MODEL` needs a custom user model first. A project that leaves it at `auth.User`,
+or whose user model has no field, stops start-up with an `ImproperlyConfigured` error that
+says which of the two it is. See
+[Troubleshooting](troubleshooting.md#first-run).
 
-## Sites and the site name
+## The site's name
 
 The shell names the site in the page `<title>`, beside the logo, in the sidebar's back
-link and in the search. The name is `MVP_CONFIG["site_name"]` when set, else the current
-site's name from `django.contrib.sites` (add the app and `SITE_ID = 1` to use it), else
-the request's host. No middleware is needed.
+link, in the search and in the installed app's name. Set it in `MVP_CONFIG`:
 
-Add the preferences middleware too, below `AuthenticationMiddleware`, so that each
-person's choices apply to their requests:
+```python
+MVP_CONFIG = {
+    "site_name": "Acme Portal",
+}
+```
+
+That needs no middleware, no `SITE_ID` and no database row. The name is
+`MVP_CONFIG["site_name"]` when set, else the current site's name from
+`django.contrib.sites`, else the request's host.
+
+### One project, several sites
+
+A project that serves several sites, each with its own name, uses the sites framework
+instead. Leave `site_name` unset, add `"django.contrib.sites"` to `INSTALLED_APPS`, and
+rename each site in the admin or a data migration. Django's default site is called
+`example.com`, and the title reads `| example.com` until it is renamed.
+
+With `django.contrib.sites.middleware.CurrentSiteMiddleware` in `MIDDLEWARE`, `request.site`
+is set for every request. **Set `SITE_ID = 1` as well**, or every page fails with
+`Site matching query does not exist.` on any host other than `example.com`.
+
+## Middleware
+
+Add the preferences middleware, below `AuthenticationMiddleware`, so that each person's
+choices apply to their requests, and Django's locale middleware, so the language control
+knows the visitor's language:
 
 ```python
 MIDDLEWARE = [
@@ -128,8 +168,27 @@ MIDDLEWARE = [
 ]
 ```
 
-Without it nothing fails and the choices have no effect. `mvp.W006` is a warning for a
+Without the preferences middleware nothing fails and the choices have no effect. `mvp.W006` is a warning for a
 middleware that is missing or listed above `AuthenticationMiddleware`.
+
+`django.middleware.locale.LocaleMiddleware` goes between `SessionMiddleware` and
+`CommonMiddleware`. The header's language control reads `request.LANGUAGE_CODE`, which
+`PreferencesMiddleware` sets only for a signed-in person with a stored language.
+
+Require sign-in on every page by default with Django 5.1's `LoginRequiredMiddleware`,
+listed after `AuthenticationMiddleware`:
+
+```python
+"django.contrib.auth.middleware.LoginRequiredMiddleware",
+```
+
+A page that should be open takes `@login_not_required`. The sign-in page the package
+serves is open already. The create, update and delete views are open to anyone until a
+project guards them, so this is the one line that makes a mistake in one view harmless.
+The middleware also sends a signed-out visitor who uses the header's language control to
+the sign-in page, because Django's `set_language` view is not marked open. A site with
+pages for signed-out visitors guards its views with the mixins instead. See
+[Who can reach these pages](views.md#who-can-reach-these-pages).
 
 ## Configure icons
 
@@ -154,7 +213,7 @@ EASY_ICONS = {
 ```
 
 `EASY_ICONS` needs a `default` renderer entry — leave the setting unset and the first
-icon on the page raises `ImproperlyConfigured`.
+icon on the page raises `ImproperlyConfigured`. `manage.py check` reports it (`mvp.E016`).
 
 The bundled pack registers common icons under several synonyms — `add`, `plus` and
 `create` all resolve to the same glyph, as do `delete`/`remove`/`trash`,
@@ -187,9 +246,8 @@ FLEX_MENUS = {
 }
 ```
 
-None of these keys is checked at startup — `manage.py check` passes without them, and a page
-fails only when it tries to render a menu through an unregistered renderer name. The `"local"`
-renderer draws a page's [local navigation](navigation.md#local-navigation), so a project whose
+`manage.py check` reports a missing `"sidebar"` renderer (`mvp.E017`); every page raises
+without it. The `"local"` renderer draws a page's [local navigation](navigation.md#local-navigation), so a project whose
 pages never set `local_menu` can leave it out.
 
 ## Configure form rendering
@@ -205,12 +263,147 @@ CRISPY_TEMPLATE_PACK = "daisyui"
 ```
 
 Both are needed. django-crispy-forms has no default pack, and it refuses one that is
-not in the allowed list.
+not in the allowed list. `manage.py check` reports either one missing (`mvp.E018`).
 
 Installing the two distributions is necessary but not sufficient on its own: Django
 resolves `{% load %}` tag libraries only from apps registered in `INSTALLED_APPS`, so
 without the `crispy_forms` entry above, `{% load crispy_forms_tags %}` still raises
 `TemplateSyntaxError`, and without `mvp_forms` the pack's templates are not found.
+
+## URLs
+
+Include the package's URLs and Django's language URLs in the project's root `urls.py`, and
+tell Django where to send a visitor to sign in:
+
+```python
+# urls.py
+from django.urls import include, path
+
+urlpatterns = [
+    path("", include("mvp.urls")),
+    path("i18n/", include("django.conf.urls.i18n")),
+    # ... your own URLs
+]
+```
+
+```python
+# settings.py
+LOGIN_URL = "account_login"
+```
+
+| Line | What it switches on |
+|---|---|
+| `path("", include("mvp.urls"))` | The sidebar's log-in button, the [Account Center](account-center.md) and, when `MVP_CONFIG["pwa"]` is set, the [installable app](installable-app.md). |
+| `path("i18n/", include("django.conf.urls.i18n"))` | The header's language control, which draws only when `set_language` reverses. |
+| `LOGIN_URL = "account_login"` | Sends a visitor to a page behind `LoginRequiredMixin` to the sign-in page. Without it Django sends them to `/accounts/login/`, which does not exist. |
+| `LocaleMiddleware` (above) | The language control's current language. |
+
+Leave any of them out and the page still renders: the control or button is simply not
+there, and nothing reports it.
+
+## From a model to five pages
+
+This is what the package is for: a model, and the list, detail, create, update and delete
+pages for it. Take a `Product` in an app called `shop`.
+
+```python
+# shop/models.py
+from django.db import models
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=120)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+
+    def __str__(self):
+        return self.name
+```
+
+The five views. Each of the three that change a record takes an access mixin, because
+they have none of their own and a page without one accepts changes from anyone (see
+[Who can reach these pages](views.md#who-can-reach-these-pages)). The `show_*_action`
+flags decide only which links a page draws: every one is off by default, and the pages
+do not link to each other until they are turned on.
+
+```python
+# shop/views.py
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+from mvp.views import (
+    MVPCreateView, MVPDeleteView, MVPDetailView, MVPListView, MVPUpdateView,
+)
+
+from .models import Product
+
+
+class ProductListView(LoginRequiredMixin, MVPListView):
+    model = Product
+    show_create_action = True      # the Add button
+
+
+class ProductDetailView(LoginRequiredMixin, MVPDetailView):
+    model = Product
+    show_list_action = True        # a link back to the list
+    show_update_action = True      # Edit
+    show_delete_action = True      # Delete
+
+
+class ProductCreateView(LoginRequiredMixin, MVPCreateView):
+    model = Product
+    fields = ["name", "price"]
+    show_list_action = True
+
+
+class ProductUpdateView(LoginRequiredMixin, MVPUpdateView):
+    model = Product
+    fields = ["name", "price"]
+    show_detail_action = True
+    show_delete_action = True      # a Delete button
+
+
+class ProductDeleteView(LoginRequiredMixin, MVPDeleteView):
+    model = Product
+    show_list_action = True
+```
+
+The URLs, under the default names `product-list`, `product-detail`, `product-create`,
+`product-update` and `product-delete`. The views reverse those names, which come from
+`MVP_CONFIG["view_names"]`:
+
+```python
+# shop/urls.py
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("products/", views.ProductListView.as_view(), name="product-list"),
+    path("products/new/", views.ProductCreateView.as_view(), name="product-create"),
+    path("products/<int:pk>/", views.ProductDetailView.as_view(), name="product-detail"),
+    path("products/<int:pk>/edit/", views.ProductUpdateView.as_view(), name="product-update"),
+    path("products/<int:pk>/delete/", views.ProductDeleteView.as_view(), name="product-delete"),
+]
+```
+
+The list draws each row from a template named `<app>/<model>_list_item.html`, here
+`shop/product_list_item.html`. The page raises `TemplateDoesNotExist` until it exists. It is
+rendered once per row, with the row's record as `object` and as `product`:
+
+```html
+{# shop/templates/shop/product_list_item.html #}
+<a href="{% url "product-detail" pk=object.pk %}">{{ object.name }}</a>
+<span>{{ object.price }}</span>
+```
+
+Add the app's URLs to the project's, run `makemigrations` and `migrate`, and sign in. The
+result is a list with an Add button, a detail page with Edit and Delete, a form page for
+each of create and update, and a confirmation page for delete, all in the shell. A save
+or a delete goes to the page the registered URL names reach, whatever the flags say.
+
+The demo's product views are a worked example with more options: `demo/views.py` and
+`demo/urls.py` in the repository. Its create, update and delete pages are open so they can
+be browsed without an account; a project's are not. See [Views](views.md) for every
+option.
 
 ## Your first page
 
