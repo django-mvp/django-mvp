@@ -17,6 +17,8 @@ from mvp_forms.widgets import TimeZoneSelect
 from object_preferences.registry import register, registry
 from timezone_field import TimeZoneFormField
 
+__all__ = ["LocalePreferences"]
+
 
 def require_preferences_field() -> None:
     """Stop startup when the user model has no preferences field.

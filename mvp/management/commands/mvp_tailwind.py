@@ -42,6 +42,9 @@ from django.apps import apps
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
+__all__ = ["app_stylesheets", "write_apps_file"]
+
+
 APPS_FILE = "_apps.css"
 # Scanned from the installed package, so a project's build styles whatever
 # classes daisy-cotton's components write, wherever it is installed.

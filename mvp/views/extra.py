@@ -22,6 +22,8 @@ from django.views import generic
 
 from .base import PageMixin
 
+__all__ = ["MVPHomeView", "MVPTemplateView"]
+
 
 class MVPTemplateView(PageMixin, generic.TemplateView):
     """TemplateView with support for page configuration features like title and breadcrumbs.

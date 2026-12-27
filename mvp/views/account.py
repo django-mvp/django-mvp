@@ -14,6 +14,8 @@ from ..mounted import MountedApp
 from .extra import MVPTemplateView
 from .preferences import AccountPreferencesView
 
+__all__ = ["AccountCenterApp", "AccountCenterView", "SignInView", "SignOutView"]
+
 
 class AccountCenterView(LoginRequiredMixin, MVPTemplateView):
     """The Account Center's landing page.

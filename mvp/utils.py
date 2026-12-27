@@ -12,6 +12,8 @@ from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 
+__all__ = ["app_is_installed", "model_label", "reverse_or_none", "site_name"]
+
 
 def model_label(model: Any, plural: bool = False) -> str:
     """Return the name a page uses for a model, with its first letter capitalised.

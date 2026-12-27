@@ -19,6 +19,9 @@ from mergedeep import merge  # type: ignore[import-untyped]
 
 from mvp.warnings import MVPDeprecationWarning
 
+__all__ = ["DEFAULTS", "MVP_CONFIG", "get_config", "reload"]
+
+
 DEFAULTS = {
     "view_names": {
         "list": "{model_name}-list",

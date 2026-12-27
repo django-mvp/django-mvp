@@ -31,6 +31,8 @@ from django.http import HttpResponseRedirect
 
 from ..utils import model_label
 
+__all__ = ["InlineFormSet", "InlinesMixin"]
+
 
 class InlineFormSet:
     """Declares one set of related rows and how its formset is built and displayed.

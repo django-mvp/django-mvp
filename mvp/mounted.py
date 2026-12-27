@@ -54,6 +54,9 @@ from django.urls import get_resolver, include
 from django.urls.resolvers import ResolverMatch, RoutePattern, URLResolver
 from flex_menu import Menu, MenuItem
 
+__all__ = ["MountedApp", "MountedShell", "mount"]
+
+
 #: Attribute a bound view carries to say which app it was served for.
 VIEW_ATTRIBUTE = "mounted_app"
 

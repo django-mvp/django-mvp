@@ -15,7 +15,7 @@ what proves the plugin works.
 import pytest
 from django.test import RequestFactory, override_settings
 
-from mvp.fixtures import _beautiful_soup
+from mvp.fixtures import beautiful_soup
 
 
 class TestCottonRender:
@@ -106,4 +106,4 @@ class TestBeautifulSoupGuard:
         monkeypatch.setattr(builtins, "__import__", missing_bs4)
 
         with pytest.raises(ImportError, match="beautifulsoup4"):
-            _beautiful_soup()
+            beautiful_soup()

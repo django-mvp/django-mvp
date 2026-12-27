@@ -39,6 +39,8 @@ except ImportError as error:
         "`pip install 'django-mvp[htmx]'`."
     ) from error
 
+__all__ = ["HtmxFormMixin", "HtmxMixin"]
+
 
 class HtmxMixin:
     """Lightweight base class for all htmx-enhanced Django class-based views.

@@ -16,7 +16,7 @@ from django.contrib.sites.models import Site
 from django.test import RequestFactory
 
 from mvp.config import MVP_CONFIG
-from mvp.fixtures import _beautiful_soup
+from mvp.fixtures import beautiful_soup
 
 # A demo page that declares a trail (DemoTemplateView.get_breadcrumbs), and one
 # that declares none (the home view renders the landing/dashboard templates).
@@ -25,7 +25,7 @@ PAGE_WITHOUT_TRAIL = "/"
 
 
 def _soup(client, url):
-    return _beautiful_soup()(client.get(url).content.decode(), "html.parser")
+    return beautiful_soup()(client.get(url).content.decode(), "html.parser")
 
 
 @pytest.fixture

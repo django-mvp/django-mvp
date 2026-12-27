@@ -16,7 +16,7 @@ from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
-from mvp.fixtures import _beautiful_soup
+from mvp.fixtures import beautiful_soup
 from mvp.views.list import (
     MVPListView,
     MVPListViewMixin,
@@ -478,14 +478,14 @@ def _render_empty_list_view(rf, show_create_action):
 class TestEmptyStateMessageRendering:
     def test_cta_message_and_button_render_when_permitted(self, rf, db):
         html = _render_empty_list_view(rf, show_create_action=True)
-        soup = _beautiful_soup()(html, "html.parser")
+        soup = beautiful_soup()(html, "html.parser")
         empty_state = soup.find(class_="mvp-list-empty")
         assert empty_state.find("p") is not None
         assert soup.find("a", href="/products/create/") is not None
 
     def test_no_message_and_no_button_when_not_permitted(self, rf, db):
         html = _render_empty_list_view(rf, show_create_action=False)
-        soup = _beautiful_soup()(html, "html.parser")
+        soup = beautiful_soup()(html, "html.parser")
         assert soup.find("a", href="/products/create/") is None
         empty_state = soup.find(class_="mvp-list-empty")
         assert empty_state.find("p") is None, "no empty paragraph is rendered"
@@ -498,7 +498,7 @@ class TestFilterFormFollowsTheFilterset:
         view.setup(rf.get("/"))
         response = view.get(view.request)
         response.render()
-        soup = _beautiful_soup()(response.content.decode(), "html.parser")
+        soup = beautiful_soup()(response.content.decode(), "html.parser")
 
         assert soup.find(id="filterForm") is None
 
@@ -518,7 +518,7 @@ class TestFilterFormFollowsTheFilterset:
         view.setup(rf.get("/"))
         response = view.get(view.request)
         response.render()
-        soup = _beautiful_soup()(response.content.decode(), "html.parser")
+        soup = beautiful_soup()(response.content.decode(), "html.parser")
 
         assert len(soup.find_all(id="filterForm")) == 1
 
@@ -550,28 +550,28 @@ class TestActionsFollowViewConfiguration:
         shown = self._render(rf, show_create_action=True)
         hidden = self._render(rf, show_create_action=False)
         assert (
-            _beautiful_soup()(shown, "html.parser").find("a", href="/products/create/")
+            beautiful_soup()(shown, "html.parser").find("a", href="/products/create/")
             is not None
         )
         assert (
-            _beautiful_soup()(hidden, "html.parser").find("a", href="/products/create/")
+            beautiful_soup()(hidden, "html.parser").find("a", href="/products/create/")
             is None
         )
 
     def test_filter_follows_the_filterset(self, rf, cat):
         _product(cat, "Lamp")
 
-        filtered = _beautiful_soup()(
+        filtered = beautiful_soup()(
             self._render(rf, filterset_fields=["category"]), "html.parser"
         )
 
         assert filtered.find(id="filters") is not None
-        unfiltered = _beautiful_soup()(self._render(rf), "html.parser")
+        unfiltered = beautiful_soup()(self._render(rf), "html.parser")
         assert unfiltered.find(id="filters") is None
 
     def test_a_bare_list_view_draws_no_controls_at_all(self, rf, db):
         html = self._render(rf)
-        soup = _beautiful_soup()(html, "html.parser")
+        soup = beautiful_soup()(html, "html.parser")
 
         assert 'name="q"' not in html
         assert 'name="o"' not in html
@@ -825,7 +825,7 @@ def _list_page(rf, query="", **attrs):
     view.setup(rf.get(f"/products/{query}"))
     response = view.get(view.request)
     response.render()
-    return _beautiful_soup()(response.content.decode(), "html.parser")
+    return beautiful_soup()(response.content.decode(), "html.parser")
 
 
 def _filtered_list_page(rf, query="", **attrs):
@@ -1156,7 +1156,7 @@ class TestListPageEmptyState:
     ):
         query = "?q=lamp&o=name_asc"
         page = client.get(reverse("product-list") + query)
-        form = _beautiful_soup()(page.content.decode(), "html.parser").find(
+        form = beautiful_soup()(page.content.decode(), "html.parser").find(
             "form", id="createForm"
         )
         fields = {
@@ -1327,7 +1327,7 @@ def _list_page_for_htmx(rf, query="", headers=REGION_REQUEST, **attrs):
     view.setup(rf.get(f"/products/{query}", headers=headers))
     response = view.get(view.request)
     response.render()
-    return _beautiful_soup()(response.content.decode(), "html.parser")
+    return beautiful_soup()(response.content.decode(), "html.parser")
 
 
 def inherited_swap(element):
@@ -1680,7 +1680,7 @@ class TestListFilterset:
         view.setup(rf.get("/products/"))
         response = view.get(view.request)
         response.render()
-        soup = _beautiful_soup()(response.content.decode(), "html.parser")
+        soup = beautiful_soup()(response.content.decode(), "html.parser")
 
         assert soup.find(id="filterForm") is None
         assert soup.find(id="filters") is None

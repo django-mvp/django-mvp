@@ -72,6 +72,8 @@ a parent expands when one of its children is active.
 from django.utils.translation import gettext_lazy as _
 from flex_menu import Menu, MenuItem
 
+__all__ = ["AccountMenu", "MenuCollapse", "MenuGroup"]
+
 
 class MenuGroup(MenuItem):
     """A labelled section header with items beneath it.

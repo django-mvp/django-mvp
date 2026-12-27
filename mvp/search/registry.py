@@ -11,6 +11,9 @@ from django.http import HttpRequest
 from mvp.config import MVP_CONFIG
 from mvp.search.kinds import FunctionKind, Group, Kind, Result
 
+__all__ = ["SearchRegistry", "default_registry", "register", "registered"]
+
+
 QUERY_MAX = 100
 
 

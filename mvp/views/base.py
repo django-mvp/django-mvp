@@ -25,6 +25,8 @@ from functools import cached_property
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.functional import Promise
 
+__all__ = ["BaseTemplateNameMixin", "ModelInfoMixin", "PageMixin", "PageWidth"]
+
 
 class BaseTemplateNameMixin:
     """Mixin that extends Django's template resolution to support a mandatory fallback base template.
