@@ -223,7 +223,7 @@ blocks a child template may fill.
 ## Components
 
 Every Cotton component under the `mvp.` prefix, and the basic components from daisy-cotton the
-shell uses, is public with its name and attributes: [Components](components.md) lists them. A
+shell uses, is public with its name and attributes: [Components](../components.md) lists them. A
 component's attributes and slots are its API; its markup is not.
 
 ## Template tags and filters
@@ -264,7 +264,7 @@ demo's documentation pages and the message component.
 
 ## Settings keys
 
-Every key of the project's MVP_CONFIG setting, as [Configuration](configuration.md) describes it.
+Every key of the project's MVP_CONFIG setting, as [Configuration](../configuration.md) describes it.
 
 - `view_names`, `view_names.list`, `view_names.detail`, `view_names.create`, `view_names.update`, `view_names.delete`
 - `brand`, `brand.avatar_resolver`, `brand.logo_resolver`, `brand.icon_resolver`
@@ -282,7 +282,7 @@ The IDs the package's checks report: `mvp.E001`, `mvp.E002`, `mvp.E004`, `mvp.E0
 Events the bundled script dispatches on `document` or an element, which a project may listen
 for: `mvp:installable`, `mvp:installed`, `mvp:reorder-start`, `mvp:reorder-end`.
 
-Data attributes a project's own markup may carry or read: `data-mvp-row-main` (a list row's main action), `data-mvp-toolbar-field` (a field the filter toolbar draws), `data-mvp-reorder` and the `data-mvp-reorder-*` attributes of [Reorder a list](reorder.md), and the sidebar's `data-mvp-breakpoint` and `data-mvp-collapse`.
+Data attributes a project's own markup may carry or read: `data-mvp-row-main` (a list row's main action), `data-mvp-toolbar-field` (a field the filter toolbar draws), `data-mvp-reorder` and the `data-mvp-reorder-*` attributes of [Reorder a list](../reorder.md), and the sidebar's `data-mvp-breakpoint` and `data-mvp-collapse`.
 
 ## CSS custom properties
 

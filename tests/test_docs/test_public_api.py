@@ -11,7 +11,7 @@ from django.template.loader import get_template
 import mvp
 from mvp.config import DEFAULTS
 
-PAGE = Path(mvp.__file__).parent.parent / "docs" / "public-api.md"
+PAGE = Path(mvp.__file__).parent.parent / "docs" / "reference" / "public-api.md"
 PACKAGE = Path(mvp.__file__).parent
 TOKEN = re.compile(r"`([^`]+)`")
 

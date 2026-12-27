@@ -3,7 +3,7 @@
 django-mvp renders two menus from Python definitions, using
 [django-flex-menus](https://github.com/SamuelJennings/django-flex-menus):
 
-- **`AppMenu`** — the sidebar navigation. Both menus are in `mvp.menus`; [Public API](public-api.md) lists what else a project can rely on.
+- **`AppMenu`** — the sidebar navigation. Both menus are in `mvp.menus`; [Public API](reference/public-api.md) lists what else a project can rely on.
 - **`AccountCenterMenu`** — the [Account Center](account-center.md)'s own navigation,
   drawn in the sidebar on its pages. Ships with the entries for its landing page and the
   preferences page; extend it the same way as `AppMenu`, naming the section the entry belongs
