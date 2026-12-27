@@ -21,9 +21,9 @@ Each module defines `__all__` with exactly the names listed under it.
 ### `mvp.config`
 
 - `MVP_CONFIG`: the merged configuration, one dict object for the life of the process.
-- `DEFAULTS`: the packaged defaults, before a project's `MVP_CONFIG` is merged in.
+- `packaged_defaults`: returns the packaged defaults, before a project's `MVP_CONFIG` is merged in.
 - `get_config`: returns the live configuration. Read it here rather than copying it.
-- `reload`: rebuilds the configuration from `DEFAULTS` and `settings.MVP_CONFIG`.
+- `reload`: rebuilds the configuration from `packaged_defaults()` and `settings.MVP_CONFIG`.
 
 ### `mvp.context_processors`
 

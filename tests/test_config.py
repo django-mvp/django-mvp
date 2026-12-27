@@ -16,11 +16,11 @@ from django.utils.functional import Promise
 
 import mvp.config
 from mvp.config import (
-    DEFAULTS,
     MVP_CONFIG,
     _warn_on_removed_navbar_lists,
     _warn_on_removed_sidebar_footer_setting,
     get_config,
+    packaged_defaults,
     reload,
 )
 from mvp.warnings import MVPDeprecationWarning
@@ -44,15 +44,18 @@ class TestReadingTheConfiguration:
             sidebar = MVP_CONFIG["layout"]["sidebar"]
 
             assert sidebar["width"] == "20rem"
-            assert sidebar["behavior"] == DEFAULTS["layout"]["sidebar"]["behavior"]
+            assert (
+                sidebar["behavior"]
+                == packaged_defaults()["layout"]["sidebar"]["behavior"]
+            )
 
     def test_the_defaults_are_never_changed_by_a_reload(self):
-        packaged = copy.deepcopy(DEFAULTS)
+        packaged = copy.deepcopy(packaged_defaults())
 
         with override_settings(MVP_CONFIG={"layout": {"sidebar": {"width": "20rem"}}}):
-            assert DEFAULTS["layout"]["sidebar"]["width"] == "16.25rem"
+            assert packaged_defaults()["layout"]["sidebar"]["width"] == "16.25rem"
 
-        assert packaged == DEFAULTS
+        assert packaged == packaged_defaults()
 
     def test_reload_rebuilds_the_same_dict_object(self, settings):
         settings.MVP_CONFIG = {"site_name": "Reloaded"}

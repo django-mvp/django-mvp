@@ -27,14 +27,14 @@ TEMPLATES = [{"OPTIONS": {"context_processors": [
 Read the merged result in Python with `from mvp.config import get_config`
 (`get_config()["layout"]["sidebar"]["breakpoint"]`), and in a template as
 `{{ mvp_config.layout.sidebar.breakpoint }}`. `MVP_CONFIG` in `mvp.config` is the
-same dict that `get_config()` returns, and `DEFAULTS` holds the packaged values
+same dict that `get_config()` returns, and `packaged_defaults()` returns the packaged values
 before your settings are merged in.
 
 ### Changing the configuration in a test
 
 `override_settings(MVP_CONFIG={...})` works for everything read when a page is drawn: the
 configuration is rebuilt from
-`DEFAULTS` and your override when the setting changes, and rebuilt again when the
+`packaged_defaults()` and your override when the setting changes, and rebuilt again when the
 override ends. Outside `override_settings`, call `mvp.config.reload()` to rebuild
 it after changing `settings.MVP_CONFIG` yourself. The one thing read when the URLconf
 loads is whether `pwa` is on, which decides whether the installable app's routes exist.

@@ -1,13 +1,14 @@
 """Package configuration for django-mvp.
 
 MVP_CONFIG is the single source of truth for all package settings. It is built by
-deep-merging the packaged ``DEFAULTS`` with user overrides from
+deep-merging the packaged ``packaged_defaults()`` with user overrides from
 ``settings.MVP_CONFIG``. Read it with ``get_config()``; it is one dict object for
 the life of the process, so ``from mvp.config import MVP_CONFIG`` sees every
 reload. ``reload()`` rebuilds it, and does so by itself whenever
 ``MVP_CONFIG`` changes through ``override_settings``.
 """
 
+import functools
 import warnings
 from collections.abc import Mapping
 from copy import deepcopy
@@ -20,7 +21,7 @@ from mergedeep import merge  # type: ignore[import-untyped]
 
 from mvp.warnings import MVPDeprecationWarning
 
-__all__ = ["DEFAULTS", "MVP_CONFIG", "get_config", "reload"]
+__all__ = ["MVP_CONFIG", "get_config", "packaged_defaults", "reload"]
 
 
 MVP_CONFIG = {
@@ -170,9 +171,21 @@ MVP_CONFIG = {
     "pwa": False,
 }
 
-#: The packaged defaults, kept as they are above while ``MVP_CONFIG`` takes the
-#: project's settings merged in.
-DEFAULTS = deepcopy(MVP_CONFIG)
+
+@functools.cache
+def packaged_defaults():
+    """Return the packaged defaults, as the literal above holds them.
+
+    The first call is made before any project setting is merged in, so the
+    answer never carries one. Treat the result as read-only.
+
+    Returns:
+        The default configuration.
+    """
+    return deepcopy(MVP_CONFIG)
+
+
+packaged_defaults()
 
 
 def _warn_on_removed_sidebar_footer_setting(config):
@@ -252,7 +265,7 @@ def warn_on_removed_page_title_setting(config):
 
 
 def reload():
-    """Rebuild ``MVP_CONFIG`` from ``DEFAULTS`` and ``settings.MVP_CONFIG``.
+    """Rebuild ``MVP_CONFIG`` from ``packaged_defaults()`` and ``settings.MVP_CONFIG``.
 
     The dict object stays the same, so every name bound to it sees the new
     values. Called once when this module is imported, and again whenever a test
@@ -261,7 +274,7 @@ def reload():
     thread never finds a key missing. A setting that is not a mapping adds
     nothing: the start-up checks report it.
     """
-    rebuilt = deepcopy(DEFAULTS)
+    rebuilt = deepcopy(packaged_defaults())
     project = getattr(settings, "MVP_CONFIG", {})
     if isinstance(project, Mapping):
         merge(rebuilt, project)

@@ -9,7 +9,7 @@ from django.template import engines
 from django.template.loader import get_template
 
 import mvp
-from mvp.config import DEFAULTS
+from mvp.config import packaged_defaults
 
 PAGE = Path(mvp.__file__).parent.parent / "docs" / "reference" / "public-api.md"
 PACKAGE = Path(mvp.__file__).parent
@@ -152,7 +152,7 @@ class TestSettingsKeys:
         missing = []
         for key in tokens(page["Settings keys"]):
             try:
-                lookup(DEFAULTS, key)
+                lookup(packaged_defaults(), key)
             except KeyError:
                 missing.append(key)
 
