@@ -23,11 +23,11 @@ from django.test import RequestFactory, override_settings
 from django.urls import include, path, reverse
 
 # A project's own template at the same path: mirrors mvp/templates/mvp/account/login.html
-# in demo/templates/tests/, the loader's DIRS checked ahead of any app's own APP_DIRS
+# in tests/templates/tests/, the loader's DIRS checked ahead of any app's own APP_DIRS
 # entry (T009, FR-010) — scoped to the one test that needs it via override_settings
 # rather than a permanent shadow every other test in this module would then sit under.
 PROJECT_OVERRIDE_TEMPLATES_DIR = (
-    Path(__file__).resolve().parent.parent.parent / "demo" / "templates" / "tests"
+    Path(__file__).resolve().parent.parent / "templates" / "tests"
 )
 
 
