@@ -49,7 +49,8 @@ class TestScroller:
 
     def test_a_row_of_plain_chips_is_a_named_tab_stop(self):
         html = render(
-            '<c-mvp.scroller aria-label="Active filters"><span>A</span></c-mvp.scroller>'
+            '<c-mvp.scroller aria-label="Active filters">'
+            "<span>A</span></c-mvp.scroller>"
         )
 
         assert 'tabindex="0"' in html
