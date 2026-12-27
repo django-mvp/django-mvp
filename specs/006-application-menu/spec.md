@@ -33,7 +33,7 @@ declare, anywhere else with `{% render_menu %}`, and point the sidebar at a diff
    page is drawn, **Then** the sidebar lists those items in the order they were added, with no
    import wiring beyond the app being installed.
 2. **Given** an item with `view_name="product-list"` and `extra_context={"label": "Products",
-   "icon": "box", "badge": "3"}`, **When** a page is drawn, **Then** the sidebar has a link to
+   "icon": "archive", "badge": "3"}`, **When** a page is drawn, **Then** the sidebar has a link to
    that URL showing the icon, the label and a small badge reading 3.
 3. **Given** an item with no `label` in `extra_context`, **When** a page is drawn, **Then** the
    item's `name` is shown as its label.

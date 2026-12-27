@@ -12,6 +12,7 @@ from django.db.models.functions import Length
 from django.http import Http404
 from django.shortcuts import redirect
 
+from demo.access import OpenToEveryone
 from demo.filters import (
     DropdownsProductFilter,
     InlineProductFilter,
@@ -292,7 +293,7 @@ class FormSettings(PageSettings):
     ]
 
 
-class FormPlayground(PlaygroundMixin, MVPCreateView):
+class FormPlayground(OpenToEveryone, PlaygroundMixin, MVPCreateView):
     """A create page, its form and row sets chosen from the panel. It saves nothing."""
 
     playground_form_class = FormSettings
@@ -434,7 +435,7 @@ class DeleteSettings(PageSettings):
     ]
 
 
-class DeletePlayground(PlaygroundMixin, MVPDeleteView):
+class DeletePlayground(OpenToEveryone, PlaygroundMixin, MVPDeleteView):
     """A product's delete page. Confirming deletes nothing."""
 
     playground_form_class = DeleteSettings

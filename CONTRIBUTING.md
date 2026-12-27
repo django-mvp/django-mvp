@@ -41,10 +41,6 @@ django-mvp configures the brand and theme, navigation and menus, the layout regi
 - The project can handle it by overriding or subclassing.
 - A question went unanswered for 30 days.
 
-### Scope decisions
-
-Cases a maintainer has ruled on. Each one refines the boundary above.
-
 ## Development Setup
 
 1. Clone the repository
@@ -59,6 +55,53 @@ Cases a maintainer has ruled on. Each one refines the boundary above.
    ```bash
    uv run pytest
    ```
+
+### Run the demo
+
+The repository holds a demo project that shows every page and component. Create its
+database, fill it with example records and the sign-in accounts, then start it:
+
+```bash
+uv run python manage.py migrate
+uv run python manage.py generate_dummy_data
+uv run python manage.py seed_accounts
+uv run python manage.py runserver
+```
+
+`seed_accounts` prints the accounts it creates: `regular.user`, `staff.user` and
+`super.user`, each with the password `password`. The staff and superuser accounts see the
+edit and delete buttons the regular one does not. The demo opens its create, update and
+delete pages to everyone so they can be browsed; a project's own pages do not
+(see [Who can reach these pages](docs/views.md#who-can-reach-these-pages)).
+
+### Browser tests
+
+Tests that drive a real browser are marked `e2e`. They are **skipped, and the run still
+reports green,** until the browser is installed, so a contributor who has not installed it
+has not run them:
+
+```bash
+uv run playwright install chromium
+uv run pytest -m e2e          # only the browser tests
+uv run pytest -m "not e2e"    # everything else, which is quicker
+```
+
+### Front-end builds
+
+The stylesheet (`mvp/static/css/django-mvp.css`) and the script bundle
+(`mvp/static/js/django-mvp.js`) are committed build outputs. Rebuild them after a change to
+a template's classes or to `assets/`, and commit the result. The scripts call a plain
+`python`, so run them through `uv run`, which finds the project's environment and works on a
+system that ships only `python3`:
+
+```bash
+npm ci                             # once, and after package-lock.json changes
+uv run npm run build:css:prod      # the stylesheet
+uv run npm run build:js:prod       # the script bundle
+uv run invoke build-stylesheet  # the stylesheet and its compressed copy
+```
+
+`uv run npm run watch:css` and `uv run npm run watch:js` rebuild on every save while you work.
 
 ## Testing Requirements
 
@@ -151,7 +194,7 @@ registration and drops straight in alongside these.
 
 When creating or modifying Cotton components:
 
-1. **Use snake_case/kebab-case for filenames:** `small-box.html`, `info_box.html`
+1. **Use snake_case for filenames:** `data_field.html`, `page/title/index.html`
 2. **Annotate the component** with its `@description`, `@prop` and `@slot` lines, as the
    code documentation standards describe
 3. **Provide default values** for optional c-vars
@@ -189,4 +232,4 @@ Thank you for contributing!
 
 ## Recording a change
 
-Record each change as a file in `changelog.d/` instead of editing `CHANGELOG.md`. Run `scriv create` (it needs the `[tool.scriv]` settings from `templates/scriv.toml` in the shared CI repository, django-mvp/shared, pasted into `pyproject.toml`), or add the file by hand: a Markdown file with a `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` heading and one bullet for the change. The release collects the files into `CHANGELOG.md`.
+Record each change as a file in `changelog.d/` instead of editing `CHANGELOG.md`. Run `uvx scriv create` (the `[tool.scriv]` settings are in `pyproject.toml`), or add the file by hand: a Markdown file with a `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` heading and one bullet for the change. The release collects the files into `CHANGELOG.md`.

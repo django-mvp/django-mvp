@@ -159,3 +159,27 @@ class TestBrandLogoShellIntegration:
         srcs = re.findall(r'<img[^>]*\bsrc="([^"]*)"', html)
         logo_srcs = [s for s in srcs if "logo.svg" in s]
         assert logo_srcs, f"No brand logo img rendered on the page; imgs: {srcs}"
+
+
+class TestBrandResolverFailures:
+    def test_resolver_raising_is_logged_with_its_traceback(self, mvp_config, caplog):
+        _patch_logo(mvp_config, _RAISING_RESOLVER)
+
+        _render("{% logo_url height=40 %}")
+
+        assert "logo_resolver" in caplog.text
+        assert "Traceback" in caplog.text
+
+    def test_resolver_raising_raises_while_debug_is_on(self, mvp_config, settings):
+        settings.DEBUG = True
+        _patch_logo(mvp_config, _RAISING_RESOLVER)
+
+        with pytest.raises(RuntimeError, match="resolver error"):
+            _render("{% logo_url height=40 %}")
+
+    def test_an_avatar_resolver_that_raises_is_handled_like_the_others(
+        self, mvp_config
+    ):
+        mvp_config("brand", "avatar_resolver", _RAISING_RESOLVER)
+
+        assert _render("{% avatar_url user 'md' %}", {"user": None}) == "None"

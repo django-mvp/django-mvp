@@ -7,7 +7,7 @@ django-mvp provides the area itself, plus development-only
 sign-in and sign-out pages so a page guarded by `LoginRequiredMixin` is reachable
 before your project installs anything else. Full account management — sign-up,
 password and multi-factor flows, and production-ready sign-in and sign-out — lives in
-[django-accounts-center](https://github.com/django-mvp/django-accounts-center), which
+[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts), which
 is the first app that adds pages to this area.
 
 ## Mounting it
@@ -108,11 +108,10 @@ by `LoginRequiredMixin` — including the Account Center itself — is sent to a
 does not exist.
 
 Both pages carry a notice naming what they do not do and pointing at
-[django-accounts-center](https://github.com/django-mvp/django-accounts-center) as what
+[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts) as what
 to install for a production site: no sign-up, no password reset, no multi-factor flow,
 and no styling beyond the shell's own entrance page. Installing
-[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts), the companion
-account app, stands them down entirely: with `mvp_accounts` in `INSTALLED_APPS` this
+that package stands them down entirely: with `mvp_accounts` in `INSTALLED_APPS` this
 URLconf registers neither name, and that package's own sign-in and sign-out pages answer
 at the same two names instead.
 
@@ -340,7 +339,7 @@ AccountCenterMenu.append(
         name="billing",
         view_name="yourapp:billing",
         check=lambda request, **kwargs: request.user.has_perm("yourapp.view_billing"),
-        extra_context={"label": "Billing", "icon": "credit-card"},
+        extra_context={"label": "Billing", "icon": "document"},
     )
 )
 ```

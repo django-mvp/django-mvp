@@ -15,12 +15,20 @@ class MvpConfig(AppConfig):
     def ready(self):
         """Register the system checks."""
         from .checks import (
+            check_brand_resolvers,
+            check_config_shape,
+            check_context_processors,
             check_daisy_cotton_app,
             check_email_brand,
+            check_icons_menus_form,
             check_layout,
+            check_navbar_widgets,
             check_object_preferences_app,
             check_preferences_middleware,
+            check_pwa,
+            check_required_apps,
             check_theme_choices,
+            check_unguarded_views,
         )
         from .mounted import check_mounted_apps
         from .search.checks import check_search
@@ -33,3 +41,11 @@ class MvpConfig(AppConfig):
         checks.register(check_search, checks.Tags.urls)
         checks.register(check_object_preferences_app)
         checks.register(check_preferences_middleware)
+        checks.register(check_required_apps)
+        checks.register(check_context_processors)
+        checks.register(check_icons_menus_form)
+        checks.register(check_config_shape)
+        checks.register(check_brand_resolvers)
+        checks.register(check_navbar_widgets)
+        checks.register(check_pwa)
+        checks.register(check_unguarded_views, checks.Tags.urls)

@@ -9,6 +9,7 @@ reload. ``reload()`` rebuilds it, and does so by itself whenever
 """
 
 import warnings
+from collections.abc import Mapping
 from copy import deepcopy
 
 from django.conf import settings
@@ -158,8 +159,8 @@ DEFAULTS = {
     # application's name.
     "short_name": None,
     # Falsey (the default) turns installing off: no page carries anything from
-    # it. True turns it on with defaults; a dict turns it on too, and its one
-    # key is "theme_color", used for the manifest's theme and background
+    # it. A dict turns it on, and its one key is "theme_color", which it must
+    # have, used for the manifest's theme and background
     # colours, the theme-color meta tag as served and the padded images. The
     # bundled script then sets the tag to the header's colour in the applied
     # theme (assets/js/theme_color.js). Without it the colour comes from the
@@ -186,8 +187,9 @@ def _warn_on_removed_sidebar_footer_setting(config):
     template can read a value that no longer means anything, and warn so
     the project learns why its footer looks unchanged.
     """
-    sidebar = config["layout"]["sidebar"]
-    if "footer" in sidebar:
+    layout = config["layout"]
+    sidebar = layout.get("sidebar") if isinstance(layout, dict) else None
+    if isinstance(sidebar, dict) and "footer" in sidebar:
         sidebar.pop("footer")
         warnings.warn(
             "MVP_CONFIG['layout']['sidebar']['footer'] no longer has any "
@@ -208,9 +210,12 @@ def _warn_on_removed_navbar_lists(config):
     old keys. Pop them so no template can read a value that no longer means
     anything, and warn so the project learns why its widgets are missing.
     """
-    navbar = config["layout"]["navbar"]
+    layout = config["layout"]
+    navbar = layout.get("navbar") if isinstance(layout, dict) else None
+    if not isinstance(navbar, dict):
+        return
     for width in ("desktop", "mobile"):
-        if "end" in navbar.get(width, {}):
+        if isinstance(navbar.get(width), dict) and "end" in navbar[width]:
             navbar[width].pop("end")
             warnings.warn(
                 f"MVP_CONFIG['layout']['navbar']['{width}']['end'] no longer "
@@ -251,10 +256,13 @@ def reload():
     values. Called once when this module is imported, and again whenever a test
     changes ``MVP_CONFIG`` with ``override_settings``. The new values go in key
     by key before stale keys come out, so a request being answered in another
-    thread never finds a key missing.
+    thread never finds a key missing. A setting that is not a mapping adds
+    nothing: the start-up checks report it.
     """
     rebuilt = deepcopy(DEFAULTS)
-    merge(rebuilt, getattr(settings, "MVP_CONFIG", {}))
+    project = getattr(settings, "MVP_CONFIG", {})
+    if isinstance(project, Mapping):
+        merge(rebuilt, project)
     _warn_on_removed_sidebar_footer_setting(rebuilt)
     _warn_on_removed_navbar_lists(rebuilt)
     _warn_on_removed_page_title_setting(rebuilt)

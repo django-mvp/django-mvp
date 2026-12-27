@@ -152,17 +152,23 @@ When the URLs match, or the `"dark"` call returns nothing, one image renders.
 A region given a theme of its own in CSS, such as a dark sidebar on a light
 theme, still shows the image for the page's theme.
 
-Failure behavior differs between the three:
+Your own code can use the same handling: `mvp.utils.import_brand_resolver(name, path)`
+imports a resolver once and keeps it, and `mvp.utils.call_brand_resolver(name, fallback, *args)`
+calls the one `MVP_CONFIG["brand"][name]` names and gives `fallback` when it returns `None` or,
+with `DEBUG` off, raises.
 
-- `logo_resolver` and `icon_resolver` are defensive. An import path that does
-  not resolve raises `ImproperlyConfigured` naming the setting and the path. A
-  resolver that raises at runtime is swallowed and the tag returns `""`, which
-  renders an image element with an empty source rather than a 500. Returning
-  `None` also becomes `""`.
-- `avatar_resolver` is not. The import error propagates as-is, and an
-  exception inside your callable propagates too. Returning `None` is the
-  supported "no avatar" answer and makes the avatar component fall back to
-  initials, or to a silhouette when it has none.
+All three fail the same way:
+
+- A dotted path that does not import raises `ImproperlyConfigured` naming the setting and
+  the path, and `manage.py check` reports it first (`mvp.E020`). The import is done once and
+  kept.
+- A resolver that raises is logged with its traceback, under `mvp.utils`. With
+  `DEBUG = True` the exception is raised again so the mistake shows at once. With
+  `DEBUG = False` the page still draws: the logo and icon become an empty source, the avatar
+  becomes the fallback.
+- Returning `None` is the supported "no image" answer. It makes the logo and icon an empty
+  source, and the avatar component falls back to initials, or to a silhouette when it
+  has none.
 
 The packaged `logo_resolver` and `icon_resolver` serve `brand/logo.svg` and
 `brand/icon.svg` from your static files, preferring a `_dark.svg` sibling

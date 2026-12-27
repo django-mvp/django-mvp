@@ -44,7 +44,7 @@ class OrderLineInline(InlineFormSet):
     description = _("Add a row per order, or remove one to drop it when you save.")
 
 
-class ProductOrderLinesView(MVPUpdateView):
+class ProductOrderLinesView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     fields = ["name", "category"]
     inlines = [OrderLineInline]
@@ -64,7 +64,7 @@ validate or save the set.
 `GET` renders the parent's form and one row per existing `OrderLine`, plus `extra` blank rows.
 The view's default template (`form_view.html`) renders each declared set through
 `<c-mvp.form.formset>` when it is in context — see
-[Components](components.md#actions-user-misc) for what that component renders. The set opens
+[Components](components.md#forms) for what that component renders. The set opens
 with a divider and a heading, so the rows do not read as more fields on the parent's form.
 The one exception is [the rows-only page](#the-rows-only-page) with a single set. `title`
 sets that heading and `description` puts help text under it. See
@@ -107,7 +107,7 @@ class ProjectNoteInline(InlineFormSet):
     extra = 1
 
 
-class ProjectCreateView(MVPCreateView):
+class ProjectCreateView(LoginRequiredMixin, MVPCreateView):
     model = Project
     fields = ["name"]
     inlines = [ProjectTaskInline, ProjectNoteInline]
@@ -280,7 +280,7 @@ class OrderLineInline(InlineFormSet):
     extra = 1
 
 
-class ProductOrderLinesRowsOnlyView(MVPUpdateView):
+class ProductOrderLinesRowsOnlyView(LoginRequiredMixin, MVPUpdateView):
     model = Product
     fields = []
     inlines = [OrderLineInline]
@@ -453,7 +453,7 @@ component.
 
 ## Reference
 
-- [`<c-mvp.form.formset>` and `<c-mvp.form.formset.row>`](components.md#actions-user-misc)
+- [`<c-mvp.form.formset>` and `<c-mvp.form.formset.row>`](components.md#forms)
   — the components this guide's examples render through.
 - [`InlineFormSet`, `MVPCreateView` and `MVPUpdateView`](views.md#a-parent-and-its-related-rows) —
   the declaration class and the views `inlines` is set on for the parent-and-rows case.

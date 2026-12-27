@@ -436,7 +436,7 @@ content straight on the card's surface.
 
 ```html
 <c-card>
-  <c-card.header title="Orders" icon="cart">
+  <c-card.header title="Orders" icon="document">
     <c-badge size="sm">New</c-badge>
   </c-card.header>
   <c-card.body>150 new this week.</c-card.body>
@@ -585,7 +585,7 @@ inside `<c-menu>`:
 ```html
 <c-menu aria-label="Library">
   <c-menu.title text="Catalogue" />
-  <c-menu.item href="/books/" text="Books" icon="book" active />
+  <c-menu.item href="/books/" text="Books" icon="bookmark" active />
   <c-menu.submenu text="Reports">
     <c-menu.item href="/reports/loans/" text="Loans" />
   </c-menu.submenu>
@@ -602,7 +602,7 @@ of `<c-mvp.user.sidebar-menu>`, therefore writes its label in a `<span>` in the 
 instead of passing `text`:
 
 ```html
-<c-menu.item icon="inbox"
+<c-menu.item icon="email"
              href="/inbox/"
              class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
              data-tip="Inbox">
