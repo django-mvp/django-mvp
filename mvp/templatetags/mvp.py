@@ -444,55 +444,6 @@ def resolve_attr(context: template.Context, options: dict, default: str = ""):
     return options.get("default")
 
 
-@register.simple_tag
-def responsive(var: bool | str, klass: str):
-    """Return ``klass`` unprefixed for ``True``, breakpoint-prefixed for a string.
-
-    Example::
-
-        responsive(True, "divider-horizontal") -> "divider-horizontal"
-        responsive("md", "divider-horizontal") -> "md:divider-horizontal"
-
-    Args:
-        var: ``True``, a breakpoint name, or a falsy value.
-        klass: The base class to emit.
-
-    Returns:
-        ``klass``, ``"{var}:{klass}"``, or "" if ``var`` is falsy.
-    """
-    if var is True:
-        return klass
-    elif isinstance(var, str) and var:
-        return f"{var}:{klass}"
-
-    return ""
-
-
-@register.simple_tag
-def variation(var: Any, klass: str, allowed: str | list):
-    """Return ``klass`` suffixed with ``var`` when ``var`` is one of the allowed values.
-
-    Example::
-
-        variation("lg", "btn", "sm,md,lg") -> "btn-lg"
-
-    Args:
-        var: The variant value to test.
-        klass: The base class to suffix.
-        allowed: Allowed values, as a list or a comma-separated string.
-
-    Returns:
-        ``"{klass}-{var}"`` if ``var`` is allowed, otherwise "".
-    """
-    if isinstance(allowed, str):
-        allowed = allowed.split(",")
-
-    if var in allowed:
-        return f"{klass}-{var}"
-
-    return ""
-
-
 class ShowCodeNode(template.Node):
     """Render a live component example three ways for documentation pages.
 
