@@ -228,7 +228,7 @@ Empty, unopinionated building blocks — you provide the content.
 | `c-mvp.grid` | `cols`, `sm`, `md`, `lg`, `xl`, `xxl` (column counts 1–6, 12), `gap` |
 | `c-mvp.group` | `row`, `collapse`, `wrap`, `gap` — flex group |
 | `c-mvp.toolbar` | `row` (True or breakpoint), `gap`; slots: default (left), `actions` (right) |
-| `c-mvp.scroller` | `gap` (`1` to `4`, default `2`), `label`, `class` — a row that scrolls sideways |
+| `c-mvp.scroller` | `gap` (`1` to `4`, default `2`), `class` — a row that scrolls sideways |
 | `c-mvp.rule` | `class` — a hairline between items in one list, where a divider would be too loud |
 | `c-mvp.backdrop` | `opacity` — absolute overlay (e.g. over hero images) |
 
@@ -264,13 +264,13 @@ when it opens in the top layer: a `<c-mvp.dropdown>` menu and a django-mvp-forms
 A row whose items can take focus needs no tab stop of its own: tabbing to an item scrolls
 it into view. A row with nothing focusable in it, such as plain text or chips, would leave
 a keyboard user no way to scroll it, so it becomes a tab stop with `tabindex="0"`,
-`role="region"` and an `aria-label` taken from `label`, as
+`role="region"` and a translatable `aria-label`, as
 [ADR 0013](adr/0013-a-scrollable-region-is-focusable-and-named.md) asks of every
-scrollable region. Name it with `label`; it has a translatable default. An `aria-label`,
-`tabindex` or `role` you write on the row yourself is kept.
+scrollable region. Name it by writing your own `aria-label`; it, a `tabindex` or a `role`
+you write on the row is kept.
 
 ```html
-<c-mvp.scroller gap="3" label="Quick filters">
+<c-mvp.scroller gap="3" aria-label="Quick filters">
   <span class="badge">Open</span>
   <span class="badge">Assigned to me</span>
   <span class="badge">Updated this week</span>

@@ -1,6 +1,7 @@
 """Template tags and filters for MVP navbar widgets."""
 
 import copy
+import html
 import textwrap
 from html.parser import HTMLParser
 from typing import Any
@@ -183,6 +184,23 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
     new[name] = item
 
     return render_to_string(template_name, new, request=context.get("request"))
+
+
+@register.filter
+def unescape_html(value: Any) -> str:
+    """Return ``value`` with its HTML entities decoded, so it can be URL-encoded.
+
+    A Cotton ``c-vars`` default such as ``{{ request.build_absolute_uri }}`` is
+    rendered, and so HTML-escaped, before the template reads it. ``urlencode``
+    then encodes ``&amp;`` instead of ``&``. Decode first.
+
+    Args:
+        value: The escaped text.
+
+    Returns:
+        The text with ``&amp;``, ``&#x27;`` and the like turned back into characters.
+    """
+    return html.unescape(str(value))
 
 
 class FocusableFinder(HTMLParser):
