@@ -202,3 +202,31 @@ class TestErrorPagesAccessibilityE2E:
         assert violations == [], (
             f"Critical WCAG 2.1 AA violations on /404/: {violation_descriptions}"
         )
+
+
+def _failing_processor(request):
+    raise RuntimeError("the database is down")
+
+
+class TestServerErrorWithABrokenProject:
+    def test_a_failing_context_processor_does_not_stop_the_styled_page(self, settings):
+        settings.TEMPLATES[0]["OPTIONS"]["context_processors"] = [
+            *settings.TEMPLATES[0]["OPTIONS"]["context_processors"],
+            "tests.test_views.test_error._failing_processor",
+        ]
+
+        response = server_error(RequestFactory().get("/"))
+
+        assert response.status_code == 500
+        assert "Something went wrong" in response.content.decode()
+
+    def test_a_page_that_cannot_render_falls_back_to_a_bare_500(self, monkeypatch):
+        def broken(*args, **kwargs):
+            raise RuntimeError("no template engine")
+
+        monkeypatch.setattr("mvp.views.error.loader.get_template", broken)
+
+        response = server_error(RequestFactory().get("/"))
+
+        assert response.status_code == 500
+        assert b"Server Error" in response.content

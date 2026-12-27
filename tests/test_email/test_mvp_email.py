@@ -95,21 +95,30 @@ class TestEmailUrl:
     def test_a_path_is_absolute_on_the_sites_domain_when_a_request_names_another_host(
         self, site, request_on_mail_host
     ):
-        assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://example.com/a/"
+        assert (
+            render("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://example.com/a/"
+        )
 
-    def test_a_path_is_absolute_on_the_current_site_over_https_without_a_request(self, site):
+    def test_a_path_is_absolute_on_the_current_site_over_https_without_a_request(
+        self, site
+    ):
         set_site(site, domain="mail.example.com")
 
         assert render("{% email_url '/a/' %}") == "https://mail.example.com/a/"
 
-    def test_the_current_site_is_addressed_over_http_while_debug_is_on(self, site, settings):
+    def test_the_current_site_is_addressed_over_http_while_debug_is_on(
+        self, site, settings
+    ):
         settings.DEBUG = True
         set_site(site, domain="mail.example.com")
 
         assert render("{% email_url '/a/' %}") == "http://mail.example.com/a/"
 
     def test_a_path_from_a_variable_is_made_absolute(self, site, request_on_mail_host):
-        output = render("{% email_url target %}", request_on_mail_host, target="/items/3/")
+        output = render(
+            "{% email_url target %}", request_on_mail_host, target="/items/3/"
+        )
 
         assert output == "http://example.com/items/3/"
 
@@ -117,9 +126,15 @@ class TestEmailUrl:
     def test_a_url_name_with_arguments_reverses_like_the_url_tag(
         self, site, request_on_mail_host
     ):
-        output = render("{% email_url 'item' 7 %}|{% email_url 'item' pk=7 %}|{% url 'item' 7 %}", request_on_mail_host)
+        output = render(
+            "{% email_url 'item' 7 %}|{% email_url 'item' pk=7 %}|{% url 'item' 7 %}",
+            request_on_mail_host,
+        )
 
-        assert output == "http://example.com/items/7/|http://example.com/items/7/|/items/7/"
+        assert (
+            output
+            == "http://example.com/items/7/|http://example.com/items/7/|/items/7/"
+        )
 
     @pytest.mark.urls(ITEMS)
     def test_a_url_name_that_does_not_reverse_raises_like_the_url_tag(
@@ -131,12 +146,17 @@ class TestEmailUrl:
     def test_an_address_on_another_site_is_returned_unchanged(
         self, site, request_on_mail_host
     ):
-        output = render("{% email_url 'https://other.example/x?y=1' %}", request_on_mail_host)
+        output = render(
+            "{% email_url 'https://other.example/x?y=1' %}", request_on_mail_host
+        )
 
         assert output == "https://other.example/x?y=1"
 
     def test_an_absolute_address_needs_neither_a_request_nor_a_site(self):
-        assert render("{% email_url 'https://other.example/x' %}") == "https://other.example/x"
+        assert (
+            render("{% email_url 'https://other.example/x' %}")
+            == "https://other.example/x"
+        )
 
     def test_the_result_can_be_kept_in_a_variable(self, site, request_on_mail_host):
         output = render("{% email_url '/a/' as link %}{{ link }}", request_on_mail_host)
@@ -169,21 +189,30 @@ class TestEmailUrl:
     ):
         settings.SITE_ID = site.pk + 1000
 
-        assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
+        assert (
+            render("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://mail.example.org/a/"
+        )
 
     def test_a_request_is_used_when_the_site_has_no_domain(
         self, site, request_on_mail_host
     ):
         set_site(site, domain="")
 
-        assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
+        assert (
+            render("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://mail.example.org/a/"
+        )
 
     def test_a_request_is_used_when_site_id_is_not_set(
         self, site, settings, request_on_mail_host
     ):
         del settings.SITE_ID
 
-        assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
+        assert (
+            render("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://mail.example.org/a/"
+        )
 
 
 class TestSiteAddressFailures:
@@ -197,7 +226,9 @@ class TestSiteAddressFailures:
         assert "SITE_ID" in str(error.value)
 
     def test_sites_not_installed(self, settings):
-        settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != "django.contrib.sites"]
+        settings.INSTALLED_APPS = [
+            app for app in settings.INSTALLED_APPS if app != "django.contrib.sites"
+        ]
 
         self.assert_names_the_sites_framework_and_site_id()
 
@@ -216,7 +247,10 @@ class TestSiteAddressFailures:
     ):
         settings.SITE_ID = 99999
 
-        assert render("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
+        assert (
+            render("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://mail.example.org/a/"
+        )
 
 
 class TestRequestHeldOnTheContext:
@@ -224,11 +258,15 @@ class TestRequestHeldOnTheContext:
 
     @pytest.fixture(autouse=True)
     def without_sites(self, settings):
-        settings.INSTALLED_APPS = [app for app in settings.INSTALLED_APPS if app != "django.contrib.sites"]
+        settings.INSTALLED_APPS = [
+            app for app in settings.INSTALLED_APPS if app != "django.contrib.sites"
+        ]
 
     def test_email_url_uses_it(self, request_on_mail_host):
-        assert render_with_request_attribute("{% email_url '/a/' %}", request_on_mail_host) == "http://mail.example.org/a/"
-
+        assert (
+            render_with_request_attribute("{% email_url '/a/' %}", request_on_mail_host)
+            == "http://mail.example.org/a/"
+        )
 
 
 class TestEmailSiteName:
@@ -237,7 +275,9 @@ class TestEmailSiteName:
 
         assert render("{% email_site_name %}") == "Acme Portal"
 
-    def test_the_site_name_is_the_current_sites_when_none_is_configured(self, site, monkeypatch, request_on_mail_host):
+    def test_the_site_name_is_the_current_sites_when_none_is_configured(
+        self, site, monkeypatch, request_on_mail_host
+    ):
         monkeypatch.setitem(MVP_CONFIG, "site_name", None)
         set_site(site, name="Shop")
 
@@ -254,7 +294,9 @@ class TestEmailSiteName:
 
         assert render("{% email_site_name %}") == "Tom &amp; &lt;Jerry&gt;"
 
-    def test_no_name_can_be_found_without_a_request_or_a_site(self, site, monkeypatch, settings):
+    def test_no_name_can_be_found_without_a_request_or_a_site(
+        self, site, monkeypatch, settings
+    ):
         monkeypatch.setitem(MVP_CONFIG, "site_name", None)
         settings.SITE_ID = site.pk + 1000
 
@@ -268,7 +310,10 @@ class TestEmailBrandTag:
     def test_the_palettes_are_put_in_the_context(self, site, request_on_mail_host):
         brand = EmailBrand.current()
 
-        output = render("{% email_brand as brand %}{{ brand.light.surface }}|{{ brand.dark.surface }}", request_on_mail_host)
+        output = render(
+            "{% email_brand as brand %}{{ brand.light.surface }}|{{ brand.dark.surface }}",
+            request_on_mail_host,
+        )
 
         assert output == f"{brand.light.surface}|{brand.dark.surface}"
 
@@ -277,14 +322,24 @@ class TestEmailBrandTag:
     ):
         brand = EmailBrand.current()
 
-        output = render("{% email_brand as brand %}{{ brand.logo }}|{{ brand.logo_dark }}", request_on_mail_host)
+        output = render(
+            "{% email_brand as brand %}{{ brand.logo }}|{{ brand.logo_dark }}",
+            request_on_mail_host,
+        )
 
-        assert output == f"http://example.com{brand.logo}|http://example.com{brand.logo_dark}"
+        assert (
+            output
+            == f"http://example.com{brand.logo}|http://example.com{brand.logo_dark}"
+        )
 
-    def test_a_logo_that_is_already_absolute_is_left_as_it_is(self, request_on_mail_host, settings):
+    def test_a_logo_that_is_already_absolute_is_left_as_it_is(
+        self, request_on_mail_host, settings
+    ):
         settings.STATIC_URL = "https://cdn.example/static/"
 
-        output = render("{% email_brand as brand %}{{ brand.logo }}", request_on_mail_host)
+        output = render(
+            "{% email_brand as brand %}{{ brand.logo }}", request_on_mail_host
+        )
 
         assert output == "https://cdn.example/static/brand/email/logo.png"
 
@@ -297,24 +352,33 @@ class TestEmailBrandTag:
             "--color-base-content:#eeeeee;--color-primary:#ff8800;--color-primary-content:#000000}"
         )
         settings.STATICFILES_DIRS = [tmp_path]
-        settings.STATICFILES_FINDERS = ["django.contrib.staticfiles.finders.FileSystemFinder"]
+        settings.STATICFILES_FINDERS = [
+            "django.contrib.staticfiles.finders.FileSystemFinder"
+        ]
         monkeypatch.setitem(MVP_CONFIG["theme"], "default", "brandx")
         monkeypatch.setitem(MVP_CONFIG["theme"], "dark", "brandx")
 
-        output = render("{% email_brand as brand %}{{ brand.logo_dark|default:'none' }}", request_on_mail_host)
+        output = render(
+            "{% email_brand as brand %}{{ brand.logo_dark|default:'none' }}",
+            request_on_mail_host,
+        )
 
         assert output == "none"
 
 
 class TestEmailInline:
     def test_styles_are_inlined_onto_the_markup_they_match(self):
-        output = render("{% email_inline %}<style>p{margin:0}</style><p>x</p>{% endemail_inline %}")
+        output = render(
+            "{% email_inline %}<style>p{margin:0}</style><p>x</p>{% endemail_inline %}"
+        )
 
         assert "<p style=" in output
         assert "margin" in output.split("<p style=")[1].split(">")[0]
 
     def test_rules_in_the_style_block_are_taken_out_of_it(self):
-        output = render("{% email_inline %}<style>p{margin:0}</style><p>x</p>{% endemail_inline %}")
+        output = render(
+            "{% email_inline %}<style>p{margin:0}</style><p>x</p>{% endemail_inline %}"
+        )
 
         assert "p{margin:0}" not in output.replace(" ", "")
 
@@ -327,7 +391,9 @@ class TestEmailInline:
         assert "color:#fff!important" in output.replace(" ", "")
 
     def test_a_linked_stylesheet_is_not_fetched(self, stylesheet_server):
-        output = render(f'{{% email_inline %}}<link rel="stylesheet" href="{stylesheet_server}"><p>x</p>{{% endemail_inline %}}')
+        output = render(
+            f'{{% email_inline %}}<link rel="stylesheet" href="{stylesheet_server}"><p>x</p>{{% endemail_inline %}}'
+        )
 
         assert "<p>x</p>" in output
 

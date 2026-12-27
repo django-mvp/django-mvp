@@ -140,6 +140,30 @@ class TestLogoUrlCustomResolver:
         result = _render("{% logo_url height=40 %}")
         assert result == ""
 
+    def test_resolver_raising_is_logged_with_its_traceback(self, monkeypatch, caplog):
+        _patch_logo(monkeypatch, _RAISING_RESOLVER)
+
+        _render("{% logo_url height=40 %}")
+
+        assert "logo_resolver" in caplog.text
+        assert "Traceback" in caplog.text
+
+    def test_resolver_raising_raises_while_debug_is_on(self, monkeypatch, settings):
+        settings.DEBUG = True
+        _patch_logo(monkeypatch, _RAISING_RESOLVER)
+
+        with pytest.raises(Exception, match="boom|raise|resolver"):
+            _render("{% logo_url height=40 %}")
+
+    def test_an_avatar_resolver_that_raises_is_handled_like_the_others(
+        self, monkeypatch
+    ):
+        from mvp.config import MVP_CONFIG
+
+        monkeypatch.setitem(MVP_CONFIG["brand"], "avatar_resolver", _RAISING_RESOLVER)
+
+        assert _render("{% avatar_url user 'md' %}", {"user": None}) == "None"
+
     def test_bad_import_path_raises_improperly_configured(self, monkeypatch):
         _patch_logo(monkeypatch, _BAD_IMPORT_PATH)
         with pytest.raises(ImproperlyConfigured):

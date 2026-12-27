@@ -60,7 +60,7 @@ class TestUnregisteredKindMessages:
     def test_a_name_no_kind_is_registered_under_is_error_e004(self):
         messages = unregistered_kind_messages(["pages", "ghost"], {"pages"})
 
-        assert [message.id for message in messages] == ["mvp.E004"]
+        assert [message.id for message in messages] == ["mvp.E013"]
         assert isinstance(messages[0], checks.Error)
         assert "ghost" in messages[0].msg
 
@@ -191,7 +191,7 @@ class TestSearchCheck:
     def test_a_setting_naming_an_unregistered_kind_is_reported(self, monkeypatch):
         monkeypatch.setitem(MVP_CONFIG["search"], "kinds", ["ghost"])
 
-        assert [message.id for message in check_search(None)] == ["mvp.E004"]
+        assert [message.id for message in check_search(None)] == ["mvp.E013"]
 
     @pytest.mark.urls("tests.urls_search")
     def test_mounted_addresses_with_no_kind_are_reported(self):

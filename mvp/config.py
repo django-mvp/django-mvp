@@ -152,8 +152,8 @@ MVP_CONFIG = {
     # application's name.
     "short_name": None,
     # Falsey (the default) turns installing off: no page carries anything from
-    # it. True turns it on with defaults; a dict turns it on too, and its one
-    # key is "theme_color", used for the manifest's theme and background
+    # it. A dict turns it on, and its one key is "theme_color", which it must
+    # have, used for the manifest's theme and background
     # colours, the theme-color meta tag as served and the padded images. The
     # bundled script then sets the tag to the header's colour in the applied
     # theme (assets/js/theme_color.js). Without it the colour comes from the
@@ -181,7 +181,7 @@ def _warn_on_removed_sidebar_footer_setting(config):
     the project learns why its footer looks unchanged.
     """
     sidebar = config["layout"]["sidebar"]
-    if "footer" in sidebar:
+    if isinstance(sidebar, dict) and "footer" in sidebar:
         sidebar.pop("footer")
         warnings.warn(
             "MVP_CONFIG['layout']['sidebar']['footer'] no longer has any "
@@ -207,7 +207,7 @@ def _warn_on_removed_navbar_lists(config):
     """
     navbar = config["layout"]["navbar"]
     for width in ("desktop", "mobile"):
-        if "end" in navbar.get(width, {}):
+        if isinstance(navbar.get(width), dict) and "end" in navbar[width]:
             navbar[width].pop("end")
             warnings.warn(
                 f"MVP_CONFIG['layout']['navbar']['{width}']['end'] no longer "

@@ -37,14 +37,14 @@ def unregistered_kind_messages(
         registered: The names kinds are registered under.
 
     Returns:
-        One ``mvp.E004`` error for each name no kind is registered under.
+        One ``mvp.E013`` error for each name no kind is registered under.
     """
     return [
         checks.Error(
             f'MVP_CONFIG["search"]["kinds"] names {name!r}, '
             "but no search kind is registered under that name.",
             hint="Register the kind from AppConfig.ready, or remove the name.",
-            id="mvp.E004",
+            id="mvp.E013",
         )
         for name in names
         if name not in registered
