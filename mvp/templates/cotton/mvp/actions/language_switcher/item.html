@@ -10,12 +10,12 @@
              active="{% if code == CURRENT_LANGUAGE %}true{% endif %}"
              only>
   <c-avatar placeholder="{{ code|slice:":2" }}"
-            content_class="size-9 rounded-field bg-base-300 text-base-content text-xs font-bold uppercase"
+            content_class="rounded-field bg-base-300 text-base-content font-bold uppercase"
             aria-hidden="true"
             only />
   <span class="flex min-w-0 flex-col leading-tight">
     <span class="truncate font-medium">{{ info.name_local|capfirst }}</span>
-    <span class="truncate text-xs opacity-60">{{ info.name }}</span>
+    <span class="truncate opacity-60">{{ info.name }}</span>
   </span>
   {% if code == CURRENT_LANGUAGE %}<c-icon name="check" />{% endif %}
 </c-menu.item>
