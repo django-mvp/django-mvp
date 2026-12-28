@@ -9,6 +9,111 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- scriv-insert-here -->
 
+## [v0.54.0] - 2026-12-28
+
+### Added
+
+- `manage.py check` now reports a project that is missing what django-mvp needs, and each message names the line to add: an app that is not installed (`mvp.E014`: `django_cotton`, `easy_icons`, `flex_menu`, `mvp_layout`), the `mvp_config` and `request` context processors (`mvp.E015`), `EASY_ICONS["default"]` (`mvp.E016`) and `FLEX_MENUS["renderers"]["sidebar"]` (`mvp.E017`). A missing `crispy_forms` or `mvp_forms` (`mvp.W011`) and a crispy template pack that is not `daisyui` (`mvp.W012`) are warnings, because only the pages that draw a form need them, so a project without such pages still passes. Before, each of these passed the check and failed only when a page loaded, or, for a missing `django_cotton`, drew raw `<c-…>` tags with no error.
+- A misspelled `MVP_CONFIG` key is now a warning that names the closest known key (`mvp.W008`), and a value of the wrong shape is an error naming its exact path (`mvp.E019`). A section given as text, such as `"sidebar": "icons"`, no longer crashes `manage.py check`. A resolver path that does not import (`mvp.E020`), a navbar widget with no component (`mvp.E021`) and an installable-app setting that is not a dict with a `theme_color` (`mvp.E022`) are errors, and installable-app images that are not in static files are a warning that names `mvp_pwa_icons` (`mvp.W009`).
+- A URL pattern that serves a create, update or delete view with no access mixin, on a project without Django's `LoginRequiredMiddleware`, is a warning (`mvp.W010`). A view that is open on purpose takes `@login_not_required`. These views have no access control of their own, like Django's.
+- `docs/troubleshooting.md` lists every check ID in one table and has a "First run" section keyed by the error text a new project meets.
+
+- `mvp.config.get_config()` returns the merged configuration, `mvp.config.packaged_defaults()` returns the packaged values, and `mvp.config.reload()` rebuilds the configuration from them and `settings.MVP_CONFIG`. `override_settings(MVP_CONFIG=...)` now changes the configuration for the duration of a test and restores it after. `MVP_CONFIG` is still the same dict, so existing imports keep working.
+
+- `docs/reference/public-api.md` lists what a project, or a package built on django-mvp, can rely on across releases: Python names by module, templates and their blocks, template tags and filters, `MVP_CONFIG` keys, system check IDs, JavaScript events and data attributes. Every public module defines `__all__`, and a test imports each listed name and loads each listed template, so a removal fails the build.
+
+### Changed
+
+- Page titles, breadcrumbs, set headings and the delete page's related-record headings name a model the same way: its `verbose_name` with the first letter capitalised, through the new `mvp.utils.model_label()`. A multi-word name that was title-cased ("Order Lines") now reads "Order lines", and a name whose first word has a capital of its own ("iPhone case") is left as written. The inline row-set heading is capitalised whether the formset filter or `InlineFormSet.get_title()` supplies it.
+
+- Behaviour bound to the page's own markup starts through `onPage()` (on load and after every body swap) or `onContent()` (for every piece of new content htmx brings in), registered in `assets/js/index.js`, so a new module cannot work on first load and stop after the first sidebar click. `assets/js/dropdown.js` exports `upgradeDropdowns()` in place of `startDropdowns()`, and the row and breadcrumb components no longer upgrade dropdowns themselves.
+
+- Typing `/` no longer opens the site search. A single-character shortcut that cannot be turned off fails WCAG 2.2 success criterion 2.1.4, and speech input and a browser's quick find opened the dialog by accident. Ctrl K and ⌘ K still open it.
+
+- A two-finger swipe on a trackpad over a list row only reveals the row's buttons. It no longer runs the row's main action, which could delete a record from a sideways flick with nothing to cancel on, and it no longer blocks the browser's back and forward gesture over a list.
+
+- The search check for a kind name with nothing registered under it is now `mvp.E013`. It shared `mvp.E004` with the missing `object_preferences` app, so silencing one silenced the other. A project that silenced `mvp.E004` for the search should list `mvp.E013` instead.
+- The error for a project still on Django's `auth.User` says that `AUTH_USER_MODEL` is `auth.User` and must be pointed at a user model that includes `PreferencesMixin`, before the first `migrate`.
+- The development sign-in page tells people to install django-mvp-accounts, which replaces the archived django-accounts-center.
+
+- `CRUDDirectoryMixin.crud_views` reads `MVP_CONFIG["view_names"]` when a view needs it, instead of once when the module loads. A view that sets `crud_views` itself is unchanged.
+
+- The template tags are split by subject. `{% load mvp_brand %}` carries `avatar_url`, `logo_url` and `icon_url`; `{% load mvp_formsets %}` the formset tags and filters; `{% load mvp_list %}` the list-row, paging, search-kind and page-info tags; `{% load mvp_filtering %}` `mvp_filter_layout`; `{% load mvp_docs %}` `show_code` and `nrange`. `{% load mvp %}` still carries all of them, so no template changes. Python code that imported one of these functions from `mvp.templatetags.mvp` imports it from the new module.
+
+- The filter toolbar engine, `FilterContextMixin` and `FilterPlacement`, is in `mvp.filtering`, so a page that is not a list view can use it. `from mvp.views.list import FilterContextMixin` still works; `FilterPlacement` is imported from `mvp.filtering`.
+
+- The header's height is measured by the layout alone. Sticky side panels and anchor scrolling read the layout's `--mvpl-header-h` instead of a second measurement of the same header. `--mvp-header-height` is kept for one minor release as the same value for a header that stays in place and `0px` for one that does not; read `--mvpl-header-h` in new code. Before the layout's script has run the value is `0px`, where it was `4rem`.
+
+- django-htmx is an optional extra, `django-mvp[htmx]`, and importing `mvp.views.htmx` without it raises `ImproperlyConfigured` that names `pip install 'django-mvp[htmx]'`. The htmx view mixins tell an htmx request by its `HX-Request` header, as the list page does, so `django_htmx.middleware.HtmxMiddleware` is no longer needed for them.
+
+- `mvp.fixtures.beautiful_soup` is the public name of the helper that returns the `BeautifulSoup` class. It was `_beautiful_soup`, which still works but warns and is removed in the next minor release.
+
+- Tested with daisy-cotton 0.4.1, django-easy-icons 0.7.1, django-flex-menus 0.4.8, django-mvp-layout 0.4.2 and django-object-preferences 0.3.3.
+
+### Removed
+
+- **Breaking:** the `layout.sidebar.subtitle` setting and the `subtitle` slot of the sidebar header, added in v0.53.0. A project that needs more in the sidebar header than the site's mark, the collapse toggle and the header's actions overrides `templates/cotton/app/sidebar/header.html`.
+
+- The `responsive` and `variation` template tags no longer come from `{% load mvp %}`. `{% load daisy_cotton %}` provides tags with the same names and the same arguments, so a template that used them from `mvp` changes only its load line. `responsive` there accepts only the breakpoint names (`sm`, `md`, `lg`, `xl`, `2xl`) where the removed one accepted any text.
+
+### Fixed
+
+- In a mail client using a dark colour scheme, branded email no longer shows the django-mvp logo once a project has added its own. The package's dark logo is used only when the project supplies a dark logo or its light logo is also the package's.
+- `mvp_email_logos` no longer draws the package's dark logo into a project that has only its own light logo, and `mvp.W004` now also warns when a project's own `brand/logo_dark.svg` has no dark email PNG of its own.
+
+- A mounted app whose URL module is also included the ordinary way, for example `path("again/", include("pkg.urls"))` beside `mount("mounted/", app)`, served every page under the second prefix with no access check and no warning. `manage.py check` now reports each such include as warning `mvp.W007`, and `docs/mounted-apps.md` says the app's check guards only the mounted route.
+- Mounting an app that declares no `menu` made every page of the site that no mount serves fail with `AttributeError: 'NoneType' object has no attribute 'process'`. Such an app now claims no pages, and pages outside it draw the application menu.
+
+- Opening a delete page no longer loads every record a delete would remove. Without `show_related_objects` it loads none of them, and with it the page counts each group and loads only the rows it lists. A blocked delete's POST collects the cascade once instead of twice.
+
+- A `success_url` of `"list"`, `"detail"` or another shorthand now redirects to that page on every create, update and delete view, whether or not `show_list_action` or its siblings are set. Before, with the flags at their defaults, an update view redirected to the bare word `list` (a 404) and a delete view failed with an error instead of returning to the list. A shorthand whose URL is not registered raises `NoReverseMatch` naming the URL to register, and a `success_url` with no `/` that is not a shorthand now raises `ImproperlyConfigured` instead of redirecting to the bare word.
+- A `success_url` path such as `"/products/{id}/"` is filled in from the record's fields, as Django does, instead of redirecting to `/products/%7Bid%7D/`.
+- "Save & continue" goes to the list and "Save & continue editing" to the edit page whether or not the view draws the matching links. A form with no model draws a single save button instead of two that did the same thing.
+
+- The `next` and `back` return addresses are now checked by one rule. Before, `?back=list` was accepted as a relative path while `?next=list` was refused. A view can allow a second host with Django's `success_url_allowed_hosts`, and a refused address is logged at debug level whether or not `DEBUG` is on.
+
+- The "Add" dialog on a list page returns to the list, with its search, filters and page, after the record is saved. Before, it took the visitor to the new record's page, or failed with a server error when the model has no `get_absolute_url()`.
+- A list page whose address names a page that does not exist (past the last page, `0`, or not a number) shows the nearest page instead of a "not found" error.
+- A list declared with `queryset` and no `model` renders instead of raising `AttributeError`.
+- A list item template can read `request`, `user` and `{% csrf_token %}`, and anything a context processor adds. Before, all of them were empty.
+
+- The list page's "Add" dialog title is translatable as `Add %(verbose_name)s`.
+
+- After moving between pages with the boosted sidebar, the filter row's button on a phone opens the row on every tap. The list page's script used to be loaded again on each visit and its listeners piled up, so the button flipped the row twice and did nothing on every second visit. It is now part of the bundled script and starts once.
+- A list's filter and sort dropdowns keep their top-layer positioning and their `aria-expanded` state after a filter, sort or page change. They were upgraded only on a full page load or a body swap, and the list region's swap replaced them with plain ones.
+- Scroller fades are set again for content a swap brings in.
+
+- An htmx request that changes something, such as a list row action with `hx-post` outside a form, is no longer refused with `403 Forbidden (CSRF token missing.)`. `mvp/base.html` writes a `<meta name="csrf-token">`, and the bundled script sends it as `X-CSRFToken` on every non-GET htmx request to the same site. The reorderable list uses the same header instead of its own copy.
+
+- `<c-mvp.scroller>` whose items cannot take focus (plain chips or text) is now a tab stop with `role="region"` and an accessible name (a translatable default, or the `aria-label` you give it), so a keyboard user can scroll it, as ADR 0013 asks of every scrollable region. A row of buttons or links is unchanged.
+
+- Page titles no longer end in a bare `|`, and the brand, the sidebar's back link, the search field and the installed app's title name the site, when `django.contrib.sites.middleware.CurrentSiteMiddleware` is not installed. The context processor now provides `site_name`: `MVP_CONFIG["site_name"]`, else the current site's name, else the request's host.
+
+- A screen reader or voice-control user hears the site's name on the logo link, not "Home", and hears a sidebar entry's badge (such as "3 new") with its label. The header and sidebar logo links and the sidebar entries no longer set an `aria-label` over their content, the brand icon's text alternative is empty beside the site name, the icon rail hides labels out of sight with a style rule instead of `display: none`, and the account button is named "Account menu for" the person's name.
+
+- Sharing a page whose address has two or more query parameters, or whose title contains `&`, `'` or `"`, sends the right address and text. The share menu's default address and title were HTML-escaped before being URL-encoded, so the second parameter arrived as `amp;b`.
+
+- A project with a folder called `mvp` on its Python path starts again. `mvp` is now a regular package, so Django no longer finds two locations for the app. `mvp.__version__` holds the installed version.
+
+- The styled 500 page renders without the project's context processors and falls back to a bare response on any error, so it still appears while the database is down. A context processor that raises no longer turns it into the server's own error page.
+- The logo, icon and avatar resolvers handle a mistake the same way. A resolver that raises is logged with its traceback and, with `DEBUG` off, the page draws without the image; with `DEBUG` on the error is raised again. Before, a logo or icon resolver hid every error silently and an avatar resolver broke every page that drew the sidebar's account button.
+- The stylesheet is rebuilt from the current templates.
+
+- A formset row whose form helper sets a layout shows each field's error message and red border again, and its own error summary once, above its fields. Before, a person who submitted such a row with a mistake got it back with no message and no sign of which field was wrong.
+
+### Security
+
+- Links and logos in branded email now use the domain of the `Site` that `SITE_ID` names, instead of the host of the request being answered. An email sent while answering a request with a forged `Host` header, such as an invitation or a sign-in code, no longer links to that host. The request's host is used only when the project has no `Site` with a domain.
+
+- The delete page names the records that block a delete, and the ones a delete would remove, only for models the person has the `view` permission on. For every other model it shows how many there are. Override `can_view_related()`, `filter_related_objects()` and `get_protected_display()` on `MVPDeleteView` to follow your own scoping, such as the owner of a record. These lists do not follow the view's `get_queryset()`.
+
+- A model kind in the site search now matches the query only against the fields named in its new `search_fields` attribute, which defaults to every field the model indexes. Before, a visitor could find out what a field they are never shown contains by searching for a guess. `docs/developer/search.md` explains that every listed field is matched, so a field a kind's audience must not probe has to be left out of it.
+- A model kind whose `get_queryset()` returns records of a different model now raises `ImproperlyConfigured`, instead of showing the records of its own model whose primary keys match. A proxy of the model is accepted.
+
+### Documentation
+
+- `CONTRIBUTING.md` has a "What we accept" section. It says which changes are welcome straight away, which need an issue with the `ready` label before any code is written, what the package configures and what a project does itself, and when an issue or pull request is closed.
+
 ## [v0.53.0] - 2026-12-22
 
 ### Added
