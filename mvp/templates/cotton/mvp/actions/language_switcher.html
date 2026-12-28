@@ -17,7 +17,7 @@
                 text="{{ current.code|slice:":2"|upper }}"
                 aria-label="{{ heading }}: {{ current.name_local|capfirst }}"
                 title="{{ heading }}: {{ current.name_local|capfirst }}"
-                content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-64 overflow-y-auto" only>
+                content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden"
