@@ -14,7 +14,7 @@ pytestmark = [pytest.mark.e2e, requires_browser]
 PAGE = "/theme/"
 ACTIONS = ["mvp.actions.theme-cycle", "mvp.actions.language-switcher-modal"]
 OPEN_DIALOGS = "dialog#languageModal[open]"
-GLOBE = "{region} button[aria-label='Select a language']"
+GLOBE = "{region} button[aria-label^='Select a language']"
 
 
 @pytest.fixture

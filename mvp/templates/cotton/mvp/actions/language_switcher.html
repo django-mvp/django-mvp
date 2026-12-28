@@ -1,5 +1,5 @@
 {# @description i18n language dropdown; renders only when LocaleMiddleware is installed, set_language reverses and more than one language is available. The trigger shows the current language's code. #}
-{# @prop heading:text | default:"Select a language" | description:"Heading above the list and the trigger's accessible name, such as \"Reading language\"." #}
+{# @prop heading:text | default:"Select a language" | description:"The menu's title and the trigger's accessible name, such as \"Reading language\"." #}
 {% load i18n %}
 <c-vars heading />
 {% if request.LANGUAGE_CODE %}
