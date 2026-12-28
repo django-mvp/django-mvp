@@ -18,13 +18,13 @@
                 aria-label="{{ heading }}: {{ current.name_local|capfirst }}"
                 title="{{ heading }}: {{ current.name_local|capfirst }}"
                 content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
-      <p class="px-3 pt-2 pb-1 text-xs font-semibold uppercase text-base-content/60">{{ heading }}</p>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden"
                name="next"
                value="{{ request.get_full_path }}" />
         <c-menu size="sm" class="w-full" only>
+          <c-menu.title text="{{ heading }}" only />
           {% for code, name in LANGUAGES %}
             {% get_language_info for code as info %}
             <c-menu.item type="submit"
