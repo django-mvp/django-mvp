@@ -12,13 +12,14 @@
     {% get_language_info for CURRENT_LANGUAGE as current %}
     {% trans "Select a language" as default_heading %}
     {% firstof heading default_heading as heading %}
+    {% blocktranslate trimmed with name=current.name_local|capfirst asvar trigger_label %}{{ heading }}: {{ name }}{% endblocktranslate %}
     {% if request.user.is_authenticated %}{% url "mvp-set-language" as saving_url %}{% endif %}
     <c-button ghost
               icon="globe"
               text="{{ current.code|slice:":2"|upper }}"
               size="{{ size }}"
-              aria-label="{{ heading }}: {{ current.name_local|capfirst }}"
-              title="{{ heading }}: {{ current.name_local|capfirst }}"
+              aria-label="{{ trigger_label }}"
+              title="{{ trigger_label }}"
               @click="{{ id }}.showModal()" only />
     <c-portal to="body">
     <c-modal id="{{ id }}" closable only>

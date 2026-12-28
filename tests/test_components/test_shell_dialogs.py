@@ -25,7 +25,7 @@ def shell(client, mvp_config):
 @pytest.mark.django_db
 class TestActionDialogsInTheShell:
     def test_both_copies_draw_a_button(self, shell):
-        assert len(shell.select("button[aria-label='Select a language']")) == 2
+        assert len(shell.select("button[aria-label^='Select a language']")) == 2
 
     @pytest.mark.parametrize("dialog_id", ["languageModal", "mvp-search"])
     def test_one_dialog_per_id(self, shell, dialog_id):

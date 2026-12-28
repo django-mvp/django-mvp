@@ -10,13 +10,14 @@
     {% get_language_info for CURRENT_LANGUAGE as current %}
     {% trans "Select a language" as default_heading %}
     {% firstof heading default_heading as heading %}
+    {% blocktranslate trimmed with name=current.name_local|capfirst asvar trigger_label %}{{ heading }}: {{ name }}{% endblocktranslate %}
     {% if request.user.is_authenticated %}{% url "mvp-set-language" as saving_url %}{% endif %}
     <c-mvp.dropdown halign="end"
                 ghost
                 icon="globe"
                 text="{{ current.code|slice:":2"|upper }}"
-                aria-label="{{ heading }}: {{ current.name_local|capfirst }}"
-                title="{{ heading }}: {{ current.name_local|capfirst }}"
+                aria-label="{{ trigger_label }}"
+                title="{{ trigger_label }}"
                 content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
