@@ -27,7 +27,7 @@
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-        <c-menu size="lg" class="grid w-full grid-cols-1 gap-1 sm:grid-cols-2" only>
+        <c-menu size="lg" class="grid w-full grid-cols-1 gap-1 p-0 sm:grid-cols-2" only>
           {% for code, name in LANGUAGES %}
             <c-mvp.actions.language-switcher.item code="{{ code }}" only />
           {% endfor %}
