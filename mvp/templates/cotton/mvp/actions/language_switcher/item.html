@@ -1,7 +1,8 @@
-{# @description One language in a language switcher: its code, its own name and its English name, as a menu entry that submits the switcher's form. Used inside c-menu; marks itself active and checked when it is the current language. #}
+{# @description One language in a language switcher: its code, its own name and its English name, as a menu entry that submits the switcher's form. Used inside c-menu; marks itself active and checked when it is the current language, and draws nothing without a code. #}
 {# @prop code:text | description:"The language's code, one of settings.LANGUAGES." #}
 {% load i18n %}
 <c-vars code />
+{% if code %}
 {% get_current_language as CURRENT_LANGUAGE %}
 {% get_language_info for code as info %}
 <c-menu.item type="submit"
@@ -19,3 +20,4 @@
   </span>
   {% if code == CURRENT_LANGUAGE %}<c-icon name="check" />{% endif %}
 </c-menu.item>
+{% endif %}
