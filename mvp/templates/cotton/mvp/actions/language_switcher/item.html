@@ -1,0 +1,21 @@
+{# @description One language in a language switcher: its code, its own name and its English name, as a menu entry that submits the switcher's form. Used inside c-menu, whose size (sm, lg) sizes the entry; marks itself active and checked when it is the current language. #}
+{# @prop code:text | description:"The language's code, one of settings.LANGUAGES." #}
+{% load i18n %}
+<c-vars code />
+{% get_current_language as CURRENT_LANGUAGE %}
+{% get_language_info for code as info %}
+<c-menu.item type="submit"
+             name="language"
+             value="{{ code }}"
+             active="{% if code == CURRENT_LANGUAGE %}true{% endif %}"
+             only>
+  <c-avatar placeholder="{{ code|slice:":2" }}"
+            content_class="size-[2.25em] rounded-field bg-base-content/10 text-[0.8em] font-bold uppercase"
+            aria-hidden="true"
+            only />
+  <span class="flex min-w-0 flex-col leading-tight">
+    <span class="truncate font-medium">{{ info.name_local|capfirst }}</span>
+    <span class="truncate text-[0.85em] opacity-60">{{ info.name }}</span>
+  </span>
+  {% if code == CURRENT_LANGUAGE %}<c-icon name="check" />{% endif %}
+</c-menu.item>

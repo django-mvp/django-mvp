@@ -17,7 +17,7 @@
                 text="{{ current.code|slice:":2"|upper }}"
                 aria-label="{{ heading }}: {{ current.name_local|capfirst }}"
                 title="{{ heading }}: {{ current.name_local|capfirst }}"
-                content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
+                content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-64 overflow-y-auto" only>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden"
@@ -26,13 +26,7 @@
         <c-menu size="sm" class="w-full" only>
           <c-menu.title text="{{ heading }}" only />
           {% for code, name in LANGUAGES %}
-            {% get_language_info for code as info %}
-            <c-menu.item type="submit"
-                         name="language"
-                         value="{{ code }}"
-                         text="{{ info.name_local|capfirst }}"
-                         active="{% if code == CURRENT_LANGUAGE %}true{% endif %}"
-                         only />
+            <c-mvp.actions.language-switcher.item code="{{ code }}" only />
           {% endfor %}
         </c-menu>
       </form>

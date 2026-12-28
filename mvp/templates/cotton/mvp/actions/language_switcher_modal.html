@@ -27,36 +27,11 @@
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <c-menu size="lg" class="grid w-full grid-cols-1 gap-1 sm:grid-cols-2" only>
           {% for code, name in LANGUAGES %}
-            {% get_language_info for code as info %}
-            {% if code == CURRENT_LANGUAGE %}
-              <button type="submit"
-                      name="language"
-                      value="{{ code }}"
-                      aria-current="true"
-                      class="group relative flex items-center gap-3 rounded-box border border-primary bg-primary/10 p-2.5 text-start transition-colors">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-content">{{ code|slice:":2" }}</span>
-                <span class="flex min-w-0 flex-col leading-tight">
-                  <span class="truncate font-medium">{{ info.name_local|capfirst }}</span>
-                  <span class="truncate text-xs text-base-content/60">{{ info.name }}</span>
-                </span>
-                <c-icon name="check" class="ms-auto shrink-0 text-primary" />
-              </button>
-            {% else %}
-              <button type="submit"
-                      name="language"
-                      value="{{ code }}"
-                      class="group relative flex items-center gap-3 rounded-box border border-line p-2.5 text-start transition-colors hover:border-primary/50 hover:bg-base-300">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-base-300 text-xs font-bold uppercase text-base-content/70 transition-colors group-hover:bg-base-100">{{ code|slice:":2" }}</span>
-                <span class="flex min-w-0 flex-col leading-tight">
-                  <span class="truncate font-medium">{{ info.name_local|capfirst }}</span>
-                  <span class="truncate text-xs text-base-content/60">{{ info.name }}</span>
-                </span>
-              </button>
-            {% endif %}
+            <c-mvp.actions.language-switcher.item code="{{ code }}" only />
           {% endfor %}
-        </div>
+        </c-menu>
       </form>
       </c-modal.body>
     </c-modal>
