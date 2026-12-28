@@ -1,57 +1,38 @@
-{# @description Modal-based alternative to <c-mvp.actions.language-switcher>: a ghost globe button opens a dialog with a tappable grid of languages. #}
+{# @description Modal-based alternative to <c-mvp.actions.language-switcher>: a ghost button showing the globe and the current language's code opens a dialog with a tappable grid of languages. Renders only when more than one language is available. #}
 {# @prop id:text | default:"languageModal" | description:"Dialog id; override when placing more than one instance on a page." #}
+{# @prop heading:text | default:"Select a language" | description:"The dialog's title and the trigger's accessible name, such as \"Reading language\"." #}
 {# @prop size:select['sm','md','lg'] | description:"Globe button size, matching c-button's own sizes. Set it to match a sized sibling control, as the sidebar footer does at sm." #}
 {% load i18n %}
-<c-vars id="languageModal" size />
+<c-vars id="languageModal" size heading />
 {% if request.LANGUAGE_CODE %}
   {% get_current_language as CURRENT_LANGUAGE %}
   {% get_available_languages as LANGUAGES %}
   {% url "set_language" as set_language_url %}
-  {% if set_language_url %}
+  {% if set_language_url and LANGUAGES|length > 1 %}
+    {% get_language_info for CURRENT_LANGUAGE as current %}
+    {% trans "Select a language" as default_heading %}
+    {% firstof heading default_heading as heading %}
+    {% blocktranslate trimmed with name=current.name_local|capfirst asvar trigger_label %}{{ heading }}: {{ name }}{% endblocktranslate %}
     {% if request.user.is_authenticated %}{% url "mvp-set-language" as saving_url %}{% endif %}
     <c-button ghost
               icon="globe"
+              text="{{ current.code|slice:":2"|upper }}"
               size="{{ size }}"
-              class="btn-square"
-              aria-label="{% trans "Select a language" %}"
+              aria-label="{{ trigger_label }}"
+              title="{{ trigger_label }}"
               @click="{{ id }}.showModal()" only />
     <c-portal to="body">
     <c-modal id="{{ id }}" closable only>
-      <c-modal.header title="{% trans "Select a language" %}" icon="globe" only />
+      <c-modal.header title="{{ heading }}" icon="globe" only />
       <c-modal.body only>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <c-menu size="lg" class="grid w-full grid-cols-1 gap-1 p-0 sm:grid-cols-2" only>
           {% for code, name in LANGUAGES %}
-            {% get_language_info for code as info %}
-            {% if code == CURRENT_LANGUAGE %}
-              <button type="submit"
-                      name="language"
-                      value="{{ code }}"
-                      aria-current="true"
-                      class="group relative flex items-center gap-3 rounded-box border border-primary bg-primary/10 p-2.5 text-start transition-colors">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold uppercase text-primary-content">{{ code|slice:":2" }}</span>
-                <span class="flex min-w-0 flex-col leading-tight">
-                  <span class="truncate font-medium">{{ info.name_local }}</span>
-                  <span class="truncate text-xs text-base-content/60">{{ info.name }}</span>
-                </span>
-                <c-icon name="check" class="ms-auto shrink-0 text-primary" />
-              </button>
-            {% else %}
-              <button type="submit"
-                      name="language"
-                      value="{{ code }}"
-                      class="group relative flex items-center gap-3 rounded-box border border-line p-2.5 text-start transition-colors hover:border-primary/50 hover:bg-base-300">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-base-300 text-xs font-bold uppercase text-base-content/70 transition-colors group-hover:bg-base-100">{{ code|slice:":2" }}</span>
-                <span class="flex min-w-0 flex-col leading-tight">
-                  <span class="truncate font-medium">{{ info.name_local }}</span>
-                  <span class="truncate text-xs text-base-content/60">{{ info.name }}</span>
-                </span>
-              </button>
-            {% endif %}
+            <c-mvp.actions.language-switcher.item code="{{ code }}" only />
           {% endfor %}
-        </div>
+        </c-menu>
       </form>
       </c-modal.body>
     </c-modal>

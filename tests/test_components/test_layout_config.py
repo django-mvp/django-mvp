@@ -191,7 +191,7 @@ class TestPackagedHeaderActions:
 
         assert soup.select_one("[data-theme-cycle]") is not None
         assert soup.select_one("[data-toggle-theme]") is None
-        assert soup.select_one('button[aria-label="Select a language"]') is not None
+        assert soup.select_one('button[aria-label^="Select a language"]') is not None
         assert soup.select_one("dialog#languageModal") is not None
 
 

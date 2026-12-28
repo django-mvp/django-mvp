@@ -508,12 +508,38 @@ Two i18n language pickers ship as widgets — use whichever fits the slot:
 
 - **`mvp.actions.language-switcher`** — a compact dropdown menu. Best in the navbar, where
   it opens in place.
-- **`mvp.actions.language-switcher-modal`** — a globe button that opens a centered modal with
+- **`mvp.actions.language-switcher-modal`** — a button that opens a centered modal with
   a responsive, tappable grid of languages (one column on phones, two from `sm` up), the
   active language highlighted. When there are more languages than fit, the dialog's body
   scrolls with its scrollbar at the dialog's edge and the header stays in view. Better for
   touch and for narrow slots such as a toolbar, where a dropdown would be cramped. It's the
   variant the header's actions ship with by default, for that reason.
+
+Each trigger shows a globe and the current language's code, such as "EN", and is named
+for screen readers after the heading and the current language: "Select a language:
+English". Each language is drawn by `<c-mvp.actions.language-switcher.item>`: its code,
+its own name with a capital first letter, and its English name, with a check against the
+current one. Neither switcher is drawn when `LANGUAGES` holds a single language.
+
+To call the switcher something else, such as "Reading language", pass `heading`. It names
+the trigger and titles the menu or the dialog. The header's actions are listed by component
+name, so to change the heading there, wrap the switcher in a component of your own and list
+that instead:
+
+```html
+{# templates/cotton/myapp/reading_language.html #}
+<c-mvp.actions.language-switcher-modal heading="Reading language" />
+```
+
+```python
+MVP_CONFIG = {
+    "layout": {
+        "navbar": {
+            "actions": ["mvp.actions.theme-cycle", "myapp.reading-language"],
+        },
+    },
+}
+```
 
 Both post to Django's `set_language` view and preserve the current path, so they are
 interchangeable. For a signed-in person they post to django-mvp's `mvp-set-language` view

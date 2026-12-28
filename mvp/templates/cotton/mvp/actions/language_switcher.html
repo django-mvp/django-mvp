@@ -1,31 +1,33 @@
-{# @description i18n language dropdown; renders only when LocaleMiddleware is installed and set_language reverses. #}
+{# @description i18n language dropdown; renders only when LocaleMiddleware is installed, set_language reverses and more than one language is available. The trigger shows the current language's code. #}
+{# @prop heading:text | default:"Select a language" | description:"The menu's title and the trigger's accessible name, such as \"Reading language\"." #}
+{% load i18n %}
+<c-vars heading />
 {% if request.LANGUAGE_CODE %}
-  {% load i18n %}
   {% get_current_language as CURRENT_LANGUAGE %}
   {% get_available_languages as LANGUAGES %}
-  {% get_language_info for CURRENT_LANGUAGE as lang %}
   {% url "set_language" as set_language_url %}
-  {% if set_language_url %}
+  {% if set_language_url and LANGUAGES|length > 1 %}
+    {% get_language_info for CURRENT_LANGUAGE as current %}
+    {% trans "Select a language" as default_heading %}
+    {% firstof heading default_heading as heading %}
+    {% blocktranslate trimmed with name=current.name_local|capfirst asvar trigger_label %}{{ heading }}: {{ name }}{% endblocktranslate %}
     {% if request.user.is_authenticated %}{% url "mvp-set-language" as saving_url %}{% endif %}
     <c-mvp.dropdown halign="end"
                 ghost
                 icon="globe"
-                content_class="mt-4 h-[30.5rem] max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
-      <p class="px-3 pt-2 pb-1 text-xs font-semibold uppercase text-base-content/60">{% trans "Select a language" %}</p>
+                text="{{ current.code|slice:":2"|upper }}"
+                aria-label="{{ trigger_label }}"
+                title="{{ trigger_label }}"
+                content_class="mt-4 max-h-[calc(100vh-8.6rem)] w-56 overflow-y-auto" only>
       <form action="{{ saving_url|default:set_language_url }}" method="post">
         {% csrf_token %}
         <input type="hidden"
                name="next"
                value="{{ request.get_full_path }}" />
         <c-menu size="sm" class="w-full" only>
+          <c-menu.title text="{{ heading }}" only />
           {% for code, name in LANGUAGES %}
-            {% get_language_info for code as lang %}
-            <c-menu.item type="submit"
-                         name="language"
-                         value="{{ code }}"
-                         text="{{ lang.name_local }}"
-                         active="{% if code == CURRENT_LANGUAGE %}true{% endif %}"
-                         only />
+            <c-mvp.actions.language-switcher.item code="{{ code }}" only />
           {% endfor %}
         </c-menu>
       </form>
