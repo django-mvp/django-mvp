@@ -75,7 +75,7 @@ def _fill(page, selector):
     return page.evaluate("selector => fill(selector)", selector)
 
 
-def _paints(page, selector, surface):
+def wait_until_painted(page, selector, surface):
     """Wait until ``selector`` paints the ``surface`` colour, then say what it paints.
 
     A theme change repaints over the next frames, and a loaded machine can read
@@ -123,7 +123,7 @@ class TestAStockThemeWithNoExtraCss:
             (".mvp-sidebar-footer", "base-300"),
             ("main .card.bg-base-100", "base-100"),
         ):
-            filled, wanted = _paints(page, selector, surface)
+            filled, wanted = wait_until_painted(page, selector, surface)
             assert filled == wanted, selector
 
     @pytest.mark.parametrize("theme", STOCK_THEMES)
