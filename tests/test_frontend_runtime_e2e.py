@@ -15,8 +15,12 @@ works.
 import pytest
 from playwright.sync_api import expect
 
-from demo.settings import MVP_CONFIG as DEMO_MVP_CONFIG
-from tests.conftest import requires_browser, wait_for_alpine, wait_until_still
+from tests.conftest import (
+    THEME_CHOICES,
+    requires_browser,
+    wait_for_alpine,
+    wait_until_still,
+)
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -111,7 +115,7 @@ class TestThemeChangeStillWorks:
     def test_a_dropdown_entry_sets_that_theme_and_it_survives_a_reload(
         self, page, live_server, mvp_config
     ):
-        mvp_config("theme", "choices", DEMO_MVP_CONFIG["theme"]["choices"])
+        mvp_config("theme", "choices", THEME_CHOICES)
 
         page.goto(f"{live_server.url}/theme/")
 
