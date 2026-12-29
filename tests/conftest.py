@@ -271,6 +271,10 @@ def project_components(settings):
 #: individual tests used to set failed one run in six on a loaded CI runner.
 BROWSER_TIMEOUT_MS = 20_000
 
+#: The themes the browser tests offer in the theme menu, set apart from the
+#: demo's own list so changing the demo's themes never changes these tests.
+THEME_CHOICES = ["light", "dark", "cupcake", "corporate", "dracula", "synthwave"]
+
 VENDORED = Path(__file__).resolve().parent / "fixtures" / "vendor"
 AXE_SCRIPT = Path(__file__).resolve().parent / "fixtures" / "axe.min.js"
 

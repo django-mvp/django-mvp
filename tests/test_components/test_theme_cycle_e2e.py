@@ -8,8 +8,7 @@ show either, so these drive the button and read the applied theme back.
 import pytest
 from playwright.sync_api import expect
 
-from demo.settings import MVP_CONFIG as DEMO_MVP_CONFIG
-from tests.conftest import requires_browser
+from tests.conftest import THEME_CHOICES, requires_browser
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -178,7 +177,7 @@ class TestNoTransitionsOnSwitch:
     def test_a_named_theme_entry_starts_no_transitions(
         self, page, live_server, mvp_config
     ):
-        mvp_config("theme", "choices", DEMO_MVP_CONFIG["theme"]["choices"])
+        mvp_config("theme", "choices", THEME_CHOICES)
         page.goto(f"{live_server.url}/theme/")
 
         page.locator('[data-set-theme="dracula"]').first.evaluate("el => el.click()")
