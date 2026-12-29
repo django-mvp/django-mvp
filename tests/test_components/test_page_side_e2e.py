@@ -16,7 +16,12 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 
 from demo import urls as demo_urls
-from tests.conftest import requires_browser, urlconf_of, wait_for_transitions
+from tests.conftest import (
+    requires_browser,
+    urlconf_of,
+    wait_for_alpine,
+    wait_for_transitions,
+)
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -75,7 +80,8 @@ def side_test_urls(settings):
 
 def open_page(page, live_server, query="", viewport=VIEWPORT):
     page.set_viewport_size(viewport)
-    page.goto(f"{live_server.url}/side-test/{query}")
+    page.goto(f"{live_server.url}/side-test/{query}", wait_until="domcontentloaded")
+    wait_for_alpine(page)
 
 
 def top(page, selector):
@@ -595,8 +601,10 @@ def side_drawer_page(request):
 
 def open_drawer_page(page, live_server, query="", viewport=NARROW):
     page.set_viewport_size(viewport)
-    page.goto(f"{live_server.url}/side-drawer-test/{query}")
-    page.wait_for_function("() => window.Alpine !== undefined")
+    page.goto(
+        f"{live_server.url}/side-drawer-test/{query}", wait_until="domcontentloaded"
+    )
+    wait_for_alpine(page)
 
 
 def in_panel(page):

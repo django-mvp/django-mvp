@@ -75,6 +75,19 @@ def _fill(page, selector):
     return page.evaluate("selector => fill(selector)", selector)
 
 
+def _paints(page, selector, surface):
+    """Wait until ``selector`` paints the ``surface`` colour, then say what it paints.
+
+    A theme change repaints over the next frames, and a loaded machine can read
+    the colour before then, so the read retries until the colours agree.
+    """
+    page.wait_for_function(
+        "([selector, name]) => fill(selector) === surface(name)",
+        arg=[selector, surface],
+    )
+    return _fill(page, selector), _surface(page, surface)
+
+
 def _surface(page, name):
     return page.evaluate("name => surface(name)", name)
 
@@ -102,12 +115,16 @@ class TestAStockThemeWithNoExtraCss:
     def test_each_base_colour_paints_its_own_surface(self, page, live_server, theme):
         _open(page, live_server, PREVIEW_PAGE, WIDE, theme)
 
-        assert _fill(page, "html") == _surface(page, "base-200")
-        assert _fill(page, ".mvp-header") == _surface(page, "base-200")
-        assert _fill(page, ".mvp-sidebar") == _surface(page, "base-300")
-        assert _fill(page, ".mvp-sidebar-header") == _surface(page, "base-300")
-        assert _fill(page, ".mvp-sidebar-footer") == _surface(page, "base-300")
-        assert _fill(page, "main .card.bg-base-100") == _surface(page, "base-100")
+        for selector, surface in (
+            ("html", "base-200"),
+            (".mvp-header", "base-200"),
+            (".mvp-sidebar", "base-300"),
+            (".mvp-sidebar-header", "base-300"),
+            (".mvp-sidebar-footer", "base-300"),
+            ("main .card.bg-base-100", "base-100"),
+        ):
+            filled, wanted = _paints(page, selector, surface)
+            assert filled == wanted, selector
 
     @pytest.mark.parametrize("theme", STOCK_THEMES)
     def test_the_three_surfaces_are_told_apart(self, page, live_server, theme):
