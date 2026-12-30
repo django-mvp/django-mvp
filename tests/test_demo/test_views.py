@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from demo.views import ProductListView
 from mvp.warnings import MVPDeprecationWarning
-from tests.factories import ProductFactory
+from tests.test_demo.factories import ProductFactory
 
 
 @pytest.mark.django_db

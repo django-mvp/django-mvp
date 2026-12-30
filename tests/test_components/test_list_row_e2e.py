@@ -17,7 +17,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
-from demo import urls as demo_urls
 from tests.conftest import (
     frames,
     requires_browser,
@@ -26,6 +25,7 @@ from tests.conftest import (
     wait_for_transitions,
     wait_until_still,
 )
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -248,7 +248,7 @@ def row_test_urls(settings, mvp_config):
         path("row-swipe/emptied/", emptied_request),
         path("row-swipe-rows/", swapped_rows),
         path("row-swipe/<str:name>/", swipe_page),
-        *demo_urls.urlpatterns,
+        *site_patterns,
     )
 
 

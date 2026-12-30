@@ -1,9 +1,9 @@
 """The demo's URLconf without the search mounted, for tests of a host that has none."""
 
-from demo.urls import urlpatterns as demo_patterns
+from tests.urls import urlpatterns as site_patterns
 
 urlpatterns = [
-    pattern for pattern in demo_patterns if str(pattern.pattern) != "search/"
+    pattern for pattern in site_patterns if str(pattern.pattern) != "search/"
 ]
 
 # Django reads the error handlers off the root URLconf module.

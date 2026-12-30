@@ -17,8 +17,6 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
-from demo import urls as demo_urls
-from demo.models import Project
 from mvp.ordering import save_order
 from tests.conftest import (
     requires_browser,
@@ -27,6 +25,8 @@ from tests.conftest import (
     wait_until_still,
 )
 from tests.factories import ProjectFactory, ProjectTaskFactory
+from tests.testapp_models.models import Project
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -387,7 +387,7 @@ def reorder_test_urls(settings):
         path("reorder-test/set/", set_page),
         path("reorder-test/script/page/", script_page),
         path("reorder-test/script/", script_save),
-        *demo_urls.urlpatterns,
+        *site_patterns,
     )
 
 

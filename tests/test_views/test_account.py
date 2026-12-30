@@ -42,7 +42,7 @@ def _urlconf():
     """The demo site's URLs, which include ``mvp.urls``. Including it a second
     time would mount the Account Center twice, which the package refuses."""
     patterns = [
-        path("", include("demo.urls")),
+        path("", include("tests.urls")),
     ]
     return type("_URLConf", (), {"urlpatterns": patterns})
 
@@ -58,7 +58,7 @@ def _fixture_urlconf():
     urlconf missing it 500s on any full-page render, not just this story's."""
     patterns = [
         path("testapp-account/", include("tests.testapp_account.urls")),
-        path("", include("demo.urls")),
+        path("", include("tests.urls")),
     ]
     return type("_FixtureURLConf", (), {"urlpatterns": patterns})
 

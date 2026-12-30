@@ -141,7 +141,7 @@ class TestDeclaredSettings:
             "model = Product",
             'list_item_template = "cards/product_card.html"',
         ]
-        assert "from demo.models import Product" in code
+        assert "from tests.testapp_models.models import Product" in code
 
     def test_the_forms_own_fields_are_written(self, client, product):
         code = code_of(client, "form", product, page_lead="X")
@@ -367,7 +367,7 @@ def route_pasted(tmp_path, settings):
             if hasattr(entry, "name")
         ]
         urls = types.ModuleType("pasted_urls")
-        urls.urlpatterns = [*patterns, path("", include("demo.urls"))]
+        urls.urlpatterns = [*patterns, path("", include("tests.urls"))]
         sys.modules["pasted_urls"] = urls
         made.extend([module_name, "pasted_urls"])
         settings.ROOT_URLCONF = "pasted_urls"

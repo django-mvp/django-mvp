@@ -14,7 +14,7 @@ from django.urls import reverse
 
 from demo.models import Product, Project
 from demo.playgrounds import pick_product
-from tests.factories import OrderLineFactory, ProductFactory
+from tests.test_demo.factories import OrderLineFactory, ProductFactory
 
 KINDS = ["page", "list", "form", "detail", "delete"]
 

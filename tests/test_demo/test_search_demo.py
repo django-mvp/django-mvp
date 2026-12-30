@@ -7,7 +7,7 @@ import pytest
 from django.urls import reverse
 
 from mvp.search.checks import check_search
-from tests.factories import ArticleFactory, ProductFactory
+from tests.test_demo.factories import ArticleFactory, ProductFactory
 
 
 @pytest.fixture

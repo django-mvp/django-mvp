@@ -4,9 +4,10 @@ Test-specific Django settings.
 These settings stand alone: nothing here is read from ``demo/settings.py``, so
 changing the demo's settings, middleware or templates for presentation never
 changes what the test suite sees. The apps, middleware and templates listed
-below are the smallest set the packaged pages need. The demo's own apps are
-installed because the demo's models, URLs and pages are still what most tests
-build on, and ``tests/test_demo/`` tests the demo itself.
+below are the smallest set the packaged pages need. The tests build on their
+own models, in ``tests/testapp_models``. The demo's apps are still installed
+because the demo's URLs and pages are what many tests render, and
+``tests/test_demo/`` tests the demo itself.
 """
 
 from pathlib import Path
@@ -59,7 +60,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
 ]
 
-ROOT_URLCONF = "demo.urls"
+ROOT_URLCONF = "tests.urls"
 
 TEMPLATES = [
     {
@@ -230,6 +231,10 @@ INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_preferences"]
 
 # An indexed model for the search's model kind (FS-016, tests/testapp_search/).
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_search"]
+
+# The models the tests build on, with the pages that show them
+# (tests/testapp_models/). The demo's own models are used only by tests/test_demo/.
+INSTALLED_APPS = [*INSTALLED_APPS, "tests.testapp_models"]
 
 # django-mvp layout config the test suite asserts on. Defined here — NOT read
 # from demo/settings.py — so visual tweaks to the demo don't ripple into tests.

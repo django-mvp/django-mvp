@@ -18,7 +18,6 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
-from demo import urls as demo_urls
 from tests.conftest import (
     frames,
     requires_browser,
@@ -26,6 +25,7 @@ from tests.conftest import (
     wait_for_alpine,
     wait_for_transitions,
 )
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -134,7 +134,7 @@ def sheet_test_urls(settings):
         path("posted/", landing_page),
         path("missing-page/", landing_page),
         path("not-a-sheet-page/", landing_page),
-        *demo_urls.urlpatterns,
+        *site_patterns,
     )
 
 

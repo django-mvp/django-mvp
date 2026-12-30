@@ -1,0 +1,41 @@
+{% extends "detail_view.html" %}
+{# Edit and delete come from the packaged template. Only the body is ours. #}
+{% block page.content %}
+  <c-mvp.grid cols="1" md="2" gap="3">
+    <div>
+      <dl>
+        <dt>Name</dt>
+        <dd>
+          {{ object.name }}
+        </dd>
+        <dt>Category</dt>
+        <dd>
+          {{ object.category }}
+        </dd>
+        <dt>Price</dt>
+        <dd>
+          ${{ object.price }}
+        </dd>
+        <dt>Stock</dt>
+        <dd>
+          {{ object.stock }}
+        </dd>
+        <dt>Status</dt>
+        <dd>
+          {{ object.get_status_display }}
+        </dd>
+      </dl>
+    </div>
+    <div>
+      <p>{{ object.description }}</p>
+    </div>
+  </c-mvp.grid>
+  <c-button href="{% url "product-order-lines" pk=object.pk %}"
+            text="Edit product and order lines"
+            icon="list"
+            size="sm" />
+  <c-button href="{% url "product-order-lines-rows-only" pk=object.pk %}"
+            text="Edit order lines only"
+            icon="list-ul"
+            size="sm" />
+{% endblock page.content %}

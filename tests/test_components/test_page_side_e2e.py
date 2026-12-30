@@ -15,13 +15,13 @@ from django.template import engines
 from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 
-from demo import urls as demo_urls
 from tests.conftest import (
     requires_browser,
     urlconf_of,
     wait_for_alpine,
     wait_for_transitions,
 )
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -74,7 +74,7 @@ def side_test_page(request):
 @pytest.fixture(autouse=True)
 def side_test_urls(settings):
     settings.ROOT_URLCONF = urlconf_of(
-        path("side-test/", side_test_page), *demo_urls.urlpatterns
+        path("side-test/", side_test_page), *site_patterns
     )
 
 
@@ -626,7 +626,7 @@ class TestSideDrawer:
     @pytest.fixture(autouse=True)
     def side_test_urls(self, settings):
         settings.ROOT_URLCONF = urlconf_of(
-            path("side-drawer-test/", side_drawer_page), *demo_urls.urlpatterns
+            path("side-drawer-test/", side_drawer_page), *site_patterns
         )
 
     def open(self, page):
@@ -828,7 +828,7 @@ class TestSideDrawerSlide:
     @pytest.fixture(autouse=True)
     def side_test_urls(self, settings):
         settings.ROOT_URLCONF = urlconf_of(
-            path("side-drawer-test/", side_drawer_page), *demo_urls.urlpatterns
+            path("side-drawer-test/", side_drawer_page), *site_patterns
         )
 
     @staticmethod

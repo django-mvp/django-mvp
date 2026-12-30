@@ -22,7 +22,6 @@ from django.db import connection
 from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 
-from demo.models import OrderLine, Product, Project, ProjectNote, ProjectTask
 from mvp.views.edit import MVPCreateView, MVPUpdateView
 from mvp.views.inline import InlineFormSet, InlinesMixin
 from tests.factories import (
@@ -30,6 +29,13 @@ from tests.factories import (
     ProjectFactory,
     ProjectNoteFactory,
     ProjectTaskFactory,
+)
+from tests.testapp_models.models import (
+    OrderLine,
+    Product,
+    Project,
+    ProjectNote,
+    ProjectTask,
 )
 
 

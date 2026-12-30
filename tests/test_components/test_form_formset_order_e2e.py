@@ -14,8 +14,8 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
-from demo import urls as demo_urls
 from tests.conftest import requires_browser, urlconf_of
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -68,7 +68,7 @@ def formset_page(request):
 def formset_order_urls(settings):
     settings.ROOT_URLCONF = urlconf_of(
         path("formset-order-test/", formset_page),
-        *demo_urls.urlpatterns,
+        *site_patterns,
     )
 
 

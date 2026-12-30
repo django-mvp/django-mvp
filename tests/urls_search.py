@@ -2,10 +2,10 @@
 
 from django.urls import include, path
 
-from demo.urls import urlpatterns as demo_patterns
+from tests.urls import urlpatterns as site_patterns
 
 urlpatterns = [
-    *demo_patterns,
+    *site_patterns,
     path("search/", include("mvp.search.urls")),
 ]
 
