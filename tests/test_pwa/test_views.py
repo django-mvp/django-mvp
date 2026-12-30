@@ -163,7 +163,7 @@ class TestInstallView:
     @pytest.fixture(autouse=True)
     def in_the_app_shell(self):
         # The page draws the whole shell, whose menus link to the demo's pages.
-        with override_settings(ROOT_URLCONF="demo.urls"):
+        with override_settings(ROOT_URLCONF="tests.urls"):
             yield
 
     def test_the_other_devices_are_readable_without_the_script(self, client):

@@ -4,12 +4,12 @@ Placed after the host's own routes, so the host's pages still resolve first.
 The demo's URLs include ``mvp.urls``, which mounts the Account Center.
 """
 
-from demo.urls import urlpatterns as demo_patterns
 from mvp.mounted import mount
 from tests.testapp_mounted.mounted import testapp_mounted
+from tests.urls import urlpatterns as site_patterns
 
 urlpatterns = [
-    *demo_patterns,
+    *site_patterns,
     mount("", testapp_mounted, main=True),
 ]
 

@@ -13,8 +13,8 @@ from django.template import engines
 from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 
-from demo.urls import urlpatterns as demo_patterns
 from tests.conftest import requires_browser, urlconf_of, wait_for_alpine
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -61,7 +61,7 @@ def scroller_page(request):
     return HttpResponse(engines["django"].from_string(source).render(context, request))
 
 
-SCROLLER_URLCONF = urlconf_of(path("scroller/", scroller_page), *demo_patterns)
+SCROLLER_URLCONF = urlconf_of(path("scroller/", scroller_page), *site_patterns)
 
 
 @pytest.fixture

@@ -28,10 +28,10 @@ from django.template.loader_tags import BlockNode, ExtendsNode
 from django.test import RequestFactory, override_settings
 from django.utils import translation
 
-from demo import urls as demo_urls
 from mvp.config import MVP_CONFIG
 from tests.conftest import urlconf_of
 from tests.factories import CategoryFactory, ProductFactory
+from tests.urls import urlpatterns as site_patterns
 
 MVP_TEMPLATES = Path(apps.get_app_config("mvp").path) / "templates"
 DEMO_TEMPLATES = Path(apps.get_app_config("demo").path) / "templates"
@@ -209,7 +209,7 @@ class TestIconStylesheet:
 class TestShellHeadWithPwaOn:
     @pytest.fixture(autouse=True)
     def urls_mounted(self, settings):
-        settings.ROOT_URLCONF = "demo.urls"
+        settings.ROOT_URLCONF = "tests.urls"
 
     def test_it_links_the_manifest(self):
         link = head_soup().find("link", rel="manifest")
@@ -326,7 +326,7 @@ class TestShellHeadWithoutMvpUrls:
         settings.ROOT_URLCONF = urlconf_of(
             *[
                 pattern
-                for pattern in demo_urls.urlpatterns
+                for pattern in site_patterns
                 if getattr(getattr(pattern, "urlconf_name", None), "__name__", None)
                 != "mvp.urls"
             ]
@@ -345,7 +345,7 @@ class TestShellHeadWithoutMvpUrls:
 class TestShellHeadWithConfiguredValues:
     @pytest.fixture(autouse=True)
     def urls_mounted(self, settings):
-        settings.ROOT_URLCONF = "demo.urls"
+        settings.ROOT_URLCONF = "tests.urls"
 
     def test_a_project_head_template_replaces_the_packaged_one(self, settings):
         project_templates = Path(__file__).parent / "fixtures" / "override_templates"

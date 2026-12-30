@@ -22,7 +22,6 @@ from django.urls import include, path, resolve, reverse
 from django.views.decorators.csrf import csrf_exempt
 from flex_menu import Menu, MenuItem
 
-from demo.urls import urlpatterns as demo_patterns
 from mvp.menus import AppMenu
 from mvp.mounted import MountedApp, check_mounted_apps, mount
 from tests.conftest import urlconf_of
@@ -33,16 +32,17 @@ from tests.testapp_mounted.mounted import (
     testapp_mounted_staff,
 )
 from tests.testapp_mounted.views import IndexView
+from tests.urls import urlpatterns as site_patterns
 
 PLAIN_URLCONF = urlconf_of(
-    *demo_patterns, path("mounted/", include("tests.testapp_mounted.urls"))
+    *site_patterns, path("mounted/", include("tests.testapp_mounted.urls"))
 )
-ROOT_MOUNT_URLCONF = urlconf_of(*demo_patterns, mount("", testapp_mounted))
+ROOT_MOUNT_URLCONF = urlconf_of(*site_patterns, mount("", testapp_mounted))
 OTHER_PREFIX_URLCONF = urlconf_of(
-    *demo_patterns, mount("elsewhere/nested/", testapp_mounted)
+    *site_patterns, mount("elsewhere/nested/", testapp_mounted)
 )
 CHECKED_URLCONF = urlconf_of(
-    *demo_patterns,
+    *site_patterns,
     mount("mounted/", testapp_mounted_staff),
     handler403="tests.testapp_mounted.views.forbidden",
     handler404="mvp.views.error.not_found",
@@ -267,7 +267,7 @@ class TestHasPermission:
 class TestHostEntryFromInstance:
     def test_entry_is_current_on_the_apps_pages(self, client):
         host = MountedFixtureApp(name="Journal")
-        urlconf = urlconf_of(*demo_patterns, mount("j/", host))
+        urlconf = urlconf_of(*site_patterns, mount("j/", host))
         template = Template(
             "{% load flex_menu %}{% render_menu menu renderer='sidebar' %}"
         )
@@ -581,7 +581,7 @@ class TestMountedModuleIncludedElsewhere:
 
     def test_the_second_route_really_skips_the_check(self, client):
         urlconf = urlconf_of(
-            *demo_patterns,
+            *site_patterns,
             mount("mounted/", testapp_mounted_staff),
             path("again/", include("tests.testapp_mounted.urls")),
         )
@@ -603,7 +603,7 @@ class TestMountedAppWithoutAMenu:
             urls=[path("", ok_view, name="index")],
             landing="index",
         )
-        urlconf = urlconf_of(*demo_patterns, mount("nm/", app))
+        urlconf = urlconf_of(*site_patterns, mount("nm/", app))
 
         with override_settings(ROOT_URLCONF=urlconf):
             response = client.get("/layout/")
@@ -788,7 +788,7 @@ def host_linking_app(name, *entries):
 
 def host_urlconf(*mounts):
     """The demo's URLs with ``mounts`` added, as a URLconf ``override_settings`` takes."""
-    return urlconf_of(*demo_patterns, *mounts)
+    return urlconf_of(*site_patterns, *mounts)
 
 
 @pytest.mark.django_db

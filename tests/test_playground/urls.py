@@ -18,5 +18,5 @@ urlpatterns = [
     path("products/add/", views.FormPlayground.as_view(), name="form"),
     path("products/<int:pk>/", views.DetailPlayground.as_view(), name="detail"),
     path("products/<int:pk>/delete/", views.DeletePlayground.as_view(), name="delete"),
-    path("", include("demo.urls")),
+    path("", include("tests.urls")),
 ]

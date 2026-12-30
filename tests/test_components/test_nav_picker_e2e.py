@@ -16,13 +16,13 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 from playwright.sync_api import expect
 
-from demo import urls as demo_urls
 from tests.conftest import (
     requires_browser,
     urlconf_of,
     wait_for_alpine,
     wait_until_still,
 )
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -48,7 +48,7 @@ def picker_page(request):
 @pytest.fixture(autouse=True)
 def picker_urls(settings):
     settings.ROOT_URLCONF = urlconf_of(
-        path("picker-test/", picker_page), *demo_urls.urlpatterns
+        path("picker-test/", picker_page), *site_patterns
     )
 
 

@@ -64,7 +64,7 @@ def hardcoded_surfaces(html):
 class TestHardcodedSurfaces:
     @pytest.fixture(autouse=True)
     def urls_mounted(self, settings):
-        settings.ROOT_URLCONF = "demo.urls"
+        settings.ROOT_URLCONF = "tests.urls"
 
     def test_no_page_names_a_surface_against_its_meaning(self):
         ProductFactory.create_batch(2)

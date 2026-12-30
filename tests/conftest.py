@@ -54,6 +54,7 @@ def urlconf_of(*patterns, **attributes):
 
 PWA_URLCONF_MODULES = (
     "demo.urls",
+    "tests.urls",
     "tests.urls_pwa",
 )
 

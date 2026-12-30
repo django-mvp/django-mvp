@@ -367,7 +367,7 @@ def route_pasted(tmp_path, settings):
             if hasattr(entry, "name")
         ]
         urls = types.ModuleType("pasted_urls")
-        urls.urlpatterns = [*patterns, path("", include("demo.urls"))]
+        urls.urlpatterns = [*patterns, path("", include("tests.urls"))]
         sys.modules["pasted_urls"] = urls
         made.extend([module_name, "pasted_urls"])
         settings.ROOT_URLCONF = "pasted_urls"

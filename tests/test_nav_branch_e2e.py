@@ -20,7 +20,6 @@ from django.urls import path
 from django_cotton.compiler_regex import CottonCompiler
 from flex_menu import Menu, MenuItem
 
-from demo import urls as demo_urls
 from mvp.menus import MenuCollapse
 from tests.conftest import (
     requires_browser,
@@ -29,6 +28,7 @@ from tests.conftest import (
     wait_for_transitions,
     wait_until_still,
 )
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser]
 
@@ -270,7 +270,7 @@ def nav_test_urls(settings):
     addresses += ["components/", "components/card/", "errors/400/"]
     settings.ROOT_URLCONF = urlconf_of(
         *(path(address, nav_test_page) for address in addresses),
-        *demo_urls.urlpatterns,
+        *site_patterns,
     )
 
 

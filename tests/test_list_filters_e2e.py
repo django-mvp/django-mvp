@@ -20,7 +20,6 @@ from django import forms
 from django.urls import path
 from playwright.sync_api import expect
 
-from demo.urls import urlpatterns as demo_patterns
 from tests.conftest import (
     frames,
     requires_browser,
@@ -32,6 +31,7 @@ from tests.factories import CategoryFactory, ProductFactory
 from tests.testapp_models.filters import ProductFilter
 from tests.testapp_models.models import Category, Product
 from tests.testapp_models.views import ProductListView
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 
@@ -96,7 +96,7 @@ class NoLayoutListView(ProductListView):
 NO_LAYOUT_PAGE = "/no-layout/"
 NO_LAYOUT_URLCONF = urlconf_of(
     path(NO_LAYOUT_PAGE.strip("/") + "/", NoLayoutListView.as_view()),
-    *demo_patterns,
+    *site_patterns,
 )
 
 
@@ -193,7 +193,7 @@ BEHIND_THE_BUTTON_URLCONF = urlconf_of(
     path(
         BEHIND_THE_BUTTON_PAGE.strip("/") + "/", PanelBehindTheButtonListView.as_view()
     ),
-    *demo_patterns,
+    *site_patterns,
 )
 
 
@@ -223,7 +223,7 @@ DEVELOPERS_WIDGET_URLCONF = urlconf_of(
     path(
         DEVELOPERS_WIDGET_PAGE.strip("/") + "/", DevelopersWidgetPanelListView.as_view()
     ),
-    *demo_patterns,
+    *site_patterns,
 )
 
 
@@ -430,7 +430,7 @@ class SeveralValuesListView(ProductListView):
 SEVERAL_VALUES_PAGE = "/several-values/"
 SEVERAL_VALUES_URLCONF = urlconf_of(
     path(SEVERAL_VALUES_PAGE.strip("/") + "/", SeveralValuesListView.as_view()),
-    *demo_patterns,
+    *site_patterns,
 )
 
 
@@ -616,7 +616,7 @@ class TwoTextFiltersListView(ProductListView):
 TWO_TEXT_FILTERS_PAGE = "/two-text-filters/"
 TWO_TEXT_FILTERS_URLCONF = urlconf_of(
     path(TWO_TEXT_FILTERS_PAGE.strip("/") + "/", TwoTextFiltersListView.as_view()),
-    *demo_patterns,
+    *site_patterns,
 )
 
 
@@ -737,7 +737,7 @@ PHONE_TOOLBAR_PANEL_URLCONF = urlconf_of(
     path(
         PHONE_TOOLBAR_PANEL_PAGE.strip("/") + "/", PhoneToolbarPanelListView.as_view()
     ),
-    *demo_patterns,
+    *site_patterns,
 )
 
 

@@ -21,12 +21,16 @@ from django.urls import path
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from playwright.sync_api import expect
 
-from demo.urls import urlpatterns as demo_patterns
 from tests.conftest import requires_browser, urlconf_of, wait_for_alpine
 from tests.factories import ProductFactory
-from tests.testapp_models.filters import ProductFilter
+from tests.testapp_models.filters import (
+    DropdownsProductFilter,
+    PanelOnlyProductFilter,
+    ProductFilter,
+)
 from tests.testapp_models.models import Product
 from tests.testapp_models.views import ProductListView
+from tests.urls import urlpatterns as site_patterns
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 
@@ -75,10 +79,26 @@ class ArrangedListView(ProductListView):
     filterset_class = ArrangedFilter
 
 
+class DropdownsListView(ProductListView):
+    """The product list with its filters in dropdowns and the panel."""
+
+    filterset_class = DropdownsProductFilter
+
+
+class PanelOnlyListView(ProductListView):
+    """The product list with every filter in the panel."""
+
+    filterset_class = PanelOnlyProductFilter
+
+
 ARRANGED_PAGE = "/arranged/"
+DROPDOWNS_PAGE = "/dropdowns/"
+PANEL_ONLY_PAGE = "/panel-only/"
 ARRANGED_URLCONF = urlconf_of(
     path(ARRANGED_PAGE.strip("/") + "/", ArrangedListView.as_view()),
-    *demo_patterns,
+    path(DROPDOWNS_PAGE.strip("/") + "/", DropdownsListView.as_view()),
+    path(PANEL_ONLY_PAGE.strip("/") + "/", PanelOnlyListView.as_view()),
+    *site_patterns,
 )
 
 
@@ -211,8 +231,6 @@ LAID_OUT_PAGES = [
     pytest.param(ARRANGED_PAGE, "status=draft", "sku=ABC", id="arranged"),
     pytest.param(PRODUCTS_PAGE, "is_featured=true", "price_min=5", id="products"),
 ]
-DROPDOWNS_PAGE = "/playground/list/?set-filters=dropdowns"
-PANEL_ONLY_PAGE = "/playground/list/?set-filters=panel"
 
 
 def box(locator):
@@ -294,7 +312,7 @@ class TestToolbarOnAPhone:
     def test_scrolling_the_row_leaves_the_search_and_sort_where_they_are(
         self, page, live_server, products
     ):
-        open_page(page, live_server, f"{DROPDOWNS_PAGE}&status=draft", PHONE)
+        open_page(page, live_server, f"{DROPDOWNS_PAGE}?status=draft", PHONE)
         search = page.locator(".mvp-list-toolbar-search")
         sort = page.locator(".mvp-list-toolbar-controls")
         scroller = page.locator(".mvp-list-toolbar-row .mvp-scroller")
