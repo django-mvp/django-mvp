@@ -230,7 +230,7 @@ class CategoryUpdateView(OpenToEveryone, MVPUpdateView):
 
 
 class CategoryDeleteWithRelatedView(OpenToEveryone, MVPDeleteView):
-    """Delete confirmation for Category — shows cascade-deleted Products as related objects.
+    """Delete confirmation for Category, naming the products deleted with it.
 
     Uses a low cap (3) to allow overflow testing without creating large datasets.
     """

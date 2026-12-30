@@ -3,19 +3,19 @@
 One factory per model. Variants are expressed by overriding fields at the call
 site — `ProductFactory(category=None)` — never by subclassing a factory.
 
-Fixtures in `tests/test_demo/conftest.py` are thin wrappers over these. A one-off variation
-needs no fixture: call the factory inline in the test.
+Fixtures in `tests/test_demo/conftest.py` are thin wrappers over these. A
+one-off variation needs no fixture: call the factory inline in the test.
 """
 
 import factory
 from factory.django import DjangoModelFactory
 
-from demo.models import Article, Category, OrderLine, Product
+from demo import models as demo_models
 
 
 class CategoryFactory(DjangoModelFactory):
     class Meta:
-        model = Category
+        model = demo_models.Category
 
     name = factory.Sequence(lambda n: f"Category {n}")
     slug = factory.Sequence(lambda n: f"category-{n}")
@@ -24,7 +24,7 @@ class CategoryFactory(DjangoModelFactory):
 
 class ProductFactory(DjangoModelFactory):
     class Meta:
-        model = Product
+        model = demo_models.Product
 
     name = factory.Sequence(lambda n: f"Product {n}")
     slug = factory.Sequence(lambda n: f"product-{n}")
@@ -36,7 +36,7 @@ class ProductFactory(DjangoModelFactory):
 
 class ArticleFactory(DjangoModelFactory):
     class Meta:
-        model = Article
+        model = demo_models.Article
 
     title = factory.Sequence(lambda n: f"Article {n}")
     slug = factory.Sequence(lambda n: f"article-{n}")
@@ -47,7 +47,7 @@ class ArticleFactory(DjangoModelFactory):
 
 class OrderLineFactory(DjangoModelFactory):
     class Meta:
-        model = OrderLine
+        model = demo_models.OrderLine
 
     product = factory.SubFactory(ProductFactory)
     quantity = 1

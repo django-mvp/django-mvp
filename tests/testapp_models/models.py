@@ -39,7 +39,10 @@ class Category(models.Model):
 
 
 class Product(index.Indexed, models.Model):
-    """A catalogue record with a field of most kinds, for the list, detail and form tests."""
+    """A catalogue record with a field of most kinds.
+
+    The list, detail and form tests build on it.
+    """
 
     STATUS_CHOICES = [
         ("draft", "Draft"),
