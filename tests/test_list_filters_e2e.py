@@ -20,10 +20,7 @@ from django import forms
 from django.urls import path
 from playwright.sync_api import expect
 
-from demo.filters import ProductFilter
-from demo.models import Category, Product
 from demo.urls import urlpatterns as demo_patterns
-from demo.views import ProductListView
 from tests.conftest import (
     frames,
     requires_browser,
@@ -32,6 +29,9 @@ from tests.conftest import (
     wait_until_still,
 )
 from tests.factories import CategoryFactory, ProductFactory
+from tests.testapp_models.filters import ProductFilter
+from tests.testapp_models.models import Category, Product
+from tests.testapp_models.views import ProductListView
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 

@@ -11,10 +11,10 @@ from django.test import RequestFactory
 from django.urls import NoReverseMatch, reverse
 from django.views.generic import TemplateView
 
-from demo.models import Article, Product
 from mvp.config import MVP_CONFIG
 from mvp.views.detail import CRUDDirectoryMixin, MVPDetailView, PageObjectMixin
 from tests.conftest import make_stub_view as _make_stub_view
+from tests.testapp_models.models import Article, Product
 
 User = get_user_model()
 
@@ -121,7 +121,7 @@ class TestMVPDetailView:
     def test_template_names_include_app_specific_then_fallback(self, product):
         view = make_detail_view(Product, product)
         names = view.get_template_names()
-        assert names[0] == "demo/product_detail.html"
+        assert names[0] == "testapp_models/product_detail.html"
         assert names[-1] == "detail_view.html"
 
 

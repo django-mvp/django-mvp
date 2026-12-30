@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 from django.urls import reverse
 
 from demo.models import OrderLine
-from tests.factories import ProductFactory
+from tests.test_demo.factories import ProductFactory
 
 
 def _has_field(html, field_name):
@@ -101,7 +101,7 @@ class TestProductOrderLinesRowsOnlyViewSubmission:
 class TestProductOrderLinesWorkedExample:
     @pytest.mark.django_db
     def test_get_renders_the_parent_form_and_its_existing_rows(self, client):
-        from tests.factories import OrderLineFactory, ProductFactory
+        from tests.test_demo.factories import OrderLineFactory, ProductFactory
 
         product = ProductFactory()
         OrderLineFactory(product=product, quantity=3)
@@ -114,7 +114,7 @@ class TestProductOrderLinesWorkedExample:
 
     @pytest.mark.django_db
     def test_post_saves_the_parent_and_its_rows_in_one_submission(self, client):
-        from tests.factories import ProductFactory
+        from tests.test_demo.factories import ProductFactory
 
         product = ProductFactory(name="Original")
         data = {

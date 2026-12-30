@@ -11,9 +11,9 @@ import django_filters
 import pytest
 from django import forms
 
-from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
 from mvp.views.list import MVPListView
+from tests.testapp_models.models import Category, Product
 
 
 class OwnSelect(forms.Select):

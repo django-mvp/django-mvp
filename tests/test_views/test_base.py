@@ -8,7 +8,6 @@ from django.test import RequestFactory
 from django.utils.safestring import SafeString, mark_safe
 from django.views.generic import TemplateView
 
-from demo.models import Category, Product
 from mvp.views.base import (
     BaseTemplateNameMixin,
     ModelInfoMixin,
@@ -16,6 +15,7 @@ from mvp.views.base import (
     PageWidth,
 )
 from mvp.views.extra import MVPHomeView
+from tests.testapp_models.models import Category, Product
 
 
 class ConcreteTemplateView(BaseTemplateNameMixin, TemplateView):
@@ -301,7 +301,7 @@ class _CustomVerboseModel(db_models.Model):
     """Stub with a custom verbose_name — unmanaged, no DB table."""
 
     class Meta:
-        app_label = "demo"
+        app_label = "testapp_models"
         managed = False
         verbose_name = "custom item"
         verbose_name_plural = "custom items"
@@ -471,7 +471,7 @@ class TestModelInfoMixin:
         v.args = []
         info = v.get_context_data()["model_info"]
         assert info["model_name"] == "category"
-        assert info["app_label"] == "demo"
+        assert info["app_label"] == "testapp_models"
 
     def test_custom_override_exception_propagates(self):
         class CustomError(Exception):

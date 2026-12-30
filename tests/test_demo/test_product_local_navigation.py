@@ -4,7 +4,7 @@ import pytest
 from bs4 import BeautifulSoup
 from django.urls import reverse
 
-from tests.factories import ProductFactory
+from tests.test_demo.factories import ProductFactory
 
 PAGES = {
     "product-detail": "Overview",

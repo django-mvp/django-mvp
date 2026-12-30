@@ -42,7 +42,6 @@ from django.contrib.messages.storage.base import Message
 from django.contrib.sites.models import Site
 from django.test import override_settings
 
-from demo.models import OrderLine
 from mvp.utils import (
     BS5_ICONS,
     action_tags,
@@ -52,6 +51,7 @@ from mvp.utils import (
     reverse_or_none,
     site_name,
 )
+from tests.testapp_models.models import OrderLine
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 VALID_BOOTSTRAP_ICON_NAMES = frozenset(

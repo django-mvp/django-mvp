@@ -6,7 +6,6 @@ every way a field can aim at a view.
 
 from django import forms
 
-from demo.models import Product
 from mvp.playground import (
     Choice,
     Number,
@@ -22,6 +21,7 @@ from mvp.views import (
     MVPListView,
     MVPTemplateView,
 )
+from tests.testapp_models.models import Product
 
 
 class OwnSettings(PageSettings):

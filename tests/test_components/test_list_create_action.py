@@ -21,7 +21,7 @@ handling and every attribute would keep its default.
 
 import pytest
 
-from demo.forms import ProductForm
+from tests.testapp_models.forms import ProductForm
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""factory_boy factories for the demo models.
+"""factory_boy factories for the test models (`tests/testapp_models`).
 
 One factory per model. Variants are expressed by overriding fields at the call
 site — `ProductFactory(category=None)` — never by subclassing a factory.
@@ -10,7 +10,7 @@ needs no fixture: call the factory inline in the test.
 import factory
 from factory.django import DjangoModelFactory
 
-from demo.models import (
+from tests.testapp_models.models import (
     Article,
     Category,
     OrderLine,
@@ -19,7 +19,6 @@ from demo.models import (
     ProjectNote,
     ProjectTask,
     ShipmentLine,
-    Task,
 )
 from tests.testapp_search.models import Note
 
@@ -54,14 +53,6 @@ class ArticleFactory(DjangoModelFactory):
     author = "Test Author"
     excerpt = "A short excerpt"
     content = "Full article content body"
-
-
-class TaskFactory(DjangoModelFactory):
-    class Meta:
-        model = Task
-
-    title = factory.Sequence(lambda n: f"Task {n}")
-    description = "A task for tests"
 
 
 class OrderLineFactory(DjangoModelFactory):

@@ -14,7 +14,6 @@ from django.urls import reverse
 from django.views.generic import ListView
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
-from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
 from mvp.fixtures import beautiful_soup
 from mvp.views.list import (
@@ -24,6 +23,7 @@ from mvp.views.list import (
 from mvp.warnings import MVPDeprecationWarning
 from tests.factories import CategoryFactory, ProductFactory
 from tests.test_filtering import LaidOutFilter, PlainFormFilter
+from tests.testapp_models.models import Category, Product
 
 CARD = "cards/product_card.html"
 
@@ -190,7 +190,7 @@ class TestMVPListViewMixinZeroConfig:
         view = _make_list_view()
         view.object_list = view.get_queryset()
         ctx = view.get_context_data()
-        assert ctx["list_item_template"] == "demo/product_list_item.html"
+        assert ctx["list_item_template"] == "testapp_models/product_list_item.html"
 
 
 class TestMVPListViewMixinItemTemplate:
@@ -204,13 +204,13 @@ class TestMVPListViewMixinItemTemplate:
         view = _make_list_view(extra_attrs={"model": Category})
         view.object_list = view.get_queryset()
         ctx = view.get_context_data()
-        assert ctx["list_item_template"] == "demo/category_list_item.html"
+        assert ctx["list_item_template"] == "testapp_models/category_list_item.html"
 
     def test_empty_string_list_item_template_falls_back_to_convention(self, db):
         view = _make_list_view(extra_attrs={"list_item_template": ""})
         view.object_list = view.get_queryset()
         ctx = view.get_context_data()
-        assert ctx["list_item_template"] == "demo/product_list_item.html"
+        assert ctx["list_item_template"] == "testapp_models/product_list_item.html"
 
     def test_get_list_item_template_override_takes_full_precedence(self, db):
         rf = RequestFactory()
@@ -355,7 +355,7 @@ class TestMVPListViewMixinPageMetadata:
 
 class TestListViewInlineCreate:
     def test_create_form_in_context_when_configured_and_permitted(self, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         view = _make_list_view(
             extra_attrs={
@@ -370,7 +370,7 @@ class TestListViewInlineCreate:
         assert isinstance(ctx["create_form"], ProductForm)
 
     def test_create_modal_title_override_attribute(self, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         view = _make_list_view(
             extra_attrs={
@@ -385,7 +385,7 @@ class TestListViewInlineCreate:
         assert ctx["create_modal_title"] == "Custom Create Title"
 
     def test_get_create_form_hook_allows_custom_instantiation(self, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         custom_form = ProductForm(initial={"name": "Custom Initial"})
 
@@ -405,7 +405,7 @@ class TestListViewInlineCreate:
         assert ctx["create_form"].initial["name"] == "Custom Initial"
 
     def test_permission_boolean_false_prevents_form_injection(self, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         view = _make_list_view(
             extra_attrs={
@@ -422,7 +422,7 @@ class TestListViewInlineCreate:
     def test_permission_callable_returns_false_prevents_form_injection(self, db, rf):
         from django.contrib.auth.models import AnonymousUser
 
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         view = _make_list_view(
             extra_attrs={
@@ -440,7 +440,7 @@ class TestListViewInlineCreate:
     def test_permission_callable_returns_true_allows_form_injection(
         self, db, rf, make_user
     ):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         user = make_user(username="testuser", password="password")
 
@@ -856,7 +856,7 @@ class TestListPageToolbar:
         assert create[0].find_parent(class_="mvp-list-toolbar") is None
 
     def test_the_create_dialog_is_drawn_with_the_add_action(self, rf, cat):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         _product(cat, "Lamp")
 
@@ -866,7 +866,7 @@ class TestListPageToolbar:
         assert soup.find(id="createModal").find_parent(class_="page-title")
 
     def test_the_create_form_is_not_nested_in_another_form(self, rf, cat):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         _product(cat, "Lamp")
 
@@ -953,7 +953,7 @@ class TestListPageOneToolbar:
         assert soup.find(id="filterForm").find_parent(class_="mvp-list-toolbar")
 
     def test_the_create_dialog_is_not_inside_the_filter_form(self, rf, cat):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         _product(cat, "Lamp")
 
@@ -1126,7 +1126,7 @@ class TestListPageEmptyState:
         assert empty.find("a").get_text(strip=True) == "Clear all"
 
     def test_no_records_opens_the_create_dialog_when_the_page_has_one(self, rf, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         soup = _list_page(rf, show_create_action=True, create_form_class=ProductForm)
 
@@ -1139,7 +1139,7 @@ class TestListPageEmptyState:
     def test_a_hidden_title_leaves_the_empty_state_to_draw_the_create_dialog(
         self, rf, db
     ):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         soup = _list_page(
             rf,
@@ -1201,10 +1201,10 @@ class TestListPageDeclaredWithAQueryset:
     def test_the_item_template_is_found_from_the_querysets_model(self, rf):
         view = self.build_view(rf, list_item_template=None)
 
-        assert view.get_list_item_template() == "demo/product_list_item.html"
+        assert view.get_list_item_template() == "testapp_models/product_list_item.html"
 
     def test_the_create_dialog_is_titled_from_the_querysets_model(self, rf, db):
-        from demo.forms import ProductForm
+        from tests.testapp_models.forms import ProductForm
 
         view = self.build_view(
             rf, show_create_action=True, create_form_class=ProductForm

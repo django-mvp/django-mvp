@@ -141,7 +141,7 @@ class TestDeclaredSettings:
             "model = Product",
             'list_item_template = "cards/product_card.html"',
         ]
-        assert "from demo.models import Product" in code
+        assert "from tests.testapp_models.models import Product" in code
 
     def test_the_forms_own_fields_are_written(self, client, product):
         code = code_of(client, "form", product, page_lead="X")

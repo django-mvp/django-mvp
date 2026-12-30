@@ -26,11 +26,11 @@ from mvp_forms.layout import Join
 from playwright.sync_api import expect
 
 import mvp
-from demo.models import OrderLine, Product
 from mvp.views import InlineFormSet, MVPCreateView, MVPUpdateView
 from tests.conftest import requires_browser
 from tests.factories import OrderLineFactory, ProductFactory
 from tests.test_views.test_inline import _dispatch, _field_value, _rendered_html
+from tests.testapp_models.models import OrderLine, Product
 
 compiler = CottonCompiler()
 

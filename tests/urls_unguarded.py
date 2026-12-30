@@ -5,8 +5,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import path
 from django.utils.decorators import method_decorator
 
-from demo.models import Product
 from mvp.views import MVPCreateView, MVPDeleteView, MVPUpdateView
+from tests.testapp_models.models import Product
 
 
 class OpenCreate(MVPCreateView):

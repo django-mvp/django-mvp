@@ -21,12 +21,12 @@ from django.urls import path
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 from playwright.sync_api import expect
 
-from demo.filters import ProductFilter
-from demo.models import Product
 from demo.urls import urlpatterns as demo_patterns
-from demo.views import ProductListView
 from tests.conftest import requires_browser, urlconf_of, wait_for_alpine
 from tests.factories import ProductFactory
+from tests.testapp_models.filters import ProductFilter
+from tests.testapp_models.models import Product
+from tests.testapp_models.views import ProductListView
 
 pytestmark = [pytest.mark.e2e, requires_browser, pytest.mark.django_db]
 

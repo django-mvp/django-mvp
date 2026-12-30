@@ -8,11 +8,11 @@ from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
-from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
 from mvp.views.list import (
     MVPListView,
 )
+from tests.testapp_models.models import Category, Product
 
 
 class TestFilterDisplay:

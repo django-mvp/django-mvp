@@ -23,9 +23,9 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.test import RequestFactory
 
 import mvp.views.htmx as htmx_module
-from demo.models import Product
 from mvp.views import MVPCreateView
 from mvp.views.htmx import HtmxFormMixin, HtmxMixin
+from tests.testapp_models.models import Product
 
 User = get_user_model()
 

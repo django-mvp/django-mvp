@@ -13,8 +13,8 @@ import django_filters
 import pytest
 from crispy_forms.layout import Fieldset, Layout
 
-from demo.models import Product
 from mvp.filters import SearchFilter, SortFilter
+from tests.testapp_models.models import Product
 
 VIEW_DEFAULTS = {"position": "end"}
 

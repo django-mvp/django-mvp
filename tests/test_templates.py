@@ -798,8 +798,6 @@ def render_title_page(rf, superuser, product):
     """Render one page of the given kind from a view with ``attrs`` set."""
 
     def render(kind, **attrs):
-        from demo.forms import ProductForm
-        from demo.models import Product
         from mvp.views import (
             MVPCreateView,
             MVPDeleteView,
@@ -807,6 +805,8 @@ def render_title_page(rf, superuser, product):
             MVPListView,
             MVPTemplateView,
         )
+        from tests.testapp_models.forms import ProductForm
+        from tests.testapp_models.models import Product
 
         url_kwargs = {}
         if kind == "page":

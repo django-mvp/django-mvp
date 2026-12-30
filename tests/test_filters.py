@@ -8,9 +8,9 @@ import pytest
 from django.core.paginator import Paginator
 from django.db.models.functions import Lower
 
-from demo.models import Category, Product
 from mvp.filters import SearchFilter, SortFilter
 from tests.factories import CategoryFactory, ProductFactory
+from tests.testapp_models.models import Category, Product
 
 
 class ProductSearch(django_filters.FilterSet):

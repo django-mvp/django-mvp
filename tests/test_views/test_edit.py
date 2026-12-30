@@ -32,15 +32,6 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from playwright.sync_api import expect
 
-from demo.forms import ContactForm, ProductForm
-from demo.models import (
-    Category,
-    OrderLine,
-    Product,
-    Project,
-    ProjectNote,
-    ProjectTask,
-)
 from mvp.config import MVP_CONFIG
 from mvp.forms import DeleteConfirmForm
 from mvp.views.base import PageWidth
@@ -60,6 +51,15 @@ from tests.factories import (
     ProjectNoteFactory,
     ProjectTaskFactory,
     ShipmentLineFactory,
+)
+from tests.testapp_models.forms import ContactForm, ProductForm
+from tests.testapp_models.models import (
+    Category,
+    OrderLine,
+    Product,
+    Project,
+    ProjectNote,
+    ProjectTask,
 )
 
 User = get_user_model()
@@ -901,7 +901,7 @@ class TestMVPUpdateViewBreadcrumb:
     def test_second_item_href_uses_resolve_crud_url_detail(self):
         from django.urls import reverse
 
-        from demo.models import Product as _Product
+        from tests.testapp_models.models import Product as _Product
 
         rf = RequestFactory()
         request = rf.post("/", data={})
@@ -991,7 +991,9 @@ class TestMVPUpdateViewDeleteLinkVisibility:
         request = rf.get("/")
         request.user = User()
         attrs = {
-            "model": __import__("demo.models", fromlist=["Product"]).Product,
+            "model": __import__(
+                "tests.testapp_models.models", fromlist=["Product"]
+            ).Product,
             "fields": ["name"],
             "template_name": "form_view.html",
             "show_list_action": True,
@@ -1411,8 +1413,8 @@ class TestMVPDeleteViewRelatedObjectsPresentation:
     def test_a_group_past_the_cap_is_cut_and_the_rest_counted(
         self, monkeypatch, client, category
     ):
-        from demo.views import CategoryDeleteWithRelatedView
         from mvp.views.edit import MVPDeleteView
+        from tests.testapp_models.views import CategoryDeleteWithRelatedView
 
         rows = [category] * 5
         monkeypatch.setattr(
@@ -1429,7 +1431,7 @@ class TestMVPDeleteViewRelatedObjectsPresentation:
         assert overflow == 2
 
     def test_arbitrary_attrs_reach_the_alert(self, monkeypatch, client, category):
-        from demo.views import CategoryDeleteWithRelatedView
+        from tests.testapp_models.views import CategoryDeleteWithRelatedView
 
         self._stub_related_objects(monkeypatch, category)
         monkeypatch.setattr(
@@ -1457,7 +1459,7 @@ class TestMVPDeleteViewRelatedObjectsPresentation:
     def test_an_icon_named_in_the_attrs_replaces_the_variants(
         self, monkeypatch, client, category
     ):
-        from demo.views import CategoryDeleteWithRelatedView
+        from tests.testapp_models.views import CategoryDeleteWithRelatedView
 
         self._stub_related_objects(monkeypatch, category)
         url = reverse("category-delete-related", kwargs={"pk": category.pk})
@@ -1609,7 +1611,11 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         product = ProductFactory()
         line = OrderLineFactory(product=product)
         user = make_user("viewer")
-        user.user_permissions.add(Permission.objects.get(codename="view_orderline"))
+        user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="testapp_models", codename="view_orderline"
+            )
+        )
         client.force_login(user)
 
         response = client.get(reverse("product-delete", kwargs={"pk": product.pk}))
@@ -1633,7 +1639,11 @@ class TestMVPDeleteViewWithholdsRecordsThePersonCannotView:
         project = ProjectFactory()
         ProjectTaskFactory.create_batch(3, project=project)
         user = make_user("viewer")
-        user.user_permissions.add(Permission.objects.get(codename="view_projecttask"))
+        user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="testapp_models", codename="view_projecttask"
+            )
+        )
 
         context = delete_context(ProjectDeleteSummary, project, user)
 
@@ -1796,7 +1806,9 @@ class TestMVPUpdateViewDeleteUrl:
         # _get_view_name("update") will format this and produce "no-such-product-update"
         # which has no URL registered → triggers NoReverseMatch inside get_delete_url().
         attrs = {
-            "model": __import__("demo.models", fromlist=["Product"]).Product,
+            "model": __import__(
+                "tests.testapp_models.models", fromlist=["Product"]
+            ).Product,
             "fields": ["name"],
             "template_name": "form_view.html",
             "show_list_action": True,
@@ -1869,7 +1881,7 @@ class TestDeleteViewProtected:
 
     @pytest.mark.django_db
     def test_restrict_blocked_page_refuses_post(self, client, product):
-        from demo.models import Product
+        from tests.testapp_models.models import Product
 
         ShipmentLineFactory(product=product, quantity=1)
         url = reverse("product-delete", kwargs={"pk": product.pk})
