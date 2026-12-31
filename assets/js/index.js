@@ -24,6 +24,7 @@ import { themeChange } from "theme-change";
 
 import { registerBreadcrumbs } from "./breadcrumbs.js";
 import { startCsrf } from "./csrf.js";
+import { startDialogControls } from "./dialog.js";
 import { upgradeDropdowns } from "./dropdown.js";
 import { startHeadSupport } from "./head_support.js";
 import { registerFormset } from "./formset.js";
@@ -110,6 +111,10 @@ onPage(showModifier);
 // The list page's filter form: the address it builds and when it submits. See
 // assets/js/list_view.js.
 startListView();
+
+// Buttons that open and close a dialog, and the compact pager's page select, without
+// inline handlers a Content-Security-Policy would block. See assets/js/dialog.js.
+startDialogControls();
 
 startPage();
 

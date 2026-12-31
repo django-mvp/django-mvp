@@ -245,7 +245,7 @@ walks away from it.
           ...
         </c-mvp.reorder>
         <button type="submit">Confirm</button>
-        <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="button" data-mvp-dialog-close>Cancel</button>
       </form>
     </dialog>
     ```

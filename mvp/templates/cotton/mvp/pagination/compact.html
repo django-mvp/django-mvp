@@ -26,7 +26,7 @@
       <span>{% trans "Page" %}</span>
       <select class="select select-sm w-auto"
               aria-label="{% trans "Go to page" %}"
-              onchange="window.location = this.value">
+              data-mvp-navigate>
         {% for number in page_obj.paginator.page_range %}
           <option value="{% page_querystring number param %}"{% if number == page_obj.number %} selected{% endif %}>{{ number }}</option>
         {% endfor %}

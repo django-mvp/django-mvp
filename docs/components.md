@@ -353,7 +353,7 @@ root element.
 | `c-mvp.text` | `text`, `size` (default `base`), `align` (`left`/`center`/`right`), `muted`, `tight`, `bold`, `upper`, `class` |
 | `c-mvp.data-field` | `label`, `value`, `help_text` (a tooltip on the label), `missing` (default `–`) — key–value display; links the value when it has a URL |
 | `c-mvp.messages` | Django messages list; `dismissible`, `delay` (auto-dismiss milliseconds, default 2000), `oob` (pass `oob="true"` on the copy an htmx response carries). A message can carry one action, see [A message with an action](#a-message-with-an-action) |
-| `c-modal` | `id` (for `showModal()`/`close()`), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button, last in the header's end group, or in the top corner of a dialog with no header), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
+| `c-modal` | `id` (named by an opening button's `data-mvp-dialog-open`, see [Dialogs](#dialogs)), `size` (`sm`/`md`/`lg`/`xl`/`full`, default `md`), `placement` (`top`/`middle`/`bottom`/`start`/`end`), `closable` (show a close button, last in the header's end group, or in the top corner of a dialog with no header), `open`, `view`, `content_class` (added to the modal box), `class` (added to the dialog) — a dialog on daisyUI's own modal box, built from parts. See [Dialogs](#dialogs) |
 | `c-modal.header` | `title` (the heading, and the dialog's accessible name), `icon`, `class`; slots: default (after the title), `end` (before the close button). A `c-toolbar` row starting with a `c-title` |
 | `c-modal.body` | `class` |
 | `c-modal.footer` | `class`; slots: default (the start group), `end`. A `c-toolbar` row |
@@ -468,11 +468,20 @@ header's end group, after anything the caller puts there.
   <c-modal.body>This can't be undone.</c-modal.body>
   <c-modal.footer>
     <c-slot name="end">
-      <c-button type="button" text="Cancel" onclick="this.closest('dialog').close()" />
+      <c-button type="button" text="Cancel" data-mvp-dialog-close />
     </c-slot>
   </c-modal.footer>
 </c-modal>
+
+<c-button type="button" text="Delete order" data-mvp-dialog-open="delete-order" />
 ```
+
+A button with `data-mvp-dialog-open` set to a dialog's id opens it, and a `type="button"` button
+with `data-mvp-dialog-close` closes the dialog it sits in. The package's script handles both, so
+neither needs an `onclick`, and both keep working on a site whose Content-Security-Policy refuses
+inline event handlers. A closing button stays `type="button"` rather than sitting in a
+`<form method="dialog">`, so a dialog inside a form never submits it. A script can still call
+`showModal()` and `close()` on the dialog.
 
 With `view` the dialog takes sidebars like a card does, and Escape closes an open drawer
 before it closes the dialog.

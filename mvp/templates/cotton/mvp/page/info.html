@@ -18,7 +18,7 @@
             class="btn-circle"
             type="button"
             aria-label="{% trans "About this page" %}"
-            onclick="document.getElementById('{{ dialog_id|escapejs }}').showModal()"
+            data-mvp-dialog-open="{{ dialog_id }}"
             only />
   {% with dialog_attrs=info|dialog_attrs %}
   <c-modal id="{{ dialog_id }}" closable :attrs="dialog_attrs" only>
