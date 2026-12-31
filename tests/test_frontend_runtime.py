@@ -52,6 +52,33 @@ class TestShippedFrontEndRuntime:
             "<script src=\"{% static 'js/django-mvp.js' %}\"></script>"
         )
 
+    # onclick=, onchange= and the rest. A Content-Security-Policy without
+    # 'unsafe-inline' refuses to run them, so the control is dead on that site.
+    # The leading whitespace keeps data-label-one= and Alpine's x-on: out of it.
+    INLINE_HANDLER = re.compile(r"\son[a-z]+\s*=", re.IGNORECASE)
+
+    def test_no_shipped_template_carries_an_inline_event_handler(self):
+        offenders = [
+            f"{path.relative_to(MVP_TEMPLATES).as_posix()}: {match.group().strip()}"
+            for path in self._shipped_templates()
+            for match in self.INLINE_HANDLER.finditer(path.read_text())
+        ]
+
+        assert offenders == [], (
+            "these shipped templates carry inline event handlers, which a "
+            "Content-Security-Policy without 'unsafe-inline' blocks; put the "
+            f"behaviour in assets/js/ and select on a data attribute: {offenders}"
+        )
+
+    def test_the_regex_catches_an_inline_event_handler(self):
+        assert self.INLINE_HANDLER.search('<button type="button" onclick="x()">')
+        assert self.INLINE_HANDLER.search('<select\n        onchange="go(this)">')
+        assert self.INLINE_HANDLER.search("<c-button ONCLICK = 'x()' />")
+        assert not self.INLINE_HANDLER.search('<nav data-label-one="Show 1 more">')
+        assert not self.INLINE_HANDLER.search('<button x-on:click="open = true">')
+        assert not self.INLINE_HANDLER.search('<button @click="open = true">')
+        assert not self.INLINE_HANDLER.search('<div hx-on:htmx:after-swap="x()">')
+
     # A string each library emits into the built output and the others do not.
     # Deliberately not version numbers: this asserts what is in the bundle, not
     # which release of it, so a version bump does not fail the test.

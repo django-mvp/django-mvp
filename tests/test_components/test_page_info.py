@@ -56,7 +56,7 @@ class TestPageInfoTrigger:
     def test_trigger_opens_the_dialog(self):
         html = render('<c-mvp.page.info :info="info" />', info=BODY)
         button = BeautifulSoup(html, "html.parser").find("button")
-        assert "pageInfoModal" in button["onclick"]
+        assert button["data-mvp-dialog-open"] == "pageInfoModal"
 
     def test_dialog_carries_the_matching_id(self):
         html = render('<c-mvp.page.info :info="info" />', info=BODY)
@@ -97,7 +97,7 @@ class TestPageInfoDialogKeys:
         )
         soup = BeautifulSoup(html, "html.parser")
         assert soup.find("dialog")["id"] == "productHelp"
-        assert "productHelp" in soup.find("button")["onclick"]
+        assert soup.find("button")["data-mvp-dialog-open"] == "productHelp"
 
     def test_the_heading_can_be_replaced(self):
         html = render(

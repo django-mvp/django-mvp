@@ -50,7 +50,7 @@
               class="btn btn-ghost btn-sm btn-circle ms-auto hidden flex-none self-start sm:inline-flex"
               data-mvp-sheet-close
               aria-label="{% translate "Close" %}"
-              onclick="this.closest('dialog').close()"><c-icon name="x" aria-hidden="true" /></button>
+              data-mvp-dialog-close><c-icon name="x" aria-hidden="true" /></button>
     </div>
     {% if description.strip %}<div class="mt-2 flex-none text-sm" id="{{ id }}-description">{{ description }}</div>{% endif %}
   </div>

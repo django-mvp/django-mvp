@@ -11,6 +11,6 @@
   <c-slot name="end">
     {{ end }}
     {% comment %}Shown only in a closable dialog, which carries data-closable.{% endcomment %}
-    <button type="button" class="btn btn-sm btn-circle btn-ghost hidden [[data-closable]_&]:inline-flex" aria-label="{% trans "Close" %}" onclick="this.closest('dialog').close()"><span aria-hidden="true">✕</span></button>
+    <button type="button" class="btn btn-sm btn-circle btn-ghost hidden [[data-closable]_&]:inline-flex" aria-label="{% trans "Close" %}" data-mvp-dialog-close><span aria-hidden="true">✕</span></button>
   </c-slot>
 </c-toolbar>

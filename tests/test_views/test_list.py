@@ -1132,7 +1132,7 @@ class TestListPageEmptyState:
 
         empty = soup.find(class_="mvp-list-empty")
         assert empty.find("a", href="/products/create/") is None
-        assert "createModal.showModal()" in str(empty.find("button"))
+        assert empty.find("button")["data-mvp-dialog-open"] == "createModal"
         assert len(soup.find_all(id="createModal")) == 1
         assert soup.find(id="createModal").find_parent(class_="page-title")
 
