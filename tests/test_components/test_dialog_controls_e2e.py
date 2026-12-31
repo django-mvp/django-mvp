@@ -31,7 +31,9 @@ PAGE = """
 {% block content %}
 <c-mvp.page.info :info="info" title="About this page" />
 
-<button type="button" id="open-corner" data-mvp-dialog-open="corner">Open corner</button>
+<button type="button" id="open-corner" data-mvp-dialog-open="corner">
+  Open corner
+</button>
 <c-modal id="corner" closable>
   <c-modal.body>A closable dialog with no header.</c-modal.body>
 </c-modal>
@@ -100,12 +102,11 @@ def blocked():
 
 @pytest.fixture
 def controls(page, live_server, blocked):
-    page.on(
-        "console",
-        lambda message: (
-            blocked.append(message.text) if "inline event handler" in message.text else None
-        ),
-    )
+    def record(message):
+        if "inline event handler" in message.text:
+            blocked.append(message.text)
+
+    page.on("console", record)
     page.set_viewport_size(DESKTOP)
     page.goto(f"{live_server.url}/dialog-controls-test/")
     wait_for_alpine(page)
@@ -136,7 +137,9 @@ class TestDialogsOpenUnderThePolicy:
 
 
 class TestDialogsCloseUnderThePolicy:
-    def test_the_corner_button_of_a_dialog_with_no_header_closes_it(self, controls, blocked):
+    def test_the_corner_button_of_a_dialog_with_no_header_closes_it(
+        self, controls, blocked
+    ):
         show(controls, "corner")
 
         controls.locator("#corner .modal-box > button[aria-label='Close']").click()
@@ -149,13 +152,16 @@ class TestDialogsCloseUnderThePolicy:
     ):
         show(controls, "in-form")
 
-        controls.locator("#in-form [data-modal-part='header'] button[aria-label='Close']").click()
+        header = controls.locator("#in-form [data-modal-part='header']")
+        header.get_by_role("button", name="Close").click()
 
         expect(controls.locator("#in-form")).to_be_hidden()
         assert controls.url.endswith("/dialog-controls-test/")
         assert blocked == []
 
-    def test_a_footer_button_marked_to_close_closes_without_submitting(self, controls, blocked):
+    def test_a_footer_button_marked_to_close_closes_without_submitting(
+        self, controls, blocked
+    ):
         show(controls, "in-form")
 
         controls.locator("#cancel").click()
