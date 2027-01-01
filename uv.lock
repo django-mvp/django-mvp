@@ -818,7 +818,7 @@ requires-dist = [
     { name = "django-filter", specifier = ">=26.1,<27" },
     { name = "django-flex-menus", specifier = ">=0.4.7,<0.5" },
     { name = "django-htmx", marker = "extra == 'htmx'", specifier = ">=1.28.0,<2.0" },
-    { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.12.0,<0.13" },
+    { name = "django-mvp-forms", extras = ["timezone"], specifier = ">=0.12.0,<0.14" },
     { name = "django-mvp-layout", specifier = ">=0.4.0,<0.5" },
     { name = "django-object-preferences", specifier = ">=0.3.1,<0.4" },
     { name = "django-timezone-field", specifier = ">=7.2,<8" },
