@@ -17,8 +17,8 @@ Python, and icons referenced by name. The stylesheet and the front-end runtime a
 prebuilt and shipped with the package, so a project needs no Node build step.
 
 This file is a map over the package's documentation. Each section below is a summary plus a
-pointer; open the page for the topic you are working on rather than reading everything. The
-links are relative to this file. If you have this file on its own, every page is also at
+pointer; open the page for the topic you are working on rather than reading everything. Every
+link is absolute, so the file works copied into a project on its own. The pages live at
 `https://github.com/django-mvp/django-mvp/blob/main/docs/<name>.md`.
 
 > **Version note.** The package migrated from AdminLTE 4 / Bootstrap 5 to DaisyUI 5 /
@@ -35,9 +35,9 @@ Get these right before writing anything. Each one is a mistake that looks like i
 | Layout configuration | `settings.MVP_CONFIG` plus the `mvp.context_processors.mvp_config` processor | `settings.MVP`; layout attributes on a hand-built shell |
 | Navbar widgets | `layout.navbar.end`: one list, drawn at every width. Nothing is hidden on a narrow window for you; a widget that should give way hides itself (`mvp-desktop-only` on its root) or is left off the list. Page-specific extras go in the `app.navbar.end` block | `layout.navbar.mobile.end` and `layout.navbar.desktop.end` — removed, and no longer read; the `app.header.widgets` block — renamed `app.navbar.end` |
 | Component names | `<c-mvp.page.list>`, `<c-mvp.grid>`: the package's own components sit under `mvp/templates/cotton/mvp/`; `<c-icon>`, `<c-card>` and `<c-modal>` keep their bare names, since this package replaces daisy-cotton's of those names (ADR 0047), and the app shell's components are `<c-app.…>` (`<c-app.sidebar>`, `<c-app.header>`, `<c-app.navbar>`) under `mvp/templates/cotton/app/`. The sixteen basic components (`<c-button>`, `<c-alert>`, `<c-badge>`, `<c-menu>`, `<c-divider>`, `<c-link>`, the dock, daisy-cotton's own breadcrumbs, the mockups and `<c-avatar.group>`) are daisy-cotton's, not this package's | dropping the `mvp.` prefix from a component the package owns — the bare name resolves to nothing from this package; `<c-mvp.card>` and `<c-mvp.modal>` — removed with no alias, and a call renders nothing, with no error; `<c-mvp.app.…>` — the shell's old names, removed |
-| Basic component attributes | look each attribute up in [daisy-cotton's documentation](https://github.com/django-mvp/daisy-cotton) or in the description at the top of its template; add `only` to a call when the page context may hold a variable named after one of its attributes ([`components.md`](../../docs/components.md#isolating-a-call-with-only)), or switch on `COTTON_ISOLATE_BY_DEFAULT`, which the packaged pages support ([`components.md`](../../docs/components.md#switching-on-cottons-context-isolation)) | guessing an attribute from another library; an unknown attribute is not an error, it is written onto the element as an HTML attribute |
+| Basic component attributes | look each attribute up in [daisy-cotton's documentation](https://github.com/django-mvp/daisy-cotton) or in the description at the top of its template; add `only` to a call when the page context may hold a variable named after one of its attributes ([`components.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/components.md#isolating-a-call-with-only)), or switch on `COTTON_ISOLATE_BY_DEFAULT`, which the packaged pages support ([`components.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/components.md#switching-on-cottons-context-isolation)) | guessing an attribute from another library; an unknown attribute is not an error, it is written onto the element as an HTML attribute |
 | A row you add to the sidebar or to the user menu's slot | `<c-menu.item icon="…" href="…"><span>Label</span></c-menu.item>`, with the label in a `<span>` so the collapsed icon rail can hide it | passing `text` where the rail has to hide the label, which leaves the label showing beside the icon |
-| Breadcrumbs | declare them on the view; the app header draws them from `page.breadcrumbs` with `<c-mvp.breadcrumbs>`, which folds what does not fit into a "…" menu. Start at the first level below home (the site icon links home), show the site's hierarchy and never the visitor's history, one fixed path for a page with several parents, end with the current page as text, every other step a real page, no maximum number of steps, short labels (Nielsen Norman Group, "Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"; full list in [layout](../../docs/layout.md#breadcrumbs)). Where the view is another package's, fill the `app.breadcrumbs` block with `<c-mvp.breadcrumbs.item>` steps | a `Home` step; adding a breadcrumb component to a page template, since the header already has one |
+| Breadcrumbs | declare them on the view; the app header draws them from `page.breadcrumbs` with `<c-mvp.breadcrumbs>`, which folds what does not fit into a "…" menu. Start at the first level below home (the site icon links home), show the site's hierarchy and never the visitor's history, one fixed path for a page with several parents, end with the current page as text, every other step a real page, no maximum number of steps, short labels (Nielsen Norman Group, "Breadcrumbs: 11 Design Guidelines for Desktop and Mobile"; full list in [layout](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md#breadcrumbs)). Where the view is another package's, fill the `app.breadcrumbs` block with `<c-mvp.breadcrumbs.item>` steps | a `Home` step; adding a breadcrumb component to a page template, since the header already has one |
 | A plain content page | extend `mvp/base.html`, fill `{% block content %}` | re-composing the shell yourself |
 | A page behind an MVP view | override the `page.*` blocks | overriding `content`, which the packaged page template has already filled |
 | The sidebar footer | override `templates/cotton/app/sidebar/footer.html` | `MVP_CONFIG["layout"]["sidebar"]["footer"]` — no longer read |
@@ -54,29 +54,29 @@ Get these right before writing anything. Each one is a mistake that looks like i
 
 | Open | When you are |
 |---|---|
-| [`../../docs/getting-started.md`](../../docs/getting-started.md) | Installing the package: apps, context processors, form settings, error handlers, first page |
-| [`../../docs/configuration.md`](../../docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar |
-| [`../../docs/layout.md`](../../docs/layout.md) | Changing the shell: which block wraps what, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](../../docs/layout.md#page-title)) |
-| [`../../docs/navigation.md`](../../docs/navigation.md) | Declaring the sidebar menu, adding a dock of your own, choosing renderers, or asking why an item is not highlighted |
-| [`../../docs/icons.md`](../../docs/icons.md) | Registering icon names, changing icon set, or an icon is not drawing |
-| [`../../docs/views.md`](../../docs/views.md) | Building template, home, list, detail, create, update or delete views — attributes, hooks, context keys |
-| [`../../docs/formsets.md`](../../docs/formsets.md) | A parent record and its related rows, or a formset with no parent |
-| [`../../docs/developer/sheets.md`](../../docs/developer/sheets.md) | Putting a menu, a short form or a few steps in a sheet: its trigger, views, heights, grab bar and the `mvp-sheet-open` event |
-| [`../../docs/developer/list-rows.md`](../../docs/developer/list-rows.md) | Giving a list row its actions once, as a menu with a mouse and a sheet on a touch screen, with a swipe on touch: the action and row components, the main action, an action that leaves, `mvpRows.off` and `on` |
-| [`../../docs/components.md`](../../docs/components.md) | Choosing a component or checking an attribute — the full catalogue |
-| [`../../docs/styling.md`](../../docs/styling.md) | Writing CSS classes, the two build tiers, or the shell's class hooks |
-| [`../../docs/theming.md`](../../docs/theming.md) | Picking a theme or writing one from scratch |
-| [`../../docs/utility-classes.md`](../../docs/utility-classes.md) | Checking whether a Tailwind class ships in the prebuilt stylesheet |
-| [`../../docs/integrations.md`](../../docs/integrations.md) | Using django-filter or htmx, or finding where table pages went |
-| [`../../docs/mounted-apps.md`](../../docs/mounted-apps.md) | Running a package inside another django-mvp project: declaring a mounted app, mounting it, the host's menu entry, or asking why the sidebar swapped |
-| [`../../docs/account-center.md`](../../docs/account-center.md) | Mounting the account area or contributing a page to it |
-| [`../../docs/troubleshooting.md`](../../docs/troubleshooting.md) | Something renders wrong, silently does nothing, or raises |
+| [`docs/getting-started.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/getting-started.md) | Installing the package: apps, context processors, form settings, error handlers, first page |
+| [`docs/configuration.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/configuration.md) | Setting anything in `MVP_CONFIG` — view names, brand resolvers, theme, sidebar, navbar |
+| [`docs/layout.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md) | Changing the shell: which block wraps what, full-height pages, a side panel beside a page's content, and the page title: its layouts, replacing one of its parts, a title layout of your own ([`Page title`](https://github.com/django-mvp/django-mvp/blob/main/docs/layout.md#page-title)) |
+| [`docs/navigation.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/navigation.md) | Declaring the sidebar menu, adding a dock of your own, choosing renderers, or asking why an item is not highlighted |
+| [`docs/icons.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/icons.md) | Registering icon names, changing icon set, or an icon is not drawing |
+| [`docs/views.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/views.md) | Building template, home, list, detail, create, update or delete views — attributes, hooks, context keys |
+| [`docs/formsets.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/formsets.md) | A parent record and its related rows, or a formset with no parent |
+| [`docs/developer/sheets.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/developer/sheets.md) | Putting a menu, a short form or a few steps in a sheet: its trigger, views, heights, grab bar and the `mvp-sheet-open` event |
+| [`docs/developer/list-rows.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/developer/list-rows.md) | Giving a list row its actions once, as a menu with a mouse and a sheet on a touch screen, with a swipe on touch: the action and row components, the main action, an action that leaves, `mvpRows.off` and `on` |
+| [`docs/components.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/components.md) | Choosing a component or checking an attribute — the full catalogue |
+| [`docs/styling.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/styling.md) | Writing CSS classes, the two build tiers, or the shell's class hooks |
+| [`docs/theming.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/theming.md) | Picking a theme or writing one from scratch |
+| [`docs/utility-classes.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/utility-classes.md) | Checking whether a Tailwind class ships in the prebuilt stylesheet |
+| [`docs/integrations.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/integrations.md) | Using django-filter or htmx, or finding where table pages went |
+| [`docs/mounted-apps.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/mounted-apps.md) | Running a package inside another django-mvp project: declaring a mounted app, mounting it, the host's menu entry, or asking why the sidebar swapped |
+| [`docs/account-center.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/account-center.md) | Mounting the account area or contributing a page to it |
+| [`docs/troubleshooting.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/troubleshooting.md) | Something renders wrong, silently does nothing, or raises |
 
 ## Quickstart
 
 Enough to boot. Every step has a page behind it.
 
-**1. Settings.** This is the short, complete list; [`getting-started.md`](../../docs/getting-started.md)
+**1. Settings.** This is the short, complete list; [`getting-started.md`](https://github.com/django-mvp/django-mvp/blob/main/docs/getting-started.md)
 is the one full list and explains each line. Your own apps go above `mvp` so your templates win.
 
 ```python
