@@ -32,6 +32,7 @@ the box. **Things should just work.**
 - [Menus in Python](#menus-in-python)
 - [Table pages](#table-pages)
 - [Styling & Theming](#styling--theming)
+- [Related packages](#related-packages)
 - [Documentation](#documentation)
 - [Requirements](#requirements)
 - [Contributing](#contributing)
@@ -64,10 +65,10 @@ the box. **Things should just work.**
   every kind of result a project registers (its models, its pages, a package's
   content) and shows one group per kind. Each kind decides what a visitor may see.
 - **Menus in Python** — sidebar navigation via
-  [django-flex-menus](https://github.com/SamuelJennings/django-flex-menus), with active
+  [django-flex-menus](https://github.com/django-mvp/django-flex-menus), with active
   states, icons and badges handled for you.
 - **Icons by name** — every icon resolves through
-  [django-easy-icons](https://github.com/SamuelJennings/django-easy-icons); swap the
+  [django-easy-icons](https://github.com/django-mvp/django-easy-icons); swap the
   icon set from settings without touching templates.
 - **Installable as an app** — one setting and one URL include give the browser a manifest,
   icons and a service worker, so visitors can add the site to their home screen.
@@ -381,6 +382,75 @@ python manage.py mvp_tailwind build
 See [docs/styling.md](https://github.com/django-mvp/django-mvp/blob/main/docs/styling.md) for the full guide (two-tier model,
 theming, and the packaged Tailwind preset).
 
+## Related packages
+
+django-mvp keeps its own scope small, and specialised features live in packages of their own. Each
+is published on PyPI and maintained alongside django-mvp.
+
+### Installed with django-mvp
+
+These come in as dependencies, so you already have them.
+
+- **[daisy-cotton](https://github.com/django-mvp/daisy-cotton)**: one Cotton component for each
+  base daisyUI component, such as the button, the input, the card and the alert. django-mvp's
+  basic components come from here.
+- **[django-mvp-layout](https://github.com/django-mvp/django-mvp-layout)**: arranges a header,
+  two sidebars, a page and a footer from a nine-letter layout code. The sidebars open, close,
+  shrink to an icon rail, become drawers on a narrow screen and remember their state.
+- **[django-mvp-forms](https://github.com/django-mvp/django-mvp-forms)**: a daisyUI template
+  pack for django-crispy-forms, so fields, layout objects and formsets are drawn in the same
+  style as the rest of the application.
+- **[django-flex-menus](https://github.com/django-mvp/django-flex-menus)**: menus declared once
+  in Python, with visibility rules on any part of the tree, and drawn by name in whatever shape
+  a template asks for.
+- **[django-easy-icons](https://github.com/django-mvp/django-easy-icons)**: one call turns an
+  icon name into markup, whether the icon comes from an SVG file, a font library or a sprite
+  sheet.
+- **[django-object-preferences](https://github.com/django-mvp/django-object-preferences)**:
+  settings that belong to one record, such as a person's theme or language or how a project's
+  pages behave, declared with an ordinary Django form and stored on the record itself.
+
+### Add-ons for django-mvp projects
+
+Install the ones your project needs. Each is built on django-mvp and fits into its application
+shell.
+
+- **[django-mvp-accounts](https://github.com/django-mvp/django-mvp-accounts)**: sign-up,
+  sign-in, account management and API access, built on django-allauth.
+- **[django-mvp-community](https://github.com/django-mvp/django-mvp-community)**:
+  notifications and their preferences, email, activity feeds and badges, built on established
+  Django packages where one exists.
+- **[django-mvp-compliance](https://github.com/django-mvp/django-mvp-compliance)**: privacy
+  policies, terms and cookie notices written and published from the database, with a record of
+  who accepted which version and when.
+- **[django-mvp-payments](https://github.com/django-mvp/django-mvp-payments)**: pricing,
+  checkout and subscription pages as Cotton components, one namespace per payment provider,
+  with Stripe supported.
+- **[django-mvp-tables](https://github.com/django-mvp/django-mvp-tables)**: django-tables2
+  table pages with a toolbar, a filter panel, a sticky heading row and a pager, drawn in
+  django-mvp's theme.
+- **[django-mvp-charts](https://github.com/django-mvp/django-mvp-charts)**: build a chart in
+  Python with pyecharts and place it on a page with one Cotton component.
+- **[django-mvp-sphinx](https://github.com/django-mvp/django-mvp-sphinx)**: serves a project's
+  Sphinx documentation inside its own application, with the table of contents as the sidebar.
+
+### For any Django project
+
+These work with or without django-mvp.
+
+- **[daisy-cotton-ext](https://github.com/django-mvp/daisy-cotton-ext)**: extended components
+  and page blocks for django-cotton and daisyUI, built on daisy-cotton.
+- **[django-page-tours](https://github.com/django-mvp/django-page-tours)**: guided tours of a
+  page, with the steps declared in Python next to the view and shown with Driver.js. A visitor
+  sees each tour once, and again when its version changes.
+
+### Building your own
+
+- **[django-mvp-cookiecutter](https://github.com/django-mvp/django-mvp-cookiecutter)**: a
+  cookiecutter template for a package that extends django-mvp. The package it generates
+  installs, passes its tests and runs in a browser first time, with CI, a release workflow,
+  linting, coverage and a documentation structure already in place.
+
 ## Documentation
 
 Start at [docs/index.md](https://github.com/django-mvp/django-mvp/blob/main/docs/index.md):
@@ -401,7 +471,8 @@ documentation a person reads, which is what keeps the two from disagreeing.
 
 - Python 3.12+
 - Django 5.2+ (currently supported Django releases, tested on 5.2, 6.0 and 6.1)
-- django-cotton, django-flex-menus, django-easy-icons (installed automatically)
+- django-cotton, daisy-cotton, django-mvp-layout, django-mvp-forms, django-flex-menus,
+  django-easy-icons and django-object-preferences (installed automatically)
 
 ## Contributing
 
