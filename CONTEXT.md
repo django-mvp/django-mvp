@@ -290,7 +290,7 @@ Layout components are **empty, configurable building blocks** — the opposite o
 
 ```
 c-mvp.container         — content width constraint wrapper
-c-mvp.toolbar           — horizontal action toolbar
+c-toolbar               — the one toolbar: a start group and an end group (c-mvp.toolbar is a deprecated alias)
 c-mvp.group             — flex group for inline items
 c-mvp.rule              — hairline between items in one list
 c-mvp.section           — titled content section (wraps any content with optional title/icon toolbar)
@@ -307,7 +307,7 @@ c-mvp.page
   c-mvp.page.content        — page body content
   c-mvp.page.title          — the page title: eyebrow, title, lead, info trigger and actions
   c-mvp.page.info           — info icon beside the title, opening a dialog about the page
-  c-mvp.page.toolbar        — page-level toolbar
+  c-mvp.page.toolbar        — deprecated alias of c-toolbar
   c-mvp.page.list           — list view wrapper
     c-mvp.page.list.empty   — empty state display
     c-mvp.page.list.toolbar — the row above the results

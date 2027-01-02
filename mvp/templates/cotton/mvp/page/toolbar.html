@@ -1,10 +1,5 @@
-{# @description Page-level toolbar row; renders nothing at all when given no children. #}
-{# @prop class:text | description:"Extra classes on the wrapper element." #}
+{# @description Deprecated: use c-toolbar, which draws nothing when it has no children either. Draws c-toolbar with the children at the start. #}
+{# @prop class:text | description:"Extra classes on the row." #}
 {# @slot Filter, sort — page-level actions and controls. #}
-{% load mvp %}
-<c-vars class />
-{% if not slot|slot_is_empty %}
-  <div class="flex shrink-0 items-center gap-2 {{ class }}" {{ attrs }}>
-    {{ slot }}
-  </div>
-{% endif %}
+<c-vars class="" />
+<c-toolbar class="shrink-0 {{ class }}" :attrs="attrs" only>{{ slot }}</c-toolbar>

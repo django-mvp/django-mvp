@@ -259,8 +259,9 @@ filterset has a range filter, whose widget renders from django-filter's own temp
 Add `"django_filters"` to `INSTALLED_APPS`.
 
 **A list of action names prints next to the breadcrumbs or above a table.** A view put a
-context key called `actions` there. `<c-mvp.toolbar>` exposes a slot of that name, and a Cotton
-slot falls through to the context variable of the same name when the caller fills no slot —
-so the list renders its own repr instead of nothing. Name the context key something else;
+context key called `actions` there, and a component of your own, or the deprecated
+`<c-mvp.toolbar>` before this release, reads a slot of that name without declaring it. A
+Cotton slot falls through to the context variable of the same name when the caller fills no
+slot, so the list renders its own repr instead of nothing. Name the context key something else;
 nothing this package ships puts one there. (`<c-mvp.page.title>` declares an empty default for
 every name it takes, so it never reads one from the page around it.)

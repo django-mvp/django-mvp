@@ -1,9 +1,21 @@
-{# @description A row with one group at the start and one at the end. Anything goes in either group. The card's and the dialog's headers and footers are built on it. #}
+{# @description The package's one toolbar: a row with one group at the start and one at the end. Anything goes in either group. The card's and the dialog's headers and footers, the page's footer and a section's heading row are built on it. Draws nothing when both groups are empty. #}
+{# @prop row:text | description:"Stack the two groups below a breakpoint and lay them out side by side, pushed apart, at and above it: a breakpoint name (sm, md, lg, xl, 2xl), or True for side by side at every width. Left out, the groups sit in one row that wraps when it runs out of room." #}
+{# @prop gap:text | default:"2" | description:"Tailwind gap size between the two groups when row is set." #}
 {# @prop class:text | description:"Extra classes on the row." #}
 {# @slot <span>3 selected</span> — Start-aligned. #}
 {# @slot:end <c-button size="sm" text="Save" /> — End-aligned. #}
-<c-vars class:merge="flex min-w-0 flex-wrap items-center gap-2" end="" />
-<div class="{{ class }}" {{ attrs }}>
-  {% if slot.strip %}<div class="flex min-w-0 max-w-full items-center gap-2">{{ slot }}</div>{% endif %}
-  {% if end.strip %}<div class="ms-auto flex min-w-0 max-w-full items-center gap-2">{{ end }}</div>{% endif %}
-</div>
+<c-vars row="" gap="2" class="" end="" />
+{% if slot.strip or end.strip %}
+  {% if row %}
+    <div class="flex {% if row is True %}flex-row justify-between items-center{% else %}flex-col {{ row }}:flex-row {{ row }}:justify-between {{ row }}:items-center{% endif %} w-full gap-{{ gap }} {{ class }}"
+         {{ attrs }}>
+      <div class="flex-shrink-0">{{ slot }}</div>
+      {% if end.strip %}<div class="flex-shrink-0">{{ end }}</div>{% endif %}
+    </div>
+  {% else %}
+    <div class="flex min-w-0 flex-wrap items-center gap-2 {{ class }}" {{ attrs }}>
+      {% if slot.strip %}<div class="flex min-w-0 max-w-full items-center gap-2">{{ slot }}</div>{% endif %}
+      {% if end.strip %}<div class="ms-auto flex min-w-0 max-w-full items-center gap-2">{{ end }}</div>{% endif %}
+    </div>
+  {% endif %}
+{% endif %}
