@@ -964,6 +964,19 @@ def body_state(page, sheet):
     )
 
 
+def reached(page, sheet, height):
+    """Wait until the sheet has settled at ``height``.
+
+    The slide to a height starts when the finger lifts, which the page can handle
+    after the last touch event was sent, and the height is set when the slide ends.
+    Waiting for no running slide alone can look before the slide has started.
+    """
+    page.wait_for_function(
+        "([sheet, height]) => document.getElementById(sheet).dataset.height === height",
+        arg=[sheet, height],
+    )
+
+
 def closed(page, sheet):
     page.wait_for_function("sheet => !document.getElementById(sheet).open", arg=sheet)
 
@@ -1017,8 +1030,8 @@ class TestDraggingBetweenHeights:
 
         phone.finger.drag(x, y, 60)
 
+        reached(phone, "tall", "full")
         full = rest_box(phone, "tall")
-        assert height_of(phone, "tall") == "full"
         assert full["top"] < rest["top"]
         assert full["bottom"] == pytest.approx(full["viewport"], abs=2)
         assert open_sheets(phone) == ["tall"]
@@ -1029,8 +1042,8 @@ class TestDraggingBetweenHeights:
 
         phone.finger.drag(x, y, 60)
 
+        reached(phone, "orders", "full")
         full = rest_box(phone, "orders")
-        assert height_of(phone, "orders") == "full"
         assert full["height"] > rest["height"]
         assert full["bottom"] == pytest.approx(full["viewport"], abs=2)
 

@@ -607,6 +607,25 @@ def open_drawer_page(page, live_server, query="", viewport=NARROW):
     wait_for_alpine(page)
 
 
+def panel_box_at_rest(page):
+    """The panel's box once it has slid all the way onto the screen and stopped.
+
+    Focus reaches the close button as the slide starts, so the box read then can
+    be anywhere along the slide.
+    """
+    page.wait_for_function(
+        """() => {
+          const panel = document.getElementById('toc-panel');
+          const box = panel.getBoundingClientRect();
+          const moving = panel.closest('.drawer-side')
+            .getAnimations({ subtree: true }).length > 0;
+          return !moving && box.width > 0 && box.left >= 0
+            && box.right <= window.innerWidth;
+        }"""
+    )
+    return page.locator("#toc-panel").bounding_box()
+
+
 def in_panel(page):
     """Whether focus is inside the panel."""
     return page.evaluate("() => document.activeElement.closest('#toc-panel') !== null")
@@ -651,7 +670,7 @@ class TestSideDrawer:
 
         self.open(page)
 
-        box = page.locator("#toc-panel").bounding_box()
+        box = panel_box_at_rest(page)
         centre = box["x"] + box["width"] / 2
         assert (centre > NARROW["width"] / 2) is (position == "end")
 
