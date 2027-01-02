@@ -63,6 +63,9 @@ VIEW_ATTRIBUTE = "mounted_app"
 #: Attribute on a root URL resolver holding the mounts found beneath it.
 REGISTRY_ATTRIBUTE = "mounted_apps"
 
+#: Settings whose value may be a plain function rather than a method.
+CALLABLE_SETTINGS = ("check", "sitemap")
+
 
 class MountedShell(NamedTuple):
     """What the shell reads about the current page's mounted app.
@@ -112,6 +115,12 @@ class MountedApp:
             with the request alone. Override :meth:`has_permission` for anything
             a callable cannot say. A check must not touch the database from an
             async view.
+        sitemap: The ``django.contrib.sitemaps`` sitemap of the app's public
+            pages, listed in the host's ``sitemap.xml`` while
+            ``MVP_CONFIG["seo"]`` is on: a ``Sitemap`` instance or subclass, or
+            a function returning an instance. ``None`` (the default) lists
+            nothing. It is left out for a request the check refuses. A plain
+            function set as the class attribute is called with no arguments.
 
     Example::
 
@@ -140,15 +149,17 @@ class MountedApp:
     urls: str | list[Any] = []
     landing: str = ""
     check: bool | Callable[[HttpRequest], bool] = True
+    sitemap: Any = None
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Also turn a plain function declared as ``check`` into a static method."""
+        """Also turn a plain function declared as a callable setting static."""
         super().__init_subclass__(**kwargs)
-        declared = cls.__dict__.get("check")
-        if inspect.isfunction(declared):
-            # A plain function is the check itself, not a method: reading it
-            # off the instance would otherwise pass the app as the request.
-            cls.check = staticmethod(declared)  # type: ignore[assignment]
+        for key in CALLABLE_SETTINGS:
+            declared = cls.__dict__.get(key)
+            if inspect.isfunction(declared):
+                # A plain function is the setting itself, not a method: reading
+                # it off the instance would otherwise pass the app to it.
+                setattr(cls, key, staticmethod(declared))
 
     def __init__(self, **kwargs: Any) -> None:
         for key, value in kwargs.items():
@@ -165,8 +176,9 @@ class MountedApp:
     def is_setting(cls, key: str) -> bool:
         """Say whether ``key`` names an attribute a keyword may set.
 
-        ``check`` always qualifies, since it may itself be a function. Any other
-        attribute qualifies when the class defines it and it is not a method.
+        ``check`` and ``sitemap`` always qualify, since each may itself be a
+        function. Any other attribute qualifies when the class defines it and it
+        is not a method.
 
         Args:
             key: The keyword's name.
@@ -174,7 +186,7 @@ class MountedApp:
         Returns:
             Whether an instance may be given ``key`` by keyword.
         """
-        if key == "check":
+        if key in CALLABLE_SETTINGS:
             return True
         if key.startswith("_") or not hasattr(cls, key):
             return False

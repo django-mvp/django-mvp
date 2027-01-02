@@ -44,6 +44,7 @@ The package declares the class and nothing else. The host creates the instance i
 | `urls` | The app's URLs: a dotted module path or a list of patterns, exactly what `include()` takes. |
 | `landing` | The URL name of the app's first page. The host's menu entry points here. |
 | `check` | Who may see the app: `True` (everyone, the default), `False`, or a function of the request. See [Limiting who can reach an app](#limiting-who-can-reach-an-app). |
+| `sitemap` | Optional. The `django.contrib.sitemaps` sitemap of the app's public pages, listed in the host's `sitemap.xml` while that is on: a `Sitemap` subclass or instance, or a function returning an instance. See [Search engines](search-engines.md#a-mounted-apps-pages). |
 
 ### Adjusting an instance
 

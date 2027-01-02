@@ -28,6 +28,11 @@ installable-app files, ``manifest.webmanifest`` and ``sw.js``, and the page that
 tells a visitor how to install the site, ``install/``. With the setting off
 those three routes do not exist. See docs/installable-app.md.
 
+While ``MVP_CONFIG["seo"]`` is set, mounting this also serves ``robots.txt``
+and ``sitemap.xml``. With the setting off neither route exists, so a project
+serving its own files at those addresses keeps them. See
+docs/search-engines.md.
+
 Once django-mvp-accounts (``mvp_accounts``) is installed, this URLconf
 contributes neither name: that package's sign-in and sign-out pages answer
 them, and which view answers those two addresses never depends on the order
@@ -40,6 +45,7 @@ from django.urls import URLPattern, URLResolver, path
 from .config import MVP_CONFIG
 from .mounted import mount
 from .pwa.views import InstallView, manifest, service_worker
+from .seo import robots_txt, sitemap
 from .utils import app_is_installed
 from .views.account import SignInView, SignOutView, account_center
 from .views.preferences import set_language
@@ -54,6 +60,12 @@ if MVP_CONFIG["pwa"]:
         path("manifest.webmanifest", manifest, name="mvp-pwa-manifest"),
         path("sw.js", service_worker, name="mvp-pwa-service-worker"),
         path("install/", InstallView.as_view(), name="mvp-pwa-install"),
+    ]
+
+if MVP_CONFIG["seo"]:
+    urlpatterns += [
+        path("robots.txt", robots_txt, name="mvp-seo-robots"),
+        path("sitemap.xml", sitemap, name="mvp-seo-sitemap"),
     ]
 
 if not app_is_installed("mvp_accounts"):
