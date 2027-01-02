@@ -37,6 +37,7 @@ configuration through Django settings, customization through template overrides.
 | [Testing](developer/testing.md) | Rendering a component or a string of Cotton markup in a test with the package's pytest fixtures, and asserting on the HTML |
 | [Integrations](integrations.md) | Working with django-tables2 (through django-mvp-tables), django-filter and htmx |
 | [Upgrading](developer/upgrading.md) | Moving a project to a new release: the changelog, the breaking-change marker, the check command and the deprecation warnings |
+| [View building blocks](reference/view-building-blocks.md) | The mixins and the delete form the views are assembled from: what each gives a view and the attributes and methods it exposes |
 | [Public API](reference/public-api.md) | The names, templates, blocks, tags, settings keys, check IDs and events a project can rely on across releases |
 | [Troubleshooting](troubleshooting.md) | Common symptoms, their causes, and the fix |
 
