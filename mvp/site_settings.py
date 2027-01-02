@@ -45,7 +45,7 @@ class SiteSettings(models.Model):
 
     # Named by label, so importing this module never needs the sites framework:
     # a project without it imports django-mvp's context processor.
-    site = models.OneToOneField(
+    site: models.OneToOneField[Site, Site] = models.OneToOneField(
         "sites.Site",
         on_delete=models.CASCADE,
         related_name="+",
@@ -85,7 +85,8 @@ class SiteSettings(models.Model):
         key = cls.cache_key(site.pk)
         found = cache.get(key)
         if found is None:
-            found, _created = cls.objects.get_or_create(site=site)  # type: ignore[attr-defined]
+            manager = cls.objects  # type: ignore[attr-defined]
+            found = manager.get_or_create(site=site)[0]
             cache.set(key, found)
         return found  # type: ignore[no-any-return]
 

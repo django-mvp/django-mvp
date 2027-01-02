@@ -27,8 +27,8 @@ class MvpConfig(AppConfig):
             check_preferences_middleware,
             check_pwa,
             check_required_apps,
-            check_site_settings,
             check_seo,
+            check_site_settings,
             check_theme_choices,
             check_unguarded_views,
         )
