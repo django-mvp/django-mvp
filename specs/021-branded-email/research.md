@@ -48,7 +48,7 @@ the project already has:
 sends an email (Sam, 2026-11-05), so the inlining cannot happen at send time. It happens while the
 template renders: the base template wraps itself in a block tag, `{% email_inline %}`, which
 renders its contents, the child template's blocks included, and passes the result through
-`CSSInliner(keep_at_rules=True, load_remote_stylesheets=False)`. The `@media` rules for the dark
+`CSSInliner(keep_uninlined_css="at_rules", link_tags="keep")`. The `@media` rules for the dark
 scheme and the phone width stay in the head. Checked on 2026-11-05: the dark rule survives, plain
 rules are inlined, and a 7 KB email takes 0.4 ms. Any sender that renders the template, allauth
 included, gets inlined HTML. premailer is not used: nothing released since 2021.

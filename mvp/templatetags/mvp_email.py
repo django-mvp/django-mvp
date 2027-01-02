@@ -227,7 +227,7 @@ class EmailInlineNode(template.Node):
     """Renders its contents, then moves the style block's rules onto the markup they match."""
 
     #: Rules that can't be inlined, such as ``@media``, stay in the style block.
-    inliner = CSSInliner(keep_at_rules=True, load_remote_stylesheets=False)
+    inliner = CSSInliner(keep_uninlined_css="at_rules", link_tags="keep")
 
     def __init__(self, nodelist):
         self.nodelist = nodelist
