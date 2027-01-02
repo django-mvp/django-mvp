@@ -9,9 +9,10 @@
   Passing both `size` and `small` states two widths at once; `small` wins,
   so a page moving to `size` must drop `small` entirely.
 {% endcomment %}
+{# The page's main landmark, which the skip link reaches, as the shell's is. #}
 <c-mvp.entrance.background only>
-  <div class="card bg-base-100 shadow-xl container mx-3{% if size != "full" and small %} md:max-w-{{ size }}{% endif %}{% if full_height %} h-90/100{% endif %}">
+  <main id="mvp-main" tabindex="-1" class="card focus:outline-none bg-base-100 shadow-xl container mx-3{% if size != "full" and small %} md:max-w-{{ size }}{% endif %}{% if full_height %} h-90/100{% endif %}">
     <!-- Card content -->
     <div class="card-body py-16 items-fill">{{ slot }}</div>
-  </div>
+  </main>
 </c-mvp.entrance.background>

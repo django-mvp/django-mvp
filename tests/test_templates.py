@@ -1598,3 +1598,27 @@ class TestFilledPage:
         container = page.find(recursive=False)
         assert "mvp-page-fill" in page["class"]
         assert {"h-full", "flex", "flex-col"} <= set(container["class"])
+
+
+@pytest.mark.django_db
+class TestShellSkipLink:
+    def test_the_first_link_on_the_page_skips_to_the_main_landmark(self):
+        soup = shell_soup()
+
+        first_link = soup.body.find("a")
+        main = soup.select_one("main#mvp-main")
+        assert first_link["href"] == "#mvp-main"
+        assert main is not None
+
+    def test_the_main_landmark_takes_focus_only_from_the_link_or_a_script(self):
+        main = shell_soup().select_one("main#mvp-main")
+
+        assert main["tabindex"] == "-1"
+
+    def test_a_page_that_replaces_the_shell_keeps_the_link(self):
+        soup = shell_soup("{% block app %}<main id='mvp-main'></main>{% endblock %}")
+
+        assert soup.body.find("a")["href"] == "#mvp-main"
+
+    def test_the_page_has_one_main_landmark(self):
+        assert len(shell_soup().find_all("main")) == 1
