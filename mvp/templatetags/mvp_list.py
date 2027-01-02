@@ -10,7 +10,12 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
-def render_list_item(context: template.Context, item: Any, template_name: str):
+def render_list_item(
+    context: template.Context,
+    item: Any,
+    template_name: str,
+    fallback: str | None = None,
+):
     """Render one list item template, with ``item`` bound as "object" and by model name.
 
     The item template is rendered with the page's request, so it sees ``request``,
@@ -20,6 +25,7 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
         context: The page's template context, which supplies the request.
         item: The object to render.
         template_name: The template to render.
+        fallback: A template to render instead when ``template_name`` does not exist.
 
     Returns:
         The rendered template as a string.
@@ -35,7 +41,8 @@ def render_list_item(context: template.Context, item: Any, template_name: str):
 
     new[name] = item
 
-    return render_to_string(template_name, new, request=context.get("request"))
+    names = [template_name, fallback] if fallback else template_name
+    return render_to_string(names, new, request=context.get("request"))
 
 
 @register.simple_tag(takes_context=True)

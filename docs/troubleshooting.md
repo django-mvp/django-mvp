@@ -81,8 +81,15 @@ or a form page raises.** Set `CRISPY_TEMPLATE_PACK = "daisyui"` and
 `CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]` (`mvp.W012`). A list or form page also fails
 when `crispy_forms` or `mvp_forms` is not in `INSTALLED_APPS` (`mvp.W011`).
 
-**`TemplateDoesNotExist: <app>/<model>_list_item.html`.** A list page draws each row from this
-template and has none to use. Write it, or set `list_item_template`. See
+**`TemplateDoesNotExist` naming a list page's `list_item_template`.** The path set on the view
+does not exist. An explicit path has no fallback, so a mistyped one raises rather than drawing
+placeholder cards. Fix the path, or leave `list_item_template` unset to use
+`<app>/<model>_list_item.html`.
+
+**A list page shows only each record's name, unlinked.** The page has no item template for the
+model, so it draws each row with the packaged `mvp/list/item.html`, which links the name only when
+the model has `get_absolute_url()`. Write `<app>/<model>_list_item.html`, set
+`list_item_template`, or add `get_absolute_url()`. See
 [From a model to five pages](getting-started.md#from-a-model-to-five-pages).
 
 **A delete page raises `NoReverseMatch` after a valid POST.** The page redirects to the registered

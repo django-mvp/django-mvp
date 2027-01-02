@@ -8,6 +8,8 @@ from django.template import Context, RequestContext, Template
 from django.test import RequestFactory
 from django.utils.safestring import mark_safe
 
+from mvp.fixtures import beautiful_soup
+
 
 def _render(template_str, context_dict=None):
     """Render a template fragment with {% load mvp %} prepended."""
@@ -53,3 +55,35 @@ class TestRenderListItem:
 
         assert html.startswith(f"/products/|{user.username}|")
         assert "csrfmiddlewaretoken" in html
+
+    def test_a_missing_item_template_falls_back_to_the_record_linked_to_its_page(
+        self, db
+    ):
+        from tests.factories import ProductFactory
+
+        product = ProductFactory(name="Desk lamp")
+
+        html = _render(
+            "{% render_list_item item 'testapp_models/missing.html' 'mvp/list/item.html' %}",
+            {"item": product},
+        )
+
+        soup = beautiful_soup()(html, "html.parser")
+        link = soup.find("a", href=product.get_absolute_url())
+        assert link is not None
+        assert "Desk lamp" in soup.get_text()
+
+    def test_the_fallback_draws_a_record_with_no_page_unlinked(self, db):
+        from tests.factories import ProductFactory
+        from tests.testapp_models.models import OrderLine
+
+        line = OrderLine.objects.create(product=ProductFactory(name="Desk lamp"))
+
+        html = _render(
+            "{% render_list_item item 'testapp_models/missing.html' 'mvp/list/item.html' %}",
+            {"item": line},
+        )
+
+        soup = beautiful_soup()(html, "html.parser")
+        assert str(line) in soup.get_text()
+        assert soup.find("a") is None
