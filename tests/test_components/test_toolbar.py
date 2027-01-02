@@ -35,6 +35,86 @@ class TestToolbar:
         assert "extra" in classes
         assert "flex" in classes
 
+    def test_nothing_is_drawn_when_both_groups_are_empty(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-toolbar> <c-slot name='end'> </c-slot></c-toolbar>"
+        )
+
+        assert soup.find("div") is None
+
+    def test_row_stacks_below_the_breakpoint_and_pushes_apart_above(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-toolbar row='lg'><b id='start'>a</b>"
+            "<c-slot name='end'><b id='end'>b</b></c-slot></c-toolbar>"
+        )
+
+        row = soup.find("div")
+        classes = row["class"]
+        assert "flex-col" in classes
+        assert "lg:flex-row" in classes
+        assert "lg:justify-between" in classes
+        groups = row.find_all("div", recursive=False)
+        assert [g.find("b")["id"] for g in groups] == ["start", "end"]
+
+    def test_row_true_is_side_by_side_at_every_width(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup("<c-toolbar :row='True'>a</c-toolbar>")
+
+        classes = soup.find("div")["class"]
+        assert "flex-row" in classes
+        assert "flex-col" not in classes
+
+    def test_gap_sets_the_space_between_the_groups_with_row(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup("<c-toolbar row='md' gap='4'>a</c-toolbar>")
+
+        assert "gap-4" in soup.find("div")["class"]
+
+
+class TestDeprecatedToolbars:
+    """``<c-mvp.toolbar>`` and ``<c-mvp.page.toolbar>`` draw ``<c-toolbar>``."""
+
+    def test_the_mvp_toolbar_draws_a_row_at_md_with_actions_at_the_end(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-mvp.toolbar class='extra'><b id='start'>a</b>"
+            "<c-slot name='actions'><b id='end'>b</b></c-slot></c-mvp.toolbar>"
+        )
+
+        row = soup.find("div")
+        assert "md:flex-row" in row["class"]
+        assert "extra" in row["class"]
+        groups = row.find_all("div", recursive=False)
+        assert [g.find("b")["id"] for g in groups] == ["start", "end"]
+
+    def test_the_mvp_toolbar_passes_row_on(self, cotton_render_string_soup):
+        soup = cotton_render_string_soup("<c-mvp.toolbar row='xl'>a</c-mvp.toolbar>")
+
+        assert "xl:flex-row" in soup.find("div")["class"]
+
+    def test_the_page_toolbar_draws_its_children_at_the_start(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup(
+            "<c-mvp.page.toolbar class='extra'><b id='start'>a</b></c-mvp.page.toolbar>"
+        )
+
+        row = soup.find("div")
+        assert "extra" in row["class"]
+        assert row.find("b")["id"] == "start"
+
+    def test_the_page_toolbar_draws_nothing_without_children(
+        self, cotton_render_string_soup
+    ):
+        soup = cotton_render_string_soup("<c-mvp.page.toolbar> </c-mvp.page.toolbar>")
+
+        assert soup.find("div") is None
+
 
 class TestListToolbarBare:
     """``<c-mvp.page.list.toolbar bare>``: the slot is the row itself."""

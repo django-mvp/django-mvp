@@ -1,12 +1,11 @@
-{# @description A responsive toolbar: left content and right-aligned actions, stacking vertically below its breakpoint. #}
-{# @prop row:text | default:"md" | description:"True for always a row, or a breakpoint name for row layout at/above that width." #}
-{# @prop gap:text | default:"2" | description:"Tailwind gap size between the two sides." #}
-{# @prop class:text | description:"Extra classes on the wrapper." #}
-{# @slot <h1>Page Title</h1> — Left content: heading, breadcrumbs, etc. #}
-{# @slot:actions <button class="btn">Action</button> — Right content: buttons, action group. #}
-<c-vars row="md" gap="2" class />
-<div class="flex {% if row is True %}flex-row justify-between items-center{% else %}flex-col {{ row }}:flex-row {{ row }}:justify-between {{ row }}:items-center{% endif %} w-full gap-{{ gap }} {{ class }}"
-     {{ attrs }}>
-  <div class="flex-shrink-0">{{ slot }}</div>
-  {% if actions %}<div class="flex-shrink-0">{{ actions }}</div>{% endif %}
-</div>
+{# @description Deprecated: use c-toolbar with row, and its end slot in place of actions. Draws c-toolbar with row="md" unless row is given. #}
+{# @prop row:text | default:"md" | description:"Passed to c-toolbar's row." #}
+{# @prop gap:text | default:"2" | description:"Passed to c-toolbar's gap." #}
+{# @prop class:text | description:"Extra classes on the row." #}
+{# @slot <h1>Page Title</h1> — Start-aligned. #}
+{# @slot:actions <button class="btn">Action</button> — End-aligned, c-toolbar's end slot. #}
+<c-vars row="md" gap="2" class="" actions="" />
+<c-toolbar :row="row" gap="{{ gap }}" class="{{ class }}" :attrs="attrs" only>
+  {{ slot }}
+  <c-slot name="end">{{ actions }}</c-slot>
+</c-toolbar>

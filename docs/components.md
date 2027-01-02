@@ -107,7 +107,7 @@ pass it. Content between the tags still sees the page's context.
 
 This package's own templates pass `only` on every call to a daisy-cotton component, and on
 every call to one of its own components that reads nothing beyond its attributes and slots:
-`c-mvp.text`, `c-mvp.rule`, `c-mvp.group`, `c-mvp.grid`, `c-mvp.toolbar`,
+`c-mvp.text`, `c-mvp.rule`, `c-mvp.group`, `c-mvp.grid`, `c-toolbar`,
 `c-mvp.container`, `c-mvp.dropdown`, `c-mvp.page`,
 `c-mvp.page.content`, `c-mvp.page.title`, `c-mvp.page.info`,
 `c-mvp.pagination.wrapper`, `c-mvp.entrance` and the list page's search box, summary,
@@ -186,7 +186,7 @@ A handful of attribute names mean the same thing everywhere they appear.
 | `size` | A step on the component's own scale. The scales differ — a button runs `xs`–`xl`, an avatar `xs`–`xxl`, a modal `sm`–`full` — each is spelled out in the tables below or in daisy-cotton's documentation. |
 | `icon` | An icon name resolved through the configured icon packs, the same names `<c-icon name="…">` takes. |
 | `class` | Extra classes appended to the component's root element. |
-| Breakpoint values | `sm`, `md`, `lg`, `xl`, `2xl` — except on `<c-mvp.grid>`, which spells the largest `xxl`. `row` on `<c-mvp.toolbar>` also accepts `True`, meaning "at every width". |
+| Breakpoint values | `sm`, `md`, `lg`, `xl`, `2xl` — except on `<c-mvp.grid>`, which spells the largest `xxl`. `row` on `<c-toolbar>` also accepts `True`, meaning "at every width". |
 
 Boolean attributes are set by presence: `<c-alert dismissible>`, not `dismissible="True"`.
 
@@ -227,14 +227,13 @@ Empty, unopinionated building blocks — you provide the content.
 | `c-mvp.container` | `width` (`narrow`, `medium`, `wide`, `full`, `fill`; default `wide`), `fill`, `class` — width constraint wrapper |
 | `c-mvp.grid` | `cols`, `sm`, `md`, `lg`, `xl`, `xxl` (column counts 1–6, 12), `gap` |
 | `c-mvp.group` | `row`, `collapse`, `wrap`, `gap` — flex group |
-| `c-mvp.toolbar` | `row` (True or breakpoint), `gap`; slots: default (left), `actions` (right) |
+| `c-mvp.toolbar` | Deprecated: use `<c-toolbar row="md">`, with its `end` slot in place of `actions`. See [Toolbars](#toolbars) |
 | `c-mvp.scroller` | `gap` (`1` to `4`, default `2`), `class` — a row that scrolls sideways |
 | `c-mvp.rule` | `class` — a hairline between items in one list, where a divider would be too loud |
 | `c-mvp.backdrop` | `opacity` — absolute overlay (e.g. over hero images) |
 
 `row` on `c-mvp.group` is a boolean (always a row); `collapse` turns into a row only at the
-`lg` breakpoint. `row` on `c-mvp.toolbar` takes either `True` or a breakpoint name and
-defaults to `md`.
+`lg` breakpoint.
 
 `width` on `c-mvp.container` takes the same four names a view's
 [`page_width`](views.md#page-width) does: `narrow` is a 672px column, `medium` an 896px
@@ -288,7 +287,7 @@ you write on the row is kept.
 | `c-mvp.page.layout` | `class`; slots `header`, `side` and the default slot — lays a page's title, content and side panel out together. With an empty `side` slot it draws the header and content and nothing else. `page_view.html` calls it; call it yourself from a template that does not extend the page template. See [Side panel](layout.md#side-panel) |
 | `c-mvp.page.side` | `label` (required), `id` (`page-side`), `width` (`sm`/`md`/`lg`, default `md`), `breakpoint` (`lg`/`xl`/`2xl`/`:breakpoint="False"`, default `xl`), `collapse` (`drawer`/`stack`, default `drawer`), `align` (`title`/`content`, default `title`), `position` (`end`/`start`, default `end`), `sticky` (`True`), `class` — a column beside the page's content, in the `page.side` block or the layout's `side` slot. See [Side panel](layout.md#side-panel) |
 | `c-mvp.page.side.toggle` | `for` (the panel's `id`, default `page-side`), `text` (required), `icon` (`sidebar-right`), `count`, `size`, `compact` (below `sm`, the icon and count alone, with the label still the button's name to a screen reader), `class` — the button that opens a side panel's drawer below its breakpoint. `count` draws a badge when above zero. It is hidden from the panel's breakpoint up and on a page with no drawer panel. See [Side panel](layout.md#on-a-narrow-screen) |
-| `c-mvp.page.toolbar` | `class` — page-level toolbar; renders nothing at all when given no children |
+| `c-mvp.page.toolbar` | Deprecated: use `<c-toolbar>`, which also draws nothing when it has no children. See [Toolbars](#toolbars) |
 | `c-mvp.page.list` | list-view wrapper used by `MVPListView` templates — see [below](#list-components-driven-by-view-context) |
 | `c-mvp.page.list.empty` | `icon`, `heading`, `message` — empty state |
 | `c-mvp.page.list.toolbar` | slots `search`, `summary` and the default slot for controls; `bare` draws the default slot as the row itself, laid out by the toolbar's own stylesheet rules (search, filter row and controls; one row from 48rem) — the row above a list's results |
@@ -418,9 +417,11 @@ the heading. `level` sets the heading level, `2` by default.
 
 ### Toolbars
 
-`<c-toolbar>` is a row with a group at the start and a group at the end, and anything goes in
-either. The card's and the dialog's headers and footers are toolbars that add the class the
-layout needs, so a row of your own that should line up with them uses it too.
+`<c-toolbar>` is the package's one toolbar: a row with a group at the start and a group at
+the end, and anything goes in either. The card's and the dialog's headers and footers, the
+page's footer and a section's heading row are all built on it, so a row of your own that
+should line up with them uses it too, and overriding `cotton/toolbar.html` reaches every one.
+It draws nothing when both groups are empty.
 
 ```html
 <c-toolbar>
@@ -428,6 +429,24 @@ layout needs, so a row of your own that should line up with them uses it too.
   <c-slot name="end"><c-button size="sm" text="Archive" /></c-slot>
 </c-toolbar>
 ```
+
+Left as it is, the two groups share one row, which wraps when it runs out of room. `row`
+stacks them instead below a breakpoint and lays them side by side, pushed apart, at and
+above it: a breakpoint name (`sm`, `md`, `lg`, `xl`, `2xl`), or `True` for side by side at
+every width. `gap` sets the space between them when `row` is set, default `2`. The page's
+footer and a section's heading row use `row="md"`.
+
+```html
+<c-toolbar row="md">
+  <h2>Orders</h2>
+  <c-slot name="end"><c-button size="sm" text="New order" /></c-slot>
+</c-toolbar>
+```
+
+`<c-mvp.toolbar>` and `<c-mvp.page.toolbar>` are deprecated and will be removed in a later
+minor release. Each draws `<c-toolbar>`. Replace `<c-mvp.toolbar>` with
+`<c-toolbar row="md">` and rename its `actions` slot to `end`; replace
+`<c-mvp.page.toolbar>` with `<c-toolbar>`.
 
 ### Cards
 
