@@ -151,7 +151,8 @@
       {% block page.results %}
         <c-mvp.page.list :list="object_list"
                      :attrs="grid_config"
-                     :card="list_item_template">
+                     :card="list_item_template"
+                     :fallback="list_item_fallback_template">
           <c-slot name="empty">
             {% block page.empty %}
               {# Add's dialog is drawn with the title, so the empty state draws its own only when there is no title. #}

@@ -838,7 +838,7 @@ does: `<c-mvp.page.list.summary :result_count="result_count"
 
 | Component | Context key it reads | Attributes |
 | --- | --- | --- |
-| `c-mvp.page.list` | `list` | `card` names the template each row is rendered with; undeclared attributes pass to the grid it renders, so column counts and gaps are set on the tag itself; `empty_state` takes a dict of attributes forwarded to `c-mvp.page.list.empty` when the result set is empty. The `empty` slot replaces the packaged empty state |
+| `c-mvp.page.list` | `list` | `card` names the template each row is rendered with, and `fallback` the one used instead when `card` does not exist (a list view passes `list_item_fallback_template`; unset, a missing `card` raises); undeclared attributes pass to the grid it renders, so column counts and gaps are set on the tag itself; `empty_state` takes a dict of attributes forwarded to `c-mvp.page.list.empty` when the result set is empty. The `empty` slot replaces the packaged empty state |
 | `c-mvp.page.list.empty` | `directory` (its `create_url` gates the add button), `create_form`, `refinements` (switches it to the nothing-matches message with a link to `clear_refinements_url`), `model_info` | `icon` (default `search`), `heading`, `message`, `icon_class`, `class`; `create_modal` draws the create dialog with the add button, for a page where nothing else draws it, with `create_modal_title` as its heading and `request` so it returns to the page; `region`, the id of the list region, makes Clear all swap it in place with htmx, and `panel`, the id of the filter panel, has that swap refresh the panel too |
 | `c-mvp.page.list.toolbar` | `result_count`, `refinements` (renders nothing when both are empty) | slots `search` and `summary`, default slot for the controls, `bare`, `class` |
 | `c-mvp.page.list.filters.panel` | — | `fields` (the bound fields, each drawn once), `layout` and `form` (a crispy layout drawn against its form in place of `fields`), `clear_url` (the panel's Clear link), `id` (default `filters`), `region` (the list region the Clear link swaps, as the empty state's `region` does); the rest are forwarded to `c-mvp.page.side`, so `width`, `position`, `align`, `breakpoint` and `collapse` apply |
@@ -890,7 +890,8 @@ appears only where a caller asks for it.
     {% if sort_label %}<p>{{ sort_label }}</p>{% endif %}
     <c-mvp.page.list.refinements />
   </div>
-  <c-mvp.page.list :list="object_list" :card="list_item_template" md="2" lg="3" />
+  <c-mvp.page.list :list="object_list" :card="list_item_template"
+                   :fallback="list_item_fallback_template" md="2" lg="3" />
   {% if page_obj %}<c-mvp.page.list.footer :page_obj="page_obj" class="mt-5" />{% endif %}
 </c-mvp.page>
 ```

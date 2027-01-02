@@ -387,8 +387,10 @@ urlpatterns = [
 ```
 
 The list draws each row from a template named `<app>/<model>_list_item.html`, here
-`shop/product_list_item.html`. The page raises `TemplateDoesNotExist` until it exists. It is
-rendered once per row, with the row's record as `object` and as `product`:
+`shop/product_list_item.html`. Until it exists, each row is a card with the record's name,
+linked to the model's `get_absolute_url()` when it has one (the packaged
+`mvp/list/item.html`). Write your own to show more. It is rendered once per row, with the
+row's record as `object` and as `product`:
 
 ```html
 {# shop/templates/shop/product_list_item.html #}

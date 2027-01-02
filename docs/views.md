@@ -337,7 +337,8 @@ class ProductListView(MVPListView):
     # Every search, sort and filter comes from one filterset (below)
     filterset_class = ProductFilter
 
-    # Card grid + per-item template ("<app>/<model>_list_item.html" by default)
+    # Card grid + per-item template ("<app>/<model>_list_item.html" by default,
+    # falling back to the record's name linked to its page when that doesn't exist)
     grid = {"md": 2, "xl": 3}
     list_item_template = "shop/product_card.html"
 

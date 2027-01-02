@@ -832,6 +832,22 @@ def _filtered_list_page(rf, query="", **attrs):
     return _list_page(rf, query, filterset_class=FilteredListPageFilter, **attrs)
 
 
+class TestListPageWithOnlyAModel:
+    def test_each_record_is_listed_by_name_linked_to_its_page(self, rf, cat):
+        lamp = _product(cat, "Desk lamp")
+
+        soup = _list_page(rf, list_item_template=None, filterset_class=None)
+
+        assert soup.find("a", href=lamp.get_absolute_url()) is not None
+        assert "Desk lamp" in soup.get_text()
+
+    def test_an_explicit_item_template_gets_no_fallback(self, db):
+        view = _make_list_view(extra_attrs={"list_item_template": "shared/item.html"})
+        view.object_list = view.get_queryset()
+
+        assert view.get_context_data()["list_item_fallback_template"] is None
+
+
 class TestListPageToolbar:
     def test_no_toolbar_when_there_are_no_records_and_nothing_is_applied(self, rf, db):
         soup = _list_page(rf)

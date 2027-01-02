@@ -1,0 +1,10 @@
+{% comment %}
+  The item template a list page falls back to when the project has none for
+  its model: the record's name, on a card that opens the record's page when
+  the model has get_absolute_url.
+{% endcomment %}
+<c-card class="h-full" :href="object.get_absolute_url" :label="object">
+  <c-card.body>
+    <h2 class="card-title">{{ object }}</h2>
+  </c-card.body>
+</c-card>

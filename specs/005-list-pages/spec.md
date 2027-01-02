@@ -24,7 +24,8 @@ the grid, page size, empty state, a create form for a dialog, and overrides temp
 1. **Given** `MVPListView` with only `model`, **When** the URL is visited, **Then** the page is
    titled with the model's `verbose_name_plural`, draws each record with
    `<app_label>/<model_name>_list_item.html`, 24 to a page, and a pager when there is more than one
-   page.
+   page. **Given** no template at that path, **Then** each record is drawn with
+   `mvp/list/item.html`: its name, linked to `get_absolute_url()` when the model has one.
 2. **Given** `list_item_template` and `grid = {"md": 2, "xl": 3}`, **When** the page is drawn,
    **Then** each record uses that template in a grid of those columns.
 3. **Given** a list with no records and no refinements, **When** it is drawn, **Then** there is no
@@ -122,7 +123,7 @@ base to compose with another view class; `MVPListView(MVPListViewMixin, ListView
 |---|---|---|
 | `base_template_name` | `"list_view.html"` | Fallback template |
 | `directory` | `["create"]` | Only `create_url` is resolved, gated by `show_create_action` |
-| `list_item_template` | `None` | Else `<app_label>/<model_name>_list_item.html` |
+| `list_item_template` | `None` | Else `<app_label>/<model_name>_list_item.html`; a missing template falls back to `mvp/list/item.html` |
 | `grid` | `{}` | Breakpoint columns, passed to the list as `grid_config` |
 | `empty_state_heading` | "There's nothing here yet" | `None` for none |
 | `empty_state_message` | translated default | Dropped when the create action is hidden; `None` for none |

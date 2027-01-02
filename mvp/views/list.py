@@ -19,6 +19,8 @@ __all__ = ["FilterContextMixin", "MVPListView", "MVPListViewMixin"]
 
 
 # Settings list views used to read, with the filter on a filterset that replaces each.
+FALLBACK_LIST_ITEM_TEMPLATE = "mvp/list/item.html"
+
 REMOVED_SETTINGS = {
     "search_fields": "SearchFilter",
     "max_search_words": "SearchFilter",
@@ -50,7 +52,10 @@ class MVPListViewMixin(
         base_template_name (str): Fallback template. Default: ``"list_view.html"``.
         list_item_template (str | None): Explicit path to the partial template for each item.
             When ``None`` (the default), the path is derived from the model's app label and
-            model name: ``"<app_label>/<model_name>_list_item.html"``.
+            model name: ``"<app_label>/<model_name>_list_item.html"``, and while no
+            template exists there each record is drawn with the packaged
+            ``mvp/list/item.html``: its name, linked to its ``get_absolute_url()``. An
+            explicit path has no fallback, so a mistyped one raises.
         grid (dict): Responsive grid breakpoint dict passed through to context unchanged
             as ``grid_config``. Default: ``{}``.
         empty_state_heading (str | None): Heading shown when the queryset is empty.
@@ -126,6 +131,9 @@ class MVPListViewMixin(
         clear_refinements_url (str): Present only when ``refinements`` is not empty. The
             current URL with the search and every filter removed. The sort is kept.
         list_item_template (str): Resolved partial template path.
+        list_item_fallback_template (str | None): ``"mvp/list/item.html"`` when
+            ``list_item_template`` is unset, drawn in place of a missing item template;
+            ``None`` otherwise.
         empty_state (dict): ``{"heading": str | None, "message": str | None}``.
         grid_config (dict): Grid breakpoint configuration (may be empty).
         directory (dict): CRUD URLs; only ``create_url`` is injected (when permitted).
@@ -268,6 +276,9 @@ class MVPListViewMixin(
             "message": self.get_empty_state_message(),
         }
         context["list_item_template"] = self.get_list_item_template()
+        context["list_item_fallback_template"] = (
+            None if self.list_item_template else FALLBACK_LIST_ITEM_TEMPLATE
+        )
 
         context["result_count"] = self.get_result_count(context)
 
@@ -391,6 +402,8 @@ class MVPListViewMixin(
 
         If ``list_item_template`` is explicitly set, it is used. Otherwise the
         path follows the pattern ``"<app_label>/<model_name>_list_item.html"``.
+        When ``list_item_template`` is unset and no template exists at the
+        returned path, each item is drawn with the packaged ``mvp/list/item.html``.
 
         Returns:
             Template path for the list item partial.
@@ -505,7 +518,8 @@ class MVPListView(MVPListViewMixin, ListView):
 
         class ProductListView(MVPListView):
             model = Product
-            # That's it — a paginated list page.
+            # That's it — a paginated list page, each record drawn by name and linked to
+            # its get_absolute_url() until the app has a product_list_item.html.
 
 
         # With a search, a sort and filters, all from one filterset:
