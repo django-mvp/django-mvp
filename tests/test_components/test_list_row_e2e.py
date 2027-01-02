@@ -142,6 +142,18 @@ REMOVING_ROWS = """
   </c-mvp.list.row>
 """
 
+LIKING_ROW = """
+  <c-mvp.list.row id="liking" label="Liking" lead="Due Friday">
+    <a id="link-liking" href="#followed">Liking</a>
+    <c-slot name="actions">
+      <c-mvp.list.row.action text="Like" icon="edit" id="like-action"
+                             hx-post="/row-swipe/liked/" hx-target="this"
+                             hx-swap="outerHTML" />
+      <c-mvp.list.row.action text="Rename" icon="edit" href="#ran-rename" />
+    </c-slot>
+  </c-mvp.list.row>
+"""
+
 REORDER_LIST = (
     """<button type="button" id="start" data-mvp-reorder-start="steps">Start</button>
 <button type="button" id="end" data-mvp-reorder-end="steps">End</button>
@@ -180,6 +192,7 @@ SWIPE_PAGES = {
     "prefixed": DATA_PREFIXED_ROW,
     "removing": REMOVING_ROWS,
     "main": swipe_rows(1),
+    "liking": LIKING_ROW,
     "plain": swipe_rows(1, main=False),
     "many": swipe_rows(30),
     "scroller": '<div id="scroller">' + swipe_rows(20) + "</div>",
@@ -220,6 +233,17 @@ def failing_request(request):
 
 
 @csrf_exempt
+def liked_request(request):
+    """Stand in for a server that answers a press with the action's new state."""
+    source = (
+        '<c-mvp.list.row.action text="Remove from liked" icon="delete" danger '
+        'href="#ran-unlike" />'
+    )
+    template = engines["django"].from_string(CottonCompiler().process(source))
+    return HttpResponse(template.render({}, request))
+
+
+@csrf_exempt
 def emptied_request(request):
     """Stand in for a server that did what an action asked and has nothing to show."""
     return HttpResponse("")
@@ -246,6 +270,7 @@ def row_test_urls(settings, mvp_config):
         path("row-test/posted/", landing_page),
         path("row-swipe/error/", failing_request),
         path("row-swipe/emptied/", emptied_request),
+        path("row-swipe/liked/", liked_request),
         path("row-swipe-rows/", swapped_rows),
         path("row-swipe/<str:name>/", swipe_page),
         *site_patterns,
@@ -1519,3 +1544,69 @@ class TestReducedMotion:
         assert state["x"] == 0
         assert not state["open"]
         context.close()
+
+
+# Changes an item's words in place, the way a project's own script would.
+RENAME_ITEM = """item => {
+  const words = [...item.querySelectorAll('*'), item]
+    .flatMap(el => [...el.childNodes])
+    .filter(node => node.nodeType === 3 && node.textContent.trim());
+  words[words.length - 1].textContent = 'Renamed';
+}"""
+
+
+class TestButtonsFollowTheMenu:
+    """A change to the row's menu in place is drawn again under the row (issue 900)."""
+
+    def under_words(self, page):
+        buttons = page.locator(".mvp-row-under [data-mvp-row-button]")
+        return words_of(buttons)
+
+    @on_page("main")
+    def test_an_item_whose_words_change_is_redrawn(self, finger_page):
+        finger_page.locator("[data-mvp-row-menu] [data-mvp-row-action]").nth(
+            1
+        ).evaluate(RENAME_ITEM)
+
+        expect(finger_page.locator(".mvp-row-under")).to_contain_text("Renamed")
+        assert self.under_words(finger_page) == ["Open", "Renamed", "Remove"]
+
+    @on_page("main")
+    def test_an_item_added_or_removed_is_redrawn(self, finger_page):
+        finger_page.locator("[data-mvp-row-menu] [data-mvp-row-action]").nth(
+            2
+        ).evaluate("item => item.closest('li')?.remove() ?? item.remove()")
+
+        expect(
+            finger_page.locator(".mvp-row-under [data-mvp-row-button]")
+        ).to_have_count(2)
+        assert self.under_words(finger_page) == ["Open", "Rename"]
+
+    @on_page("main")
+    def test_an_open_row_stays_open_with_its_layer_reachable(self, finger_page):
+        finger_page.finger.drag(300, 140, middle_of(finger_page))
+
+        finger_page.locator("[data-mvp-row-menu] [data-mvp-row-action]").nth(
+            1
+        ).evaluate(RENAME_ITEM)
+        expect(finger_page.locator(".mvp-row-under")).to_contain_text("Renamed")
+
+        assert row_state(finger_page)["open"]
+        assert not finger_page.locator(".mvp-row-under").evaluate("el => el.inert")
+        assert finger_page.locator(".mvp-row-under").count() == 1
+
+    @on_page("liking")
+    def test_an_htmx_swap_in_the_menu_is_redrawn_and_pressed(self, finger_page):
+        finger_page.locator("#like-action").dispatch_event("click")
+
+        expect(finger_page.locator(".mvp-row-under")).to_contain_text(
+            "Remove from liked"
+        )
+        buttons = finger_page.locator(".mvp-row-under [data-mvp-row-button]")
+        assert buttons.first.evaluate(
+            "b => b.classList.contains('mvp-row-button-danger')"
+        )
+        buttons.first.dispatch_event("click")
+
+        assert finger_page.evaluate("() => location.hash") == "#ran-unlike"
+        assert finger_page.errors == []
