@@ -13,6 +13,7 @@ configuration through Django settings, customization through template overrides.
 | Guide | What it covers |
 | --- | --- |
 | [Getting Started](getting-started.md) | Installation, settings, your first page |
+| [How it fits together](developer/concepts.md) | What settings, views, components, templates and themes each own, and where to change a behaviour |
 | [Configuration](configuration.md) | Every `MVP_CONFIG` key, its default, and how a value resolves |
 | [Layout](layout.md) | The app shell — template blocks, breadcrumbs, full-height pages |
 | [Components](components.md) | The Cotton component library reference |
@@ -33,6 +34,7 @@ configuration through Django settings, customization through template overrides.
 | [Installable app](installable-app.md) | Letting people install the project as an app: the setting, the root include, the packaged worker and the warnings |
 | [Email](developer/email.md) | Giving an HTML email the project's look: the theme colours and logo it is drawn in, the base template and pieces, overriding a package's email, the tags for the site's address, and checking emails with Mailpit |
 | [Preferences](developer/preferences.md) | Adding an app's own group of preferences to the Account Center's preferences page, reading a person's values through the registry, and why never through the attribute name |
+| [Testing](developer/testing.md) | Rendering a component or a string of Cotton markup in a test with the package's pytest fixtures, and asserting on the HTML |
 | [Integrations](integrations.md) | Working with django-tables2 (through django-mvp-tables), django-filter and htmx |
 | [Public API](reference/public-api.md) | The names, templates, blocks, tags, settings keys, check IDs and events a project can rely on across releases |
 | [Troubleshooting](troubleshooting.md) | Common symptoms, their causes, and the fix |
