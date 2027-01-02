@@ -43,7 +43,7 @@ dependencies = [
     "daisy-cotton (>=0.3.1)",
     "django-mvp-layout>=0.4.0",   # the header, body and footer stacking the card, dialog and sheet use
     "django-filter (>=26.1,<27)",  # every list page's search, sort and filters (ADR 0033)
-    "css-inline>=0.23.1,<0.29",
+    "css-inline>=0.23.1,<1.1",
     "tinycss2>=1.5.1,<2",
     "coloraide>=8.14,<9",
     "django-object-preferences>=0.3.1",  # the preferences field on the user model and the page that edits it
@@ -78,7 +78,7 @@ include = ["/mvp", "/README.md", "/LICENSE"]
 dev = [
     "mvp-shared[dev,test]",
     "django>=5.2.17",
-    "resvg-py>=0.5.0,<0.6",
+    "resvg-py>=0.5.0,<0.7",
     "django-distill>=3.0,<5",
     "django-htmx>=1.28.0,<2.0",
     "django-tailwind[cookiecutter,honcho,reload]>=4.6.0,<5",
