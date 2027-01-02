@@ -8,6 +8,8 @@ from django.db import models
 from django.urls import reverse
 from modelsearch import index
 
+from mvp.site_settings import SiteSettings
+
 
 class Category(models.Model):
     """Category model for organizing products."""
@@ -310,3 +312,19 @@ class ProjectNote(models.Model):
     def __str__(self):
         """Show the note text."""
         return self.text
+
+
+class ExampleSiteSettings(SiteSettings):
+    """A project's site settings, as a project subclasses the base."""
+
+    tagline = models.CharField(
+        max_length=100,
+        default="Research data, kept well",
+        blank=True,
+        verbose_name="tagline",
+        help_text="A short line shown under the site's name.",
+    )
+
+    class Meta:
+        verbose_name = "site settings"
+        verbose_name_plural = "site settings"

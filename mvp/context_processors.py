@@ -6,6 +6,7 @@ from django.utils.functional import SimpleLazyObject
 
 from .config import MVP_CONFIG
 from .mounted import MountedApp
+from .site_settings import get_site_settings
 from .utils import site_name
 
 __all__ = ["mvp_config"]
@@ -35,12 +36,16 @@ def mvp_config(request: HttpRequest) -> dict:
     by the rule form media uses: a full URL or a path starting with ``/`` stays
     as written, and anything else is a static file path.
 
+    ``site_settings`` is the current site's record of the model
+    ``MVP_CONFIG["site_settings"]`` names, read when a template first asks for
+    it, and ``None`` when the setting is unset.
+
     Args:
         request: The current request.
 
     Returns:
-        A dict with "mvp_config", "site_name", "mounted_app", "mounted_menu" and
-        "icon_stylesheet_url".
+        A dict with "mvp_config", "site_name", "mounted_app", "mounted_menu",
+        "icon_stylesheet_url" and "site_settings".
     """
     icon_stylesheet = MVP_CONFIG["icon_stylesheet"]
     return {
@@ -53,4 +58,5 @@ def mvp_config(request: HttpRequest) -> dict:
         "icon_stylesheet_url": SimpleLazyObject(
             lambda: icon_stylesheet and Media().absolute_path(str(icon_stylesheet))
         ),
+        "site_settings": SimpleLazyObject(lambda: get_site_settings(request)),
     }

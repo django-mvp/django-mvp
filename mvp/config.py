@@ -175,6 +175,12 @@ MVP_CONFIG = {
     # are the paths robots.txt names. Turning it on also needs the root include
     # and django.contrib.sitemaps, see docs/developer/search-engines.md.
     "seo": False,
+    # The model holding the settings administrators edit in the admin, one
+    # record per site, as "app_label.ModelName": a subclass of
+    # mvp.site_settings.SiteSettings. Templates then read the current site's
+    # record as site_settings. None (the default) offers nothing. See
+    # docs/developer/site-settings.md.
+    "site_settings": None,
 }
 
 

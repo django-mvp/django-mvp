@@ -158,6 +158,12 @@ Registered as a pytest plugin.
 
 - `LocalNavigationRenderer`, `SidebarRenderer`: the renderers the sidebar's menus use.
 
+### `mvp.site_settings`
+
+- `SiteSettings`: the base of a project's site settings, one record per site.
+- `SiteSettingsAdmin`: the admin for a subclass of it.
+- `get_site_settings`: the current site's record of the model `MVP_CONFIG["site_settings"]` names.
+
 ### `mvp.seo`
 
 - `register`, `registry`: add a sitemap to `sitemap.xml`, and the sitemaps added.
@@ -279,11 +285,11 @@ Every key of the project's MVP_CONFIG setting, as [Configuration](../configurati
 - `layout`, `layout.view`, `layout.sidebar`, `layout.secondary_sidebar`, `layout.navbar`
 - `search`, `search.kinds`
 - `icon_stylesheet`, `site_name`, `short_name`, `pwa`
-- `seo`
+- `seo`, `site_settings`
 
 ## System checks
 
-The IDs the package's checks report: `mvp.E001`, `mvp.E002`, `mvp.E004`, `mvp.E005`, `mvp.E006`, `mvp.E007`, `mvp.E008`, `mvp.E009`, `mvp.E010`, `mvp.E011`, `mvp.E012`, `mvp.E023`, `mvp.W001`, `mvp.W002`, `mvp.W003`, `mvp.W004`, `mvp.W005`, `mvp.W006`, `mvp.W007`.
+The IDs the package's checks report: `mvp.E001`, `mvp.E002`, `mvp.E004`, `mvp.E005`, `mvp.E006`, `mvp.E007`, `mvp.E008`, `mvp.E009`, `mvp.E010`, `mvp.E011`, `mvp.E012`, `mvp.E023`, `mvp.E024`, `mvp.W001`, `mvp.W002`, `mvp.W003`, `mvp.W004`, `mvp.W005`, `mvp.W006`, `mvp.W007`.
 
 ## JavaScript events and data attributes
 
