@@ -462,10 +462,18 @@ change it describes, so it will not point you at an API that has moved.
 
 [`skills/django-mvp/SKILL.md`](https://github.com/django-mvp/django-mvp/blob/main/skills/django-mvp/SKILL.md)
 is a short map written for coding agents: the decisions to get right first, a quickstart, and a
-routing table naming the `docs/` page that answers each kind of question. Point your assistant at
-it, or copy it into wherever it loads skills from — it links each page by URL as well as by path,
-so it works from a checkout or on its own. The documentation it routes into is the same
-documentation a person reads, which is what keeps the two from disagreeing.
+routing table naming the `docs/` page that answers each kind of question. The documentation it
+routes into is the same documentation a person reads, which is what keeps the two from
+disagreeing.
+
+[django-mvp-skills](https://github.com/django-mvp/django-mvp-skills) installs it into a project,
+with the skills of the other django-mvp packages the project uses, in the folders Claude Code,
+Codex and GitHub Copilot read, and `copier update` keeps them current:
+
+```bash
+copier copy gh:django-mvp/django-mvp-skills .
+copier update -a .copier-answers.django-mvp-skills.yml
+```
 
 ## Requirements
 

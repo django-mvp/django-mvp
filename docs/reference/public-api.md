@@ -144,7 +144,7 @@ Registered as a pytest plugin.
 ### `mvp.mounted`
 
 - `mount`: declares a mounted app for a project's URLconf.
-- `MountedApp`, `MountedShell`: what `mount` takes and what a mounted page's shell is.
+- `MountedApp`, `MountedShell`: what `mount` takes and what a mounted page's shell is. `MountedApp.sitemap` is the app's sitemap for `sitemap.xml`.
 
 ### `mvp.ordering`
 
@@ -157,6 +157,12 @@ Registered as a pytest plugin.
 ### `mvp.renderers`
 
 - `LocalNavigationRenderer`, `SidebarRenderer`: the renderers the sidebar's menus use.
+
+### `mvp.seo`
+
+- `register`, `registry`: add a sitemap to `sitemap.xml`, and the sitemaps added.
+- `sitemaps`: every sitemap `sitemap.xml` lists for a request.
+- `robots_txt`, `sitemap`: the views that serve `robots.txt` and `sitemap.xml`.
 
 ### `mvp.search.kinds`
 
@@ -219,6 +225,7 @@ blocks a child template may fill.
 - `403.html`: the permission denied page. Blocks `title`, `error_code`, `heading`, `description`.
 - `404.html`: the not found page. Blocks `title`, `error_code`, `heading`, `description`.
 - `500.html`: the server error page. Blocks `title`, `error_code`, `heading`, `description`, `actions`.
+- `mvp/seo/robots.txt`: the `robots.txt` file. No blocks; it gets `disallow`, `allow` and `sitemap_url`.
 
 ## Components
 
@@ -272,10 +279,11 @@ Every key of the project's MVP_CONFIG setting, as [Configuration](../configurati
 - `layout`, `layout.view`, `layout.sidebar`, `layout.secondary_sidebar`, `layout.navbar`
 - `search`, `search.kinds`
 - `icon_stylesheet`, `site_name`, `short_name`, `pwa`
+- `seo`
 
 ## System checks
 
-The IDs the package's checks report: `mvp.E001`, `mvp.E002`, `mvp.E004`, `mvp.E005`, `mvp.E006`, `mvp.E007`, `mvp.E008`, `mvp.E009`, `mvp.E010`, `mvp.E011`, `mvp.E012`, `mvp.W001`, `mvp.W002`, `mvp.W003`, `mvp.W004`, `mvp.W005`, `mvp.W006`, `mvp.W007`.
+The IDs the package's checks report: `mvp.E001`, `mvp.E002`, `mvp.E004`, `mvp.E005`, `mvp.E006`, `mvp.E007`, `mvp.E008`, `mvp.E009`, `mvp.E010`, `mvp.E011`, `mvp.E012`, `mvp.E023`, `mvp.W001`, `mvp.W002`, `mvp.W003`, `mvp.W004`, `mvp.W005`, `mvp.W006`, `mvp.W007`.
 
 ## JavaScript events and data attributes
 
