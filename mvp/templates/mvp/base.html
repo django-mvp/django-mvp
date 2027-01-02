@@ -116,6 +116,13 @@
   </head>
   <body>
     {% comment %}
+      First on every page and outside every block, so a page that replaces the
+      shell keeps it. Hidden until a keyboard user tabs to it. Every page draws
+      one <main id="mvp-main">, the app shell's and the entrance card's alike.
+    {% endcomment %}
+    <a href="#mvp-main"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 btn btn-sm btn-primary">{% trans "Skip to content" %}</a>
+    {% comment %}
       Declared outside the app shell, in normal document flow, so filled
       content scrolls away with the page while `app.header` keeps pinning
       independently — an announcement bar above a sticky navbar (#244).

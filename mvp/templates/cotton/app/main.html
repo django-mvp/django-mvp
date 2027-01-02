@@ -1,6 +1,7 @@
 {# @description The app shell's main content area. #}
 {# @slot The page content. — The content rendered inside the main landmark. #}
 <c-vars />
-<main class="relative flex-1">
+{# The skip link's target, and where focus moves after a boosted navigation. #}
+<main id="mvp-main" tabindex="-1" class="relative flex-1 focus:outline-none">
   {{ slot }}
 </main>

@@ -543,6 +543,14 @@ class TestSignInFieldNaming:
             "mvp/account/login.html", {"form": form, "next": ""}, request=request
         )
 
+    def test_the_page_has_one_main_landmark_the_skip_link_reaches(self):
+        soup = BeautifulSoup(self._render_with_label("Username"), "html.parser")
+
+        mains = soup.find_all("main")
+        assert len(mains) == 1
+        assert mains[0].get("id") == "mvp-main"
+        assert soup.select_one('a[href="#mvp-main"]') is not None
+
     def test_the_placeholder_names_the_field_the_model_declares(self):
         html = self._render_with_label("Email address")
 
