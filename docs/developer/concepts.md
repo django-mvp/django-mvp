@@ -65,5 +65,4 @@ variables. A project that needs classes the packaged stylesheet lacks builds its
 ## What you can rely on
 
 The [public API](../reference/public-api.md) lists the names, templates, blocks, settings keys
-and events that keep working across releases. Anything else can change in any release. See
-[Upgrading](upgrading.md).
+and events that keep working across releases. Anything else can change in any release.
