@@ -64,7 +64,8 @@ class TestRenderListItem:
         product = ProductFactory(name="Desk lamp")
 
         html = _render(
-            "{% render_list_item item 'testapp_models/missing.html' 'mvp/list/item.html' %}",
+            "{% render_list_item item 'testapp_models/missing.html' "
+            "'mvp/list/item.html' %}",
             {"item": product},
         )
 
@@ -80,7 +81,8 @@ class TestRenderListItem:
         line = OrderLine.objects.create(product=ProductFactory(name="Desk lamp"))
 
         html = _render(
-            "{% render_list_item item 'testapp_models/missing.html' 'mvp/list/item.html' %}",
+            "{% render_list_item item 'testapp_models/missing.html' "
+            "'mvp/list/item.html' %}",
             {"item": line},
         )
 
