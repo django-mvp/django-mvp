@@ -476,10 +476,12 @@ documentation a person reads, which is what keeps the two from disagreeing.
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](https://github.com/django-mvp/django-mvp/blob/main/CONTRIBUTING.md) for the setup, and the
+Read [CONTRIBUTING.md](https://github.com/django-mvp/django-mvp/blob/main/CONTRIBUTING.md) before
+you write code: it says which changes are accepted, which need an approved issue first, what a
+pull request carries and how to set up. Every change follows the
 [testing](https://github.com/django-mvp/django-mvp/blob/main/docs/contributing/standards/testing.md),
 [code documentation](https://github.com/django-mvp/django-mvp/blob/main/docs/contributing/standards/code-documentation.md) and
-[Django](https://github.com/django-mvp/django-mvp/blob/main/docs/contributing/standards/django.md) standards every change follows.
+[Django](https://github.com/django-mvp/django-mvp/blob/main/docs/contributing/standards/django.md) standards.
 
 ## Changelog
 

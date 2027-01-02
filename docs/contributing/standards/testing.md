@@ -217,6 +217,19 @@ A review names each of these as a finding. Do not write them.
 
 ## Project additions
 
+- **Render a Cotton component through the package's fixtures.** Use `cotton_render`,
+  `cotton_render_soup`, `cotton_render_string` or `cotton_render_string_soup` from
+  `mvp/fixtures.py`, never `Template()` or `render_to_string()`. Name the component in dotted
+  notation, without the `c-`: `"card.header"` for `<c-card.header>`. Cover its attributes, its
+  slots and the case where an optional attribute is left out.
+
+  ```python
+  def test_header_shows_title(cotton_render_soup):
+      soup = cotton_render_soup("card.header", title="Quarterly report")
+
+      assert soup.select_one("h2").get_text(strip=True) == "Quarterly report"
+  ```
+
 - **Scope `pytestmark` and `pytest.importorskip` to the class in a mixed module.** At module level
   both apply to every test in the file. In a module that mixes unit and browser tests, a
   module-level `importorskip` aborts collection of the whole module and hides the unit tests
