@@ -40,7 +40,8 @@ instructions. Auth, permissions, and crypto changes are never fast-lane work.
 
 ### Article VI — Documentation
 
-Public API changes ship their docs in the same pull request: README and CHANGELOG updated.
+Public API changes ship their docs in the same pull request: the README updated and an entry
+added under `changelog.d/`, which the release collects into the CHANGELOG.
 Docstrings, component annotations and code comments follow
 [`docs/contributing/standards/code-documentation.md`](docs/contributing/standards/code-documentation.md).
 Documentation is part of the product surface, not a follow-up:
@@ -216,7 +217,7 @@ surface means a setting or an `MVP_CONFIG` key, a component or one of its attrib
 block, a view class or any of its documented attributes and hooks, a management command, a
 template tag, an error handler, or what the shipped stylesheet covers. Adding, renaming, removing
 or changing the default of any of those leaves the work unfinished until the page describing it
-says so. This sits beside the README and CHANGELOG obligation in Article VI and is checked the
+says so. This sits beside the README and changelog obligation in Article VI and is checked the
 same way, at review.
 
 **Pages are written to be cheap to read.** A page is reached by someone who already has a
@@ -231,8 +232,8 @@ it. They had not been. An announced change that has not been carried out is docu
 behaviour that ships.
 
 **The documentation is about using the package.** Material about working *on* this repository
-belongs in `.github/skills/` instead, apart from the contributor standards under
-`docs/contributing/`.
+belongs in `CONTRIBUTING.md`, `AGENTS.md` and `.github/skills/` instead, apart from the
+contributor standards under `docs/contributing/`.
 
 ### Article XVIII — Views forward component attributes as a dict
 
@@ -255,7 +256,7 @@ the view already owns belongs in the dict.
 Read at planning and at review; applies to every change.
 
 - Test coverage meets the floors in `docs/contributing/standards/testing.md`, set in `codecov.yml`.
-- Every public API change updates README, CHANGELOG and the `docs/` page describing it, in the same pull request.
+- Every public API change updates the README and the `docs/` page describing it, and adds a `changelog.d/` entry, in the same pull request.
 - `ruff check`, `ruff format --check`, `mypy` and `deptry` pass.
 - The package builds and its metadata is valid, and the README renders on the package index.
 
@@ -273,4 +274,4 @@ that need ignore rules first. Do not cite it as an enforced standard until it ru
 
 ---
 
-**Version**: 5.3.1 | **Ratified**: 2026-01-05 | **Last Amended**: 2026-11-11
+**Version**: 5.3.2 | **Ratified**: 2026-01-05 | **Last Amended**: 2027-01-02
