@@ -131,6 +131,21 @@ class TestTagsAndFilters:
 
         assert missing == []
 
+    def test_every_registered_tag_and_filter_is_on_the_page(self, page):
+        on_page = set(tokens(page["Template tags and filters"]))
+        undocumented = []
+        for module in sorted((PACKAGE / "templatetags").glob("mvp*.py")):
+            library = importlib.import_module(
+                "mvp.templatetags." + module.stem
+            ).register
+            undocumented += [
+                f"{module.stem} {name}"
+                for name in sorted({*library.tags, *library.filters})
+                if name not in on_page
+            ]
+
+        assert undocumented == []
+
     def test_a_template_loads_each_library_listed(self, page):
         libraries = re.findall(
             r"load (\w+)", " ".join(sections(3, page["Template tags and filters"]))

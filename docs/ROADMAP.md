@@ -330,17 +330,11 @@ Serves G11. This is the item that makes the 1.0.0 promise checkable.
 
 ### R20 — Documentation that matches the code
 
-*resolve · advances G9, G11*
+*delivered in [#1043](https://github.com/django-mvp/django-mvp/issues/1043) · advances G9, G11*
 
 A test holds the documentation to the code where that can be decided mechanically: every component, import path, `MVP_CONFIG` key, link, anchor and icon name a document gives must exist, and every system-check ID is listed once on the troubleshooting page. The rule for where a form sends the user after submitting, and the setup steps, are documented as the code does them. Every registered template tag and filter, and the testing fixtures the package ships to every consumer, are listed in `docs/reference/public-api.md`. `show_code` renders `cotton/documentation.html`, which ships in the package.
 
-What is open is the other direction for tags. `tests/test_docs/test_public_api.py` checks that every listed tag and filter is registered, and that every name in a Python module's `__all__` is listed, but nothing fails when a registered tag or filter is documented nowhere.
-
-**Deliverables:**
-
-- A check that fails when a registered tag or filter is documented nowhere.
-
-Serves G9 and G11.
+`tests/test_docs/test_public_api.py` checks both directions for tags: every listed tag and filter is registered, and every tag and filter registered in an `mvp` template tag library is named on the page. Serves G9 and G11.
 
 ### R21 — A demo that shows every component in use
 
