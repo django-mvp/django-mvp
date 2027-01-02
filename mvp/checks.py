@@ -544,6 +544,7 @@ CONFIG_SHAPE: dict[str, Any] = {
     "short_name": (OPTIONAL_TEXT, "text or None"),
     "pwa": ((bool, Mapping), "a dict, or False"),
     "seo": ((bool, Mapping), "a dict, True or False"),
+    "site_settings": (OPTIONAL_TEXT, "a model label or None"),
 }
 
 #: Keys the package no longer reads. Loading the setting already warns of each,
@@ -943,3 +944,61 @@ def check_seo(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
     return seo_messages(
         get_config()["seo"], apps.is_installed("django.contrib.sitemaps")
     )
+
+
+def site_settings_messages(label: Any) -> list[CheckMessage]:
+    """Report ``MVP_CONFIG["site_settings"]`` naming something it cannot use.
+
+    Args:
+        label: The value of ``MVP_CONFIG["site_settings"]``.
+
+    Returns:
+        An ``mvp.E024`` error when ``django.contrib.sites`` is not installed or
+        the label names no subclass of ``mvp.site_settings.SiteSettings``.
+        Nothing when the setting is unset or names such a model.
+    """
+    from .site_settings import SiteSettings
+
+    if not label or not isinstance(label, str):
+        return []
+    hint = (
+        'Set MVP_CONFIG["site_settings"] to "app_label.ModelName" of a subclass '
+        'of mvp.site_settings.SiteSettings, and add "django.contrib.sites" to '
+        "INSTALLED_APPS."
+    )
+    if not apps.is_installed("django.contrib.sites"):
+        return [
+            checks.Error(
+                'MVP_CONFIG["site_settings"] is set, but "django.contrib.sites" '
+                "is not in INSTALLED_APPS.",
+                hint=hint,
+                id="mvp.E024",
+            )
+        ]
+    try:
+        model = apps.get_model(label)
+    except (LookupError, ValueError):
+        model = None
+    if model is None or not issubclass(model, SiteSettings):
+        return [
+            checks.Error(
+                f'MVP_CONFIG["site_settings"] is {label!r}, which is not a '
+                "model that subclasses mvp.site_settings.SiteSettings.",
+                hint=hint,
+                id="mvp.E024",
+            )
+        ]
+    return []
+
+
+def check_site_settings(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
+    """Check the model ``MVP_CONFIG["site_settings"]`` names.
+
+    Args:
+        app_configs: The app configs Django asks the check about. Unused.
+        **kwargs: Anything else Django passes a check. Unused.
+
+    Returns:
+        The messages from :func:`site_settings_messages` for the merged setting.
+    """
+    return site_settings_messages(get_config()["site_settings"])

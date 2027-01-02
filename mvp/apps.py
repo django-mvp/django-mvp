@@ -28,6 +28,7 @@ class MvpConfig(AppConfig):
             check_pwa,
             check_required_apps,
             check_seo,
+            check_site_settings,
             check_theme_choices,
             check_unguarded_views,
         )
@@ -49,5 +50,6 @@ class MvpConfig(AppConfig):
         checks.register(check_brand_resolvers)
         checks.register(check_navbar_widgets)
         checks.register(check_pwa)
+        checks.register(check_site_settings)
         checks.register(check_seo)
         checks.register(check_unguarded_views, checks.Tags.urls)

@@ -93,6 +93,7 @@ site overrides the project setting for that one tag only.
 | `pwa.theme_color` | CSS hex colour | none, required | The one key a `pwa` dict takes: the manifest's colours, the launch background, the background of the padded images, and the `theme-color` tag until the page has loaded. After that the tag [follows the theme](installable-app.md#the-toolbar-colour-follows-the-theme) |
 | `seo` | dict, `True` or `False` | `False` | Serve `robots.txt` and `sitemap.xml` from `mvp.urls`. Either route exists only while it is on; needs `django.contrib.sitemaps` installed, as described in [Search engines](developer/search-engines.md) |
 | `seo.robots` | dict | `{}` | The paths `robots.txt` names, as the lists `allow` and `disallow`; see [robots.txt](developer/search-engines.md#robotstxt) |
+| `site_settings` | model label or `None` | `None` | The model holding the settings administrators edit in the admin, as `"app_label.ModelName"`, a subclass of `mvp.site_settings.SiteSettings`. Templates read the current site's record as `site_settings`; see [Site settings](developer/site-settings.md) |
 
 There is no `layout.sidebar.footer` key. The sidebar footer is a fixed
 composition rather than a configured widget list — see
