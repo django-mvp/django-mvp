@@ -163,15 +163,11 @@ Kept here rather than deleted, so that the next reader who finds the contrast pr
 
 ### R12 — Optional dependencies behave the way they are documented
 
-*resolve · advances G3, G7, G10*
+*delivered in [#1046](https://github.com/django-mvp/django-mvp/issues/1046) · advances G3, G7, G10*
 
 The package is deliberate about optional dependencies. `mvp.views.htmx` raises an `ImproperlyConfigured` that names `pip install 'django-mvp[htmx]'` when django-htmx is missing, the `htmx` extra is declared in `pyproject.toml`, and a test covers the message. django-crispy-forms and django-mvp-forms are declared runtime dependencies rather than an implicit requirement of the packaged form rendering, so neither the form page nor the list page carries an undeclared dependency. And `docs/views.md` states plainly that there is no per-view renderer setting, which was the right resolution of a setting that had been documented but never existed.
 
-What is open is the check. Each optional import is guarded where it is used, but nothing confirms that every optional dependency is either declared or guarded, so a new unguarded import would not be caught.
-
-**Deliverables:**
-
-- A check covering every optional dependency, so an import that is neither declared nor guarded fails the build.
+`tests/test_package.py` fails when a module under `mvp/` imports a package that `[project] dependencies` does not require outside a `try` that catches the failed import. Only imports for type checking, and pytest in the pytest plugin, are exempt.
 
 Serves G3, G7 and G10.
 
