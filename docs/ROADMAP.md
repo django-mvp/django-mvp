@@ -2,7 +2,7 @@
 
 This document was designed against [GOALS.md](../GOALS.md). See also [CONTEXT.md](../CONTEXT.md) for domain terminology and [CONSTITUTION.md](../CONSTITUTION.md) for project standards.
 
-The package is at 0.53.0. Items R1 to R8 are delivered and are carried here to keep the build sequence whole. Work finished since then is recorded in `specs/`, where each feature has a specification with its delivered stories; the section "Shipped outside the roadmap" lists it.
+Items R1 to R8 are delivered and are carried here to keep the build sequence whole. Work finished since then is recorded in `specs/`, where each feature has a specification with its delivered stories; the section "Shipped outside the roadmap" lists it.
 
 ## Versioning
 
@@ -163,16 +163,15 @@ Kept here rather than deleted, so that the next reader who finds the contrast pr
 
 ### R12 — Optional dependencies behave the way they are documented
 
-*feature · advances G3, G7, G10*
+*resolve · advances G3, G7, G10*
 
-The package is deliberate about optional dependencies, and one place does not follow it. `mvp/views/htmx.py` imports `django_htmx.http` at module level with none of the guarding `mvp/integrations/` has, so the failure is a bare import error rather than a message naming the package to install. That turns a configuration question into a crash.
+The package is deliberate about optional dependencies. `mvp.views.htmx` raises an `ImproperlyConfigured` that names `pip install 'django-mvp[htmx]'` when django-htmx is missing, the `htmx` extra is declared in `pyproject.toml`, and a test covers the message. django-crispy-forms and django-mvp-forms are declared runtime dependencies rather than an implicit requirement of the packaged form rendering, so neither the form page nor the list page carries an undeclared dependency. And `docs/views.md` states plainly that there is no per-view renderer setting, which was the right resolution of a setting that had been documented but never existed.
 
-Two related problems this item began with are settled. django-crispy-forms and django-mvp-forms are declared runtime dependencies rather than an implicit requirement of the packaged form rendering, so neither the form page nor the list page carries an undeclared dependency. And `docs/views.md` states plainly that there is no per-view renderer setting, which was the right resolution of a setting that had been documented but never existed.
+What is open is the check. Each optional import is guarded where it is used, but nothing confirms that every optional dependency is either declared or guarded, so a new unguarded import would not be caught.
 
 **Deliverables:**
 
-- Every optional dependency either declared, or guarded so its absence produces a message naming the package to install. `mvp/views/htmx.py` is the one still open.
-- A check covering every optional dependency, not the two it covers today.
+- A check covering every optional dependency, so an import that is neither declared nor guarded fails the build.
 
 Serves G3, G7 and G10.
 
@@ -315,33 +314,31 @@ Serves G8.
 
 ### R19 — A recorded public surface and a deprecation policy
 
-*feature · advances G11*
+*resolve · advances G11*
 
-Nothing in the package marks anything as deprecated, and only one module states what it exports. G11 asks for a surface that becomes safe to depend on across releases, and today a consumer cannot find out what is going away.
+The public surface is recorded. `docs/reference/public-api.md` lists every Python name, template, block, tag, filter, setting, check ID and event a project can rely on, and `tests/test_docs/test_public_api.py` fails when one of them disappears or when a name in a module's `__all__` is not listed. Anything not on that page is internal. The page also states the deprecation policy: a change is announced in the changelog, and a removal waits one minor release after the name is deprecated. `mvp.warnings.MVPDeprecationWarning` is the warning category a project can turn into an error to find what is going away.
 
-The changelog is part of the same problem, though a bounded part. It has been correct from v0.16.0 onward since the release flow was wired: of 94 tags, 72 have an entry and 22 do not, and the gap is one unbroken run from v0.1.0 to v0.15.0. Every release that shipped under the current process is recorded, and nothing before it is.
+What is open is the changelog. It has been correct from v0.16.0 onward since the release flow was wired: of 94 tags, 72 have an entry and 22 do not, and the gap is one unbroken run from v0.1.0 to v0.15.0. Every release that shipped under the current process is recorded, and nothing before it is.
 
 Whether the historical run is worth reconstructing is a judgement this item should make rather than assume. The releases in it predate the design-system move, so their notes describe a package that no longer exists, and the value of the entry is a reader's ability to find out what changed between two versions they might be on. Nobody is on 0.13.
 
 **Deliverables:**
 
 - The changelog reconstructed so every shipped release has its entry — or a recorded decision that the pre-v0.16.0 run stays unreconstructed, and why, so the gap is a choice rather than an omission.
-- A stated boundary between the public surface and the internals, for both the Python API and the components.
-- A deprecation policy: how a change is announced, how long it stays, and when it may be removed.
-- The policy applied to anything already due to change.
 
 Serves G11. This is the item that makes the 1.0.0 promise checkable.
 
 ### R20 — Documentation that matches the code
 
-*feature · advances G9, G11*
+*resolve · advances G9, G11*
 
-A test now holds the documentation to the code where that can be decided mechanically: every component, import path, `MVP_CONFIG` key, link, anchor and icon name a document gives must exist, and every system-check ID is listed once on the troubleshooting page. The rule for where a form sends the user after submitting, and the setup steps, are documented as the code does them. What is left is the other direction: `mvp/templatetags/mvp.py` registers 34 tags and filters of which 22 appear nowhere in `docs/`, and the testing fixtures the package ships to every consumer are documented nowhere. `show_code` renders `cotton/documentation.html`, which now ships in the package.
+A test holds the documentation to the code where that can be decided mechanically: every component, import path, `MVP_CONFIG` key, link, anchor and icon name a document gives must exist, and every system-check ID is listed once on the troubleshooting page. The rule for where a form sends the user after submitting, and the setup steps, are documented as the code does them. Every registered template tag and filter, and the testing fixtures the package ships to every consumer, are listed in `docs/reference/public-api.md`. `show_code` renders `cotton/documentation.html`, which ships in the package.
+
+What is open is the other direction for tags. `tests/test_docs/test_public_api.py` checks that every listed tag and filter is registered, and that every name in a Python module's `__all__` is listed, but nothing fails when a registered tag or filter is documented nowhere.
 
 **Deliverables:**
 
-- The shipped testing fixtures and template tags documented, or withdrawn from the public surface if they are not meant to be part of it.
-- A check that fails when a registered tag or filter is documented nowhere, once the open ones are written.
+- A check that fails when a registered tag or filter is documented nowhere.
 
 Serves G9 and G11.
 
