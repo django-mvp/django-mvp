@@ -1,18 +1,23 @@
-# Contributing to Django MVP
+# Contributing to django-mvp
 
-Thank you for your interest in contributing to Django MVP! This guide will help you get started.
+This page says which changes django-mvp accepts, what a pull request has to carry, and how to
+set up and check your work. It applies in the same way to a person and to a coding assistant
+working for one. If you use a coding assistant, [AGENTS.md](AGENTS.md) is the short version
+written for it.
 
-## Core Principles
+## Read these first
 
-This project follows the rules in [CONSTITUTION.md](CONSTITUTION.md). Please read it before contributing,
-together with the two standards it makes binding:
-
-- [Testing standards](docs/contributing/standards/testing.md): what gets a test and what does not,
-  the test-first cycle, test structure and fixtures, and the coverage floors.
-- [Code documentation standards](docs/contributing/standards/code-documentation.md): docstrings,
-  component annotations and comments.
-- [Django standards](docs/contributing/standards/django.md): where code lives, and when a new
-  abstraction is worth adding.
+1. The *Scope & philosophy* section of the [README](README.md#scope--philosophy): what the
+   package is, what it deliberately is not, and the principles that settle a close call.
+2. [GOALS.md](GOALS.md): the directions the package works toward. A new feature has to serve
+   one of them.
+3. This page.
+4. [CONSTITUTION.md](CONSTITUTION.md): the rules every change follows, and the standards it
+   makes binding: [testing](docs/contributing/standards/testing.md),
+   [code documentation](docs/contributing/standards/code-documentation.md) and
+   [Django](docs/contributing/standards/django.md).
+5. [CONTEXT.md](CONTEXT.md): the words this repository uses for its concepts. Use them in
+   issues, code and tests.
 
 ## What we accept
 
@@ -22,7 +27,7 @@ together with the two standards it makes binding:
 - A correction to the documentation.
 - A fix to a clear UI bug, such as an overflow, a clipped or hidden element or broken alignment.
 
-**Needs an approved issue first.** A new or changed setting, view attribute, component attribute, slot, template block or registration option, or any change to how something is meant to behave. Open an issue, then wait for a maintainer to add the `ready` label before you write code. Most requests like this are declined, to keep the package small.
+**Needs an approved issue first.** A new or changed setting, view attribute, component attribute, slot, template block or registration option, a new component, a new runtime dependency, or any change to how something is meant to behave. Open an issue, then wait for a maintainer to add the `ready` label before you write code. An issue waiting for that decision carries `needs-approval`. Most requests like this are declined, to keep the package small.
 
 django-mvp configures the brand and theme, navigation and menus, the layout regions (sidebar, navbar and secondary sidebar), search, and the base view classes with their declarative per-page attributes (title, eyebrow, lead, actions, width, breadcrumbs, info, and the list toolbar and filters). Anything finer belongs to your project: override the Cotton component in your project's `templates/` and keep its attributes, subclass the view, or bring your own CSS. This is the "Configuration before customization" principle in the [README](README.md#scope--philosophy). [Layout](docs/layout.md), [Views](docs/views.md) and [Components](docs/components.md) show how to override each.
 
@@ -30,8 +35,19 @@ django-mvp configures the brand and theme, navigation and menus, the layout regi
 
 **Not accepted:**
 
-- Refactors with no linked issue.
+- A feature that serves none of the goals in [GOALS.md](GOALS.md), or that the README lists as
+  out of scope. Publish it as a package of its own: Cotton finds components in any installed
+  app, so a component pack needs no registration.
+- A new setting, `MVP_CONFIG` key, view attribute or component attribute with no issue
+  labelled `ready`.
+- Refactors, renames, reformatting or reordering with no linked issue, including ones made in
+  passing inside another change.
 - Options that serve a single project.
+- Hand edits to `mvp/static/css/django-mvp.css` or `mvp/static/js/django-mvp.js`. Both are
+  built; change their inputs and rebuild (see [Front-end builds](#front-end-builds)).
+- Changes to the CI workflows. They call shared workflows from
+  [django-mvp/shared](https://github.com/django-mvp/shared); raise CI changes there.
+- Dependency version bumps. Dependabot opens these.
 
 **Why an issue or pull request may be closed:**
 
@@ -41,19 +57,54 @@ django-mvp configures the brand and theme, navigation and menus, the layout regi
 - The project can handle it by overriding or subclassing.
 - A question went unanswered for 30 days.
 
-## Development Setup
+## What a pull request carries
 
-1. Clone the repository
+- **A linked issue** (`Closes https://github.com/django-mvp/django-mvp/issues/…`) for anything
+  outside the "welcome straight away" list, labelled `ready`.
+- **One change.** Unrelated fixes go in separate pull requests. If the change grows past about
+  400 lines of hand-written code, not counting tests, built assets and lock files, say so on the
+  issue before you go on; it will usually be split.
+- **A test** that fails without the change, written to the
+  [testing standards](docs/contributing/standards/testing.md). Documentation-only changes need
+  none.
+- **The documentation, in the same pull request.** A change to a setting, component, attribute,
+  template block, view, management command or template tag updates the `docs/` page that
+  describes it (Article XVII of the [constitution](CONSTITUTION.md)).
+- **A changelog entry** in `changelog.d/` (see [Recording a change](#recording-a-change)).
+- **Rebuilt assets**, if you changed a template's classes or anything under `assets/`.
+- **A description in your own words:** the problem, what changes for someone using the
+  package, and how you checked it. Say what you could not check.
+- **Passing checks**, run locally (see [Before you open a pull request](#before-you-open-a-pull-request)).
+
+Leave "Allow edits by maintainers" switched on, so a maintainer can finish small fixes on your
+branch. Keep no more than three pull requests open at once until the first has been reviewed.
+
+## Code written with AI tools
+
+Pull requests written with the help of a coding assistant are reviewed like any other, against
+the same rules. You don't need to label them. You are the author, so before you open one:
+
+- Read and understand every line of the change.
+- Run the checks yourself, and report only results you have seen.
+- Check that every function, setting, attribute and file the description or the docs name
+  exists on `main`. A pull request that describes code that doesn't exist, or tests that weren't
+  run, is closed.
+- Don't request an automated AI review on the pull request. Run such tools on your own branch
+  first if you want to.
+
+## Development setup
+
+1. Fork and clone the repository.
 2. Install dependencies with [uv](https://docs.astral.sh/uv/):
 
    ```bash
    uv sync
    ```
 
-3. Run tests to verify setup:
+3. Run the quick test suite to check the setup:
 
    ```bash
-   uv run pytest
+   uv run pytest -m "not e2e and not slow"
    ```
 
 ### Run the demo
@@ -83,123 +134,60 @@ has not run them:
 ```bash
 uv run playwright install chromium
 uv run pytest -m e2e          # only the browser tests
-uv run pytest -m "not e2e"    # everything else, which is quicker
 ```
 
 ### Front-end builds
 
-The stylesheet (`mvp/static/css/django-mvp.css`) and the script bundle
-(`mvp/static/js/django-mvp.js`) are committed build outputs. Rebuild them after a change to
-a template's classes or to `assets/`, and commit the result. The scripts call a plain
-`python`, so run them through `uv run`, which finds the project's environment and works on a
-system that ships only `python3`:
+The stylesheet (`mvp/static/css/django-mvp.css`, with its compressed copy) and the script
+bundle (`mvp/static/js/django-mvp.js`) are committed build outputs. Rebuild them after a
+change to a template's classes or to `assets/`, and commit the result:
 
 ```bash
-npm ci                             # once, and after package-lock.json changes
-uv run npm run build:css:prod      # the stylesheet
-uv run npm run build:js:prod       # the script bundle
-uv run invoke build-stylesheet  # the stylesheet and its compressed copy
+npm ci                              # once, and after package-lock.json changes
+uv run invoke build-stylesheet      # the stylesheet and its compressed copy
+uv run invoke build-js              # the script bundle
 ```
 
 `uv run npm run watch:css` and `uv run npm run watch:js` rebuild on every save while you work.
+The scripts call a plain `python`, so run them through `uv run`, which finds the project's
+environment.
 
-## Testing Requirements
+## Before you open a pull request
 
-### Cotton Component Testing
-
-All Cotton components MUST be tested using the following pattern:
-
-```python
-def test_my_component(cotton_render_soup):
-    """Test component rendering."""
-    # The component name is its tag without the `c-`, in dotted notation
-    soup = cotton_render_soup("card.header", title="Quarterly report")
-
-    assert soup.select_one("[class~='card']") is not None
-```
-
-**Important:**
-
-- Use the `cotton_render`, `cotton_render_soup`, `cotton_render_string` and
-  `cotton_render_string_soup` fixtures this package ships - NOT `Template()` or
-  `render_to_string()`. The `_soup` variants need `beautifulsoup4` in your test
-  dependencies.
-- Use **dotted notation** for component names: `"card.header"` for `<c-card.header>`, not
-  `"card/header"`
-- Test with c-vars, slots, and edge cases (missing optional vars, etc.)
-
-### Running Tests
+Run these from the repository root. All of them run in CI on every pull request.
 
 ```bash
-# Run all tests
-uv run pytest
-
-# Run with coverage
-uv run pytest --cov=mvp
-
-# Run specific test file
-uv run pytest tests/test_components/test_app_header.py
-
-# Run with verbose output
-uv run pytest -xvs
+uv run pytest                   # the full suite; install the browser first (see above)
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy mvp
+uv run deptry .
+uv build
 ```
 
-## Code Quality
+`uv run pytest -m "not e2e and not slow"` is the quick suite for while you work. Run the full
+one before you push.
 
-Before submitting a pull request:
+## Recording a change
 
-1. **Run tests:**
+Record each change as a file in `changelog.d/` instead of editing `CHANGELOG.md`. Run `uvx scriv create` (the `[tool.scriv]` settings are in `pyproject.toml`), or add the file by hand: a Markdown file with a `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` heading and one bullet for the change. The release collects the files into `CHANGELOG.md`.
 
-   ```bash
-   uv run pytest
-   ```
+## Component development
 
-2. **Run linting:**
-
-   ```bash
-   uv run ruff check .
-   ```
-
-3. **Format code:**
-
-   ```bash
-   uv run ruff format .
-   ```
-
-4. **Format templates:**
-
-   ```bash
-   uv run djlint mvp/templates --reformat
-   ```
-
-## Pull Request Process
-
-1. Create a feature branch from `main`
-2. Write a failing test for the behaviour, then the code that makes it pass
-3. Update documentation
-4. Run all quality checks
-5. Submit PR with:
-   - Clear description of changes
-   - Link to any related issues
-   - Confirmation that tests pass
-   - Note any breaking changes
-
-## Component Development
-
-Before building a new component, check that it belongs in this package at all. The test is
-repeat use: would a second, unrelated project want this? Components that pass, and that the
-maintainers agree on, live here. Specialized or advanced ones belong in a package of their
-own — Cotton resolves components from any installed app, so a separate component pack needs no
-registration and drops straight in alongside these.
+A component belongs in this package only if a second, unrelated project would want it, and a
+maintainer has agreed to it on an issue (principle 3 in the
+[README](README.md#scope--philosophy)).
 
 When creating or modifying Cotton components:
 
 1. **Use snake_case for filenames:** `data_field.html`, `page/title/index.html`
 2. **Annotate the component** with its `@description`, `@prop` and `@slot` lines, as the
-   code documentation standards describe
+   [code documentation standards](docs/contributing/standards/code-documentation.md) describe
 3. **Provide default values** for optional c-vars
 4. **Use semantic HTML** with appropriate ARIA attributes
-5. **Test the markup the component publishes:** its element, classes, attributes and slots
+5. **Test the markup the component publishes:** its element, classes, attributes and slots,
+   with the Cotton fixtures the [testing standards](docs/contributing/standards/testing.md#project-additions)
+   describe
 
 ### Calling daisy-cotton components
 
@@ -220,16 +208,6 @@ what you place in a named slot, is rendered with the page's variables.
 Here `section_name` comes from the page and is shown. A page variable called `text` is not
 picked up, because the call passes `only`.
 
-## Questions?
+## Questions
 
-- Check the [constitution](CONSTITUTION.md) for project rules
-- Read the *Scope & philosophy* section of the [README](README.md) for what belongs here
-- See [GOALS.md](GOALS.md) for the directions the package is working toward
-- Review existing components and tests for examples
-- Open an issue for discussion
-
-Thank you for contributing!
-
-## Recording a change
-
-Record each change as a file in `changelog.d/` instead of editing `CHANGELOG.md`. Run `uvx scriv create` (the `[tool.scriv]` settings are in `pyproject.toml`), or add the file by hand: a Markdown file with a `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` heading and one bullet for the change. The release collects the files into `CHANGELOG.md`.
+Open an issue. Say what you are trying to do and what you have already read.
