@@ -31,7 +31,7 @@ those three routes do not exist. See docs/installable-app.md.
 While ``MVP_CONFIG["seo"]`` is set, mounting this also serves ``robots.txt``
 and ``sitemap.xml``. With the setting off neither route exists, so a project
 serving its own files at those addresses keeps them. See
-docs/search-engines.md.
+docs/developer/search-engines.md.
 
 Once django-mvp-accounts (``mvp_accounts``) is installed, this URLconf
 contributes neither name: that package's sign-in and sign-out pages answer

@@ -1,6 +1,6 @@
 """Tests for ``robots.txt``, ``sitemap.xml`` and the sitemap registry (issue 682)."""
 
-import xml.etree.ElementTree as ET
+import re
 
 import pytest
 from django.conf import settings
@@ -15,8 +15,6 @@ from mvp.checks import check_seo, seo_messages
 from mvp.mounted import MountedApp, mount
 from tests.conftest import reload_pwa_urlconfs, urlconf_of
 from tests.testapp_mounted.mounted import MountedFixtureApp
-
-NAMESPACE = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 
 class FixtureSitemap(Sitemap):
@@ -71,8 +69,7 @@ def fresh_registry():
 
 
 def sitemap_locations(response):
-    root = ET.fromstring(response.content)
-    return sorted(element.text for element in root.iter(f"{NAMESPACE}loc"))
+    return sorted(re.findall(r"<loc>([^<]*)</loc>", response.content.decode()))
 
 
 def host_urlconf(*extra):
@@ -122,7 +119,10 @@ class TestRobots:
         folder.mkdir(parents=True)
         (folder / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
         templates = [
-            {**settings.TEMPLATES[0], "DIRS": [tmp_path, *settings.TEMPLATES[0]["DIRS"]]}
+            {
+                **settings.TEMPLATES[0],
+                "DIRS": [tmp_path, *settings.TEMPLATES[0]["DIRS"]],
+            }
         ]
 
         with override_settings(ROOT_URLCONF=host_urlconf(), TEMPLATES=templates):
@@ -136,9 +136,11 @@ class TestSitemap:
     def test_it_is_not_served_while_the_setting_is_off(self):
         reload_pwa_urlconfs()
 
-        with override_settings(ROOT_URLCONF=host_urlconf()):
-            with pytest.raises(NoReverseMatch):
-                reverse("mvp-seo-sitemap")
+        with (
+            override_settings(ROOT_URLCONF=host_urlconf()),
+            pytest.raises(NoReverseMatch),
+        ):
+            reverse("mvp-seo-sitemap")
 
     def test_it_lists_a_registered_sitemap(self, client, seo_on, sitemaps_installed):
         seo.register("pages", PageSitemap)

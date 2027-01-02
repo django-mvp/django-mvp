@@ -4,13 +4,13 @@ Both are served from ``mvp.urls`` only while ``MVP_CONFIG["seo"]`` is set. A
 project adds its own sitemaps with :func:`register`, and a mounted app hands
 one over through :attr:`~mvp.mounted.MountedApp.sitemap`, so its pages are
 listed under whatever prefix the host mounted it at. ``django.contrib.sitemaps``
-draws the XML. See docs/search-engines.md.
+draws the XML. See docs/developer/search-engines.md.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from django.contrib.sitemaps import Sitemap
 from django.contrib.sitemaps.views import sitemap as sitemap_view
@@ -81,7 +81,11 @@ def sitemaps(request: HttpRequest | None = None) -> dict[str, SitemapSource]:
 
 
 def robots_rules() -> Mapping[str, Any]:
-    """Return ``MVP_CONFIG["seo"]["robots"]``, or nothing when it is not a dict."""
+    """Return the rules ``robots.txt`` is drawn from.
+
+    Returns:
+        ``MVP_CONFIG["seo"]["robots"]``, or an empty dict when it is not a dict.
+    """
     seo = MVP_CONFIG["seo"]
     robots = seo.get("robots") if isinstance(seo, Mapping) else None
     return robots if isinstance(robots, Mapping) else {}
@@ -100,11 +104,12 @@ def robots_txt(request: HttpRequest) -> HttpResponse:
         The file, as plain text.
     """
     rules = robots_rules()
+    domain = get_current_site(request).domain
     address = reverse("mvp-seo-sitemap")
     context = {
         "allow": list(rules.get("allow", [])),
         "disallow": list(rules.get("disallow", [])),
-        "sitemap_url": f"{request.scheme}://{get_current_site(request).domain}{address}",
+        "sitemap_url": f"{request.scheme}://{domain}{address}",
     }
     return render(
         request, "mvp/seo/robots.txt", context, content_type="text/plain; charset=utf-8"
@@ -120,4 +125,5 @@ def sitemap(request: HttpRequest) -> HttpResponse:
     Returns:
         Django's sitemap response.
     """
-    return sitemap_view(request, sitemaps=sitemaps(request))  # type: ignore[no-any-return]
+    found = cast("dict[str, Any]", sitemaps(request))
+    return sitemap_view(request, sitemaps=found)  # type: ignore[no-any-return]

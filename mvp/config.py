@@ -173,7 +173,7 @@ MVP_CONFIG = {
     # many sites built on the package are private. True or a dict turns both on.
     # A dict's one key is "robots", a dict whose "allow" and "disallow" lists
     # are the paths robots.txt names. Turning it on also needs the root include
-    # and django.contrib.sitemaps, see docs/search-engines.md.
+    # and django.contrib.sitemaps, see docs/developer/search-engines.md.
     "seo": False,
 }
 

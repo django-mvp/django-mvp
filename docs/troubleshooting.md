@@ -137,7 +137,7 @@ message names the line to add or the key to fix.
 | `mvp.E020` | Error | A `MVP_CONFIG["brand"]` resolver's dotted path does not import or is not callable. | Point it at a function. See [Brand resolvers](configuration.md#brand-resolvers). |
 | `mvp.E021` | Error | A name in `layout.navbar.end` or `layout.navbar.actions` has no Cotton component. | Check the spelling. See [Navbar widgets](layout.md#navbar-widgets). |
 | `mvp.E022` | Error | `MVP_CONFIG["pwa"]` is set and is not a dict with a `theme_color` string. | `{"theme_color": "#ffffff"}`. See [Installable app](installable-app.md). |
-| `mvp.E023` | Error | `MVP_CONFIG["seo"]` is on and `django.contrib.sitemaps` is not in `INSTALLED_APPS`. | Add `"django.contrib.sitemaps"`. See [Search engines](search-engines.md). |
+| `mvp.E023` | Error | `MVP_CONFIG["seo"]` is on and `django.contrib.sitemaps` is not in `INSTALLED_APPS`. | Add `"django.contrib.sitemaps"`. See [Search engines](developer/search-engines.md). |
 | `mvp.W001` | Warning | `daisy_cotton` is listed above `mvp`. | Move it directly below `"mvp"`. Both packages ship components such as `button` and `menu`, and the first one listed wins. |
 | `mvp.W002` | Warning | A theme in `MVP_CONFIG["theme"]` is defined by no stylesheet, so the email uses the package's colours. | See [Email](developer/email.md). |
 | `mvp.W003` | Warning | A theme property is not a colour, so the email uses the package's colour. | See [Email](developer/email.md). |

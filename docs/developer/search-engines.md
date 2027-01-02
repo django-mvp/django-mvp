@@ -2,7 +2,7 @@
 
 A project with public pages can let search engines find them. django-mvp serves `robots.txt`,
 which tells crawlers which paths to skip, and `sitemap.xml`, which lists the pages to index. Your
-project and every [mounted app](mounted-apps.md) can add their own pages to the sitemap.
+project and every [mounted app](../mounted-apps.md) can add their own pages to the sitemap.
 
 Both are off by default, because many sites built on django-mvp are private. With the setting off,
 neither address exists, so a project that already serves its own `robots.txt` keeps it.
