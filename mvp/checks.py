@@ -543,6 +543,7 @@ CONFIG_SHAPE: dict[str, Any] = {
     "site_name": (OPTIONAL_TEXT, "text or None"),
     "short_name": (OPTIONAL_TEXT, "text or None"),
     "pwa": ((bool, Mapping), "a dict, or False"),
+    "seo": ((bool, Mapping), "a dict, True or False"),
 }
 
 #: Keys the package no longer reads. Loading the setting already warns of each,
@@ -903,3 +904,42 @@ def check_unguarded_views(app_configs: Any, **kwargs: Any) -> list[CheckMessage]
         The messages from :func:`unguarded_view_messages` for the root URLconf.
     """
     return unguarded_view_messages(get_resolver())
+
+
+def seo_messages(seo: Any, installed: bool) -> list[CheckMessage]:
+    """Report ``MVP_CONFIG["seo"]`` turned on without ``django.contrib.sitemaps``.
+
+    Args:
+        seo: The value of ``MVP_CONFIG["seo"]``.
+        installed: Whether ``django.contrib.sitemaps`` is installed.
+
+    Returns:
+        An ``mvp.E023`` error when the setting is on and the app is not
+        installed, since ``sitemap.xml`` draws from that app's template.
+        Nothing otherwise.
+    """
+    if not seo or installed:
+        return []
+    return [
+        checks.Error(
+            'MVP_CONFIG["seo"] is on, but the app "django.contrib.sitemaps" is '
+            "not in INSTALLED_APPS, so sitemap.xml fails when it is requested.",
+            hint='Add "django.contrib.sitemaps" to INSTALLED_APPS.',
+            id="mvp.E023",
+        )
+    ]
+
+
+def check_seo(app_configs: Any, **kwargs: Any) -> list[CheckMessage]:
+    """Check that ``sitemap.xml`` can be drawn when ``MVP_CONFIG["seo"]`` is on.
+
+    Args:
+        app_configs: The app configs Django asks the check about. Unused.
+        **kwargs: Anything else Django passes a check. Unused.
+
+    Returns:
+        The messages from :func:`seo_messages` for the merged setting.
+    """
+    return seo_messages(
+        get_config()["seo"], apps.is_installed("django.contrib.sitemaps")
+    )

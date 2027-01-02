@@ -1,0 +1,7 @@
+{% autoescape off %}User-agent: *
+{% for path in disallow %}Disallow: {{ path }}
+{% empty %}{% if not allow %}Disallow:
+{% endif %}{% endfor %}{% for path in allow %}Allow: {{ path }}
+{% endfor %}
+Sitemap: {{ sitemap_url }}
+{% endautoescape %}
