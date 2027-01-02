@@ -293,6 +293,10 @@ It is off by default, because a swapped page is not quite a loaded one:
   head the same way. The extension ships in the package's script, so there is nothing
   else to load. Without it, only the new page's `<title>` is carried across.
 
+After the swap, focus moves to the new page's main area, so a keyboard or screen reader
+user starts at the content, as the skip link would take them (see
+[Skip link and the main landmark](#skip-link-and-the-main-landmark)).
+
 Below the sidebar breakpoint, a boosted link closes the mobile drawer on its way out,
 so the sidebar never sits over the page it just opened. At desktop widths the sidebar
 is persistent and stays exactly as you left it.
@@ -654,6 +658,16 @@ same way `app.header.tray` decides nothing on your behalf.
   </div>
 {% endblock %}
 ```
+
+## Skip link and the main landmark
+
+The first element of every page's `<body>` is a "Skip to content" link. It is hidden until
+a keyboard user tabs to it, and it jumps past the header and the sidebar to
+`<main id="mvp-main">`. It sits outside every block, so a page that replaces `app` keeps it.
+
+Every page draws one `<main id="mvp-main" tabindex="-1">`: `<c-app.main>` in the shell, and
+`<c-mvp.entrance>` on the sign-in, sign-out and error pages. A template that fills `app.main`
+or `app` without either draws its own, with that id, so the link has somewhere to go.
 
 ## Positioning inside the main area
 

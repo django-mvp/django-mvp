@@ -496,6 +496,7 @@ function rowActions() {
     onMenuClick: null,
     onBeforeSend: null,
     onFailure: null,
+    watcher: null,
 
     init() {
       listen();
@@ -503,6 +504,7 @@ function rowActions() {
       this.menu = row.querySelector("[data-mvp-row-menu]");
       this.panel = this.menu.parentElement;
       this.buildUnder();
+      this.followMenu();
       this.followSheet();
       row.setAttribute("data-mvp-row-ready", "");
       nudge();
@@ -512,6 +514,7 @@ function rowActions() {
       if (open === this.$el) {
         shut(this.$el);
       }
+      this.watcher?.disconnect();
       window.removeEventListener(SHEET_OPEN_EVENT, this.onSheetOpen);
       this.sheet?.removeEventListener("close", this.onSheetClose);
       this.menu?.removeEventListener("click", this.onMenuClick);
@@ -531,10 +534,43 @@ function rowActions() {
       const under = document.createElement("div");
       under.className = "mvp-row-under";
       under.inert = true;
-      this.menu.querySelectorAll(ACTION).forEach((item) => {
-        under.append(buttonFor(item));
-      });
       this.$el.querySelector(":scope > .mvp-row-face").after(under);
+      this.fillUnder();
+    },
+
+    fillUnder() {
+      const buttons = [...this.menu.querySelectorAll(ACTION)].map(buttonFor);
+      under(this.$el).replaceChildren(...buttons);
+    },
+
+    // An action whose words or icon change in place, or one added, removed or swapped
+    // in by htmx, is drawn again under the row. The layer stays where it is, open or
+    // shut, and the menu moving to the sheet and back is not a change to it.
+    followMenu() {
+      let pending = false;
+      this.watcher = new MutationObserver(() => {
+        if (pending) {
+          return;
+        }
+        pending = true;
+        queueMicrotask(() => {
+          pending = false;
+          this.fillUnder();
+        });
+      });
+      this.watcher.observe(this.menu, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [
+          "class",
+          "aria-label",
+          "data-mvp-row-action",
+          "data-mvp-row-main",
+          "data-mvp-row-danger",
+        ],
+      });
     },
 
     // The menu is moved, never copied, so the actions and what the developer gave them

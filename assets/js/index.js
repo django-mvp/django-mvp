@@ -30,6 +30,7 @@ import { startHeadSupport } from "./head_support.js";
 import { registerFormset } from "./formset.js";
 import { registerInstallPage } from "./install.js";
 import { startListView } from "./list_view.js";
+import { startMainFocus } from "./main_focus.js";
 import { startNavBranches } from "./nav_branch.js";
 import { registerNavPicker } from "./nav_picker.js";
 import { onContent, onPage, startPage } from "./page.js";
@@ -115,6 +116,10 @@ startListView();
 // Buttons that open and close a dialog, and the compact pager's page select, without
 // inline handlers a Content-Security-Policy would block. See assets/js/dialog.js.
 startDialogControls();
+
+// Moves focus to the new page's main landmark after a boosted navigation. See
+// assets/js/main_focus.js.
+startMainFocus();
 
 startPage();
 

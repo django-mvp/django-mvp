@@ -151,6 +151,19 @@ attribute can be put in the markup of a list that should start switched off.
 Call `mvpRows.shut()`. The row that stands open, if any, closes. Only one row is open at
 a time.
 
+## Change an action in place
+
+A press can change the row's menu without replacing the row: an action's words and icon
+swap from "Like" to "Remove from liked", or an action is added or removed. The buttons a
+swipe reveals follow the menu by themselves. Change the action in the menu, with htmx
+(`hx-target="this" hx-swap="outerHTML"` on the action, answered with the new
+`c-mvp.list.row.action`) or with a script of your own, and the row draws its buttons again
+from it. An open row stays open on the new buttons. There is nothing to call.
+
+The row redraws when an action is added, removed or replaced, when its words change, or
+when the `class` of anything in it changes (which is how an icon is swapped), and when an
+action's `aria-label`, `main` or `danger` changes.
+
 ## Rows that arrive by htmx
 
 A row added by an htmx swap swipes and opens its menu with no further work: the row sets

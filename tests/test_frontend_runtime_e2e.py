@@ -338,3 +338,36 @@ class TestHtmxRequestsCarryTheCsrfToken:
 
         assert posted.value.headers.get("x-csrftoken")
         assert "x-csrftoken" not in fetched.value.headers
+
+
+FOCUSED_ID = "() => document.activeElement && document.activeElement.id"
+
+
+class TestSkipLink:
+    def test_the_first_tab_reaches_the_link_and_enter_moves_focus_to_main(
+        self, page, live_server
+    ):
+        page.goto(f"{live_server.url}/components/", wait_until="load")
+
+        page.keyboard.press("Tab")
+        expect(page.locator("a[href='#mvp-main']")).to_be_focused()
+        page.keyboard.press("Enter")
+        page.wait_for_function(f"() => ({FOCUSED_ID})() === 'mvp-main'")
+
+    def test_a_boosted_sidebar_link_moves_focus_to_the_new_main(
+        self, page, live_server, mvp_config
+    ):
+        mvp_config("layout", "sidebar", "boost", True)
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.goto(f"{live_server.url}/components/", wait_until="load")
+        page.evaluate("() => { window.__sameDocument = true }")
+
+        link = page.locator("aside.mvp-sidebar a[href='/theme/']").first
+        if not link.is_visible():
+            page.locator("aside.mvp-sidebar").get_by_text("Look & Feel").first.click()
+        link.click()
+        page.wait_for_url(f"{live_server.url}/theme/")
+        assert page.evaluate("() => window.__sameDocument === true"), (
+            "precondition: the click was boosted"
+        )
+        page.wait_for_function(f"() => ({FOCUSED_ID})() === 'mvp-main'")

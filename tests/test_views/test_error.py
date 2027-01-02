@@ -59,6 +59,16 @@ class TestErrorPageRendering:
         assert soup.select_one('a[href="/"]') is not None
 
     @pytest.mark.parametrize("code", ["404", "500"])
+    def test_error_pages_have_one_main_landmark_the_skip_link_reaches(
+        self, error_pages, code
+    ):
+        soup = BeautifulSoup(error_pages[code].content, "html.parser")
+        mains = soup.find_all("main")
+        assert len(mains) == 1
+        assert mains[0].get("id") == "mvp-main"
+        assert soup.select_one('a[href="#mvp-main"]') is not None
+
+    @pytest.mark.parametrize("code", ["404", "500"])
     def test_error_pages_have_title_with_code(self, error_pages, code):
         soup = BeautifulSoup(error_pages[code].content, "html.parser")
         assert code in soup.title.get_text()

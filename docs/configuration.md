@@ -91,6 +91,8 @@ site overrides the project setting for that one tag only.
 | `short_name` | string or `None` | `None` | The installed app's label under its icon; `None` takes the application's name |
 | `pwa` | dict or `False` | `False` | Make the project installable as an app. A dict with a `theme_color` turns it on, and the manifest and worker routes in `mvp.urls` exist only while it is set; needs `mvp.urls` mounted, as described in [Installable app](installable-app.md) |
 | `pwa.theme_color` | CSS hex colour | none, required | The one key a `pwa` dict takes: the manifest's colours, the launch background, the background of the padded images, and the `theme-color` tag until the page has loaded. After that the tag [follows the theme](installable-app.md#the-toolbar-colour-follows-the-theme) |
+| `seo` | dict, `True` or `False` | `False` | Serve `robots.txt` and `sitemap.xml` from `mvp.urls`. Either route exists only while it is on; needs `django.contrib.sitemaps` installed, as described in [Search engines](developer/search-engines.md) |
+| `seo.robots` | dict | `{}` | The paths `robots.txt` names, as the lists `allow` and `disallow`; see [robots.txt](developer/search-engines.md#robotstxt) |
 
 There is no `layout.sidebar.footer` key. The sidebar footer is a fixed
 composition rather than a configured widget list — see
